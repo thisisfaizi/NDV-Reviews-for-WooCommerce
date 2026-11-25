@@ -2,12 +2,12 @@
 /**
  * Read-side review querying (filters, sorting, pagination, enrichment).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Reviews;
+namespace NdvReviews\Reviews;
 
-use RosetteReviews\Support\Db;
+use NdvReviews\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -163,7 +163,7 @@ class ReviewQuery {
 		$min_rating = (float) $args['min_rating'];
 		if ( $min_rating > 0 ) {
 			$query_args['meta_query'][] = array(
-				'key'     => '_rosette_reviews_overall_rating',
+				'key'     => '_ndv_reviews_overall_rating',
 				'value'   => $min_rating,
 				'compare' => '>=',
 				'type'    => 'DECIMAL(3,2)',
@@ -172,7 +172,7 @@ class ReviewQuery {
 
 		if ( ! empty( $args['verified'] ) ) {
 			$query_args['meta_query'][] = array(
-				'key'     => '_rosette_reviews_verified',
+				'key'     => '_ndv_reviews_verified',
 				'value'   => '1',
 				'compare' => '=',
 			);
@@ -195,17 +195,17 @@ class ReviewQuery {
 		// subquery instead of `meta_key`, whose INNER JOIN dropped every review
 		// lacking that meta from both the page and the total.
 		$sorts = array(
-			'helpful' => array( '_rosette_reviews_helpful_up', 'DESC' ),
+			'helpful' => array( '_ndv_reviews_helpful_up', 'DESC' ),
 			'highest' => array( 'rating', 'DESC' ),
 			'lowest'  => array( 'rating', 'ASC' ),
 		);
 		$sort  = isset( $sorts[ $args['orderby'] ] ) ? $args['orderby'] : '';
 
-		// The unknown 'rosette_reviews_sort_*' key is ignored by WP_Comment_Query's own ORDER
+		// The unknown 'ndv_reviews_sort_*' key is ignored by WP_Comment_Query's own ORDER
 		// BY but is part of its results cache key, so each sort caches separately.
 		$query_args['orderby'] = $sort
 			? array(
-				'rosette_reviews_sort_' . $sort => $sorts[ $sort ][1],
+				'ndv_reviews_sort_' . $sort => $sorts[ $sort ][1],
 				'comment_date_gmt'   => 'DESC',
 			)
 			: 'comment_date_gmt';
@@ -217,7 +217,7 @@ class ReviewQuery {
 		 * @param array<string,mixed> $query_args WP_Comment_Query args.
 		 * @param array<string,mixed> $args       The normalized request args.
 		 */
-		$query_args = (array) apply_filters( 'rosette_reviews_review_query_args', $query_args, $args );
+		$query_args = (array) apply_filters( 'ndv_reviews_review_query_args', $query_args, $args );
 
 		$sort_filter = null;
 		if ( $sort ) {
@@ -262,7 +262,7 @@ class ReviewQuery {
 		 * @param array<int,array<string,mixed>> $items Review view-models.
 		 * @param array<string,mixed>            $args  Query args.
 		 */
-		$items = apply_filters( 'rosette_reviews_review_items', $items, $args );
+		$items = apply_filters( 'ndv_reviews_review_items', $items, $args );
 
 		return array(
 			'items'     => $items,
@@ -298,11 +298,11 @@ class ReviewQuery {
 	/**
 	 * Ids of a product's published, top-level reviews whose text or title
 	 * contains the query (case-insensitive, as written: accents count;
-	 * ROSETTE_REVIEWS_API 10). Only the review text and the title are searched, never the
+	 * NDV_REVIEWS_API 10). Only the review text and the title are searched, never the
 	 * author, email, URL or IP.
 	 *
 	 * Rows are fetched in batches and confirmed on the visible text, so
-	 * rejected candidates don't use up `rosette_reviews_search_max_ids` (1000).
+	 * rejected candidates don't use up `ndv_reviews_search_max_ids` (1000).
 	 * When more confirmed matches exist, `search_truncated` is set. Results
 	 * are cached for 5 minutes per product and query.
 	 *
@@ -326,7 +326,7 @@ class ReviewQuery {
 		 *
 		 * @param int $max Default 1000.
 		 */
-		$max = max( 1, (int) apply_filters( 'rosette_reviews_search_max_ids', 1000 ) );
+		$max = max( 1, (int) apply_filters( 'ndv_reviews_search_max_ids', 1000 ) );
 		$key = self::search_key( $product_id, $q );
 		$hit = get_transient( $key );
 		if ( is_array( $hit ) && isset( $hit['ids'] ) ) {
@@ -351,7 +351,7 @@ class ReviewQuery {
 			// A review with two titles comes back twice; the keyed $ids de-duplicates.
 			$sql = "SELECT c.comment_ID, c.comment_content, t.meta_value AS title
 				FROM {$wpdb->comments} c
-				LEFT JOIN {$wpdb->commentmeta} t ON t.comment_id = c.comment_ID AND t.meta_key = '_rosette_reviews_title'
+				LEFT JOIN {$wpdb->commentmeta} t ON t.comment_id = c.comment_ID AND t.meta_key = '_ndv_reviews_title'
 				WHERE c.comment_post_ID IN ({$in}) AND c.comment_approved = '1' AND c.comment_parent = 0 AND c.comment_type IN ('review','comment')
 					AND ( c.comment_content LIKE %s OR c.comment_content LIKE %s OR t.meta_value LIKE %s OR t.meta_value LIKE %s )
 				ORDER BY c.comment_date_gmt DESC, c.comment_ID DESC
@@ -412,9 +412,9 @@ class ReviewQuery {
 	private static function search_key( $product_id, $q ) {
 		$posts = array_values( array_unique( array( $product_id, Pool::resolve_id( $product_id ) ) ) );
 		/** This filter is documented in search_ids(). */
-		$max = max( 1, (int) apply_filters( 'rosette_reviews_search_max_ids', 1000 ) );
+		$max = max( 1, (int) apply_filters( 'ndv_reviews_search_max_ids', 1000 ) );
 
-		return 'rosette_reviews_sq_' . md5( implode( ',', $posts ) . '|' . $max . '|' . mb_strtolower( $q, 'UTF-8' ) );
+		return 'ndv_reviews_sq_' . md5( implode( ',', $posts ) . '|' . $max . '|' . mb_strtolower( $q, 'UTF-8' ) );
 	}
 
 	/**
@@ -425,7 +425,7 @@ class ReviewQuery {
 	 * @return string GMT `Y-m-d H:i:s` or ''.
 	 */
 	private function purchased_at( $id ) {
-		if ( ! get_comment_meta( $id, '_rosette_reviews_verified', true ) || ! \RosetteReviews\Plugin::instance()->container()->get( 'settings' )->get( 'ownership_time', true ) ) {
+		if ( ! get_comment_meta( $id, '_ndv_reviews_verified', true ) || ! \NdvReviews\Plugin::instance()->container()->get( 'settings' )->get( 'ownership_time', true ) ) {
 			return '';
 		}
 
@@ -452,30 +452,30 @@ class ReviewQuery {
 		 * @param string      $author  Author display name.
 		 * @param \WP_Comment $comment The review comment.
 		 */
-		$author    = (string) apply_filters( 'rosette_reviews_review_author', $comment->comment_author, $comment );
+		$author    = (string) apply_filters( 'ndv_reviews_review_author', $comment->comment_author, $comment );
 		$incentive = self::incentive( $id );
 
 		return array(
 			'id'               => $id,
 			'author'           => $author,
 			'date'             => $comment->comment_date,
-			// RR-23 (ROSETTE_REVIEWS_API 14).
+			// RR-23 (NDV_REVIEWS_API 14).
 			'date_gmt'         => $comment->comment_date_gmt,
 			// '' unless verified and the label is on: the exact time is personal data.
 			'purchased_at'     => $this->purchased_at( $id ),
 			'content'          => $comment->comment_content,
-			'title'            => (string) get_comment_meta( $id, '_rosette_reviews_title', true ),
-			'overall'          => (float) get_comment_meta( $id, '_rosette_reviews_overall_rating', true ),
+			'title'            => (string) get_comment_meta( $id, '_ndv_reviews_title', true ),
+			'overall'          => (float) get_comment_meta( $id, '_ndv_reviews_overall_rating', true ),
 			'rating'           => (int) get_comment_meta( $id, 'rating', true ),
-			'recommend'        => (string) get_comment_meta( $id, '_rosette_reviews_recommend', true ),
-			'verified'         => (bool) get_comment_meta( $id, '_rosette_reviews_verified', true ),
-			'helpful_up'       => (int) get_comment_meta( $id, '_rosette_reviews_helpful_up', true ),
+			'recommend'        => (string) get_comment_meta( $id, '_ndv_reviews_recommend', true ),
+			'verified'         => (bool) get_comment_meta( $id, '_ndv_reviews_verified', true ),
+			'helpful_up'       => (int) get_comment_meta( $id, '_ndv_reviews_helpful_up', true ),
 			'criteria'         => null !== $criteria_map ? ( $criteria_map[ $id ] ?? array() ) : $this->criteria_scores( $id ),
 			'media'            => null !== $media_map ? ( $media_map[ $id ] ?? array() ) : $this->media( $id ),
 			'incentive'        => $incentive,
 			'incentivized'     => '' !== $incentive,
-			'answers'          => \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' )->answers_for_view( $id ),
-			// RR-15 (ROSETTE_REVIEWS_API 9). `content` is always the live text: a pending
+			'answers'          => \NdvReviews\Plugin::instance()->container()->get( 'review_fields' )->answers_for_view( $id ),
+			// RR-15 (NDV_REVIEWS_API 9). `content` is always the live text: a pending
 			// revision never reaches the view model.
 			'edited_at'        => (string) get_comment_meta( $id, ReviewEditor::EDITED_META, true ),
 			'has_pending_edit' => is_array( get_comment_meta( $id, ReviewEditor::PENDING_META, true ) ),
@@ -484,14 +484,14 @@ class ReviewQuery {
 
 	/**
 	 * A review's incentive disclosure (RR-00b E9): '' (none), 'offered' or
-	 * 'received'. Any other truthy value of `_rosette_reviews_incentive_offered` (for
+	 * 'received'. Any other truthy value of `_ndv_reviews_incentive_offered` (for
 	 * example 1 set by store code) reads as 'offered'.
 	 *
 	 * @param int $comment_id Comment id.
 	 * @return string
 	 */
 	public static function incentive( $comment_id ) {
-		$value = get_comment_meta( absint( $comment_id ), '_rosette_reviews_incentive_offered', true );
+		$value = get_comment_meta( absint( $comment_id ), '_ndv_reviews_incentive_offered', true );
 		if ( empty( $value ) ) {
 			return '';
 		}
@@ -737,7 +737,7 @@ class ReviewQuery {
 		 *
 		 * @param string[] $types Default image only.
 		 */
-		$types = array_values( array_filter( array_map( 'sanitize_key', (array) apply_filters( 'rosette_reviews_with_media_types', array( 'image' ) ) ) ) );
+		$types = array_values( array_filter( array_map( 'sanitize_key', (array) apply_filters( 'ndv_reviews_with_media_types', array( 'image' ) ) ) ) );
 		if ( empty( $types ) ) {
 			return array();
 		}
@@ -826,7 +826,7 @@ class ReviewQuery {
 		global $wpdb;
 
 		$value = $wpdb->prepare(
-			"(SELECT MAX(CAST(rosette_reviews_sm.meta_value AS DECIMAL(10,2))) FROM {$wpdb->commentmeta} rosette_reviews_sm WHERE rosette_reviews_sm.comment_id = {$wpdb->comments}.comment_ID AND rosette_reviews_sm.meta_key = %s)",
+			"(SELECT MAX(CAST(ndv_reviews_sm.meta_value AS DECIMAL(10,2))) FROM {$wpdb->commentmeta} ndv_reviews_sm WHERE ndv_reviews_sm.comment_id = {$wpdb->comments}.comment_ID AND ndv_reviews_sm.meta_key = %s)",
 			$meta_key
 		);
 		$order = 'ASC' === $order ? 'ASC' : 'DESC';

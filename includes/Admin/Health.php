@@ -2,14 +2,14 @@
 /**
  * Review health on the Overview (RR-24).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Admin;
+namespace NdvReviews\Admin;
 
-use RosetteReviews\Reviews\Pool;
-use RosetteReviews\Support\Caps;
-use RosetteReviews\Support\Registerable;
+use NdvReviews\Reviews\Pool;
+use NdvReviews\Support\Caps;
+use NdvReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,11 +21,11 @@ defined( 'ABSPATH' ) || exit;
  */
 class Health implements Registerable {
 
-	const OPTION          = 'rosette_reviews_health';
-	const SALES_TRANSIENT = 'rosette_reviews_health_sales';
-	const SALES_PARTIAL   = 'rosette_reviews_health_sales_partial';
-	const RECOMPUTE_HOOK  = 'rosette_reviews_health_recompute';
-	const SALES_HOOK      = 'rosette_reviews_health_recent_sales';
+	const OPTION          = 'ndv_reviews_health';
+	const SALES_TRANSIENT = 'ndv_reviews_health_sales';
+	const SALES_PARTIAL   = 'ndv_reviews_health_sales_partial';
+	const RECOMPUTE_HOOK  = 'ndv_reviews_health_recompute';
+	const SALES_HOOK      = 'ndv_reviews_health_recent_sales';
 	const LIST_MAX        = 20;
 	const CHUNK           = 500;
 	const SALES_PAGE      = 200;
@@ -45,11 +45,11 @@ class Health implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_action( 'rosette_reviews_dashboard/after_kpis', array( $this, 'render' ), 5 );
+		add_action( 'ndv_reviews_dashboard/after_kpis', array( $this, 'render' ), 5 );
 		add_action( self::RECOMPUTE_HOOK, array( $this, 'recompute' ) );
 		add_action( self::SALES_HOOK, array( $this, 'sales_job' ) );
 		add_action( 'transition_comment_status', array( $this, 'on_comment_status' ), 10, 3 );
-		add_action( 'rosette_reviews_review_created', array( $this, 'mark_stale' ), 10, 0 );
+		add_action( 'ndv_reviews_review_created', array( $this, 'mark_stale' ), 10, 0 );
 		add_action( 'wp_insert_comment', array( $this, 'on_insert_comment' ), 10, 2 );
 		add_action( 'transition_post_status', array( $this, 'on_post_status' ), 10, 3 );
 		add_action( 'pre_get_posts', array( $this, 'filter_products' ) );
@@ -134,7 +134,7 @@ class Health implements Registerable {
 		if ( ! function_exists( 'as_schedule_single_action' ) || as_has_scheduled_action( self::RECOMPUTE_HOOK ) ) {
 			return;
 		}
-		as_schedule_single_action( max( time(), (int) $last + HOUR_IN_SECONDS ), self::RECOMPUTE_HOOK, array(), 'rosette-reviews', true );
+		as_schedule_single_action( max( time(), (int) $last + HOUR_IN_SECONDS ), self::RECOMPUTE_HOOK, array(), 'ndv-reviews', true );
 	}
 
 	/**
@@ -186,7 +186,7 @@ class Health implements Registerable {
 		 *
 		 * @param array<int,array<string,mixed>> $measures Rows.
 		 */
-		$measures = (array) apply_filters( 'rosette_reviews_health_measures', $measures );
+		$measures = (array) apply_filters( 'ndv_reviews_health_measures', $measures );
 
 		return array(
 			'measures'      => array_values( array_filter( $measures, 'is_array' ) ),
@@ -228,7 +228,7 @@ class Health implements Registerable {
 		 *
 		 * @param array<string,mixed> $args WP_Query args.
 		 */
-		return (array) apply_filters( 'rosette_reviews_health_catalog_args', $args );
+		return (array) apply_filters( 'ndv_reviews_health_catalog_args', $args );
 	}
 
 	/**
@@ -267,22 +267,22 @@ class Health implements Registerable {
 		}
 		$row = array(
 			'key'   => 'coverage',
-			'label' => __( 'Coverage', 'rosette-reviews' ),
+			'label' => __( 'Coverage', 'ndv-reviews' ),
 		);
 		if ( ! $total ) {
-			$row['text'] = __( 'No products in the catalog yet.', 'rosette-reviews' );
+			$row['text'] = __( 'No products in the catalog yet.', 'ndv-reviews' );
 			return $row;
 		}
 		$without     = $total - $reviewed;
 		$row['text'] = sprintf(
 			/* translators: 1: percentage of products with reviews, 2: number of products without reviews. */
-			__( '%1$s%% of products have reviews · %2$s without', 'rosette-reviews' ),
+			__( '%1$s%% of products have reviews · %2$s without', 'ndv-reviews' ),
 			number_format_i18n( (int) floor( $reviewed * 100 / $total ) ),
 			number_format_i18n( $without )
 		);
 		if ( $without > 0 ) {
-			$row['url']  = admin_url( 'edit.php?post_type=product&rosette_reviews_unreviewed=1' );
-			$row['link'] = __( 'Show products without reviews', 'rosette-reviews' );
+			$row['url']  = admin_url( 'edit.php?post_type=product&ndv_reviews_unreviewed=1' );
+			$row['link'] = __( 'Show products without reviews', 'ndv-reviews' );
 		}
 
 		return $row;
@@ -300,7 +300,7 @@ class Health implements Registerable {
 		 *
 		 * @param int $days Default 365.
 		 */
-		return max( 1, (int) apply_filters( 'rosette_reviews_health_stale_days', 365 ) );
+		return max( 1, (int) apply_filters( 'ndv_reviews_health_stale_days', 365 ) );
 	}
 
 	/**
@@ -314,7 +314,7 @@ class Health implements Registerable {
 		 *
 		 * @param int $days Default 90.
 		 */
-		return max( 1, (int) apply_filters( 'rosette_reviews_health_recent_days', 90 ) );
+		return max( 1, (int) apply_filters( 'ndv_reviews_health_recent_days', 90 ) );
 	}
 
 	/**
@@ -372,24 +372,24 @@ class Health implements Registerable {
 	private function stale_row( array $stale, $pending, $sold = true ) {
 		$row = array(
 			'key'   => 'stale',
-			'label' => __( 'Going stale', 'rosette-reviews' ),
+			'label' => __( 'Going stale', 'ndv-reviews' ),
 		);
 		if ( $pending ) {
-			$row['text'] = __( 'Checking recent sales. This usually updates within an hour.', 'rosette-reviews' );
+			$row['text'] = __( 'Checking recent sales. This usually updates within an hour.', 'ndv-reviews' );
 			return $row;
 		}
 		$days   = self::stale_days();
 		$window = 365 === $days
-			? __( 'in the last 12 months', 'rosette-reviews' )
+			? __( 'in the last 12 months', 'ndv-reviews' )
 			/* translators: %s: number of days. */
-			: sprintf( _n( 'in the last %s day', 'in the last %s days', $days, 'rosette-reviews' ), number_format_i18n( $days ) );
+			: sprintf( _n( 'in the last %s day', 'in the last %s days', $days, 'ndv-reviews' ), number_format_i18n( $days ) );
 		if ( ! $sold ) {
-			$row['text'] = __( 'No sales in the recent window, so nothing to check.', 'rosette-reviews' );
+			$row['text'] = __( 'No sales in the recent window, so nothing to check.', 'ndv-reviews' );
 			return $row;
 		}
 		if ( ! $stale ) {
 			/* translators: %s: "in the last 12 months" or "in the last N days". */
-			$row['text'] = sprintf( __( 'No product that sold recently has gone without a review %s.', 'rosette-reviews' ), $window );
+			$row['text'] = sprintf( __( 'No product that sold recently has gone without a review %s.', 'ndv-reviews' ), $window );
 			return $row;
 		}
 		$count = count( $stale );
@@ -399,14 +399,14 @@ class Health implements Registerable {
 		}
 		$row['text'] = sprintf(
 			/* translators: 1: number of products, 2: "in the last 12 months" or "in the last N days". */
-			_n( '%1$s product sold recently but has no review %2$s', '%1$s products sold recently but have no review %2$s', $count, 'rosette-reviews' ),
+			_n( '%1$s product sold recently but has no review %2$s', '%1$s products sold recently but have no review %2$s', $count, 'ndv-reviews' ),
 			number_format_i18n( $count ),
 			$window
 		);
 		$row['names'] = $names;
 		$row['more']  = max( 0, $count - self::LIST_MAX );
-		$row['url']   = admin_url( 'edit.php?post_type=product&rosette_reviews_stale=1' );
-		$row['link']  = __( 'Show them', 'rosette-reviews' );
+		$row['url']   = admin_url( 'edit.php?post_type=product&ndv_reviews_stale=1' );
+		$row['link']  = __( 'Show them', 'ndv-reviews' );
 
 		return $row;
 	}
@@ -437,7 +437,7 @@ class Health implements Registerable {
 		 *
 		 * @param string $key Default '' (only native threaded replies count).
 		 */
-		$meta    = sanitize_key( (string) apply_filters( 'rosette_reviews_health_response_meta', '' ) );
+		$meta    = sanitize_key( (string) apply_filters( 'ndv_reviews_health_response_meta', '' ) );
 		$replied = array();
 		$staff   = array();
 		foreach ( array_chunk( $low, self::CHUNK ) as $chunk ) {
@@ -465,17 +465,17 @@ class Health implements Registerable {
 
 		return array(
 			'key'   => 'replies',
-			'label' => __( 'Replies to low reviews', 'rosette-reviews' ),
+			'label' => __( 'Replies to low reviews', 'ndv-reviews' ),
 			/* translators: 1: replied reviews, 2: low reviews. */
-			'text'  => sprintf( _n( 'You replied to %1$s of %2$s low review', 'You replied to %1$s of %2$s low reviews', $total, 'rosette-reviews' ), number_format_i18n( $done ), number_format_i18n( $total ) ),
+			'text'  => sprintf( _n( 'You replied to %1$s of %2$s low review', 'You replied to %1$s of %2$s low reviews', $total, 'ndv-reviews' ), number_format_i18n( $done ), number_format_i18n( $total ) ),
 			'url'   => add_query_arg(
 				array(
-					'page' => \RosetteReviews\Moderation\Page::PAGE_SLUG,
+					'page' => \NdvReviews\Moderation\Page::PAGE_SLUG,
 					'star' => 'low',
 				),
 				admin_url( 'admin.php' )
 			),
-			'link'  => __( 'Go to low reviews', 'rosette-reviews' ),
+			'link'  => __( 'Go to low reviews', 'ndv-reviews' ),
 		);
 	}
 
@@ -527,11 +527,11 @@ class Health implements Registerable {
 
 		return array(
 			'key'     => 'trend',
-			'label'   => __( 'Recent rating', 'rosette-reviews' ),
+			'label'   => __( 'Recent rating', 'ndv-reviews' ),
 			/* translators: 1: recent average rating, 2: all-time average rating. */
-			'text'    => sprintf( __( '%1$s recently · %2$s overall', 'rosette-reviews' ), number_format_i18n( $recent_avg, 1 ), number_format_i18n( $overall, 1 ) ),
+			'text'    => sprintf( __( '%1$s recently · %2$s overall', 'ndv-reviews' ), number_format_i18n( $recent_avg, 1 ), number_format_i18n( $overall, 1 ) ),
 			'arrow'   => $lower,
-			'sr'      => $lower ? __( 'lower', 'rosette-reviews' ) : '',
+			'sr'      => $lower ? __( 'lower', 'ndv-reviews' ) : '',
 			'overall' => $overall,
 		);
 	}
@@ -549,7 +549,7 @@ class Health implements Registerable {
 		$cached = get_transient( self::SALES_TRANSIENT );
 		$fresh  = is_array( $cached ) && isset( $cached['ids'], $cached['at'] ) && time() - (int) $cached['at'] < self::REFRESH_AFTER;
 		if ( ! $fresh && function_exists( 'as_enqueue_async_action' ) && ! as_has_scheduled_action( self::SALES_HOOK ) ) {
-			as_enqueue_async_action( self::SALES_HOOK, array( 1 ), 'rosette-reviews', true );
+			as_enqueue_async_action( self::SALES_HOOK, array( 1 ), 'ndv-reviews', true );
 		}
 		// The last complete set stays in use while a new one is built.
 
@@ -635,7 +635,7 @@ class Health implements Registerable {
 		}
 		if ( self::SALES_PAGE === count( $ids ) && function_exists( 'as_enqueue_async_action' ) ) {
 			set_transient( self::SALES_PARTIAL, $partial, DAY_IN_SECONDS );
-			as_enqueue_async_action( self::SALES_HOOK, array( $page + 1 ), 'rosette-reviews', true );
+			as_enqueue_async_action( self::SALES_HOOK, array( $page + 1 ), 'ndv-reviews', true );
 			return;
 		}
 		set_transient(
@@ -676,41 +676,41 @@ class Health implements Registerable {
 			$this->schedule( (int) ( $data['computed_ts'] ?? 0 ) );
 		}
 		?>
-		<section class="rosette-reviews-card rosette-reviews-health" aria-labelledby="rosette-reviews-health-title">
-			<div class="rosette-reviews-card-header"><h2 id="rosette-reviews-health-title"><?php esc_html_e( 'Review health', 'rosette-reviews' ); ?></h2></div>
+		<section class="ndv-reviews-card ndv-reviews-health" aria-labelledby="ndv-reviews-health-title">
+			<div class="ndv-reviews-card-header"><h2 id="ndv-reviews-health-title"><?php esc_html_e( 'Review health', 'ndv-reviews' ); ?></h2></div>
 			<?php if ( ! is_array( $data ) ) : ?>
-				<p class="rosette-reviews-empty"><?php esc_html_e( 'Working out your review health. Check back in a few minutes.', 'rosette-reviews' ); ?></p>
+				<p class="ndv-reviews-empty"><?php esc_html_e( 'Working out your review health. Check back in a few minutes.', 'ndv-reviews' ); ?></p>
 			<?php else : ?>
-				<p class="description rosette-reviews-health-updated">
+				<p class="description ndv-reviews-health-updated">
 					<?php
 					/* translators: %s: time since the figures were worked out, such as "5 mins". */
-					echo esc_html( sprintf( __( 'Updated %s ago.', 'rosette-reviews' ), human_time_diff( (int) ( $data['computed_ts'] ?? time() ), time() ) ) );
+					echo esc_html( sprintf( __( 'Updated %s ago.', 'ndv-reviews' ), human_time_diff( (int) ( $data['computed_ts'] ?? time() ), time() ) ) );
 					?>
 				</p>
-				<dl class="rosette-reviews-health-rows">
+				<dl class="ndv-reviews-health-rows">
 					<?php foreach ( (array) ( $data['measures'] ?? array() ) as $row ) : ?>
 						<?php
 						if ( ! is_array( $row ) || empty( $row['label'] ) ) {
 							continue;
 						}
 						?>
-						<div class="rosette-reviews-health-row rosette-reviews-health-<?php echo esc_attr( sanitize_key( (string) ( $row['key'] ?? '' ) ) ); ?>">
+						<div class="ndv-reviews-health-row ndv-reviews-health-<?php echo esc_attr( sanitize_key( (string) ( $row['key'] ?? '' ) ) ); ?>">
 							<dt><?php echo esc_html( (string) $row['label'] ); ?></dt>
 							<dd>
 								<?php echo esc_html( (string) ( $row['text'] ?? '' ) ); ?>
 								<?php if ( ! empty( $row['arrow'] ) ) : ?>
-									<span class="rosette-reviews-health-arrow" aria-hidden="true">↓</span>
+									<span class="ndv-reviews-health-arrow" aria-hidden="true">↓</span>
 								<?php endif; ?>
 								<?php if ( ! empty( $row['sr'] ) ) : ?>
 									<span class="screen-reader-text"><?php echo esc_html( (string) $row['sr'] ); ?></span>
 								<?php endif; ?>
 								<?php if ( ! empty( $row['names'] ) ) : ?>
-									<span class="rosette-reviews-health-names">
+									<span class="ndv-reviews-health-names">
 										<?php
 										echo esc_html( implode( ', ', array_map( 'strval', (array) $row['names'] ) ) );
 										if ( ! empty( $row['more'] ) ) {
 											/* translators: %s: number of other products. */
-											echo ' ' . esc_html( sprintf( __( 'and %s more', 'rosette-reviews' ), number_format_i18n( (int) $row['more'] ) ) );
+											echo ' ' . esc_html( sprintf( __( 'and %s more', 'ndv-reviews' ), number_format_i18n( (int) $row['more'] ) ) );
 										}
 										?>
 									</span>
@@ -742,7 +742,7 @@ class Health implements Registerable {
 	}
 
 	/**
-	 * `rosette_reviews_unreviewed=1` and `rosette_reviews_stale=1` on the product list.
+	 * `ndv_reviews_unreviewed=1` and `ndv_reviews_stale=1` on the product list.
 	 *
 	 * @param \WP_Query $query Query.
 	 * @return void
@@ -752,8 +752,8 @@ class Health implements Registerable {
 			return;
 		}
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- list filters.
-		$unreviewed = isset( $_GET['rosette_reviews_unreviewed'] ) && '1' === sanitize_key( wp_unslash( $_GET['rosette_reviews_unreviewed'] ) );
-		$stale      = isset( $_GET['rosette_reviews_stale'] ) && '1' === sanitize_key( wp_unslash( $_GET['rosette_reviews_stale'] ) );
+		$unreviewed = isset( $_GET['ndv_reviews_unreviewed'] ) && '1' === sanitize_key( wp_unslash( $_GET['ndv_reviews_unreviewed'] ) );
+		$stale      = isset( $_GET['ndv_reviews_stale'] ) && '1' === sanitize_key( wp_unslash( $_GET['ndv_reviews_stale'] ) );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		if ( $unreviewed ) {
 			$catalog = self::catalog_args();
@@ -805,10 +805,10 @@ class Health implements Registerable {
 			return;
 		}
 		$text = '';
-		if ( isset( $_GET['rosette_reviews_unreviewed'] ) && '1' === sanitize_key( wp_unslash( $_GET['rosette_reviews_unreviewed'] ) ) ) {
-			$text = __( 'Showing catalog products without reviews.', 'rosette-reviews' );
-		} elseif ( isset( $_GET['rosette_reviews_stale'] ) && '1' === sanitize_key( wp_unslash( $_GET['rosette_reviews_stale'] ) ) ) {
-			$text = __( 'Showing products that sold recently but have no recent review.', 'rosette-reviews' );
+		if ( isset( $_GET['ndv_reviews_unreviewed'] ) && '1' === sanitize_key( wp_unslash( $_GET['ndv_reviews_unreviewed'] ) ) ) {
+			$text = __( 'Showing catalog products without reviews.', 'ndv-reviews' );
+		} elseif ( isset( $_GET['ndv_reviews_stale'] ) && '1' === sanitize_key( wp_unslash( $_GET['ndv_reviews_stale'] ) ) ) {
+			$text = __( 'Showing products that sold recently but have no recent review.', 'ndv-reviews' );
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		if ( '' === $text ) {
@@ -818,7 +818,7 @@ class Health implements Registerable {
 			'<div class="notice notice-info"><p>%1$s <a href="%2$s">%3$s</a></p></div>',
 			esc_html( $text ),
 			esc_url( admin_url( 'edit.php?post_type=product' ) ),
-			esc_html__( 'Show all products', 'rosette-reviews' )
+			esc_html__( 'Show all products', 'ndv-reviews' )
 		);
 	}
 }

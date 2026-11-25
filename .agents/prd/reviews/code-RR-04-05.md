@@ -65,7 +65,7 @@ The code is correct against PRD §5/§6. Nothing in the harness proves the "neve
 **R4-1 · MINOR (required) · i18n: the skipped-reason list has hard-coded word order.**
 - Where: OrderActions.php:225-228, `number_format_i18n( $n ) . ' ' . $reason` joined with `implode( ', ', … )`.
 - Failure: translators can't reorder count and label, can't choose the plural of the label, and can't change the list separator. This breaks PRD-00 §2.12.
-- Fix: `sprintf( /* translators: 1: count, 2: reason label */ _x( '%1$s %2$s', 'skipped count and reason', 'rosette-reviews' ), … )`, and join with `wp_sprintf_l( '%l', $parts )` or a translatable separator.
+- Fix: `sprintf( /* translators: 1: count, 2: reason label */ _x( '%1$s %2$s', 'skipped count and reason', 'ndv-reviews' ), … )`, and join with `wp_sprintf_l( '%l', $parts )` or a translatable separator.
 - Same file, :239: "Only the first %1$s orders were processed. Select up to %1$s at a time." is plural-sensitive (the limit is filterable, so "first 1 orders" can happen). Use `_n()`. The translators comment at :238 says `%s` where the string uses `%1$s`.
 
 **R4-2 · MINOR (required) · Double full stop on unmapped reasons.**
@@ -103,7 +103,7 @@ The code is correct against PRD §5/§6. Nothing in the harness proves the "neve
 **R4-7 · MINOR · A cancelled auto row has an empty Note in the log.**
 - Where: :133 passes no `$reason`, so `error=''`.
 - Failure: the Request log shows "Not sent" with a blank Note. The merchant can't tell why the automatic request didn't go.
-- Fix: pass `__( 'Replaced by a manual request.', 'rosette-reviews' )`.
+- Fix: pass `__( 'Replaced by a manual request.', 'ndv-reviews' )`.
 
 **R4-8 · MINOR · The cooldown label can disagree with the enforced cooldown.**
 - Where: :282 re-applies `ndv-reviews/request_cooldown` with context `['source'=>'manual']` only. Mailer.php:189 passes the full context (`stage`, `origin`, `step`, `list`, …).
@@ -205,7 +205,7 @@ The code is correct against PRD §5/§6. Nothing in the harness proves the "neve
 - `sanitize_roles()` lowercases through `sanitize_key`, so a plugin role with uppercase letters in its slug can never be saved.
 - `Exclusions` isn't a container service (Plugin.php:503). A `ndv-reviews/services` filter that drops it also drops the cache reset. Acceptable; CONTRACTS doesn't promise a container id.
 
-### Pro add-on (D:/NDV Reviews/rosette-reviews-pro) — nothing breaks
+### Pro add-on (D:/NDV Reviews/ndv-reviews-pro) — nothing breaks
 - **Engine::run_step()** (:150-151) and **link()** (:176-177), **SmartRules::should_request()** (:33-34), and **Dispatcher** (:116) all call `->for_order( $order )` on the container instance. The signature and return type (int[]) are unchanged, and there's no new constructor argument (`new Reviewable()` with no arguments, Plugin.php:259-264).
 - **Channel\Email** → `send_for_order()` without `request_id`. This runs the gate (`origin=pro, source=legacy`), so a role-excluded customer gets `ndvr_customer_excluded`. Engine then writes an order note per step and keeps scheduling. That noise stays until RR-06P and is expected.
 - **BulkCampaign** uses `exists_for_order()` (unchanged).

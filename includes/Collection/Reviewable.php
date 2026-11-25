@@ -2,10 +2,10 @@
 /**
  * Determines which products a customer can still review.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Collection;
+namespace NdvReviews\Collection;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,7 +45,7 @@ class Reviewable {
 		if ( null !== self::$rules ) {
 			return self::$rules;
 		}
-		$settings = \RosetteReviews\Plugin::instance()->container()->get( 'settings' );
+		$settings = \NdvReviews\Plugin::instance()->container()->get( 'settings' );
 		$cats     = array_values( array_filter( array_map( 'absint', (array) $settings->get( 'reminder_exclude_cats', array() ) ) ) );
 		$all      = $cats;
 		foreach ( $cats as $term_id ) {
@@ -95,7 +95,7 @@ class Reviewable {
 		 * @param bool $excluded   Excluded by the settings.
 		 * @param int  $product_id Product id.
 		 */
-		return (bool) apply_filters( 'rosette_reviews_request_excluded_product', $excluded, $product_id );
+		return (bool) apply_filters( 'ndv_reviews_request_excluded_product', $excluded, $product_id );
 	}
 
 	/**
@@ -167,7 +167,7 @@ class Reviewable {
 		 * @param bool      $excluded Excluded by the role settings.
 		 * @param \WC_Order $order    Order.
 		 */
-		return (bool) apply_filters( 'rosette_reviews_request_excluded_customer', (bool) $excluded, $order );
+		return (bool) apply_filters( 'ndv_reviews_request_excluded_customer', (bool) $excluded, $order );
 	}
 
 	/**
@@ -209,7 +209,7 @@ class Reviewable {
 
 			// Two products that share reviews (one pool) get one form: keyed by
 			// pool, keeping the first ordered product (RR-00b E4).
-			$pool_id = \RosetteReviews\Reviews\Pool::resolve_id( $product_id );
+			$pool_id = \NdvReviews\Reviews\Pool::resolve_id( $product_id );
 			if ( isset( $ids[ $pool_id ] ) || isset( $seen[ $pool_id ] ) ) {
 				continue;
 			}
@@ -229,7 +229,7 @@ class Reviewable {
 		 * @param int[]     $product_ids Product ids.
 		 * @param \WC_Order $order       Order.
 		 */
-		$filtered = apply_filters( 'rosette_reviews_reviewable_order_products', $ids, $order );
+		$filtered = apply_filters( 'ndv_reviews_reviewable_order_products', $ids, $order );
 
 		return is_array( $filtered ) ? array_values( array_filter( array_map( 'absint', $filtered ) ) ) : $ids;
 	}
@@ -270,7 +270,7 @@ class Reviewable {
 	 * Products are collected across up to 50 orders and de-duplicated (with
 	 * their pools) first, so has_reviewed() runs once per distinct product.
 	 * Excluded customers and products (RR-05) and the
-	 * `rosette_reviews_reviewable_order_products` filter apply as for emails.
+	 * `ndv_reviews_reviewable_order_products` filter apply as for emails.
 	 *
 	 * @param int $user_id Customer user id.
 	 * @return array<int,int>
@@ -287,7 +287,7 @@ class Reviewable {
 		 *
 		 * @param string[] $statuses Default completed only.
 		 */
-		$statuses = array_values( array_filter( array_map( 'sanitize_key', (array) apply_filters( 'rosette_reviews_myaccount_order_statuses', array( 'wc-completed' ) ) ) ) );
+		$statuses = array_values( array_filter( array_map( 'sanitize_key', (array) apply_filters( 'ndv_reviews_myaccount_order_statuses', array( 'wc-completed' ) ) ) ) );
 		if ( ! $statuses ) {
 			// An empty status list would mean "any status" to wc_get_orders().
 			$statuses = array( 'wc-completed' );
@@ -321,7 +321,7 @@ class Reviewable {
 			}
 
 			/** This filter is documented in for_order(). */
-			$filtered = apply_filters( 'rosette_reviews_reviewable_order_products', array_values( $ids ), $order );
+			$filtered = apply_filters( 'ndv_reviews_reviewable_order_products', array_values( $ids ), $order );
 			foreach ( is_array( $filtered ) ? array_map( 'absint', $filtered ) : array() as $product_id ) {
 				// Orders come newest first: the first date seen is the newest.
 				if ( $product_id && ! isset( $candidates[ $product_id ] ) ) {
@@ -333,7 +333,7 @@ class Reviewable {
 		$out   = array();
 		$pools = array();
 		foreach ( $candidates as $product_id => $timestamp ) {
-			$pool = \RosetteReviews\Reviews\Pool::resolve_id( $product_id );
+			$pool = \NdvReviews\Reviews\Pool::resolve_id( $product_id );
 			if ( isset( $pools[ $pool ] ) ) {
 				continue;
 			}
@@ -382,7 +382,7 @@ class Reviewable {
 			return false;
 		}
 
-		$posts = array_values( array_unique( array( $product_id, \RosetteReviews\Reviews\Pool::resolve_id( $product_id ) ) ) );
+		$posts = array_values( array_unique( array( $product_id, \NdvReviews\Reviews\Pool::resolve_id( $product_id ) ) ) );
 		$base  = array(
 			'post__in' => $posts,
 			'type__in' => array( 'review', 'comment' ),

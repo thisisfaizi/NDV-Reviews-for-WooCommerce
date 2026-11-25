@@ -3,13 +3,13 @@
  * Elementor widget: review list (the "Review Section" all-in-one for Theme
  * Builder single-product templates).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Integrations\Elementor\Widgets;
+namespace NdvReviews\Integrations\Elementor\Widgets;
 
-use RosetteReviews\Plugin;
-use RosetteReviews\Integrations\Elementor\Module;
+use NdvReviews\Plugin;
+use NdvReviews\Integrations\Elementor\Module;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,7 +26,7 @@ class ReviewsWidget extends \Elementor\Widget_Base {
 	 * @return string
 	 */
 	public function get_name() {
-		return 'rosette-reviews';
+		return 'ndv-reviews';
 	}
 
 	/**
@@ -35,7 +35,7 @@ class ReviewsWidget extends \Elementor\Widget_Base {
 	 * @return string
 	 */
 	public function get_title() {
-		return __( 'Review Section', 'rosette-reviews' );
+		return __( 'Review Section', 'ndv-reviews' );
 	}
 
 	/**
@@ -53,7 +53,7 @@ class ReviewsWidget extends \Elementor\Widget_Base {
 	 * @return string[]
 	 */
 	public function get_categories() {
-		return array( 'rosette-reviews' );
+		return array( 'ndv-reviews' );
 	}
 
 	/**
@@ -63,7 +63,7 @@ class ReviewsWidget extends \Elementor\Widget_Base {
 	 * @return string[]
 	 */
 	public function get_style_depends() {
-		return array( 'rosette-reviews-display' );
+		return array( 'ndv-reviews-display' );
 	}
 
 	/**
@@ -72,7 +72,7 @@ class ReviewsWidget extends \Elementor\Widget_Base {
 	 * @return string[]
 	 */
 	public function get_script_depends() {
-		return array( 'rosette-reviews-display' );
+		return array( 'ndv-reviews-display' );
 	}
 
 	/**
@@ -91,11 +91,11 @@ class ReviewsWidget extends \Elementor\Widget_Base {
 	 * @return void
 	 */
 	protected function register_controls() {
-		$this->start_controls_section( 'content', array( 'label' => __( 'Content', 'rosette-reviews' ) ) );
+		$this->start_controls_section( 'content', array( 'label' => __( 'Content', 'ndv-reviews' ) ) );
 		$this->add_control(
 			'product_id',
 			array(
-				'label'   => __( 'Product ID (0 = current)', 'rosette-reviews' ),
+				'label'   => __( 'Product ID (0 = current)', 'ndv-reviews' ),
 				'type'    => \Elementor\Controls_Manager::NUMBER,
 				'default' => 0,
 			)
@@ -103,7 +103,7 @@ class ReviewsWidget extends \Elementor\Widget_Base {
 		$this->add_control(
 			'per_page',
 			array(
-				'label'   => __( 'Reviews per page', 'rosette-reviews' ),
+				'label'   => __( 'Reviews per page', 'ndv-reviews' ),
 				'type'    => \Elementor\Controls_Manager::NUMBER,
 				'default' => 10,
 			)
@@ -111,21 +111,21 @@ class ReviewsWidget extends \Elementor\Widget_Base {
 		$this->add_control(
 			'orderby',
 			array(
-				'label'   => __( 'Order by', 'rosette-reviews' ),
+				'label'   => __( 'Order by', 'ndv-reviews' ),
 				'type'    => \Elementor\Controls_Manager::SELECT,
 				'default' => 'recent',
 				'options' => array(
-					'recent'  => __( 'Most recent', 'rosette-reviews' ),
-					'helpful' => __( 'Most helpful', 'rosette-reviews' ),
-					'highest' => __( 'Highest rated', 'rosette-reviews' ),
-					'lowest'  => __( 'Lowest rated', 'rosette-reviews' ),
+					'recent'  => __( 'Most recent', 'ndv-reviews' ),
+					'helpful' => __( 'Most helpful', 'ndv-reviews' ),
+					'highest' => __( 'Highest rated', 'ndv-reviews' ),
+					'lowest'  => __( 'Lowest rated', 'ndv-reviews' ),
 				),
 			)
 		);
 		$this->add_control(
 			'show_summary',
 			array(
-				'label'        => __( 'Show summary', 'rosette-reviews' ),
+				'label'        => __( 'Show summary', 'ndv-reviews' ),
 				'type'         => \Elementor\Controls_Manager::SWITCHER,
 				'default'      => 'yes',
 			)
@@ -135,7 +135,7 @@ class ReviewsWidget extends \Elementor\Widget_Base {
 		$this->start_controls_section(
 			'style_card',
 			array(
-				'label' => __( 'Card', 'rosette-reviews' ),
+				'label' => __( 'Card', 'ndv-reviews' ),
 				'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
 			)
 		);
@@ -144,40 +144,40 @@ class ReviewsWidget extends \Elementor\Widget_Base {
 			array(
 				'name'     => 'card_background',
 				'types'    => array( 'classic', 'gradient' ),
-				'selector' => '{{WRAPPER}} .rosette-reviews-review',
+				'selector' => '{{WRAPPER}} .ndv-reviews-review',
 			)
 		);
 		$this->add_group_control(
 			\Elementor\Group_Control_Border::get_type(),
 			array(
 				'name'     => 'card_border',
-				'selector' => '{{WRAPPER}} .rosette-reviews-review',
+				'selector' => '{{WRAPPER}} .ndv-reviews-review',
 			)
 		);
 		$this->add_control(
 			'card_radius',
 			array(
-				'label'      => __( 'Border radius', 'rosette-reviews' ),
+				'label'      => __( 'Border radius', 'ndv-reviews' ),
 				'type'       => \Elementor\Controls_Manager::SLIDER,
 				'size_units' => array( 'px' ),
 				'range'      => array( 'px' => array( 'min' => 0, 'max' => 40 ) ),
-				'selectors'  => array( '{{WRAPPER}} .rosette-reviews-review' => 'border-radius: {{SIZE}}{{UNIT}}; overflow: hidden;' ),
+				'selectors'  => array( '{{WRAPPER}} .ndv-reviews-review' => 'border-radius: {{SIZE}}{{UNIT}}; overflow: hidden;' ),
 			)
 		);
 		$this->add_responsive_control(
 			'card_padding',
 			array(
-				'label'      => __( 'Padding', 'rosette-reviews' ),
+				'label'      => __( 'Padding', 'ndv-reviews' ),
 				'type'       => \Elementor\Controls_Manager::DIMENSIONS,
 				'size_units' => array( 'px', 'em', '%' ),
-				'selectors'  => array( '{{WRAPPER}} .rosette-reviews-review' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ),
+				'selectors'  => array( '{{WRAPPER}} .ndv-reviews-review' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ),
 			)
 		);
 		$this->add_group_control(
 			\Elementor\Group_Control_Box_Shadow::get_type(),
 			array(
 				'name'     => 'card_shadow',
-				'selector' => '{{WRAPPER}} .rosette-reviews-review',
+				'selector' => '{{WRAPPER}} .ndv-reviews-review',
 			)
 		);
 		$this->end_controls_section();
@@ -185,23 +185,23 @@ class ReviewsWidget extends \Elementor\Widget_Base {
 		$this->start_controls_section(
 			'style_content',
 			array(
-				'label' => __( 'Text & Badges', 'rosette-reviews' ),
+				'label' => __( 'Text & Badges', 'ndv-reviews' ),
 				'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
 			)
 		);
-		$this->add_color_control( 'author_color', __( 'Author name color', 'rosette-reviews' ), '.rosette-reviews-review-name' );
-		$this->add_typography_control( 'author_typography', '.rosette-reviews-review-name' );
-		$this->add_color_control( 'verified_color', __( 'Verified badge color', 'rosette-reviews' ), '.rosette-reviews-verified-badge' );
-		$this->add_color_control( 'stars_color', __( 'Stars color', 'rosette-reviews' ), array( '.rosette-reviews-review-meta .rosette-reviews-star-full', '.rosette-reviews-review-meta .rosette-reviews-star-half::after' ) );
-		$this->add_color_control( 'date_color', __( 'Date color', 'rosette-reviews' ), '.rosette-reviews-review-date' );
-		$this->add_typography_control( 'date_typography', '.rosette-reviews-review-date' );
-		$this->add_color_control( 'title_color', __( 'Review title color', 'rosette-reviews' ), '.rosette-reviews-review-title' );
-		$this->add_typography_control( 'title_typography', '.rosette-reviews-review-title' );
-		$this->add_color_control( 'body_color', __( 'Review text color', 'rosette-reviews' ), '.rosette-reviews-review-body' );
-		$this->add_typography_control( 'body_typography', '.rosette-reviews-review-body' );
-		$this->add_color_control( 'helpful_color', __( 'Helpful button color', 'rosette-reviews' ), '.rosette-reviews-helpful' );
-		$this->add_color_control( 'recommend_yes_color', __( 'Recommends color', 'rosette-reviews' ), '.rosette-reviews-recommend-yes' );
-		$this->add_color_control( 'recommend_no_color', __( 'Does-not-recommend color', 'rosette-reviews' ), '.rosette-reviews-recommend-no' );
+		$this->add_color_control( 'author_color', __( 'Author name color', 'ndv-reviews' ), '.ndv-reviews-review-name' );
+		$this->add_typography_control( 'author_typography', '.ndv-reviews-review-name' );
+		$this->add_color_control( 'verified_color', __( 'Verified badge color', 'ndv-reviews' ), '.ndv-reviews-verified-badge' );
+		$this->add_color_control( 'stars_color', __( 'Stars color', 'ndv-reviews' ), array( '.ndv-reviews-review-meta .ndv-reviews-star-full', '.ndv-reviews-review-meta .ndv-reviews-star-half::after' ) );
+		$this->add_color_control( 'date_color', __( 'Date color', 'ndv-reviews' ), '.ndv-reviews-review-date' );
+		$this->add_typography_control( 'date_typography', '.ndv-reviews-review-date' );
+		$this->add_color_control( 'title_color', __( 'Review title color', 'ndv-reviews' ), '.ndv-reviews-review-title' );
+		$this->add_typography_control( 'title_typography', '.ndv-reviews-review-title' );
+		$this->add_color_control( 'body_color', __( 'Review text color', 'ndv-reviews' ), '.ndv-reviews-review-body' );
+		$this->add_typography_control( 'body_typography', '.ndv-reviews-review-body' );
+		$this->add_color_control( 'helpful_color', __( 'Helpful button color', 'ndv-reviews' ), '.ndv-reviews-helpful' );
+		$this->add_color_control( 'recommend_yes_color', __( 'Recommends color', 'ndv-reviews' ), '.ndv-reviews-recommend-yes' );
+		$this->add_color_control( 'recommend_no_color', __( 'Does-not-recommend color', 'ndv-reviews' ), '.ndv-reviews-recommend-no' );
 		$this->end_controls_section();
 	}
 
@@ -225,6 +225,6 @@ class ReviewsWidget extends \Elementor\Widget_Base {
 				'show_summary' => 'yes' === ( $settings['show_summary'] ?? 'yes' ),
 			)
 		);
-		echo wp_kses( $html, \RosetteReviews\Display\Html::allowed_html() );
+		echo wp_kses( $html, \NdvReviews\Display\Html::allowed_html() );
 	}
 }

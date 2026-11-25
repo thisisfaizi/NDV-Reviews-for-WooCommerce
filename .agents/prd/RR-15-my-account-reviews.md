@@ -144,7 +144,7 @@ Pro (paired tasks, Pro never edited by free):
     2. `Sources::is_customer_editable()` (interactive source and no `_ndvr_external_id`). Reviews added by staff (source `admin`) fail this check because `admin` isn't an interactive source (PRD-00 §4), so free reads no Pro meta key here;
     3. status `1` or `0`;
     4. auth;
-    5. **edit window:** when `via` is `account`, `edit_window_days` > 0 and `time() - strtotime( comment_date_gmt . ' UTC' ) <= edit_window_days * DAY_IN_SECONDS`, otherwise `WP_Error( 'ndvr_edit_closed', __( "This review can't be edited.", 'rosette-reviews' ) )`. **Invite exemption:** `via = 'invite'` skips this check. Only RR-22's token branch passes `invite`, after resolving and claiming a valid single-use edit token (RR-22 §8); the account endpoint always passes `account`;
+    5. **edit window:** when `via` is `account`, `edit_window_days` > 0 and `time() - strtotime( comment_date_gmt . ' UTC' ) <= edit_window_days * DAY_IN_SECONDS`, otherwise `WP_Error( 'ndvr_edit_closed', __( "This review can't be edited.", 'ndv-reviews' ) )`. **Invite exemption:** `via = 'invite'` skips this check. Only RR-22's token branch passes `invite`, after resolving and claiming a valid single-use edit token (RR-22 §8); the account endpoint always passes `account`;
     6. content non-empty after `wp_kses_post`;
     7. RR-12 `check_length()`;
     8. scores valid for the criteria the review already has (any status, as `get_all()` at Page.php:309) plus those active for its pool now (RR-20). If the review has score rows, at least one must remain (`ndvr_missing_rating`). Without score rows, the `rating` rule above;
@@ -153,7 +153,7 @@ Pro (paired tasks, Pro never edited by free):
   - Status `1`: stores `_ndvr_pending_edit` (replacing an earlier one, with a new `submitted_at`, the GMT datetime of this save), fires `ndv-reviews/review_edit_submitted` (int `$id`, array `$pending`), and sends the admin notice.
   - Status `0`: applies the changes directly and fires `ndv-reviews/review_updated`.
 - **`ReviewRepository::apply_pending_edit( int $id, string $expected_submitted_at ): true|WP_Error`:**
-  - **First,** it refuses with `WP_Error( 'ndvr_edit_changed', __( 'The customer changed this edit again. Check the new version.', 'rosette-reviews' ) )`, changing nothing, when `_ndvr_pending_edit['submitted_at']` differs from `$expected_submitted_at` (the value rendered in the box as the hidden field `ndvr_pending_submitted_at`). A customer edit saved after the moderator opened the screen is therefore never published unseen. Otherwise:
+  - **First,** it refuses with `WP_Error( 'ndvr_edit_changed', __( 'The customer changed this edit again. Check the new version.', 'ndv-reviews' ) )`, changing nothing, when `_ndvr_pending_edit['submitted_at']` differs from `$expected_submitted_at` (the value rendered in the box as the hidden field `ndvr_pending_submitted_at`). A customer edit saved after the moderator opened the screen is therefore never published unseen. Otherwise:
   1. `wp_update_comment` with the content; update or delete `_ndvr_title`;
   2. replace the criteria rows (delete then insert), or, for a plain-rating review with a pending `rating`, `update_comment_meta( $id, 'rating', $rating )`; save answers; remove the selected media;
   3. `recalc_review()`, then `recalc_product( Pool::resolve_id( comment_post_ID ) )` **explicitly**, because the status doesn't change and no transition fires;

@@ -2,13 +2,13 @@
 /**
  * Helpful voting on reviews.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Reviews;
+namespace NdvReviews\Reviews;
 
-use RosetteReviews\Support\Registerable;
-use RosetteReviews\Support\Db;
+use NdvReviews\Support\Registerable;
+use NdvReviews\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,8 +17,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class Votes implements Registerable {
 
-	const NONCE_ACTION = 'rosette_reviews_vote';
-	const AJAX_ACTION  = 'rosette_reviews_vote';
+	const NONCE_ACTION = 'ndv_reviews_vote';
+	const AJAX_ACTION  = 'ndv_reviews_vote';
 
 	/**
 	 * Register hooks.
@@ -37,26 +37,26 @@ class Votes implements Registerable {
 	 */
 	public function handle() {
 		if ( ! check_ajax_referer( self::NONCE_ACTION, 'nonce', false ) ) {
-			wp_send_json_error( array( 'message' => __( 'Session expired.', 'rosette-reviews' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'Session expired.', 'ndv-reviews' ) ), 403 );
 		}
 
 		$comment_id = isset( $_POST['comment_id'] ) ? absint( wp_unslash( $_POST['comment_id'] ) ) : 0;
 		$comment    = get_comment( $comment_id );
 
 		if ( ! $comment || '1' !== (string) $comment->comment_approved ) {
-			wp_send_json_error( array( 'message' => __( 'Review not found.', 'rosette-reviews' ) ), 404 );
+			wp_send_json_error( array( 'message' => __( 'Review not found.', 'ndv-reviews' ) ), 404 );
 		}
 
 		$result = $this->vote( $comment_id );
 
 		if ( is_wp_error( $result ) ) {
-			wp_send_json_error( array( 'message' => $result->get_error_message() ), 'rosette_reviews_already_voted' === $result->get_error_code() ? 409 : 500 );
+			wp_send_json_error( array( 'message' => $result->get_error_message() ), 'ndv_reviews_already_voted' === $result->get_error_code() ? 409 : 500 );
 		}
 
 		wp_send_json_success(
 			array(
 				'count'   => $result,
-				'message' => __( 'Thanks for your feedback!', 'rosette-reviews' ),
+				'message' => __( 'Thanks for your feedback!', 'ndv-reviews' ),
 			)
 		);
 	}
@@ -88,10 +88,10 @@ class Votes implements Registerable {
 
 		if ( false === $inserted ) {
 			// A database error (a missing table, a read-only replica) is not a duplicate.
-			return new \WP_Error( 'rosette_reviews_vote_db', __( 'Your vote could not be saved. Please try again.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_vote_db', __( 'Your vote could not be saved. Please try again.', 'ndv-reviews' ) );
 		}
 		if ( ! $inserted ) {
-			return new \WP_Error( 'rosette_reviews_already_voted', __( 'You have already marked this review as helpful.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_already_voted', __( 'You have already marked this review as helpful.', 'ndv-reviews' ) );
 		}
 
 		return self::recount( $comment_id );
@@ -110,7 +110,7 @@ class Votes implements Registerable {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$table}` WHERE comment_id = %d AND vote = 1", $comment_id ) );
 
-		update_comment_meta( $comment_id, '_rosette_reviews_helpful_up', $count );
+		update_comment_meta( $comment_id, '_ndv_reviews_helpful_up', $count );
 
 		return $count;
 	}

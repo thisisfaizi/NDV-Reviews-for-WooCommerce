@@ -1,18 +1,18 @@
 /**
- * Rosette Reviews — Design admin screen: preset swatches, live preview of the
+ * NDV Reviews — Design admin screen: preset swatches, live preview of the
  * unsaved choices, reset confirmation. Vanilla JS, no jQuery.
  */
 ( function () {
 	'use strict';
 
-	var form = document.getElementById( 'rosette-reviews-design-form' );
-	var input = document.getElementById( 'rosette-reviews-accent' );
-	var frame = document.querySelector( '.rosette-reviews-design-preview-frame' );
+	var form = document.getElementById( 'ndv-reviews-design-form' );
+	var input = document.getElementById( 'ndv-reviews-accent' );
+	var frame = document.querySelector( '.ndv-reviews-design-preview-frame' );
 	if ( ! form || ! input ) {
 		return;
 	}
 
-	var swatches = document.querySelectorAll( '.rosette-reviews-swatch' );
+	var swatches = document.querySelectorAll( '.ndv-reviews-swatch' );
 	var fonts = {};
 	var scales = {};
 	try {
@@ -63,7 +63,7 @@
 	}
 
 	// Optional colours (rating icon, bars): the value only when "Use a custom color" is ticked.
-	var colorFields = document.querySelectorAll( '[data-rosette-reviews-color]' );
+	var colorFields = document.querySelectorAll( '[data-ndv-reviews-color]' );
 
 	function customColor( key ) {
 		var box = form.querySelector( 'input[name="' + key + '_custom"]' );
@@ -73,15 +73,15 @@
 
 	function syncColorFields() {
 		Array.prototype.forEach.call( colorFields, function ( field ) {
-			var key = field.getAttribute( 'data-rosette-reviews-color' );
+			var key = field.getAttribute( 'data-ndv-reviews-color' );
 			var picker = field.querySelector( 'input[type="color"]' );
-			var warn = field.querySelector( '.rosette-reviews-contrast-warning' );
+			var warn = field.querySelector( '.ndv-reviews-contrast-warning' );
 			var value = customColor( key );
 			field.classList.toggle( 'is-default', ! value );
 			if ( warn ) {
 				var ratio = value ? contrastOnWhite( value ) : 21;
 				warn.hidden = ratio >= 3;
-				var out = warn.querySelector( '.rosette-reviews-contrast-ratio' );
+				var out = warn.querySelector( '.ndv-reviews-contrast-ratio' );
 				if ( out ) {
 					out.textContent = ratio.toFixed( 1 );
 				}
@@ -92,13 +92,13 @@
 		} );
 		// Rating icon option cards show the chosen colour too.
 		var rating = customColor( 'design_rating_color' );
-		Array.prototype.forEach.call( form.querySelectorAll( '.rosette-reviews-glyph-star, .rosette-reviews-glyph-heart' ), function ( g ) {
+		Array.prototype.forEach.call( form.querySelectorAll( '.ndv-reviews-glyph-star, .ndv-reviews-glyph-heart' ), function ( g ) {
 			g.style.color = rating;
 		} );
 	}
 
 	Array.prototype.forEach.call( colorFields, function ( field ) {
-		var key = field.getAttribute( 'data-rosette-reviews-color' );
+		var key = field.getAttribute( 'data-ndv-reviews-color' );
 		var picker = field.querySelector( 'input[type="color"]' );
 		var box = form.querySelector( 'input[name="' + key + '_custom"]' );
 		if ( picker && box ) {
@@ -121,38 +121,38 @@
 		if ( ! doc || ! doc.body ) {
 			return;
 		}
-		var root = doc.querySelector( '.rosette-reviews-preview-root' );
+		var root = doc.querySelector( '.ndv-reviews-preview-root' );
 		if ( ! root ) {
 			return;
 		}
 
 		root.className = [
-			'rosette-reviews-reviews-wrap',
-			'rosette-reviews-preview-root',
-			'rosette-reviews-template-' + checked( 'design_template' ),
-			'rosette-reviews-summary-' + checked( 'design_summary' ),
-			'rosette-reviews-card-' + checked( 'design_card' )
+			'ndv-reviews-reviews-wrap',
+			'ndv-reviews-preview-root',
+			'ndv-reviews-template-' + checked( 'design_template' ),
+			'ndv-reviews-summary-' + checked( 'design_summary' ),
+			'ndv-reviews-card-' + checked( 'design_card' )
 		].join( ' ' );
-		doc.body.className = 'rosette-reviews-rating-' + checked( 'design_rating' );
+		doc.body.className = 'ndv-reviews-rating-' + checked( 'design_rating' );
 
 		var font = form.querySelector( '[name="design_font"]' ).value;
 		var scale = form.querySelector( '[name="design_scale"]' ).value;
-		var vars = '--rosette-reviews-accent:' + input.value + ';--rosette-reviews-accent-ink:' + inkFor( input.value ) + ';';
+		var vars = '--ndv-reviews-accent:' + input.value + ';--ndv-reviews-accent-ink:' + inkFor( input.value ) + ';';
 		var rating = customColor( 'design_rating_color' );
 		if ( rating ) {
-			vars += '--rosette-reviews-gold:' + rating + ';--rosette-reviews-heart:' + rating + ';';
+			vars += '--ndv-reviews-gold:' + rating + ';--ndv-reviews-heart:' + rating + ';';
 		}
 		var bar = customColor( 'design_bar_color' );
 		if ( bar ) {
-			vars += '--rosette-reviews-bar:' + bar + ';';
+			vars += '--ndv-reviews-bar:' + bar + ';';
 		}
 		if ( fonts[ font ] ) {
-			vars += '--rosette-reviews-font:' + fonts[ font ] + ';';
+			vars += '--ndv-reviews-font:' + fonts[ font ] + ';';
 		}
 		if ( scales[ scale ] ) {
-			vars += '--rosette-reviews-text:' + scales[ scale ] + ';';
+			vars += '--ndv-reviews-text:' + scales[ scale ] + ';';
 		}
-		var style = doc.getElementById( 'rosette-reviews-preview-vars-inline-css' );
+		var style = doc.getElementById( 'ndv-reviews-preview-vars-inline-css' );
 		if ( style ) {
 			style.textContent = ':root{' + vars + '}';
 		}
@@ -190,7 +190,7 @@
 		update();
 	} );
 
-	var reset = form.querySelector( '.rosette-reviews-design-reset' );
+	var reset = form.querySelector( '.ndv-reviews-design-reset' );
 	if ( reset ) {
 		reset.addEventListener( 'click', function ( e ) {
 			if ( ! window.confirm( reset.getAttribute( 'data-confirm' ) ) ) {

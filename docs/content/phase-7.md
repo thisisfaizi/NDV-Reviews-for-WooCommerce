@@ -4,7 +4,7 @@
 
 ## Product Q&A (`QandA/`)
 
-- **QuestionRepository** — CRUD over the `rosette_reviews_questions` / `rosette_reviews_answers` tables (created by the free plugin in Phase 0).
+- **QuestionRepository** — CRUD over the `ndv_reviews_questions` / `ndv_reviews_answers` tables (created by the free plugin in Phase 0).
 - **QandA module** — adds a **Q&A tab** to the product page: list questions + answers, **ask** (AJAX, anti-spam via the free stack, enters moderation), **vote**, with merchant answers **badged**. Emits **`QAPage` JSON-LD** for answered questions.
 - **Moderation** — admin screen to approve/spam/trash questions and **post a store answer** (auto-approves the question), with a pending-count badge in the menu.
 
@@ -13,12 +13,12 @@
 Provider-agnostic — the merchant supplies their own key; we never proxy or mark up usage.
 
 - **ProviderInterface** + **OpenAI** (Chat Completions) + **Anthropic** (Messages) adapters.
-- **AiService** — **product summary** ("Customers say…"), per-review **sentiment** (−1..1), and **fake/spam score** (0..1). Everything is **cached in `rosette_reviews_ai_meta`** so there is never a per-pageview API call; the summary regen is throttled (daily).
-- **Ai module** — on review approval, enrichment runs **async via Action Scheduler**; the "Customers say…" summary renders above the review list (free `rosette_reviews_after_summary` hook) and via `[rosette-reviews-ai-summary]`. **Degrades gracefully**: no key or an API error simply hides the feature — never fatal.
+- **AiService** — **product summary** ("Customers say…"), per-review **sentiment** (−1..1), and **fake/spam score** (0..1). Everything is **cached in `ndv_reviews_ai_meta`** so there is never a per-pageview API call; the summary regen is throttled (daily).
+- **Ai module** — on review approval, enrichment runs **async via Action Scheduler**; the "Customers say…" summary renders above the review list (free `ndv_reviews_after_summary` hook) and via `[ndv-reviews-ai-summary]`. **Degrades gracefully**: no key or an API error simply hides the feature — never fatal.
 
-Configured under **Rosette Reviews → Pro Settings → AI** (provider, key, optional model).
+Configured under **NDV Reviews → Pro Settings → AI** (provider, key, optional model).
 
-> Free extension point added this phase: **`rosette_reviews_after_summary`** (fires below the summary box, before the list).
+> Free extension point added this phase: **`ndv_reviews_after_summary`** (fires below the summary box, before the list).
 
 ## Acceptance criteria (§7.10, §7.11)
 

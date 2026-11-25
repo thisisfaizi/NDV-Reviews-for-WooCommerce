@@ -41,7 +41,7 @@ Non-goals:
 ## 3. User experience
 - No new settings. Nothing visible when neither plugin is active.
 - With WPML active, a note on Review Reminders under the settings card: "WPML detected. Review emails go out in the language of the order. Translate your own subject and text in WPML → String Translation, domain 'ndv-reviews'."
-- With Polylang active: "Polylang detected. Review emails go out in the language of the order. Translate your own subject and text in Languages → Translations, group 'Rosette Reviews'."
+- With Polylang active: "Polylang detected. Review emails go out in the language of the order. Translate your own subject and text in Languages → Translations, group 'NDV Reviews'."
 - The email's review button links to the store's home page (in the order language only when `ndv-reviews/language_review_links` is on, rev 4), and the review page shows its labels in the order language.
 
 ## 4. Reuse map
@@ -73,7 +73,7 @@ Non-goals:
   - `ndv-reviews/order_language` (array `{code, locale}`, WC_Order). Applied last; lets any plugin or merchant force it.
   - `ndv-reviews/translate_setting` (string `$value`, string `$key`, string `$lang`). Multilingual hooks it at 10.
 - **String registration** (context or group, then names):
-  - WPML context `ndv-reviews`; Polylang group `Rosette Reviews`.
+  - WPML context `ndv-reviews`; Polylang group `NDV Reviews`.
   - Names: `reminder_subject`, `reminder_body`, `followup_subject`, `followup_body`, `consent_label_optin`, `consent_label_optout`, `transparency_extra`. Only non-empty values are registered. Bodies register as multiline.
 - **Option** `ndv_reviews_ml_strings_hash` (string, autoload no): md5 of the registered values, so WPML registration runs once per change.
 - **Mailer change:** `build_link( $token, string $lang = '' )`. The new argument is optional, so existing callers are unchanged.
@@ -98,7 +98,7 @@ Non-goals:
 
 **Registration:**
 - **WPML:** `do_action( 'wpml_register_single_string', 'ndv-reviews', $name, $value )` on `update_option_ndv_reviews_settings` for changed keys, and on `admin_init` whenever WPML is active and the stored hash differs. That covers strings saved before WPML was installed and strings that existed when this feature shipped, with no per-request cost.
-- **Polylang:** `pll_register_string( $name, $value, 'Rosette Reviews', $multiline )` on `admin_init`, because Polylang lists only strings registered during the current admin request.
+- **Polylang:** `pll_register_string( $name, $value, 'NDV Reviews', $multiline )` on `admin_init`, because Polylang lists only strings registered during the current admin request.
 
 **Translation:**
 - WPML: `apply_filters( 'wpml_translate_single_string', $value, 'ndv-reviews', $name, $lang )`.
@@ -143,7 +143,7 @@ No new personal data. The order language is already stored by the multilingual p
 5. **Language URLs.** Confirm that `/fr/?ndvr_k=…` (Polylang directory mode, WPML directory and parameter modes) reaches `Landing::maybe_render()` on `template_redirect` without a redirect dropping the query. **Fallback:** keep `home_url( '/' )`. The landing switch from the token's order still renders the right language.
 
 ## 12. Acceptance criteria
-All in Playground through PHP. **Fixture:** `wp-content/languages/fr_FR.mo` (an empty MO file written with WordPress's `MO::export_to_file()`, so `get_available_languages()` lists fr_FR), and `wp-content/languages/plugins/rosette-reviews-fr_FR.mo` translating "How was your order from %s?" to "Comment s'est passée votre commande chez %s ?". `switch_to_locale()` rejects locales that aren't installed, so the plugin `.mo` alone isn't enough.
+All in Playground through PHP. **Fixture:** `wp-content/languages/fr_FR.mo` (an empty MO file written with WordPress's `MO::export_to_file()`, so `get_available_languages()` lists fr_FR), and `wp-content/languages/plugins/ndv-reviews-fr_FR.mo` translating "How was your order from %s?" to "Comment s'est passée votre commande chez %s ?". `switch_to_locale()` rejects locales that aren't installed, so the plugin `.mo` alone isn't enough.
 
 **Fixture timing:** `WP_Locale_Switcher` reads `get_available_languages()` once, in its constructor during bootstrap, and `switch_to_locale()` checks only that cached list (WP 7.1.3 class-wp-locale-switcher.php:48-50, :81). Fixture files created or removed inside the scenario's own request are therefore invisible to it. Each scenario runs as two `wp eval-file` calls: a **setup run** that writes or deletes the `.mo` files (and the de_DE core file for AC5), then a separate **scenario run** that does the send and the assertions.
 1. **No multilingual plugin:** for the same order, the email HTML with the `multilingual` service removed through `ndv-reviews/services` equals the HTML with it registered, after replacing the random token (`ndvr_k=[^"&]+`, minted per send at Mailer.php:104) with a placeholder. The unsubscribe key is an HMAC of the email (Mailer.php:243-250, :506-508), so it is stable without normalising.

@@ -5,23 +5,23 @@
  *     php -d memory_limit=512M boot.php run <free>/.agents/qa/rr-24.php 1   (QA site, D:/.devcache/qa-site)
  *
  * The catalog is limited to this run's products with the
- * `rosette_reviews_health_catalog_args` filter, so other data on the QA site
+ * `ndv_reviews_health_catalog_args` filter, so other data on the QA site
  * doesn't move the figures. Orders are synced into WooCommerce's analytics
  * lookup tables with WooCommerce's own sync, as its background import does.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
 // phpcs:disable WordPress.PHP.DevelopmentFunctions, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.Security.NonceVerification -- QA script, never shipped.
 
-use RosetteReviews\Admin\Health;
+use NdvReviews\Admin\Health;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * The harness.
  */
-final class ROSETTE_REVIEWS_QA_RR24 {
+final class NDV_REVIEWS_QA_RR24 {
 
 	/**
 	 * Counts.
@@ -72,8 +72,8 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 	 * @return bool
 	 */
 	public function run() {
-		if ( ! class_exists( Health::class ) || ! defined( 'ROSETTE_REVIEWS_API' ) || ROSETTE_REVIEWS_API < 15 ) {
-			$this->line( 'ABORT: free with RR-24 (ROSETTE_REVIEWS_API 15) must be active.' );
+		if ( ! class_exists( Health::class ) || ! defined( 'NDV_REVIEWS_API' ) || NDV_REVIEWS_API < 15 ) {
+			$this->line( 'ABORT: free with RR-24 (NDV_REVIEWS_API 15) must be active.' );
 			return false;
 		}
 		ob_start();
@@ -106,7 +106,7 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 	 * @return Health
 	 */
 	private function h() {
-		return \RosetteReviews\Plugin::instance()->container()->get( 'health' );
+		return \NdvReviews\Plugin::instance()->container()->get( 'health' );
 	}
 
 	/**
@@ -116,7 +116,7 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 	 */
 	private function setup() {
 		add_filter( 'pre_wp_mail', '__return_true' );
-		foreach ( array( Health::OPTION, ROSETTE_REVIEWS_OPTION_SETTINGS, \RosetteReviews\Account\MyAccountReviews::FLAG ) as $option ) {
+		foreach ( array( Health::OPTION, NDV_REVIEWS_OPTION_SETTINGS, \NdvReviews\Account\MyAccountReviews::FLAG ) as $option ) {
 			$this->saved[ $option ] = get_option( $option, null );
 		}
 		delete_transient( Health::SALES_TRANSIENT );
@@ -148,7 +148,7 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 			$args['post__in'] = $ours;
 			return $args;
 		};
-		add_filter( 'rosette_reviews_health_catalog_args', $this->limit );
+		add_filter( 'ndv_reviews_health_catalog_args', $this->limit );
 	}
 
 	/**
@@ -158,7 +158,7 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 	 */
 	private function teardown() {
 		global $wpdb;
-		remove_filter( 'rosette_reviews_health_catalog_args', $this->limit );
+		remove_filter( 'ndv_reviews_health_catalog_args', $this->limit );
 		foreach ( $this->fx['orders'] as $oid ) {
 			$wpdb->delete( $wpdb->prefix . 'wc_order_product_lookup', array( 'order_id' => $oid ) );
 			$wpdb->delete( $wpdb->prefix . 'wc_order_stats', array( 'order_id' => $oid ) );
@@ -201,7 +201,7 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 	 */
 	private function ac1() {
 		$row  = $this->row( $this->h()->compute(), 'coverage' );
-		$list = $this->list_ids( array( 'rosette_reviews_unreviewed' => '1' ) );
+		$list = $this->list_ids( array( 'ndv_reviews_unreviewed' => '1' ) );
 		$want = array( $this->fx['c7'], $this->fx['c8'], $this->fx['c9'], $this->fx['c10'] );
 		sort( $want );
 		$this->ok( false !== strpos( (string) ( $row['text'] ?? '' ), '60%' ) && false !== strpos( (string) $row['text'], '4 without' ) && $want === $list, 'AC1: 10 catalog products (6 reviewed) plus a hidden and a grouped one: "60%", "4 without", and the list shows exactly those 4 (' . ( $row['text'] ?? '' ) . ')' );
@@ -257,7 +257,7 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 		as_unschedule_all_actions( Health::SALES_HOOK );
 		$pending = $this->h()->compute();
 		$queued  = as_has_scheduled_action( Health::SALES_HOOK );
-		$this->ok( $pending['sales_pending'] && false !== strpos( (string) $this->row( $pending, 'stale' )['text'], 'Checking recent sales' ) && $queued, 'AC3: with the lookup tables empty the card says "Checking recent sales" and queues rosette_reviews_health_recent_sales' );
+		$this->ok( $pending['sales_pending'] && false !== strpos( (string) $this->row( $pending, 'stale' )['text'], 'Checking recent sales' ) && $queued, 'AC3: with the lookup tables empty the card says "Checking recent sales" and queues ndv_reviews_health_recent_sales' );
 
 		// AC12: the job asks only for ids, one item query per page.
 		$calls = array();
@@ -308,18 +308,18 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 		$this->review( $this->fx['hidden'], 1, 5 );
 		$this->reply( $low[0], 1 );
 		$this->reply( $low[1], $customer );
-		update_comment_meta( $low[2], '_rosette_reviews_admin_reply', 'Sorry about that, we sent a new one.' );
-		$filters = $GLOBALS['wp_filter']['rosette_reviews_health_response_meta'] ?? null;
-		remove_all_filters( 'rosette_reviews_health_response_meta' );
+		update_comment_meta( $low[2], '_ndv_reviews_admin_reply', 'Sorry about that, we sent a new one.' );
+		$filters = $GLOBALS['wp_filter']['ndv_reviews_health_response_meta'] ?? null;
+		remove_all_filters( 'ndv_reviews_health_response_meta' );
 		$without = $this->row( $this->h()->compute(), 'replies' );
 		$key     = static function () {
-			return '_rosette_reviews_admin_reply';
+			return '_ndv_reviews_admin_reply';
 		};
-		add_filter( 'rosette_reviews_health_response_meta', $key );
+		add_filter( 'ndv_reviews_health_response_meta', $key );
 		$with = $this->row( $this->h()->compute(), 'replies' );
-		remove_filter( 'rosette_reviews_health_response_meta', $key );
+		remove_filter( 'ndv_reviews_health_response_meta', $key );
 		if ( $filters ) {
-			$GLOBALS['wp_filter']['rosette_reviews_health_response_meta'] = $filters;
+			$GLOBALS['wp_filter']['ndv_reviews_health_response_meta'] = $filters;
 		}
 		$this->ok( false !== strpos( (string) ( $with['text'] ?? '' ), '2 of 4' ) && false !== strpos( (string) ( $without['text'] ?? '' ), '1 of 4' ) && false !== strpos( (string) $with['url'], 'star=low' ), 'AC4: an admin\'s reply and a stored store reply count, a customer\'s reply doesn\'t: "2 of 4", and "1 of 4" without the meta filter (' . ( $with['text'] ?? '' ) . ' / ' . ( $without['text'] ?? '' ) . ')' );
 	}
@@ -378,24 +378,24 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 		// Each case against the same list without the query var (WooCommerce
 		// adjusts its own main product-list query).
 		$sub   = $this->user( 'subscriber' );
-		$none  = $this->list_ids( array( 'rosette_reviews_unreviewed' => '1' ), $sub ) === $this->list_ids( array(), $sub );
-		$side  = $this->list_ids( array( 'rosette_reviews_unreviewed' => '1' ), 1, false ) === $this->list_ids( array(), 1, false );
-		$stale = $this->list_ids( array( 'rosette_reviews_stale' => '1' ), $sub ) === $this->list_ids( array(), $sub );
-		$posts = $this->list_ids( array( 'rosette_reviews_unreviewed' => '1' ), 1, true, 'post' );
+		$none  = $this->list_ids( array( 'ndv_reviews_unreviewed' => '1' ), $sub ) === $this->list_ids( array(), $sub );
+		$side  = $this->list_ids( array( 'ndv_reviews_unreviewed' => '1' ), 1, false ) === $this->list_ids( array(), 1, false );
+		$stale = $this->list_ids( array( 'ndv_reviews_stale' => '1' ), $sub ) === $this->list_ids( array(), $sub );
+		$posts = $this->list_ids( array( 'ndv_reviews_unreviewed' => '1' ), 1, true, 'post' );
 		$this->ok( $none && $side && $stale && array() === $posts, 'AC6: the query vars do nothing without the capability or on a secondary query, and never on another post type\'s list' );
 
-		// rosette_reviews_stale lists exactly the stored set, and nothing when it is empty.
+		// ndv_reviews_stale lists exactly the stored set, and nothing when it is empty.
 		$saved = get_option( Health::OPTION );
 		update_option( Health::OPTION, array( 'stale_ids' => array( $this->fx['c1'] ), 'measures' => array() ), false );
-		$one = $this->list_ids( array( 'rosette_reviews_stale' => '1' ) );
+		$one = $this->list_ids( array( 'ndv_reviews_stale' => '1' ) );
 		update_option( Health::OPTION, array( 'stale_ids' => array(), 'measures' => array() ), false );
-		$empty = $this->list_ids( array( 'rosette_reviews_stale' => '1' ) );
+		$empty = $this->list_ids( array( 'ndv_reviews_stale' => '1' ) );
 		if ( false === $saved ) {
 			delete_option( Health::OPTION );
 		} else {
 			update_option( Health::OPTION, $saved, false );
 		}
-		$this->ok( array( $this->fx['c1'] ) === $one && array() === $empty, 'AC2: rosette_reviews_stale=1 lists exactly the stale products, and none when there are none' );
+		$this->ok( array( $this->fx['c1'] ) === $one && array() === $empty, 'AC2: ndv_reviews_stale=1 lists exactly the stale products, and none when there are none' );
 	}
 
 	/**
@@ -443,24 +443,24 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 			++$calls;
 			return $rows;
 		};
-		add_filter( 'rosette_reviews_health_measures', $count );
+		add_filter( 'ndv_reviews_health_measures', $count );
 		ob_start();
-		do_action( 'rosette_reviews_dashboard/after_kpis', array() );
+		do_action( 'ndv_reviews_dashboard/after_kpis', array() );
 		$card = (string) ob_get_clean();
 		$this->ok( $stale && 1 === $one && 1 === $still && $when >= $computed + HOUR_IN_SECONDS && false !== strpos( $card, 'OLD FIGURE' ) && 0 === $calls, 'AC7: approving reviews marks the figures stale and leaves exactly one recompute pending, an hour after the last; the card shows the old figures and never computes' );
 
 		do_action( Health::RECOMPUTE_HOOK );
-		remove_filter( 'rosette_reviews_health_measures', $count );
+		remove_filter( 'ndv_reviews_health_measures', $count );
 		$after = get_option( Health::OPTION );
 		ob_start();
-		do_action( 'rosette_reviews_dashboard/after_kpis', array() );
+		do_action( 'ndv_reviews_dashboard/after_kpis', array() );
 		$new = (string) ob_get_clean();
 		$this->ok( 1 === $calls && empty( $after['stale'] ) && false === strpos( $new, 'OLD FIGURE' ) && false !== strpos( $new, 'of products have reviews' ) && false !== strpos( $new, 'Updated' ), 'AC7: running the job computes once, clears stale and the card shows the new figures' );
 
 		delete_option( Health::OPTION );
 		as_unschedule_all_actions( Health::RECOMPUTE_HOOK );
 		ob_start();
-		do_action( 'rosette_reviews_dashboard/after_kpis', array() );
+		do_action( 'ndv_reviews_dashboard/after_kpis', array() );
 		$first = (string) ob_get_clean();
 		$this->ok( false !== strpos( $first, 'Working out your review health' ) && 1 === $this->pending( Health::RECOMPUTE_HOOK ), 'AC7: with nothing computed yet the card says "Working out…" and queues the first recompute' );
 		as_unschedule_all_actions( Health::RECOMPUTE_HOOK );
@@ -472,10 +472,10 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 	 * @return void
 	 */
 	private function ac9() {
-		as_enqueue_async_action( Health::SALES_HOOK, array( 1 ), 'rosette-reviews' );
-		as_schedule_single_action( time() + 600, Health::RECOMPUTE_HOOK, array(), 'rosette-reviews' );
-		\RosetteReviews\Deactivator::deactivate();
-		$log = implode( "\n", \RosetteReviews\Uninstall::run( true ) );
+		as_enqueue_async_action( Health::SALES_HOOK, array( 1 ), 'ndv-reviews' );
+		as_schedule_single_action( time() + 600, Health::RECOMPUTE_HOOK, array(), 'ndv-reviews' );
+		\NdvReviews\Deactivator::deactivate();
+		$log = implode( "\n", \NdvReviews\Uninstall::run( true ) );
 		$this->ok( ! as_has_scheduled_action( Health::SALES_HOOK ) && ! as_has_scheduled_action( Health::RECOMPUTE_HOOK ) && false !== strpos( $log, 'option: ' . Health::OPTION ) && false !== strpos( $log, 'transient: ' . Health::SALES_TRANSIENT ) && false !== strpos( $log, 'transient: ' . Health::SALES_PARTIAL ) && (bool) preg_match( '/scheduler hooks: .*' . Health::RECOMPUTE_HOOK . '.*' . Health::SALES_HOOK . '/', $log ), 'AC9: deactivation unschedules both jobs; the uninstall dry run lists the option, both transients and both hooks' );
 	}
 
@@ -530,13 +530,13 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 			$args['post__in'] = $ids;
 			return $args;
 		};
-		remove_filter( 'rosette_reviews_health_catalog_args', $this->limit );
-		add_filter( 'rosette_reviews_health_catalog_args', $bench );
+		remove_filter( 'ndv_reviews_health_catalog_args', $this->limit );
+		add_filter( 'ndv_reviews_health_catalog_args', $bench );
 		$start = microtime( true );
 		$this->h()->compute();
 		$ms = ( microtime( true ) - $start ) * 1000;
-		remove_filter( 'rosette_reviews_health_catalog_args', $bench );
-		add_filter( 'rosette_reviews_health_catalog_args', $this->limit );
+		remove_filter( 'ndv_reviews_health_catalog_args', $bench );
+		add_filter( 'ndv_reviews_health_catalog_args', $this->limit );
 		$wpdb->query( "DELETE m FROM {$wpdb->commentmeta} m INNER JOIN {$wpdb->comments} c ON c.comment_ID = m.comment_id WHERE c.comment_author = 'Bench'" );
 		$wpdb->query( "DELETE FROM {$wpdb->comments} WHERE comment_author = 'Bench'" );
 		$in = implode( ',', $ids );
@@ -604,7 +604,7 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 		$draft->set_name( 'RR24 Draft' );
 		$draft->set_status( 'draft' );
 		$this->fx['products'][] = (int) $draft->save();
-		$list                   = $this->list_ids( array( 'rosette_reviews_unreviewed' => '1' ) );
+		$list                   = $this->list_ids( array( 'ndv_reviews_unreviewed' => '1' ) );
 		$this->ok( ! in_array( end( $this->fx['products'] ), $list, true ) && in_array( $this->fx['c7'], $list, true ), 'M1: "Show products without reviews" lists published catalog products only (no drafts)' );
 
 		// M2 + m7: every trigger marks stale; a stale copy is rescheduled from the Overview.
@@ -619,7 +619,7 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 			update_option( Health::OPTION, $base, false );
 			$this->unmark();
 			if ( 'created' === $k ) {
-				do_action( 'rosette_reviews_review_created', 0, array() );
+				do_action( 'ndv_reviews_review_created', 0, array() );
 			} elseif ( 'inserted' === $k ) {
 				$this->review( $this->fx['c6'], 5, 1 );
 			} else {
@@ -663,13 +663,13 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 		require_once ABSPATH . 'wp-admin/includes/screen.php';
 		require_once ABSPATH . 'wp-admin/includes/template.php';
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
-		set_current_screen( 'rosette_page_' . \RosetteReviews\Moderation\Page::PAGE_SLUG );
+		set_current_screen( 'ndv-reviews_page_' . \NdvReviews\Moderation\Page::PAGE_SLUG );
 		$_GET  = array(
-			'page'       => \RosetteReviews\Moderation\Page::PAGE_SLUG,
+			'page'       => \NdvReviews\Moderation\Page::PAGE_SLUG,
 			'star'       => 'low',
 			'product_id' => (string) $this->fx['c4'],
 		);
-		$table = new \RosetteReviews\Moderation\ListTable( \RosetteReviews\Moderation\Page::PAGE_SLUG );
+		$table = new \NdvReviews\Moderation\ListTable( \NdvReviews\Moderation\Page::PAGE_SLUG );
 		$table->prepare_items();
 		$_GET                      = array();
 		$GLOBALS['current_screen'] = null;
@@ -682,7 +682,7 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 		// AC6: only on edit.php.
 		$prev    = $pagenow;
 		$this->page_override = 'post-new.php';
-		$other   = $this->list_ids( array( 'rosette_reviews_unreviewed' => '1' ) );
+		$other   = $this->list_ids( array( 'ndv_reviews_unreviewed' => '1' ) );
 		$this->page_override = '';
 		$plain   = $this->list_ids( array() );
 		$this->ok( $other === $plain, 'AC6: the query var does nothing outside edit.php' );
@@ -705,11 +705,11 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 		$pool = static function ( $pool_id, $post_id ) use ( $main, $member ) {
 			return (int) $post_id === $member ? $main : $pool_id;
 		};
-		add_filter( 'rosette_reviews_review_pool_id', $pool, 10, 2 );
+		add_filter( 'ndv_reviews_review_pool_id', $pool, 10, 2 );
 		$without = $this->row( $this->h()->compute(), 'trend' );
 		$this->aggregate( $member, 5, 1 );
 		$data = $this->h()->compute();
-		remove_filter( 'rosette_reviews_review_pool_id', $pool, 10 );
+		remove_filter( 'ndv_reviews_review_pool_id', $pool, 10 );
 		$with = $this->row( $data, 'trend' );
 		$this->ok( in_array( $member, $data['stale_ids'], true ) && ! in_array( $main, $data['stale_ids'], true ) && ( $without['overall'] ?? null ) === ( $with['overall'] ?? null ), 'Pools: a listing sharing another\'s reviews is named as going stale when it sold and the shared reviews are old; its mirrored figures don\'t count twice in the all-time rating' );
 		$this->aggregate( $member, 0, 0 );
@@ -951,4 +951,4 @@ final class ROSETTE_REVIEWS_QA_RR24 {
 	}
 }
 
-( new ROSETTE_REVIEWS_QA_RR24() )->run();
+( new NDV_REVIEWS_QA_RR24() )->run();

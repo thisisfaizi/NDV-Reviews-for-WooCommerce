@@ -2,14 +2,14 @@
 /**
  * Admin screen: review questions (RR-11).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Admin;
+namespace NdvReviews\Admin;
 
-use RosetteReviews\Reviews\ReviewFieldRepository;
-use RosetteReviews\Support\Caps;
-use RosetteReviews\Support\Registerable;
+use NdvReviews\Reviews\ReviewFieldRepository;
+use NdvReviews\Support\Caps;
+use NdvReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,8 +19,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class QuestionsPage implements Registerable {
 
-	const PAGE_SLUG = 'rosette-reviews-questions';
-	const NONCE     = 'rosette_reviews_review_fields';
+	const PAGE_SLUG = 'ndv-reviews-questions';
+	const NONCE     = 'ndv_reviews_review_fields';
 
 	/**
 	 * Questions.
@@ -63,8 +63,8 @@ class QuestionsPage implements Registerable {
 	public function register_menu() {
 		add_submenu_page(
 			CriteriaPage::MENU_SLUG,
-			__( 'Review Questions', 'rosette-reviews' ),
-			__( 'Review Questions', 'rosette-reviews' ),
+			__( 'Review Questions', 'ndv-reviews' ),
+			__( 'Review Questions', 'ndv-reviews' ),
 			Caps::manage( 'questions' ),
 			self::PAGE_SLUG,
 			array( $this, 'render' )
@@ -77,23 +77,23 @@ class QuestionsPage implements Registerable {
 	 * @return void
 	 */
 	public function handle_actions() {
-		if ( ! isset( $_POST['rosette_reviews_fields_do'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- routing only; the nonce is checked next.
+		if ( ! isset( $_POST['ndv_reviews_fields_do'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- routing only; the nonce is checked next.
 			return;
 		}
 		check_admin_referer( self::NONCE );
 		if ( ! current_user_can( Caps::manage( 'questions' ) ) ) {
-			wp_die( esc_html__( 'You are not allowed to manage review questions.', 'rosette-reviews' ), 403 );
+			wp_die( esc_html__( 'You are not allowed to manage review questions.', 'ndv-reviews' ), 403 );
 		}
 
-		$do = sanitize_key( wp_unslash( $_POST['rosette_reviews_fields_do'] ) );
-		$id = isset( $_POST['rosette_reviews_id'] ) ? absint( wp_unslash( $_POST['rosette_reviews_id'] ) ) : 0;
+		$do = sanitize_key( wp_unslash( $_POST['ndv_reviews_fields_do'] ) );
+		$id = isset( $_POST['ndv_reviews_id'] ) ? absint( wp_unslash( $_POST['ndv_reviews_id'] ) ) : 0;
 
 		if ( 'save' === $do ) {
 			$data   = array(
-				'label'    => isset( $_POST['rosette_reviews_label'] ) ? sanitize_text_field( wp_unslash( $_POST['rosette_reviews_label'] ) ) : '',
-				'type'     => isset( $_POST['rosette_reviews_type'] ) ? sanitize_key( wp_unslash( $_POST['rosette_reviews_type'] ) ) : 'text',
-				'options'  => isset( $_POST['rosette_reviews_options'] ) ? sanitize_textarea_field( wp_unslash( $_POST['rosette_reviews_options'] ) ) : '',
-				'required' => ! empty( $_POST['rosette_reviews_required'] ),
+				'label'    => isset( $_POST['ndv_reviews_label'] ) ? sanitize_text_field( wp_unslash( $_POST['ndv_reviews_label'] ) ) : '',
+				'type'     => isset( $_POST['ndv_reviews_type'] ) ? sanitize_key( wp_unslash( $_POST['ndv_reviews_type'] ) ) : 'text',
+				'options'  => isset( $_POST['ndv_reviews_options'] ) ? sanitize_textarea_field( wp_unslash( $_POST['ndv_reviews_options'] ) ) : '',
+				'required' => ! empty( $_POST['ndv_reviews_required'] ),
 			);
 			$before = $id ? $this->fields->find( $id ) : null;
 			$result = $id ? $this->fields->update( $id, $data ) : $this->fields->insert( $data );
@@ -105,7 +105,7 @@ class QuestionsPage implements Registerable {
 						'type'    => 'warning',
 						'message' => sprintf(
 							/* translators: %s: number of reviews. */
-							_n( '%s review has an answer to this question; it keeps its text.', '%s reviews have answers to this question; they keep their text.', $answered, 'rosette-reviews' ),
+							_n( '%s review has an answer to this question; it keeps its text.', '%s reviews have answers to this question; they keep their text.', $answered, 'ndv-reviews' ),
 							number_format_i18n( $answered )
 						),
 					);
@@ -120,14 +120,14 @@ class QuestionsPage implements Registerable {
 				 * @param int   $id   Question id.
 				 * @param array $post The posted data, unslashed and sanitized as text.
 				 */
-				do_action( 'rosette_reviews_review_fields_saved', $saved, map_deep( wp_unslash( $_POST ), 'sanitize_text_field' ) );
+				do_action( 'ndv_reviews_review_fields_saved', $saved, map_deep( wp_unslash( $_POST ), 'sanitize_text_field' ) );
 			}
-			$this->push( $result, $id ? __( 'Question saved.', 'rosette-reviews' ) : __( 'Question added.', 'rosette-reviews' ) );
+			$this->push( $result, $id ? __( 'Question saved.', 'ndv-reviews' ) : __( 'Question added.', 'ndv-reviews' ) );
 		} elseif ( 'delete' === $do ) {
-			$this->push( $this->fields->delete( $id ) ? true : new \WP_Error( 'rosette_reviews_field_missing', __( 'That question no longer exists.', 'rosette-reviews' ) ), __( 'Question deleted.', 'rosette-reviews' ) );
+			$this->push( $this->fields->delete( $id ) ? true : new \WP_Error( 'ndv_reviews_field_missing', __( 'That question no longer exists.', 'ndv-reviews' ) ), __( 'Question deleted.', 'ndv-reviews' ) );
 		} elseif ( 'toggle' === $do ) {
-			$status = isset( $_POST['rosette_reviews_status'] ) && 'active' === $_POST['rosette_reviews_status'] ? 'active' : 'inactive';
-			$this->push( $this->fields->update( $id, array( 'status' => $status ) ), __( 'Question updated.', 'rosette-reviews' ) );
+			$status = isset( $_POST['ndv_reviews_status'] ) && 'active' === $_POST['ndv_reviews_status'] ? 'active' : 'inactive';
+			$this->push( $this->fields->update( $id, array( 'status' => $status ) ), __( 'Question updated.', 'ndv-reviews' ) );
 		} elseif ( 'up' === $do || 'down' === $do ) {
 			$this->fields->move( $id, $do );
 		}
@@ -159,9 +159,9 @@ class QuestionsPage implements Registerable {
 	 */
 	private static function types() {
 		return array(
-			'choice' => __( 'Choice', 'rosette-reviews' ),
-			'text'   => __( 'Short text', 'rosette-reviews' ),
-			'yesno'  => __( 'Yes or no', 'rosette-reviews' ),
+			'choice' => __( 'Choice', 'ndv-reviews' ),
+			'text'   => __( 'Short text', 'ndv-reviews' ),
+			'yesno'  => __( 'Yes or no', 'ndv-reviews' ),
 		);
 	}
 
@@ -185,28 +185,28 @@ class QuestionsPage implements Registerable {
 		$live    = $this->fields->get_active();
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Review Questions', 'rosette-reviews' ); ?></h1>
+			<h1><?php esc_html_e( 'Review Questions', 'ndv-reviews' ); ?></h1>
 			<?php foreach ( $this->notices as $notice ) : ?>
 				<div class="notice notice-<?php echo esc_attr( in_array( $notice['type'], array( 'error', 'warning' ), true ) ? $notice['type'] : 'success' ); ?> is-dismissible"><p><?php echo esc_html( $notice['message'] ); ?></p></div>
 			<?php endforeach; ?>
 			<?php if ( ! $this->fields->ready() ) : ?>
-				<div class="notice notice-warning inline"><p><?php esc_html_e( 'Rosette Reviews is finishing a database update. Questions are available once it is done.', 'rosette-reviews' ); ?></p></div>
+				<div class="notice notice-warning inline"><p><?php esc_html_e( 'NDV Reviews is finishing a database update. Questions are available once it is done.', 'ndv-reviews' ); ?></p></div>
 			<?php endif; ?>
 
-			<div class="rosette-reviews-card">
-				<div class="rosette-reviews-card-header"><h2><?php esc_html_e( 'Questions', 'rosette-reviews' ); ?></h2></div>
+			<div class="ndv-reviews-card">
+				<div class="ndv-reviews-card-header"><h2><?php esc_html_e( 'Questions', 'ndv-reviews' ); ?></h2></div>
 				<p class="description">
 					<?php
 					echo esc_html(
 						PHP_INT_MAX === $max
 							? sprintf(
 								/* translators: %s: active questions. */
-								_n( 'Customers see active questions on every review form, after their review text. %s question active.', 'Customers see active questions on every review form, after their review text. %s questions active.', $active, 'rosette-reviews' ),
+								_n( 'Customers see active questions on every review form, after their review text. %s question active.', 'Customers see active questions on every review form, after their review text. %s questions active.', $active, 'ndv-reviews' ),
 								number_format_i18n( $active )
 							)
 							: sprintf(
 								/* translators: 1: active questions, 2: maximum set for this site. */
-								__( 'Customers see active questions on every review form, after their review text. %1$s of %2$s questions active.', 'rosette-reviews' ),
+								__( 'Customers see active questions on every review form, after their review text. %1$s of %2$s questions active.', 'ndv-reviews' ),
 								number_format_i18n( $active ),
 								number_format_i18n( $max )
 							)
@@ -215,17 +215,17 @@ class QuestionsPage implements Registerable {
 				</p>
 				<table class="widefat striped">
 					<thead><tr>
-						<th><?php esc_html_e( 'Question', 'rosette-reviews' ); ?></th>
-						<th><?php esc_html_e( 'Type', 'rosette-reviews' ); ?></th>
-						<th><?php esc_html_e( 'Options', 'rosette-reviews' ); ?></th>
-						<th><?php esc_html_e( 'Required', 'rosette-reviews' ); ?></th>
-						<th><?php esc_html_e( 'Active', 'rosette-reviews' ); ?></th>
-						<th><?php esc_html_e( 'CSV column', 'rosette-reviews' ); ?></th>
-						<th><?php esc_html_e( 'Actions', 'rosette-reviews' ); ?></th>
+						<th><?php esc_html_e( 'Question', 'ndv-reviews' ); ?></th>
+						<th><?php esc_html_e( 'Type', 'ndv-reviews' ); ?></th>
+						<th><?php esc_html_e( 'Options', 'ndv-reviews' ); ?></th>
+						<th><?php esc_html_e( 'Required', 'ndv-reviews' ); ?></th>
+						<th><?php esc_html_e( 'Active', 'ndv-reviews' ); ?></th>
+						<th><?php esc_html_e( 'CSV column', 'ndv-reviews' ); ?></th>
+						<th><?php esc_html_e( 'Actions', 'ndv-reviews' ); ?></th>
 					</tr></thead>
 					<tbody>
 					<?php if ( ! $all ) : ?>
-						<tr><td colspan="7"><?php esc_html_e( 'No questions yet.', 'rosette-reviews' ); ?></td></tr>
+						<tr><td colspan="7"><?php esc_html_e( 'No questions yet.', 'ndv-reviews' ); ?></td></tr>
 					<?php endif; ?>
 					<?php foreach ( $all as $id => $field ) : ?>
 						<?php $at = array_search( $id, $ids, true ); ?>
@@ -233,15 +233,15 @@ class QuestionsPage implements Registerable {
 							<td><?php echo esc_html( $field['label'] ); ?></td>
 							<td><?php echo esc_html( $types[ $field['type'] ] ?? $field['type'] ); ?></td>
 							<td><?php echo esc_html( implode( ', ', $field['options'] ) ); ?></td>
-							<td><?php echo esc_html( $field['required'] ? __( 'Yes', 'rosette-reviews' ) : __( 'No', 'rosette-reviews' ) ); ?></td>
+							<td><?php echo esc_html( $field['required'] ? __( 'Yes', 'ndv-reviews' ) : __( 'No', 'ndv-reviews' ) ); ?></td>
 							<td>
 								<?php
 								if ( 'active' !== $field['status'] ) {
-									esc_html_e( 'No', 'rosette-reviews' );
+									esc_html_e( 'No', 'ndv-reviews' );
 								} elseif ( isset( $live[ $id ] ) ) {
-									esc_html_e( 'Yes', 'rosette-reviews' );
+									esc_html_e( 'Yes', 'ndv-reviews' );
 								} else {
-									esc_html_e( 'Yes, but not shown (over the limit)', 'rosette-reviews' );
+									esc_html_e( 'Yes, but not shown (over the limit)', 'ndv-reviews' );
 								}
 								?>
 							</td>
@@ -249,9 +249,9 @@ class QuestionsPage implements Registerable {
 							<td>
 								<form method="post" style="display:inline;">
 									<?php wp_nonce_field( self::NONCE ); ?>
-									<input type="hidden" name="rosette_reviews_id" value="<?php echo (int) $id; ?>" />
-									<button type="submit" class="button button-small" name="rosette_reviews_fields_do" value="up" <?php disabled( 0 === $at ); ?> aria-label="<?php echo esc_attr( sprintf( /* translators: %s: question. */ __( 'Move up: %s', 'rosette-reviews' ), $field['label'] ) ); ?>">↑</button>
-									<button type="submit" class="button button-small" name="rosette_reviews_fields_do" value="down" <?php disabled( count( $ids ) - 1 === $at ); ?> aria-label="<?php echo esc_attr( sprintf( /* translators: %s: question. */ __( 'Move down: %s', 'rosette-reviews' ), $field['label'] ) ); ?>">↓</button>
+									<input type="hidden" name="ndv_reviews_id" value="<?php echo (int) $id; ?>" />
+									<button type="submit" class="button button-small" name="ndv_reviews_fields_do" value="up" <?php disabled( 0 === $at ); ?> aria-label="<?php echo esc_attr( sprintf( /* translators: %s: question. */ __( 'Move up: %s', 'ndv-reviews' ), $field['label'] ) ); ?>">↑</button>
+									<button type="submit" class="button button-small" name="ndv_reviews_fields_do" value="down" <?php disabled( count( $ids ) - 1 === $at ); ?> aria-label="<?php echo esc_attr( sprintf( /* translators: %s: question. */ __( 'Move down: %s', 'ndv-reviews' ), $field['label'] ) ); ?>">↓</button>
 								</form>
 								<a class="button button-small" href="
 								<?php
@@ -265,17 +265,17 @@ class QuestionsPage implements Registerable {
 									)
 								);
 								?>
-																		"><?php esc_html_e( 'Edit', 'rosette-reviews' ); ?></a>
+																		"><?php esc_html_e( 'Edit', 'ndv-reviews' ); ?></a>
 								<form method="post" style="display:inline;">
 									<?php wp_nonce_field( self::NONCE ); ?>
-									<input type="hidden" name="rosette_reviews_id" value="<?php echo (int) $id; ?>" />
-									<input type="hidden" name="rosette_reviews_status" value="<?php echo 'active' === $field['status'] ? 'inactive' : 'active'; ?>" />
-									<button type="submit" class="button button-small" name="rosette_reviews_fields_do" value="toggle"><?php echo esc_html( 'active' === $field['status'] ? __( 'Deactivate', 'rosette-reviews' ) : __( 'Activate', 'rosette-reviews' ) ); ?></button>
+									<input type="hidden" name="ndv_reviews_id" value="<?php echo (int) $id; ?>" />
+									<input type="hidden" name="ndv_reviews_status" value="<?php echo 'active' === $field['status'] ? 'inactive' : 'active'; ?>" />
+									<button type="submit" class="button button-small" name="ndv_reviews_fields_do" value="toggle"><?php echo esc_html( 'active' === $field['status'] ? __( 'Deactivate', 'ndv-reviews' ) : __( 'Activate', 'ndv-reviews' ) ); ?></button>
 								</form>
-								<form method="post" style="display:inline;" onsubmit="return confirm('<?php echo esc_js( __( 'Delete this question? Its answers stop showing on reviews.', 'rosette-reviews' ) ); ?>');">
+								<form method="post" style="display:inline;" onsubmit="return confirm('<?php echo esc_js( __( 'Delete this question? Its answers stop showing on reviews.', 'ndv-reviews' ) ); ?>');">
 									<?php wp_nonce_field( self::NONCE ); ?>
-									<input type="hidden" name="rosette_reviews_id" value="<?php echo (int) $id; ?>" />
-									<button type="submit" class="button button-small button-link-delete" name="rosette_reviews_fields_do" value="delete"><?php esc_html_e( 'Delete', 'rosette-reviews' ); ?></button>
+									<input type="hidden" name="ndv_reviews_id" value="<?php echo (int) $id; ?>" />
+									<button type="submit" class="button button-small button-link-delete" name="ndv_reviews_fields_do" value="delete"><?php esc_html_e( 'Delete', 'ndv-reviews' ); ?></button>
 								</form>
 							</td>
 						</tr>
@@ -284,15 +284,15 @@ class QuestionsPage implements Registerable {
 				</table>
 			</div>
 
-			<div class="rosette-reviews-card">
-				<div class="rosette-reviews-card-header"><h2><?php echo esc_html( $editing ? __( 'Edit question', 'rosette-reviews' ) : __( 'Add a question', 'rosette-reviews' ) ); ?></h2></div>
+			<div class="ndv-reviews-card">
+				<div class="ndv-reviews-card-header"><h2><?php echo esc_html( $editing ? __( 'Edit question', 'ndv-reviews' ) : __( 'Add a question', 'ndv-reviews' ) ); ?></h2></div>
 				<?php if ( ! $editing && $active >= $max ) : ?>
 					<div class="notice notice-info inline"><p>
 						<?php
 						echo esc_html(
 							sprintf(
 								/* translators: 1: active questions, 2: maximum. */
-								__( '%1$s of %2$s questions active. Deactivate one to add another.', 'rosette-reviews' ),
+								__( '%1$s of %2$s questions active. Deactivate one to add another.', 'ndv-reviews' ),
 								number_format_i18n( $active ),
 								number_format_i18n( $max )
 							)
@@ -314,35 +314,35 @@ class QuestionsPage implements Registerable {
 					?>
 					<form method="post">
 						<?php wp_nonce_field( self::NONCE ); ?>
-						<input type="hidden" name="rosette_reviews_id" value="<?php echo (int) $field['id']; ?>" />
-						<p><label for="rosette-reviews-label"><?php esc_html_e( 'Question', 'rosette-reviews' ); ?></label><br>
-							<input type="text" id="rosette-reviews-label" name="rosette_reviews_label" class="regular-text" maxlength="191" required value="<?php echo esc_attr( $field['label'] ); ?>" placeholder="<?php esc_attr_e( 'e.g. How does it fit?', 'rosette-reviews' ); ?>" /></p>
-						<p><label for="rosette-reviews-type"><?php esc_html_e( 'Type', 'rosette-reviews' ); ?></label><br>
-							<select id="rosette-reviews-type" name="rosette_reviews_type">
+						<input type="hidden" name="ndv_reviews_id" value="<?php echo (int) $field['id']; ?>" />
+						<p><label for="ndv-reviews-label"><?php esc_html_e( 'Question', 'ndv-reviews' ); ?></label><br>
+							<input type="text" id="ndv-reviews-label" name="ndv_reviews_label" class="regular-text" maxlength="191" required value="<?php echo esc_attr( $field['label'] ); ?>" placeholder="<?php esc_attr_e( 'e.g. How does it fit?', 'ndv-reviews' ); ?>" /></p>
+						<p><label for="ndv-reviews-type"><?php esc_html_e( 'Type', 'ndv-reviews' ); ?></label><br>
+							<select id="ndv-reviews-type" name="ndv_reviews_type">
 								<?php foreach ( $types as $key => $text ) : ?>
 									<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $field['type'], $key ); ?>><?php echo esc_html( $text ); ?></option>
 								<?php endforeach; ?>
 							</select></p>
-						<p><label for="rosette-reviews-options"><?php esc_html_e( 'Options (one per line, for Choice)', 'rosette-reviews' ); ?></label><br>
-							<textarea id="rosette-reviews-options" name="rosette_reviews_options" rows="5" class="regular-text"><?php echo esc_textarea( implode( "\n", (array) $field['options'] ) ); ?></textarea></p>
-						<p><label><input type="checkbox" name="rosette_reviews_required" value="1" <?php checked( ! empty( $field['required'] ) ); ?> /> <?php esc_html_e( 'Required', 'rosette-reviews' ); ?></label></p>
+						<p><label for="ndv-reviews-options"><?php esc_html_e( 'Options (one per line, for Choice)', 'ndv-reviews' ); ?></label><br>
+							<textarea id="ndv-reviews-options" name="ndv_reviews_options" rows="5" class="regular-text"><?php echo esc_textarea( implode( "\n", (array) $field['options'] ) ); ?></textarea></p>
+						<p><label><input type="checkbox" name="ndv_reviews_required" value="1" <?php checked( ! empty( $field['required'] ) ); ?> /> <?php esc_html_e( 'Required', 'ndv-reviews' ); ?></label></p>
 						<?php
 						/**
 						 * Fires inside the question form (add-ons add their own controls).
 						 *
 						 * @param array<string,mixed> $field The question being edited (id 0 when new).
 						 */
-						do_action( 'rosette_reviews_review_field_form_after', $field );
+						do_action( 'ndv_reviews_review_field_form_after', $field );
 						?>
 						<p>
-							<button type="submit" class="button button-primary" name="rosette_reviews_fields_do" value="save"><?php echo esc_html( $editing ? __( 'Save question', 'rosette-reviews' ) : __( 'Add question', 'rosette-reviews' ) ); ?></button>
+							<button type="submit" class="button button-primary" name="ndv_reviews_fields_do" value="save"><?php echo esc_html( $editing ? __( 'Save question', 'ndv-reviews' ) : __( 'Add question', 'ndv-reviews' ) ); ?></button>
 							<?php if ( $editing ) : ?>
-								<a class="button" href="<?php echo esc_url( add_query_arg( 'page', self::PAGE_SLUG, admin_url( 'admin.php' ) ) ); ?>"><?php esc_html_e( 'Cancel', 'rosette-reviews' ); ?></a>
+								<a class="button" href="<?php echo esc_url( add_query_arg( 'page', self::PAGE_SLUG, admin_url( 'admin.php' ) ) ); ?>"><?php esc_html_e( 'Cancel', 'ndv-reviews' ); ?></a>
 							<?php endif; ?>
 						</p>
 					</form>
 				<?php endif; ?>
-				<p class="description"><?php esc_html_e( 'Answers show on the review card, can be edited on the review\'s Edit screen, and are exported and imported as CSV columns named q_ followed by the question\'s slug.', 'rosette-reviews' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Answers show on the review card, can be edited on the review\'s Edit screen, and are exported and imported as CSV columns named q_ followed by the question\'s slug.', 'ndv-reviews' ); ?></p>
 			</div>
 		</div>
 		<?php

@@ -1127,3 +1127,12 @@ fixed), scope suites moved to Pro (rr-20s).
 OBSERVED: behaviour baseline identical with Pro; QA vs 1.0.0 identical or better on every suite; Plugin Check clean at all
 severities; phpcs ≤ 1.0.0. Zip SHA-256 1b12124b…fc68.
 RESULT: pass
+
+## 2026-11-26 — Renamed Rosette Reviews → NDV Reviews for WooCommerce (branch rename/ndv-reviews)
+WordPress.org rejected the "Rosette Reviews" name (Rosette is a text-analytics trademark). Owner chose "NDV Reviews for
+WooCommerce" (free) / "NDV Reviews Pro", a full rebrand, and Plugin URI https://nowdigiverse.com/products/ndv-reviews/.
+Checkpoint commit of the submitted 1.0.1 tree first; every `rosette_reviews` / `rosette-reviews` / `ROSETTE_REVIEWS` /
+`RosetteReviews` name renamed to the `ndv_reviews` forms; main files, .pot and feature list renamed; `Support\LegacyMigration`
+deleted (only test sites ever ran older builds). Free bumped to 1.0.2. QA on test-env.local: free 21/22 suites pass (rr-00b's
+one failure reads a missing D:/ fixture), Pro 9/12 (rr-01 AC16, rr-18 AC7, rr-20s AC7 fail identically on the old build).
+Plugin Check: no errors. Minified assets got the same literal rename (esbuild not installed to rebuild).

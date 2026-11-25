@@ -68,7 +68,7 @@ Every customer-facing rule in RR-11/12/15/21/22 uses these. Nothing uses a denyl
   - A failed step stops the run and leaves the stored version at the last good step.
   - It stores the message in `ndv_reviews_upgrade_error` (option, not autoloaded) and sets the transient `ndvr_upgrade_backoff` for 1 hour.
   - While that transient exists, `maybe_upgrade()` returns at once, so a broken step can't rerun dbDelta on every request.
-  - `HealthCheck` shows the stored error on our admin screens: "Rosette Reviews couldn't finish a database update: {message}. It will retry within an hour." A successful run deletes the option.
+  - `HealthCheck` shows the stored error on our admin screens: "NDV Reviews couldn't finish a database update: {message}. It will retry within an hour." A successful run deletes the option.
 - **Fresh install:** a missing `ndv_reviews_db_version` means a fresh install. Every released version's Activator has written it, so an existing site always has one.
   - A fresh install runs dbDelta, **skips the steps** (they migrate existing data), calls `( new CriteriaRepository() )->seed_defaults()`, and stamps the code version.
   - `seed_defaults()` is already idempotent: it returns when any criterion exists (CriteriaRepository.php:286-289).
@@ -93,7 +93,7 @@ Every customer-facing rule in RR-11/12/15/21/22 uses these. Nothing uses a denyl
   - The planned levels are: RR-00 sets **2** (Sources, F4 filters, F5 hooks, F6 registry, F7 rate limiter, `send_notice`, `is_current` and the `V_*` constants), RR-09 sets **3**, and RR-00b sets **4**.
   - Each later PRD that adds Pro-facing API takes the next level at merge (planned levels are listed in each PRD, final at merge, like schema versions).
   - Levels are cumulative.
-- Pro gates every feature that needs new free API on `defined( 'NDVR_API' ) && NDVR_API >= N`. Below that the feature stays off, and Pro shows one admin notice on our screens: "Update Rosette Reviews to use {feature}."
+- Pro gates every feature that needs new free API on `defined( 'NDVR_API' ) && NDVR_API >= N`. Below that the feature stays off, and Pro shows one admin notice on our screens: "Update NDV Reviews to use {feature}."
 - No scattered `method_exists` guards. Removing Pro still leaves free working.
 
 ## F4. Moderation list extension (batch B X4)
@@ -165,7 +165,7 @@ Features render through hooks, so overridden templates keep working when they ke
 - **Admin:**
   - The "Reviews and trust" settings card. It's empty until a feature registers fields, and it's hidden while it has no fields.
   - Secret fields show "•••• saved" with a "Replace" field.
-  - The upgrade-error notice (F3) and the Pro "Update Rosette Reviews to use {feature}." notice (F3b).
+  - The upgrade-error notice (F3) and the Pro "Update NDV Reviews to use {feature}." notice (F3b).
 - **Storefront and email:** no visible change.
 
 ## Reuse map

@@ -1,6 +1,6 @@
-# Rosette Reviews
+# NDV Reviews
 
-**Rosette Reviews** is a reliable, self-hosted product reviews plugin for **WooCommerce**, built by Nowdigiverse. It is designed as a faster, privacy-first alternative to ReviewX and WiserReview.
+**NDV Reviews** is a reliable, self-hosted product reviews plugin for **WooCommerce**, built by Nowdigiverse. It is designed as a faster, privacy-first alternative to ReviewX and WiserReview.
 
 ## The one-line pitch
 
@@ -16,8 +16,8 @@ The reliable, self-hosted WooCommerce reviews plugin — multi-criteria ratings,
 
 ## Two-plugin architecture
 
-- `rosette-reviews` {badge:free:FREE} — published on WordPress.org. Genuinely useful on its own.
-- `rosette-reviews-pro` {badge:pro:PRO} — a separate add-on for automation, scale, AI, and extra channels. Boots on the `rosette_reviews_loaded` hook and never edits free files.
+- `ndv-reviews` {badge:free:FREE} — published on WordPress.org. Genuinely useful on its own.
+- `ndv-reviews-pro` {badge:pro:PRO} — a separate add-on for automation, scale, AI, and extra channels. Boots on the `ndv_reviews_loaded` hook and never edits free files.
 
 ## How to read these docs
 

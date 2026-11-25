@@ -2,14 +2,14 @@
 /**
  * Review-request tracking settings and the optional open pixel (RR-09).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Requests;
+namespace NdvReviews\Requests;
 
-use RosetteReviews\Admin\SettingsFields;
-use RosetteReviews\Installer;
-use RosetteReviews\Support\Registerable;
+use NdvReviews\Admin\SettingsFields;
+use NdvReviews\Installer;
+use NdvReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class Tracking implements Registerable {
 	/**
 	 * Query var carrying "<request id>.<hmac>".
 	 */
-	const PIXEL_VAR = 'rosette_reviews_px';
+	const PIXEL_VAR = 'ndv_reviews_px';
 
 	/**
 	 * Request log.
@@ -47,7 +47,7 @@ class Tracking implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'rosette_reviews_settings_fields', array( $this, 'register_fields' ) );
+		add_filter( 'ndv_reviews_settings_fields', array( $this, 'register_fields' ) );
 		add_action( 'parse_request', array( $this, 'maybe_serve_pixel' ), 1 );
 	}
 
@@ -98,10 +98,10 @@ class Tracking implements Registerable {
 	public function render_utm( $value ) {
 		?>
 		<tr>
-			<th scope="row"><?php esc_html_e( 'Link tags', 'rosette-reviews' ); ?></th>
+			<th scope="row"><?php esc_html_e( 'Link tags', 'ndv-reviews' ); ?></th>
 			<td>
-				<label><input type="checkbox" name="reminder_utm" value="1" <?php checked( (bool) $value ); ?> /> <?php esc_html_e( 'Add UTM tags to the review link', 'rosette-reviews' ); ?></label>
-				<p class="description"><?php esc_html_e( 'Adds utm_source=rosette-reviews, utm_medium=email and utm_campaign=review-request, so your analytics can count these visits.', 'rosette-reviews' ); ?></p>
+				<label><input type="checkbox" name="reminder_utm" value="1" <?php checked( (bool) $value ); ?> /> <?php esc_html_e( 'Add UTM tags to the review link', 'ndv-reviews' ); ?></label>
+				<p class="description"><?php esc_html_e( 'Adds utm_source=ndv-reviews, utm_medium=email and utm_campaign=review-request, so your analytics can count these visits.', 'ndv-reviews' ); ?></p>
 			</td>
 		</tr>
 		<?php
@@ -116,10 +116,10 @@ class Tracking implements Registerable {
 	public function render_pixel( $value ) {
 		?>
 		<tr>
-			<th scope="row"><?php esc_html_e( 'Email opens', 'rosette-reviews' ); ?></th>
+			<th scope="row"><?php esc_html_e( 'Email opens', 'ndv-reviews' ); ?></th>
 			<td>
-				<label><input type="checkbox" name="reminder_open_pixel" value="1" <?php checked( (bool) $value ); ?> /> <?php esc_html_e( 'Count email opens with a tracking image', 'rosette-reviews' ); ?></label>
-				<p class="description"><?php esc_html_e( 'Adds a 1×1 image to the email. Some mail apps block it, and some privacy laws need consent for it. Link clicks and reviews are counted without it.', 'rosette-reviews' ); ?></p>
+				<label><input type="checkbox" name="reminder_open_pixel" value="1" <?php checked( (bool) $value ); ?> /> <?php esc_html_e( 'Count email opens with a tracking image', 'ndv-reviews' ); ?></label>
+				<p class="description"><?php esc_html_e( 'Adds a 1×1 image to the email. Some mail apps block it, and some privacy laws need consent for it. Link clicks and reviews are counted without it.', 'ndv-reviews' ); ?></p>
 			</td>
 		</tr>
 		<?php
@@ -144,7 +144,7 @@ class Tracking implements Registerable {
 	 * @return string
 	 */
 	private static function signature( $request_id ) {
-		return substr( wp_hash( 'rosette_reviews_px|' . absint( $request_id ) ), 0, 20 );
+		return substr( wp_hash( 'ndv_reviews_px|' . absint( $request_id ) ), 0, 20 );
 	}
 
 	/**
@@ -193,7 +193,7 @@ class Tracking implements Registerable {
 			return;
 		}
 		?>
-		<h3><?php esc_html_e( 'Tracking', 'rosette-reviews' ); ?></h3>
+		<h3><?php esc_html_e( 'Tracking', 'ndv-reviews' ); ?></h3>
 		<?php SettingsFields::markers( 'reminders', 'tracking' ); ?>
 		<table class="form-table" role="presentation">
 			<?php SettingsFields::render_card_fields( 'reminders', 'tracking', $settings, false ); ?>

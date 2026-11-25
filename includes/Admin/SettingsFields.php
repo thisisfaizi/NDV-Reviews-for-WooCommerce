@@ -2,17 +2,17 @@
 /**
  * Settings field registry (RR-00 F6).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Admin;
+namespace NdvReviews\Admin;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Settings keys added by features, each owned by one admin page.
  *
- * Features append to `rosette_reviews_settings_fields`. The page that owns a key
+ * Features append to `ndv_reviews_settings_fields`. The page that owns a key
  * (its `page`) sanitizes and saves it; every other page leaves it alone, and
  * all saves merge into the stored option, so unknown keys are never dropped.
  * The keys built into each screen are still saved by that screen's own code.
@@ -27,7 +27,7 @@ final class SettingsFields {
 	/**
 	 * Hidden form field listing the registered keys a form rendered.
 	 */
-	const MARKER = 'rosette_reviews_fields';
+	const MARKER = 'ndv_reviews_fields';
 
 	/**
 	 * Re-entrancy guard: a filter callback that reads settings must not
@@ -78,7 +78,7 @@ final class SettingsFields {
 		 *
 		 * @param array<string,array<string,mixed>> $fields key => {sanitize, default, page, card, render?, secret?}.
 		 */
-		$raw            = apply_filters( 'rosette_reviews_settings_fields', array() );
+		$raw            = apply_filters( 'ndv_reviews_settings_fields', array() );
 		self::$building = false;
 
 		$fields = array();
@@ -268,17 +268,17 @@ final class SettingsFields {
 	 * @return void
 	 */
 	public static function render_secret_input( $name, $label, $is_saved ) {
-		$id          = 'rosette-reviews-' . str_replace( '_', '-', sanitize_key( $name ) );
+		$id          = 'ndv-reviews-' . str_replace( '_', '-', sanitize_key( $name ) );
 		$described   = $is_saved ? $id . '-help' : '';
-		$placeholder = $is_saved ? __( '•••• saved', 'rosette-reviews' ) : '';
+		$placeholder = $is_saved ? __( '•••• saved', 'ndv-reviews' ) : '';
 		?>
 		<label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label>
 		<input type="password" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="" autocomplete="new-password" spellcheck="false" placeholder="<?php echo esc_attr( $placeholder ); ?>" aria-describedby="<?php echo esc_attr( $described ); ?>" />
 		<?php if ( $is_saved ) : ?>
-			<span class="description" id="<?php echo esc_attr( $id . '-help' ); ?>" style="display:block;"><?php esc_html_e( 'A key is saved. Leave this empty to keep it, or type a new one to replace it.', 'rosette-reviews' ); ?></span>
+			<span class="description" id="<?php echo esc_attr( $id . '-help' ); ?>" style="display:block;"><?php esc_html_e( 'A key is saved. Leave this empty to keep it, or type a new one to replace it.', 'ndv-reviews' ); ?></span>
 			<label style="display:flex;align-items:center;gap:6px;font-weight:400;margin-top:6px;">
 				<input type="checkbox" name="<?php echo esc_attr( $name . '_remove' ); ?>" value="1" />
-				<?php esc_html_e( 'Remove the saved key', 'rosette-reviews' ); ?>
+				<?php esc_html_e( 'Remove the saved key', 'ndv-reviews' ); ?>
 			</label>
 		<?php endif; ?>
 		<?php

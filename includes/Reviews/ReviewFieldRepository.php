@@ -2,27 +2,27 @@
 /**
  * Merchant-defined review questions (RR-11).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Reviews;
+namespace NdvReviews\Reviews;
 
-use RosetteReviews\Installer;
-use RosetteReviews\Support\Db;
+use NdvReviews\Installer;
+use NdvReviews\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Definitions (table `rosette_reviews_review_fields`), answer sanitising, the required
+ * Definitions (table `ndv_reviews_review_fields`), answer sanitising, the required
  * check and answer storage.
  *
  * - Types: choice (2–6 options), text (≤ 120 characters), yesno.
- * - Answers: comment meta `_rosette_reviews_answers` (field id => text; a choice stores
+ * - Answers: comment meta `_ndv_reviews_answers` (field id => text; a choice stores
  *   the option text, so editing options never rewrites old answers; yes/no
  *   stores `yes`|`no`).
  * - Deleting a question is a soft delete (status `deleted`): its id is never
  *   reused, so stored answers can't be shown under a new question.
- * - No limit on active questions unless a site sets one with `rosette_reviews_max_review_fields`.
+ * - No limit on active questions unless a site sets one with `ndv_reviews_max_review_fields`.
  * - Every read returns nothing until the V_FIELDS upgrade has run.
  * - Text is stored decoded (sanitize_text_field, then entities decoded) and
  *   escaped on output.
@@ -30,13 +30,13 @@ defined( 'ABSPATH' ) || exit;
 class ReviewFieldRepository {
 
 	const TYPES         = array( 'choice', 'text', 'yesno' );
-	const ANSWERS_META  = '_rosette_reviews_answers';
-	const ANSWER_PREFIX = '_rosette_reviews_ans_';
+	const ANSWERS_META  = '_ndv_reviews_answers';
+	const ANSWER_PREFIX = '_ndv_reviews_ans_';
 	const TEXT_MAX      = 120;
 	const OPTION_MAX    = 60;
 	const LABEL_MAX     = 191;
 	const SLUG_MAX      = 180;
-	const CACHE_GROUP   = 'rosette_reviews';
+	const CACHE_GROUP   = 'ndv_reviews';
 	const CACHE_KEY     = 'review_fields';
 
 	/**
@@ -67,7 +67,7 @@ class ReviewFieldRepository {
 		 *
 		 * @param int $max Maximum active questions (default PHP_INT_MAX).
 		 */
-		return max( 0, (int) apply_filters( 'rosette_reviews_max_review_fields', PHP_INT_MAX ) );
+		return max( 0, (int) apply_filters( 'ndv_reviews_max_review_fields', PHP_INT_MAX ) );
 	}
 
 	/**
@@ -203,11 +203,11 @@ class ReviewFieldRepository {
 	private function clean_definition( array $data, $existing = null ) {
 		$label = array_key_exists( 'label', $data ) ? self::clean_text( $data['label'] ) : ( $existing ? $existing['label'] : '' );
 		if ( '' === $label || mb_strlen( $label ) > self::LABEL_MAX ) {
-			return new \WP_Error( 'rosette_reviews_field_label', __( 'Give the question a text of up to 191 characters.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_field_label', __( 'Give the question a text of up to 191 characters.', 'ndv-reviews' ) );
 		}
 		$type = array_key_exists( 'type', $data ) ? sanitize_key( (string) $data['type'] ) : ( $existing ? $existing['type'] : 'text' );
 		if ( ! in_array( $type, self::TYPES, true ) ) {
-			return new \WP_Error( 'rosette_reviews_field_type', __( 'Choose a question type.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_field_type', __( 'Choose a question type.', 'ndv-reviews' ) );
 		}
 		$options = array();
 		if ( 'choice' === $type ) {
@@ -217,13 +217,13 @@ class ReviewFieldRepository {
 				$line = self::clean_text( $line );
 				if ( '' !== $line && ! in_array( $line, $options, true ) ) {
 					if ( mb_strlen( $line ) > self::OPTION_MAX ) {
-						return new \WP_Error( 'rosette_reviews_field_option', __( 'Each option can be up to 60 characters.', 'rosette-reviews' ) );
+						return new \WP_Error( 'ndv_reviews_field_option', __( 'Each option can be up to 60 characters.', 'ndv-reviews' ) );
 					}
 					$options[] = $line;
 				}
 			}
 			if ( count( $options ) < 2 || count( $options ) > 6 ) {
-				return new \WP_Error( 'rosette_reviews_field_options', __( 'A choice question needs 2 to 6 options, one per line.', 'rosette-reviews' ) );
+				return new \WP_Error( 'ndv_reviews_field_options', __( 'A choice question needs 2 to 6 options, one per line.', 'ndv-reviews' ) );
 			}
 		}
 
@@ -242,10 +242,10 @@ class ReviewFieldRepository {
 	 */
 	private function cap_error() {
 		return new \WP_Error(
-			'rosette_reviews_field_cap',
+			'ndv_reviews_field_cap',
 			sprintf(
 				/* translators: %s: maximum number of active questions. */
-				_n( 'You can have %s active question.', 'You can have %s active questions.', $this->max_active(), 'rosette-reviews' ),
+				_n( 'You can have %s active question.', 'You can have %s active questions.', $this->max_active(), 'ndv-reviews' ),
 				number_format_i18n( $this->max_active() )
 			)
 		);
@@ -259,7 +259,7 @@ class ReviewFieldRepository {
 	 */
 	public function insert( array $data ) {
 		if ( ! $this->ready() ) {
-			return new \WP_Error( 'rosette_reviews_not_ready', __( 'The database update has not finished yet.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_not_ready', __( 'The database update has not finished yet.', 'ndv-reviews' ) );
 		}
 		$clean = $this->clean_definition( $data );
 		if ( is_wp_error( $clean ) ) {
@@ -292,7 +292,7 @@ class ReviewFieldRepository {
 		);
 		$this->flush();
 
-		return $inserted ? (int) $wpdb->insert_id : new \WP_Error( 'rosette_reviews_field_db', __( 'Could not save the question.', 'rosette-reviews' ) );
+		return $inserted ? (int) $wpdb->insert_id : new \WP_Error( 'ndv_reviews_field_db', __( 'Could not save the question.', 'ndv-reviews' ) );
 	}
 
 	/**
@@ -305,7 +305,7 @@ class ReviewFieldRepository {
 	public function update( $id, array $data ) {
 		$existing = $this->find( $id );
 		if ( ! $existing ) {
-			return new \WP_Error( 'rosette_reviews_field_missing', __( 'That question no longer exists.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_field_missing', __( 'That question no longer exists.', 'ndv-reviews' ) );
 		}
 		$clean = $this->clean_definition( $data, $existing );
 		if ( is_wp_error( $clean ) ) {
@@ -335,7 +335,7 @@ class ReviewFieldRepository {
 		$updated = $wpdb->update( Db::table( 'review_fields' ), $fields, array( 'id' => (int) $id ), $format, array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$this->flush();
 		if ( false === $updated ) {
-			return new \WP_Error( 'rosette_reviews_field_db', __( 'Could not save the question.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_field_db', __( 'Could not save the question.', 'ndv-reviews' ) );
 		}
 		return true;
 	}
@@ -349,7 +349,7 @@ class ReviewFieldRepository {
 	 */
 	public function count_answers( $id ) {
 		global $wpdb;
-		// Serialized `_rosette_reviews_answers` has the id as an integer key: "i:{id};s:".
+		// Serialized `_ndv_reviews_answers` has the id as an integer key: "i:{id};s:".
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->commentmeta} WHERE meta_key = %s AND meta_value LIKE %s", self::ANSWERS_META, '%' . $wpdb->esc_like( 'i:' . absint( $id ) . ';s:' ) . '%' ) );
 	}
@@ -386,7 +386,7 @@ class ReviewFieldRepository {
 	/**
 	 * Delete a question: a soft delete, so its id is never reused. Its answers
 	 * stay stored (they stop showing); per-question copies left by 1.0.0
-	 * (`_rosette_reviews_ans_<id>`) are removed.
+	 * (`_ndv_reviews_ans_<id>`) are removed.
 	 *
 	 * @param int $id Id.
 	 * @return bool
@@ -473,7 +473,7 @@ class ReviewFieldRepository {
 	}
 
 	/**
-	 * Read the forms' `rosette_reviews_answers_present` marker: the ids of the questions
+	 * Read the forms' `ndv_reviews_answers_present` marker: the ids of the questions
 	 * the form rendered ("12,15"), or true for an old marker ("1": all).
 	 *
 	 * @param mixed $raw Posted marker.
@@ -513,9 +513,9 @@ class ReviewFieldRepository {
 			}
 			if ( $field['required'] && ! isset( $clean[ $id ] ) ) {
 				return new \WP_Error(
-					'rosette_reviews_missing_answer',
+					'ndv_reviews_missing_answer',
 					/* translators: %s: question text. */
-					sprintf( __( '%s needs an answer.', 'rosette-reviews' ), $field['label'] )
+					sprintf( __( '%s needs an answer.', 'ndv-reviews' ), $field['label'] )
 				);
 			}
 		}
@@ -567,10 +567,10 @@ class ReviewFieldRepository {
 	public static function display_value( array $field, $value ) {
 		$value = (string) $value;
 		if ( 'yes' === $value ) {
-			return __( 'Yes', 'rosette-reviews' );
+			return __( 'Yes', 'ndv-reviews' );
 		}
 		if ( 'no' === $value ) {
-			return __( 'No', 'rosette-reviews' );
+			return __( 'No', 'ndv-reviews' );
 		}
 
 		return $value;
@@ -620,7 +620,7 @@ class ReviewFieldRepository {
 				'label' => $field && 'deleted' !== $field['status']
 					? $field['label']
 					/* translators: 1: question text (or its id), shown for a deleted question. */
-					: sprintf( __( '%s (deleted question)', 'rosette-reviews' ), $field ? $field['label'] : '#' . (int) $id ),
+					: sprintf( __( '%s (deleted question)', 'ndv-reviews' ), $field ? $field['label'] : '#' . (int) $id ),
 				'value' => $field ? self::display_value( $field, $value ) : $value,
 			);
 		}

@@ -2,15 +2,15 @@
 /**
  * Moderation side effects: aggregate recalculation + native Comments column.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Moderation;
+namespace NdvReviews\Moderation;
 
-use RosetteReviews\Support\Registerable;
-use RosetteReviews\Reviews\Pool;
-use RosetteReviews\Reviews\RatingCache;
-use RosetteReviews\Support\Db;
+use NdvReviews\Support\Registerable;
+use NdvReviews\Reviews\Pool;
+use NdvReviews\Reviews\RatingCache;
+use NdvReviews\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,12 +24,12 @@ class Actions implements Registerable {
 	/**
 	 * Action Scheduler hook that removes a held (spam or trashed) review's uploads.
 	 */
-	const MEDIA_CLEANUP_HOOK = 'rosette_reviews_media_cleanup';
+	const MEDIA_CLEANUP_HOOK = 'ndv_reviews_media_cleanup';
 
 	/**
 	 * Option holding the held-media re-sweep position (last comment id seen).
 	 */
-	const RESWEEP_CURSOR_OPTION = 'rosette_reviews_media_resweep_cursor';
+	const RESWEEP_CURSOR_OPTION = 'ndv_reviews_media_resweep_cursor';
 
 	/**
 	 * Rating cache.
@@ -117,7 +117,7 @@ class Actions implements Registerable {
 	}
 
 	/**
-	 * When the native `rating` meta no longer matches `_rosette_reviews_overall_rating`,
+	 * When the native `rating` meta no longer matches `_ndv_reviews_overall_rating`,
 	 * recompute the review and its product. A plain review takes the new
 	 * rating; a review with criteria scores keeps the criteria average (they
 	 * are edited on the plugin's Edit screen). Nothing runs while the two are
@@ -138,7 +138,7 @@ class Actions implements Registerable {
 			return;
 		}
 
-		$overall = (float) get_comment_meta( $comment_id, '_rosette_reviews_overall_rating', true );
+		$overall = (float) get_comment_meta( $comment_id, '_ndv_reviews_overall_rating', true );
 		if ( $overall >= 1 && (int) max( 1, min( 5, round( $overall ) ) ) === $rating ) {
 			return;
 		}
@@ -169,7 +169,7 @@ class Actions implements Registerable {
 		}
 
 		remove_meta_box( 'woocommerce-rating', 'comment', 'normal' );
-		add_meta_box( 'rosette-reviews-rating', __( 'Rating', 'rosette-reviews' ), array( $this, 'render_rating_box' ), 'comment', 'normal', 'high' );
+		add_meta_box( 'ndv-reviews-rating', __( 'Rating', 'ndv-reviews' ), array( $this, 'render_rating_box' ), 'comment', 'normal', 'high' );
 	}
 
 	/**
@@ -179,11 +179,11 @@ class Actions implements Registerable {
 	 * @return void
 	 */
 	public function render_rating_box( $comment ) {
-		$rating = (float) get_comment_meta( $comment->comment_ID, '_rosette_reviews_overall_rating', true );
+		$rating = (float) get_comment_meta( $comment->comment_ID, '_ndv_reviews_overall_rating', true );
 		$url    = add_query_arg(
 			array(
 				'page'        => Page::PAGE_SLUG,
-				'rosette_reviews_action' => 'edit',
+				'ndv_reviews_action' => 'edit',
 				'review'      => (int) $comment->comment_ID,
 			),
 			admin_url( 'admin.php' )
@@ -192,10 +192,10 @@ class Actions implements Registerable {
 		printf(
 			'<p><strong>%1$s</strong></p><p>%2$s',
 			esc_html( number_format_i18n( $rating, 1 ) . ' / 5' ),
-			esc_html__( 'This rating is the average of the criteria scores.', 'rosette-reviews' )
+			esc_html__( 'This rating is the average of the criteria scores.', 'ndv-reviews' )
 		);
 		if ( current_user_can( Page::CAPABILITY ) ) {
-			printf( ' <a href="%1$s">%2$s</a>', esc_url( $url ), esc_html__( 'Edit the scores', 'rosette-reviews' ) );
+			printf( ' <a href="%1$s">%2$s</a>', esc_url( $url ), esc_html__( 'Edit the scores', 'ndv-reviews' ) );
 		}
 		echo '</p>';
 	}
@@ -241,11 +241,11 @@ class Actions implements Registerable {
 		}
 
 		$args = array( 'comment_id' => absint( $comment_id ) );
-		if ( as_has_scheduled_action( self::MEDIA_CLEANUP_HOOK, $args, 'rosette-reviews' ) ) {
+		if ( as_has_scheduled_action( self::MEDIA_CLEANUP_HOOK, $args, 'ndv-reviews' ) ) {
 			return;
 		}
 
-		as_schedule_single_action( time() + DAY_IN_SECONDS * self::held_media_days(), self::MEDIA_CLEANUP_HOOK, $args, 'rosette-reviews' );
+		as_schedule_single_action( time() + DAY_IN_SECONDS * self::held_media_days(), self::MEDIA_CLEANUP_HOOK, $args, 'ndv-reviews' );
 	}
 
 	/**
@@ -259,7 +259,7 @@ class Actions implements Registerable {
 		 *
 		 * @param int $days Default 7.
 		 */
-		return max( 0, (int) apply_filters( 'rosette_reviews_held_media_days', 7 ) );
+		return max( 0, (int) apply_filters( 'ndv_reviews_held_media_days', 7 ) );
 	}
 
 	/**
@@ -327,7 +327,7 @@ class Actions implements Registerable {
 		$scheduled = 0;
 		foreach ( (array) $ids as $id ) {
 			$args = array( 'comment_id' => (int) $id );
-			if ( ! as_has_scheduled_action( self::MEDIA_CLEANUP_HOOK, $args, 'rosette-reviews' ) ) {
+			if ( ! as_has_scheduled_action( self::MEDIA_CLEANUP_HOOK, $args, 'ndv-reviews' ) ) {
 				self::queue_media_cleanup( (int) $id );
 				++$scheduled;
 			}
@@ -382,7 +382,7 @@ class Actions implements Registerable {
 		if ( ! $attachment_id || 'attachment' !== get_post_type( $attachment_id ) ) {
 			return;
 		}
-		if ( get_comment_meta( $comment_id, '_rosette_reviews_admin_created', true ) ) {
+		if ( get_comment_meta( $comment_id, '_ndv_reviews_admin_created', true ) ) {
 			return;
 		}
 
@@ -403,7 +403,7 @@ class Actions implements Registerable {
 	 * @return array<string,string>
 	 */
 	public function add_rating_column( $columns ) {
-		$columns['rosette_reviews_rating'] = __( 'Rating', 'rosette-reviews' );
+		$columns['ndv_reviews_rating'] = __( 'Rating', 'ndv-reviews' );
 
 		return $columns;
 	}
@@ -416,11 +416,11 @@ class Actions implements Registerable {
 	 * @return void
 	 */
 	public function render_rating_column( $column, $comment_id ) {
-		if ( 'rosette_reviews_rating' !== $column ) {
+		if ( 'ndv_reviews_rating' !== $column ) {
 			return;
 		}
 
-		$rating = (float) get_comment_meta( $comment_id, '_rosette_reviews_overall_rating', true );
+		$rating = (float) get_comment_meta( $comment_id, '_ndv_reviews_overall_rating', true );
 		if ( $rating <= 0 ) {
 			$rating = (float) get_comment_meta( $comment_id, 'rating', true );
 		}

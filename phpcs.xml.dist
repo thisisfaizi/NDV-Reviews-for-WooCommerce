@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<ruleset name="Rosette Reviews">
-	<description>Coding standards for the Rosette Reviews plugin.</description>
+<ruleset name="NDV Reviews">
+	<description>Coding standards for the NDV Reviews plugin.</description>
 
 	<file>.</file>
 
@@ -30,7 +30,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="rosette-reviews"/>
+				<element value="ndv-reviews"/>
 			</property>
 		</properties>
 	</rule>
@@ -38,9 +38,9 @@
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="rosette_reviews"/>
-				<element value="ROSETTE_REVIEWS"/>
-				<element value="RosetteReviews"/>
+				<element value="ndv_reviews"/>
+				<element value="NDV_REVIEWS"/>
+				<element value="NdvReviews"/>
 			</property>
 		</properties>
 	</rule>

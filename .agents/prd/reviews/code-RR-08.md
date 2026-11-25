@@ -1,6 +1,6 @@
 # Code review: RR-08 multilingual emails (free plugin)
 
-Reviewer: i18n (WPML / WCML / Polylang). Date: 2026-10-11. Scope: `includes/Integrations/Multilingual.php` (new), `includes/Requests/Mailer.php`, `includes/Collection/Landing.php`, `includes/Admin/RequestsPage.php`, `includes/Plugin.php`, `includes/Uninstall.php`, plus the `translate_setting` callers `includes/Display/Transparency.php` and `includes/Requests/Consent.php`, the Pro modules `rosette-reviews-pro/includes/Multilingual/*` and `Automation/Engine.php`, and the harness `.agents/qa/rr-08.php`.
+Reviewer: i18n (WPML / WCML / Polylang). Date: 2026-10-11. Scope: `includes/Integrations/Multilingual.php` (new), `includes/Requests/Mailer.php`, `includes/Collection/Landing.php`, `includes/Admin/RequestsPage.php`, `includes/Plugin.php`, `includes/Uninstall.php`, plus the `translate_setting` callers `includes/Display/Transparency.php` and `includes/Requests/Consent.php`, the Pro modules `ndv-reviews-pro/includes/Multilingual/*` and `Automation/Engine.php`, and the harness `.agents/qa/rr-08.php`.
 
 Method: I read the code against PRD RR-08 rev 3, CONTRACTS "Multilingual emails (RR-08)" and the LOG entry. There is no WPML, WCML or Polylang source on this machine, so third-party behaviour is judged from their documented public APIs. Core behaviour was checked against WP 7.1.3 at `D:/.devcache/qa-site/wordpress`. `php -l` is clean on all seven files (PHP 8.3 CLI). I made no code edits.
 
@@ -71,24 +71,24 @@ Method: I read the code against PRD RR-08 rev 3, CONTRACTS "Multilingual emails 
 
 ### M2. WordPress 6.0: the locale switch kills the plugin text domain for the rest of the request
 - **Where:** Multilingual.php:155/168, which is core `WP_Locale_Switcher::load_translations()`.
-- **Requirement:** the plugin declares "Requires at least: 6.0" (rosette-reviews.php:7, readme.txt:4), and PRD-00 §11 lists WP 6.0. The 6.0 repeat (test plan step 6) was skipped (LOG RR-08).
+- **Requirement:** the plugin declares "Requires at least: 6.0" (ndv-reviews.php:7, readme.txt:4), and PRD-00 §11 lists WP 6.0. The 6.0 repeat (test plan step 6) was skipped (LOG RR-08).
 - **Evidence (inferred from the 6.1 change; I had no 6.0 source):**
   - `unload_textdomain()`'s `$reloadable` parameter is `@since 6.1.0` (7.1.3 l10n.php:869-879).
   - The switcher now calls `unload_textdomain( $domain, true )` with the comment "allow them to be reloaded after switching back" (class-wp-locale-switcher.php:258-262).
-  - On 6.0 the switcher called `unload_textdomain( $domain )`. That sets `$l10n_unloaded['rosette-reviews'] = true`, and `_load_textdomain_just_in_time()` then refuses the domain (l10n.php:1430 in 7.1.3 has the same guard).
+  - On 6.0 the switcher called `unload_textdomain( $domain )`. That sets `$l10n_unloaded['ndv-reviews'] = true`, and `_load_textdomain_just_in_time()` then refuses the domain (l10n.php:1430 in 7.1.3 has the same guard).
 - **Failure on 6.0:**
   1. Inside the switch, our strings come out as NOOP (English), so AC2 (French default subject) fails.
-  2. After `restore_previous_locale()` the domain is still dead. Every later `__( …, 'rosette-reviews' )` in the same request is English, even on a non-English site. One Action Scheduler batch with one French order followed by German orders on a de_DE store sends the German orders the English default subject. An admin retry likewise leaves the rest of the admin page in English.
+  2. After `restore_previous_locale()` the domain is still dead. Every later `__( …, 'ndv-reviews' )` in the same request is English, even on a non-English site. One Action Scheduler batch with one French order followed by German orders on a de_DE store sends the German orders the English default subject. An admin retry likewise leaves the rest of the admin page in English.
   3. Also on WP < 6.2 (the switcher's `determine_locale` filter came with 6.2's user-locale switching): in admin and admin-ajax requests, which cover a retry and the Action Scheduler async runner carrying the admin's cookies, just-in-time loading resolves `determine_locale()` to the admin's user locale. Inside a switch to fr_FR, our strings then load in the admin's language.
   - None of this is reachable on 6.2+, which is all the harness ran on.
 - **Fix:** do what WooCommerce does (`wc_switch_to_site_locale()`): explicitly reload our domain on `change_locale` when WP < 6.2. Feature-test with `function_exists( 'switch_to_user_locale' )`. For example, in `Multilingual::register()`:
   ```php
   add_action( 'change_locale', function ( $locale ) {
       if ( function_exists( 'switch_to_user_locale' ) ) { return; } // WP 6.2+ handles it.
-      unset( $GLOBALS['l10n_unloaded']['rosette-reviews'] );
+      unset( $GLOBALS['l10n_unloaded']['ndv-reviews'] );
       $f = static function () use ( $locale ) { return $locale; };
       add_filter( 'plugin_locale', $f );
-      load_plugin_textdomain( 'rosette-reviews' );
+      load_plugin_textdomain( 'ndv-reviews' );
       remove_filter( 'plugin_locale', $f );
   } );
   ```

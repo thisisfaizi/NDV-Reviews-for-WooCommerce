@@ -2,14 +2,14 @@
 /**
  * Request exclusions: settings fields and their screen (RR-05).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Requests;
+namespace NdvReviews\Requests;
 
-use RosetteReviews\Admin\RequestsPage;
-use RosetteReviews\Collection\Reviewable;
-use RosetteReviews\Support\Registerable;
+use NdvReviews\Admin\RequestsPage;
+use NdvReviews\Collection\Reviewable;
+use NdvReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,10 +28,10 @@ class Exclusions implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'rosette_reviews_settings_fields', array( $this, 'register_fields' ) );
+		add_filter( 'ndv_reviews_settings_fields', array( $this, 'register_fields' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
-		add_action( 'update_option_' . ROSETTE_REVIEWS_OPTION_SETTINGS, array( Reviewable::class, 'reset_cache' ), 10, 0 );
-		add_action( 'add_option_' . ROSETTE_REVIEWS_OPTION_SETTINGS, array( Reviewable::class, 'reset_cache' ), 10, 0 );
+		add_action( 'update_option_' . NDV_REVIEWS_OPTION_SETTINGS, array( Reviewable::class, 'reset_cache' ), 10, 0 );
+		add_action( 'add_option_' . NDV_REVIEWS_OPTION_SETTINGS, array( Reviewable::class, 'reset_cache' ), 10, 0 );
 	}
 
 	/**
@@ -168,8 +168,8 @@ class Exclusions implements Registerable {
 	public static function render_heading() {
 		?>
 		<tr>
-			<td colspan="2" style="padding-left:0;padding-bottom:0;"><h3 style="margin:8px 0 0;"><?php esc_html_e( 'Who and what to ask about', 'rosette-reviews' ); ?></h3>
-				<p class="description"><?php esc_html_e( 'Excluded items are left out of the email and the review page, including links already sent. If an order has nothing left to review, no email is sent. Customers can still review any product on its product page.', 'rosette-reviews' ); ?></p>
+			<td colspan="2" style="padding-left:0;padding-bottom:0;"><h3 style="margin:8px 0 0;"><?php esc_html_e( 'Who and what to ask about', 'ndv-reviews' ); ?></h3>
+				<p class="description"><?php esc_html_e( 'Excluded items are left out of the email and the review page, including links already sent. If an order has nothing left to review, no email is sent. Customers can still review any product on its product page.', 'ndv-reviews' ); ?></p>
 			</td>
 		</tr>
 		<?php
@@ -192,14 +192,14 @@ class Exclusions implements Registerable {
 		$terms    = is_array( $terms ) ? $terms : array();
 		?>
 		<tr>
-			<th scope="row"><label for="rosette-reviews-exclude-cats"><?php esc_html_e( 'Don\'t ask about products in these categories', 'rosette-reviews' ); ?></label></th>
+			<th scope="row"><label for="ndv-reviews-exclude-cats"><?php esc_html_e( 'Don\'t ask about products in these categories', 'ndv-reviews' ); ?></label></th>
 			<td>
-				<select multiple class="wc-enhanced-select" id="rosette-reviews-exclude-cats" name="reminder_exclude_cats[]" style="min-width:320px;" data-placeholder="<?php esc_attr_e( 'Choose categories', 'rosette-reviews' ); ?>">
+				<select multiple class="wc-enhanced-select" id="ndv-reviews-exclude-cats" name="reminder_exclude_cats[]" style="min-width:320px;" data-placeholder="<?php esc_attr_e( 'Choose categories', 'ndv-reviews' ); ?>">
 					<?php foreach ( $this->ordered_terms( $terms ) as $row ) : ?>
 						<option value="<?php echo esc_attr( (string) $row['term']->term_id ); ?>" <?php selected( in_array( (int) $row['term']->term_id, $selected, true ) ); ?>><?php echo esc_html( str_repeat( '— ', $row['depth'] ) . $row['term']->name ); ?></option>
 					<?php endforeach; ?>
 				</select>
-				<p class="description"><?php esc_html_e( 'Child categories are excluded too.', 'rosette-reviews' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Child categories are excluded too.', 'ndv-reviews' ); ?></p>
 			</td>
 		</tr>
 		<?php
@@ -243,9 +243,9 @@ class Exclusions implements Registerable {
 		$selected = array_values( array_filter( array_map( 'absint', (array) $value ) ) );
 		?>
 		<tr>
-			<th scope="row"><label for="rosette-reviews-exclude-products"><?php esc_html_e( 'Don\'t ask about these products', 'rosette-reviews' ); ?></label></th>
+			<th scope="row"><label for="ndv-reviews-exclude-products"><?php esc_html_e( 'Don\'t ask about these products', 'ndv-reviews' ); ?></label></th>
 			<td>
-				<select multiple class="wc-product-search" id="rosette-reviews-exclude-products" name="reminder_exclude_products[]" style="min-width:320px;" data-action="woocommerce_json_search_products" data-placeholder="<?php esc_attr_e( 'Search for a product…', 'rosette-reviews' ); ?>">
+				<select multiple class="wc-product-search" id="ndv-reviews-exclude-products" name="reminder_exclude_products[]" style="min-width:320px;" data-action="woocommerce_json_search_products" data-placeholder="<?php esc_attr_e( 'Search for a product…', 'ndv-reviews' ); ?>">
 					<?php foreach ( $selected as $id ) : ?>
 						<?php if ( 'product' === get_post_type( $id ) ) : ?>
 							<option value="<?php echo esc_attr( (string) $id ); ?>" selected="selected"><?php echo esc_html( get_the_title( $id ) ); ?></option>
@@ -267,15 +267,15 @@ class Exclusions implements Registerable {
 		$selected = array_map( 'strval', (array) $value );
 		?>
 		<tr>
-			<th scope="row"><?php esc_html_e( 'Don\'t send requests to customers with these roles', 'rosette-reviews' ); ?></th>
+			<th scope="row"><?php esc_html_e( 'Don\'t send requests to customers with these roles', 'ndv-reviews' ); ?></th>
 			<td>
 				<fieldset>
-					<legend class="screen-reader-text"><?php esc_html_e( 'Don\'t send requests to customers with these roles', 'rosette-reviews' ); ?></legend>
+					<legend class="screen-reader-text"><?php esc_html_e( 'Don\'t send requests to customers with these roles', 'ndv-reviews' ); ?></legend>
 					<?php foreach ( wp_roles()->get_names() as $slug => $name ) : ?>
 						<label style="display:inline-block;margin:0 16px 6px 0;"><input type="checkbox" name="reminder_exclude_roles[]" value="<?php echo esc_attr( $slug ); ?>" <?php checked( in_array( (string) $slug, $selected, true ) ); ?> /> <?php echo esc_html( translate_user_role( $name ) ); ?></label>
 					<?php endforeach; ?>
 				</fieldset>
-				<p class="description"><?php esc_html_e( 'Guest orders have no role, so they are never excluded here.', 'rosette-reviews' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Guest orders have no role, so they are never excluded here.', 'ndv-reviews' ); ?></p>
 			</td>
 		</tr>
 		<?php

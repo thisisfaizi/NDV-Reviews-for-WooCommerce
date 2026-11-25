@@ -2,10 +2,10 @@
 /**
  * Review source allowlist (RR-00 F1).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Reviews;
+namespace NdvReviews\Reviews;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class Sources {
 	 * Sources written by a customer through one of our forms.
 	 *
 	 * - onsite:     the product review form.
-	 * - form:       a standalone collection form ([rosette-reviews-form]).
+	 * - form:       a standalone collection form ([ndv-reviews-form]).
 	 * - magic_link: the emailed review link (order or customer token).
 	 * - list_link:  a review link from an uploaded customer list.
 	 *
@@ -35,9 +35,9 @@ class Sources {
 		/**
 		 * Filter the review sources that count as customer-written.
 		 *
-		 * @param string[] $sources Source slugs (`_rosette_reviews_source` values).
+		 * @param string[] $sources Source slugs (`_ndv_reviews_source` values).
 		 */
-		$filtered = apply_filters( 'rosette_reviews_interactive_sources', $sources );
+		$filtered = apply_filters( 'ndv_reviews_interactive_sources', $sources );
 
 		return is_array( $filtered ) ? array_values( array_unique( array_map( 'sanitize_key', $filtered ) ) ) : $sources;
 	}
@@ -68,7 +68,7 @@ class Sources {
 				return is_email( $user->user_email ) ? (string) $user->user_email : '';
 			}
 		}
-		$source = (string) get_comment_meta( (int) $comment->comment_ID, '_rosette_reviews_source', true );
+		$source = (string) get_comment_meta( (int) $comment->comment_ID, '_ndv_reviews_source', true );
 		if ( in_array( $source, array( 'magic_link', 'list_link' ), true ) && is_email( $comment->comment_author_email ) ) {
 			return (string) $comment->comment_author_email;
 		}
@@ -89,10 +89,10 @@ class Sources {
 			return false;
 		}
 
-		if ( '' !== (string) get_comment_meta( $comment_id, '_rosette_reviews_external_id', true ) ) {
+		if ( '' !== (string) get_comment_meta( $comment_id, '_ndv_reviews_external_id', true ) ) {
 			return false;
 		}
 
-		return self::is_interactive( (string) get_comment_meta( $comment_id, '_rosette_reviews_source', true ) );
+		return self::is_interactive( (string) get_comment_meta( $comment_id, '_ndv_reviews_source', true ) );
 	}
 }

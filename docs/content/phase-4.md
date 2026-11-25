@@ -8,16 +8,16 @@
 - **Display/Widgets.php** — one renderer (stars, summary, criteria graph, reviews list, marquee, recent) reused by every surface so markup never diverges; conditional, idempotent asset enqueue.
 
 ### Shortcodes (`Integrations/Shortcodes.php`)
-`[rosette-reviews]`, `[rosette-reviews-summary]`, `[rosette-reviews-criteria-graph]`, `[rosette-reviews-stars]`, `[rosette-reviews-marquee]` — plus `[rosette-reviews-testimonial]` / `[rosette-reviews-form]` from the testimonial module. All accept `product_id`/`post_id`, so they work on **any post type** (CPT support).
+`[ndv-reviews]`, `[ndv-reviews-summary]`, `[ndv-reviews-criteria-graph]`, `[ndv-reviews-stars]`, `[ndv-reviews-marquee]` — plus `[ndv-reviews-testimonial]` / `[ndv-reviews-form]` from the testimonial module. All accept `product_id`/`post_id`, so they work on **any post type** (CPT support).
 
 ### Gutenberg blocks (`Integrations/Blocks.php`)
-Server-rendered (no build step): **Rosette Reviews: Summary / Stars / Reviews / Reviews Marquee**, previewed in the editor via `wp.serverSideRender` with inspector controls.
+Server-rendered (no build step): **NDV Reviews: Summary / Stars / Reviews / Reviews Marquee**, previewed in the editor via `wp.serverSideRender` with inspector controls.
 
 ### Classic widgets (`Integrations/Widgets/`)
 `WP_Widget` **Summary** and **Marquee** for non-block, non-Elementor themes — sharing the same renderer.
 
 ### Elementor (`Integrations/Elementor/`, build-plan §20)
-- Widget category **Rosette Reviews** + widgets: **Star Rating, Review Summary, Review Section, Reviews Marquee**.
+- Widget category **NDV Reviews** + widgets: **Star Rating, Review Summary, Review Section, Reviews Marquee**.
 - **Dynamic tags** (Loop Item bindings): **Product Rating Value**, **Product Review Count** — both read **cached** meta (no per-card query → loop-safe).
 - **Loop/theme-builder context resolution** with an **editor sample fallback** so widgets never appear empty while designing.
 
@@ -41,7 +41,7 @@ Status: **code-complete, lint-clean; storefront boot re-verified (0 console erro
 
 - ☑ Plugin boots with all integrations wired — product page renders clean.
 - ☐ Each shortcode **and** Gutenberg block renders; assets enqueue only where used.
-- ☐ Elementor widgets appear under Rosette Reviews; dynamic tags resolve per loop product; no duplicate AggregateRating in a loop grid.
+- ☐ Elementor widgets appear under NDV Reviews; dynamic tags resolve per loop product; no duplicate AggregateRating in a loop grid.
 - ☐ Classic widgets render in sidebars.
 - ☐ Woo-native + CSV import map correctly and are idempotent; export round-trips.
 - ☐ WP export/erase includes reviews/media/votes; consent recorded.
@@ -57,4 +57,4 @@ This completes the **free v1.0 feature surface**. Tagging **v1.0.0** for WordPre
 
 ## Next
 
-**Phase 5 — Pro foundation:** the `rosette-reviews-pro` add-on (license gate intentionally **open** during development), unlimited criteria, video reviews, rating styles, anonymous/highlight/country, admin reply + saved replies.
+**Phase 5 — Pro foundation:** the `ndv-reviews-pro` add-on (license gate intentionally **open** during development), unlimited criteria, video reviews, rating styles, anonymous/highlight/country, admin reply + saved replies.

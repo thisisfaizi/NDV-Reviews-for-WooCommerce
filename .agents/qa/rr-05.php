@@ -7,7 +7,7 @@
  * Mail is captured with pre_wp_mail. Settings, roles and fixtures are
  * restored/removed.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DevelopmentFunctions, WordPress.Security.NonceVerification -- QA script, never shipped.
@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * The harness.
  */
-final class ROSETTE_REVIEWS_QA_RR05 {
+final class NDV_REVIEWS_QA_RR05 {
 
 	/**
 	 * Counts.
@@ -68,8 +68,8 @@ final class ROSETTE_REVIEWS_QA_RR05 {
 	 * @return bool
 	 */
 	public function run() {
-		if ( ! method_exists( '\RosetteReviews\Collection\Reviewable', 'is_excluded_product' ) || ! function_exists( 'wc_create_order' ) ) {
-			$this->line( 'ABORT: Rosette Reviews with RR-05 and WooCommerce must be active.' );
+		if ( ! method_exists( '\NdvReviews\Collection\Reviewable', 'is_excluded_product' ) || ! function_exists( 'wc_create_order' ) ) {
+			$this->line( 'ABORT: NDV Reviews with RR-05 and WooCommerce must be active.' );
 			return false;
 		}
 		$this->setup();
@@ -97,7 +97,7 @@ final class ROSETTE_REVIEWS_QA_RR05 {
 	 * @return object
 	 */
 	private function c() {
-		return \RosetteReviews\Plugin::instance()->container();
+		return \NdvReviews\Plugin::instance()->container();
 	}
 
 	/**
@@ -106,7 +106,7 @@ final class ROSETTE_REVIEWS_QA_RR05 {
 	 * @return void
 	 */
 	private function setup() {
-		$this->saved = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, null );
+		$this->saved = get_option( NDV_REVIEWS_OPTION_SETTINGS, null );
 		$this->set( array() );
 		$this->c()->get( 'settings' )->update(
 			array(
@@ -213,7 +213,7 @@ final class ROSETTE_REVIEWS_QA_RR05 {
 	 */
 	private function rows( $order_id ) {
 		global $wpdb;
-		$t = \RosetteReviews\Support\Db::table( 'requests' );
+		$t = \NdvReviews\Support\Db::table( 'requests' );
 		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$t}` WHERE order_id = %d ORDER BY id ASC", $order_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
@@ -253,7 +253,7 @@ final class ROSETTE_REVIEWS_QA_RR05 {
 		$order = $this->order( array( $this->id['gift'], $this->id['mug'] ) );
 		$id    = $this->c()->get( 'scheduler' )->queue_for_order( $order->get_id(), array( 'source' => 'manual' ) );
 		$this->c()->get( 'scheduler' )->process( (int) $id );
-		$t   = \RosetteReviews\Support\Db::table( 'review_tokens' );
+		$t   = \NdvReviews\Support\Db::table( 'review_tokens' );
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `{$t}` WHERE order_id = %d ORDER BY id DESC LIMIT 1", $order->get_id() ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$this->ok( (bool) $row, 'AC2: the earlier email minted a token' );
 		if ( ! $row ) {
@@ -287,7 +287,7 @@ final class ROSETTE_REVIEWS_QA_RR05 {
 		$this->set( array( 'cats' => array( $this->id['parent'] ) ) );
 		$only = $this->order( array( $this->id['gift'] ) );
 		$res  = $sched->queue_for_order( $only->get_id(), array( 'source' => 'auto' ) );
-		$this->ok( is_wp_error( $res ) && 'rosette_reviews_nothing_to_review' === $res->get_error_code() && ! $this->rows( $only->get_id() ), 'AC3a: an order with only excluded products gets rosette_reviews_nothing_to_review and no row' );
+		$this->ok( is_wp_error( $res ) && 'ndv_reviews_nothing_to_review' === $res->get_error_code() && ! $this->rows( $only->get_id() ), 'AC3a: an order with only excluded products gets ndv_reviews_nothing_to_review and no row' );
 
 		$this->set( array() );
 		$before = $this->order( array( $this->id['gift'] ) );
@@ -309,12 +309,12 @@ final class ROSETTE_REVIEWS_QA_RR05 {
 		$this->set( array( 'roles' => array( 'rr05_wholesale' ) ) );
 		$order = $this->order( array( $this->id['mug'] ), $this->id['user'] );
 		$res   = $this->c()->get( 'scheduler' )->queue_for_order( $order->get_id(), array( 'source' => 'auto' ) );
-		$this->ok( is_wp_error( $res ) && 'rosette_reviews_customer_excluded' === $res->get_error_code() && ! $this->rows( $order->get_id() ), 'AC5: a wholesale customer\'s order gets rosette_reviews_customer_excluded and no row' );
+		$this->ok( is_wp_error( $res ) && 'ndv_reviews_customer_excluded' === $res->get_error_code() && ! $this->rows( $order->get_id() ), 'AC5: a wholesale customer\'s order gets ndv_reviews_customer_excluded and no row' );
 
 		if ( $this->c()->has( 'order_actions' ) ) {
-			do_action( 'woocommerce_order_action_rosette_reviews_send_review_request', $order );
-			$notices = \RosetteReviews\Requests\OrderActions::notices( get_current_user_id() );
-			delete_transient( \RosetteReviews\Requests\OrderActions::NOTICE_PREFIX . get_current_user_id() );
+			do_action( 'woocommerce_order_action_ndv_reviews_send_review_request', $order );
+			$notices = \NdvReviews\Requests\OrderActions::notices( get_current_user_id() );
+			delete_transient( \NdvReviews\Requests\OrderActions::NOTICE_PREFIX . get_current_user_id() );
 			$last = end( $notices );
 			$this->ok( is_array( $last ) && false !== strpos( $last['text'], 'customer role excluded' ), 'AC5: an RR-04 manual send reports "customer role excluded"' );
 		}
@@ -326,10 +326,10 @@ final class ROSETTE_REVIEWS_QA_RR05 {
 				'origin' => 'pro',
 			)
 		);
-		$this->ok( is_wp_error( $check ) && 'rosette_reviews_customer_excluded' === $check->get_error_code(), 'AC7: check_eligibility( stage send, origin pro ) → rosette_reviews_customer_excluded' );
+		$this->ok( is_wp_error( $check ) && 'ndv_reviews_customer_excluded' === $check->get_error_code(), 'AC7: check_eligibility( stage send, origin pro ) → ndv_reviews_customer_excluded' );
 		$this->mail = array();
 		$direct     = $this->c()->get( 'mailer' )->send_for_order( $order->get_id() );
-		$this->ok( is_wp_error( $direct ) && 'rosette_reviews_customer_excluded' === $direct->get_error_code() && ! $this->mail, 'AC7: the legacy direct send_for_order() returns it without sending' );
+		$this->ok( is_wp_error( $direct ) && 'ndv_reviews_customer_excluded' === $direct->get_error_code() && ! $this->mail, 'AC7: the legacy direct send_for_order() returns it without sending' );
 		$this->set( array() );
 	}
 
@@ -348,7 +348,7 @@ final class ROSETTE_REVIEWS_QA_RR05 {
 				'origin' => 'pro',
 			)
 		);
-		$this->ok( is_wp_error( $res ) && 'rosette_reviews_nothing_to_review' === $res->get_error_code() && ! $this->rows( $order->get_id() ), 'AC8: origin pro → rosette_reviews_nothing_to_review, no row' );
+		$this->ok( is_wp_error( $res ) && 'ndv_reviews_nothing_to_review' === $res->get_error_code() && ! $this->rows( $order->get_id() ), 'AC8: origin pro → ndv_reviews_nothing_to_review, no row' );
 		$this->line( 'SKIP: AC8 second half (Pro Engine through RR-06P is not built yet).' );
 		$this->set( array() );
 	}
@@ -362,19 +362,19 @@ final class ROSETTE_REVIEWS_QA_RR05 {
 		$page = $this->c()->get( 'admin_requests_page' );
 		$s    = $this->c()->get( 'settings' );
 		$base = array(
-			'rosette_reviews_requests_do'    => 'save',
-			'_wpnonce'            => wp_create_nonce( 'rosette_reviews_requests' ),
+			'ndv_reviews_requests_do'    => 'save',
+			'_wpnonce'            => wp_create_nonce( 'ndv_reviews_requests' ),
 			'reminder_status'     => (string) $s->get( 'reminder_status', 'completed' ),
 			'reminder_delay_days' => '0',
 			'token_expiry_days'   => (string) $s->get( 'token_expiry_days', 60 ),
-			'rosette_reviews_fields'         => array( 'reminder_exclude_cats', 'reminder_exclude_products', 'reminder_exclude_roles' ),
+			'ndv_reviews_fields'         => array( 'reminder_exclude_cats', 'reminder_exclude_products', 'reminder_exclude_roles' ),
 		);
 		$ref = new \ReflectionClass( $page );
 		if ( $ref->hasConstant( 'NONCE' ) ) {
 			$base['_wpnonce'] = wp_create_nonce( $ref->getConstant( 'NONCE' ) );
 		}
 
-		$_GET     = array( 'page' => \RosetteReviews\Admin\RequestsPage::PAGE_SLUG );
+		$_GET     = array( 'page' => \NdvReviews\Admin\RequestsPage::PAGE_SLUG );
 		$_POST    = $base + array(
 			'reminder_exclude_cats'     => array( '0', '-3', 'abc', (string) $this->id['parent'], '999999999' ),
 			'reminder_exclude_products' => array( '0', (string) $this->id['mug'], (string) $this->fx['users'][0], 'x' ),
@@ -432,11 +432,11 @@ final class ROSETTE_REVIEWS_QA_RR05 {
 		$pool = function ( $id ) {
 			return (int) $id === $this->id['mug'] ? $this->id['gift'] : $id;
 		};
-		add_filter( 'rosette_reviews_review_pool_id', $pool, 10, 1 );
+		add_filter( 'ndv_reviews_review_pool_id', $pool, 10, 1 );
 		$this->set( array( 'products' => array( $this->id['gift'] ) ) );
 		$order = $this->order( array( $this->id['gift'], $this->id['mug'] ) );
 		$got   = $rev->for_order( $order );
-		remove_filter( 'rosette_reviews_review_pool_id', $pool, 10 );
+		remove_filter( 'ndv_reviews_review_pool_id', $pool, 10 );
 		$this->set( array() );
 		$this->ok( array( $this->id['mug'] ) === $got, 'R5-1: when the excluded product comes first, the product sharing its reviews is still asked about' );
 
@@ -448,16 +448,16 @@ final class ROSETTE_REVIEWS_QA_RR05 {
 				return true;
 			}
 		);
-		$prods = \RosetteReviews\Requests\Exclusions::sanitize_products( array( '-' . $this->id['mug'], array( 'x' ), (string) $this->id['gift'], '1e3', ' 5' ) );
-		$cats  = \RosetteReviews\Requests\Exclusions::sanitize_cats( array( '-' . $this->id['parent'], array( 1 ) ) );
-		$roles = \RosetteReviews\Requests\Exclusions::sanitize_roles( array( array( 'administrator' ), 'rr05_wholesale' ) );
+		$prods = \NdvReviews\Requests\Exclusions::sanitize_products( array( '-' . $this->id['mug'], array( 'x' ), (string) $this->id['gift'], '1e3', ' 5' ) );
+		$cats  = \NdvReviews\Requests\Exclusions::sanitize_cats( array( '-' . $this->id['parent'], array( 1 ) ) );
+		$roles = \NdvReviews\Requests\Exclusions::sanitize_roles( array( array( 'administrator' ), 'rr05_wholesale' ) );
 		restore_error_handler();
 		$this->ok( array( $this->id['gift'] ) === $prods && array() === $cats && array( 'rr05_wholesale' ) === $roles && ! $warn, 'R5-2: "-id", nested arrays and non-digit strings are dropped, with no warning' );
 
 		// R5-3: the heading row is valid table HTML; the roles fieldset has a legend.
 		ob_start();
-		\RosetteReviews\Requests\Exclusions::render_heading();
-		( new \RosetteReviews\Requests\Exclusions() )->render_roles( array() );
+		\NdvReviews\Requests\Exclusions::render_heading();
+		( new \NdvReviews\Requests\Exclusions() )->render_roles( array() );
 		$html = (string) ob_get_clean();
 		$this->ok( ! preg_match( '#<th[^>]*>\s*<h3#', $html ) && false !== strpos( $html, '<legend' ), 'R5-3: no <h3> inside a <th>; the roles fieldset has a legend' );
 
@@ -478,13 +478,13 @@ final class ROSETTE_REVIEWS_QA_RR05 {
 	 */
 	private function teardown() {
 		global $wpdb;
-		$t = \RosetteReviews\Support\Db::table( 'requests' );
+		$t = \NdvReviews\Support\Db::table( 'requests' );
 		foreach ( $this->fx['orders'] as $id ) {
 			foreach ( $this->rows( $id ) as $row ) {
-				as_unschedule_all_actions( \RosetteReviews\Requests\Scheduler::SEND_HOOK, array( 'request_id' => (int) $row->id ) );
+				as_unschedule_all_actions( \NdvReviews\Requests\Scheduler::SEND_HOOK, array( 'request_id' => (int) $row->id ) );
 			}
 			$wpdb->delete( $t, array( 'order_id' => $id ) );
-			$wpdb->delete( \RosetteReviews\Support\Db::table( 'review_tokens' ), array( 'order_id' => $id ) );
+			$wpdb->delete( \NdvReviews\Support\Db::table( 'review_tokens' ), array( 'order_id' => $id ) );
 			$o = wc_get_order( $id );
 			if ( $o ) {
 				$o->delete( true );
@@ -502,9 +502,9 @@ final class ROSETTE_REVIEWS_QA_RR05 {
 		}
 		remove_role( 'rr05_wholesale' );
 		if ( null === $this->saved ) {
-			delete_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
+			delete_option( NDV_REVIEWS_OPTION_SETTINGS );
 		} else {
-			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $this->saved );
+			update_option( NDV_REVIEWS_OPTION_SETTINGS, $this->saved );
 		}
 	}
 
@@ -531,4 +531,4 @@ final class ROSETTE_REVIEWS_QA_RR05 {
 	}
 }
 
-( new ROSETTE_REVIEWS_QA_RR05() )->run();
+( new NDV_REVIEWS_QA_RR05() )->run();

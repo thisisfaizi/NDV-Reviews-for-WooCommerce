@@ -2,10 +2,10 @@
 /**
  * Criterion value object.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Reviews;
+namespace NdvReviews\Reviews;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -64,7 +64,7 @@ class Criteria {
 		 *
 		 * @param string $name Criterion name.
 		 */
-		$c->name          = isset( $row['name'] ) ? (string) apply_filters( 'rosette_reviews_criteria_name', (string) $row['name'] ) : '';
+		$c->name          = isset( $row['name'] ) ? (string) apply_filters( 'ndv_reviews_criteria_name', (string) $row['name'] ) : '';
 		$c->slug          = isset( $row['slug'] ) ? (string) $row['slug'] : '';
 		$c->position      = isset( $row['position'] ) ? (int) $row['position'] : 0;
 		$c->status        = isset( $row['status'] ) ? (string) $row['status'] : 'active';

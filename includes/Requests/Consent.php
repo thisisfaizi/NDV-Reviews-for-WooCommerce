@@ -2,13 +2,13 @@
 /**
  * Consent for review emails at checkout (RR-07).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Requests;
+namespace NdvReviews\Requests;
 
-use RosetteReviews\Support\Registerable;
-use RosetteReviews\Support\Settings;
+use NdvReviews\Support\Registerable;
+use NdvReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,14 +28,14 @@ defined( 'ABSPATH' ) || exit;
  */
 class Consent implements Registerable {
 
-	const FIELD_ID       = 'rosette-reviews/review-email-consent';
-	const WC_META        = '_wc_other/rosette-reviews/review-email-consent';
-	const META           = '_rosette_reviews_review_consent';
-	const META_AT        = '_rosette_reviews_review_consent_at';
-	const META_TEXT      = '_rosette_reviews_review_consent_text';
-	const META_VIA       = '_rosette_reviews_review_consent_via';
-	const ENABLED_OPTION = 'rosette_reviews_consent_enabled_at';
-	const SESSION_KEY    = 'rosette_reviews_consent_draft';
+	const FIELD_ID       = 'ndv-reviews/review-email-consent';
+	const WC_META        = '_wc_other/ndv-reviews/review-email-consent';
+	const META           = '_ndv_reviews_review_consent';
+	const META_AT        = '_ndv_reviews_review_consent_at';
+	const META_TEXT      = '_ndv_reviews_review_consent_text';
+	const META_VIA       = '_ndv_reviews_review_consent_via';
+	const ENABLED_OPTION = 'ndv_reviews_consent_enabled_at';
+	const SESSION_KEY    = 'ndv_reviews_consent_draft';
 	const MODES          = array( 'off', 'optin', 'optout' );
 
 	/**
@@ -74,10 +74,10 @@ class Consent implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'rosette_reviews_settings_fields', array( $this, 'register_fields' ) );
-		add_action( 'update_option_' . ROSETTE_REVIEWS_OPTION_SETTINGS, array( $this, 'on_settings_updated' ), 10, 2 );
-		add_action( 'add_option_' . ROSETTE_REVIEWS_OPTION_SETTINGS, array( $this, 'on_settings_added' ), 10, 2 );
-		add_filter( 'rosette_reviews_transparency_facts', array( $this, 'transparency_facts' ) );
+		add_filter( 'ndv_reviews_settings_fields', array( $this, 'register_fields' ) );
+		add_action( 'update_option_' . NDV_REVIEWS_OPTION_SETTINGS, array( $this, 'on_settings_updated' ), 10, 2 );
+		add_action( 'add_option_' . NDV_REVIEWS_OPTION_SETTINGS, array( $this, 'on_settings_added' ), 10, 2 );
+		add_filter( 'ndv_reviews_transparency_facts', array( $this, 'transparency_facts' ) );
 
 		// Classic checkout: outside the fragments checkout.js replaces.
 		add_action( 'woocommerce_after_order_notes', array( $this, 'render_classic' ) );
@@ -172,12 +172,12 @@ class Consent implements Registerable {
 		 * @param bool      $allowed Decision.
 		 * @param \WC_Order $order   Order.
 		 */
-		return (bool) apply_filters( 'rosette_reviews_review_consent_allows', $allowed, $order );
+		return (bool) apply_filters( 'ndv_reviews_review_consent_allows', $allowed, $order );
 	}
 
 	/**
 	 * The checkbox text for a mode, read once per request through
-	 * `rosette_reviews_translate_setting` (RR-08).
+	 * `ndv_reviews_translate_setting` (RR-08).
 	 *
 	 * @param string $mode optin|optout.
 	 * @return string
@@ -191,11 +191,11 @@ class Consent implements Registerable {
 		$value = trim( (string) $this->settings->get( $key, '' ) );
 
 		/** This filter is documented in includes/Display/Transparency.php */
-		$value = trim( (string) apply_filters( 'rosette_reviews_translate_setting', $value, $key, '' ) );
+		$value = trim( (string) apply_filters( 'ndv_reviews_translate_setting', $value, $key, '' ) );
 		if ( '' === $value ) {
 			$value = 'optout' === $mode
-				? __( 'Don\'t email me a link to review my purchase', 'rosette-reviews' )
-				: __( 'Email me a link to review my purchase', 'rosette-reviews' );
+				? __( 'Don\'t email me a link to review my purchase', 'ndv-reviews' )
+				: __( 'Email me a link to review my purchase', 'ndv-reviews' );
 		}
 		$this->labels[ $mode ] = $value;
 
@@ -217,7 +217,7 @@ class Consent implements Registerable {
 		 * @param bool   $supported  Default: WooCommerce 8.9 or later.
 		 * @param string $wc_version WooCommerce version.
 		 */
-		return (bool) apply_filters( 'rosette_reviews_consent_block_supported', $supported, (string) $wc_version );
+		return (bool) apply_filters( 'ndv_reviews_consent_block_supported', $supported, (string) $wc_version );
 	}
 
 	/**
@@ -259,16 +259,16 @@ class Consent implements Registerable {
 			return;
 		}
 		woocommerce_form_field(
-			'rosette_reviews_review_consent',
+			'ndv_reviews_review_consent',
 			array(
 				'type'     => 'checkbox',
-				'class'    => array( 'form-row-wide', 'rosette-reviews-review-consent' ),
+				'class'    => array( 'form-row-wide', 'ndv-reviews-review-consent' ),
 				'label'    => esc_html( $this->label( $mode ) ),
 				'required' => false,
 			),
 			0
 		);
-		echo '<input type="hidden" name="rosette_reviews_review_consent_shown" value="1" />';
+		echo '<input type="hidden" name="ndv_reviews_review_consent_shown" value="1" />';
 	}
 
 	/**
@@ -282,10 +282,10 @@ class Consent implements Registerable {
 	public function save_classic( $order, $data = array() ) {
 		unset( $data );
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified by WC_Checkout::process_checkout().
-		if ( ! $order instanceof \WC_Order || 'off' === $this->mode() || ! isset( $_POST['rosette_reviews_review_consent_shown'] ) || '1' !== sanitize_text_field( wp_unslash( $_POST['rosette_reviews_review_consent_shown'] ) ) ) {
+		if ( ! $order instanceof \WC_Order || 'off' === $this->mode() || ! isset( $_POST['ndv_reviews_review_consent_shown'] ) || '1' !== sanitize_text_field( wp_unslash( $_POST['ndv_reviews_review_consent_shown'] ) ) ) {
 			return; // The form didn't show the box (express flows): record nothing.
 		}
-		$ticked = isset( $_POST['rosette_reviews_review_consent'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['rosette_reviews_review_consent'] ) );
+		$ticked = isset( $_POST['ndv_reviews_review_consent'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['ndv_reviews_review_consent'] ) );
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		$this->record( $order, $ticked, $this->label( $this->mode() ), 'classic' );
 	}
@@ -447,7 +447,7 @@ class Consent implements Registerable {
 	 * @return string
 	 */
 	public function strip_optional( $field, $key ) {
-		if ( 'rosette_reviews_review_consent' !== $key ) {
+		if ( 'ndv_reviews_review_consent' !== $key ) {
 			return $field;
 		}
 
@@ -492,28 +492,28 @@ class Consent implements Registerable {
 		switch ( $status ) {
 			case 'yes':
 				/* translators: %s: date. */
-				$text = '' !== $date ? sprintf( __( 'Agreed at checkout on %s', 'rosette-reviews' ), $date ) : __( 'Agreed at checkout', 'rosette-reviews' );
+				$text = '' !== $date ? sprintf( __( 'Agreed at checkout on %s', 'ndv-reviews' ), $date ) : __( 'Agreed at checkout', 'ndv-reviews' );
 				break;
 			case 'no':
 				/* translators: %s: date. */
-				$text = '' !== $date ? sprintf( __( 'Declined at checkout on %s', 'rosette-reviews' ), $date ) : __( 'Declined at checkout', 'rosette-reviews' );
+				$text = '' !== $date ? sprintf( __( 'Declined at checkout on %s', 'ndv-reviews' ), $date ) : __( 'Declined at checkout', 'ndv-reviews' );
 				break;
 			case 'not_objected':
 				/* translators: %s: date. */
-				$text = '' !== $date ? sprintf( __( 'Didn\'t opt out at checkout on %s', 'rosette-reviews' ), $date ) : __( 'Didn\'t opt out at checkout', 'rosette-reviews' );
+				$text = '' !== $date ? sprintf( __( 'Didn\'t opt out at checkout on %s', 'ndv-reviews' ), $date ) : __( 'Didn\'t opt out at checkout', 'ndv-reviews' );
 				break;
 			case 'erased':
-				$text = __( 'Answer erased on request', 'rosette-reviews' );
+				$text = __( 'Answer erased on request', 'ndv-reviews' );
 				break;
 			case 'legacy':
-				$text = __( 'Order placed before consent was turned on', 'rosette-reviews' );
+				$text = __( 'Order placed before consent was turned on', 'ndv-reviews' );
 				break;
 			default:
-				$text = __( 'No answer recorded', 'rosette-reviews' );
+				$text = __( 'No answer recorded', 'ndv-reviews' );
 		}
 		printf(
-			'<p class="rosette-reviews-review-consent-line"><strong>%1$s</strong> %2$s</p>',
-			esc_html__( 'Review emails:', 'rosette-reviews' ),
+			'<p class="ndv-reviews-review-consent-line"><strong>%1$s</strong> %2$s</p>',
+			esc_html__( 'Review emails:', 'ndv-reviews' ),
 			esc_html( $text )
 		);
 	}
@@ -650,20 +650,20 @@ class Consent implements Registerable {
 		$value = in_array( (string) $value, self::MODES, true ) ? (string) $value : 'off';
 		?>
 		<tr>
-			<td colspan="2" style="padding-left:0;padding-bottom:0;"><h3 style="margin:8px 0 0;"><?php esc_html_e( 'Consent', 'rosette-reviews' ); ?></h3>
-				<p class="description"><?php esc_html_e( 'The answer is saved on each order with the time and the wording shown. Orders created without the checkout form, such as orders you add in the admin, have no answer: in opt-in mode they get no request.', 'rosette-reviews' ); ?></p>
+			<td colspan="2" style="padding-left:0;padding-bottom:0;"><h3 style="margin:8px 0 0;"><?php esc_html_e( 'Consent', 'ndv-reviews' ); ?></h3>
+				<p class="description"><?php esc_html_e( 'The answer is saved on each order with the time and the wording shown. Orders created without the checkout form, such as orders you add in the admin, have no answer: in opt-in mode they get no request.', 'ndv-reviews' ); ?></p>
 				<?php if ( 'off' !== $value && defined( 'WC_VERSION' ) && ! self::block_field_supported( WC_VERSION ) && $this->checkout_uses_block() ) : ?>
-					<div class="notice notice-warning inline"><p><?php esc_html_e( 'Your checkout uses the Checkout block, which needs WooCommerce 8.9 or later to show the consent checkbox. Until you update, block checkout orders have no answer recorded.', 'rosette-reviews' ); ?></p></div>
+					<div class="notice notice-warning inline"><p><?php esc_html_e( 'Your checkout uses the Checkout block, which needs WooCommerce 8.9 or later to show the consent checkbox. Until you update, block checkout orders have no answer recorded.', 'ndv-reviews' ); ?></p></div>
 				<?php endif; ?>
 			</td>
 		</tr>
 		<tr>
-			<th scope="row"><label for="consent_mode"><?php esc_html_e( 'Ask for consent at checkout', 'rosette-reviews' ); ?></label></th>
+			<th scope="row"><label for="consent_mode"><?php esc_html_e( 'Ask for consent at checkout', 'ndv-reviews' ); ?></label></th>
 			<td>
 				<select name="consent_mode" id="consent_mode">
-					<option value="off" <?php selected( $value, 'off' ); ?>><?php esc_html_e( 'Off: don\'t show a checkbox', 'rosette-reviews' ); ?></option>
-					<option value="optin" <?php selected( $value, 'optin' ); ?>><?php esc_html_e( 'Opt-in: send only if the customer ticks the box', 'rosette-reviews' ); ?></option>
-					<option value="optout" <?php selected( $value, 'optout' ); ?>><?php esc_html_e( 'Opt-out: send unless the customer ticks the box', 'rosette-reviews' ); ?></option>
+					<option value="off" <?php selected( $value, 'off' ); ?>><?php esc_html_e( 'Off: don\'t show a checkbox', 'ndv-reviews' ); ?></option>
+					<option value="optin" <?php selected( $value, 'optin' ); ?>><?php esc_html_e( 'Opt-in: send only if the customer ticks the box', 'ndv-reviews' ); ?></option>
+					<option value="optout" <?php selected( $value, 'optout' ); ?>><?php esc_html_e( 'Opt-out: send unless the customer ticks the box', 'ndv-reviews' ); ?></option>
 				</select>
 			</td>
 		</tr>
@@ -679,9 +679,9 @@ class Consent implements Registerable {
 	public function render_label_optin( $value ) {
 		?>
 		<tr>
-			<th scope="row"><label for="consent_label_optin"><?php esc_html_e( 'Opt-in checkbox text', 'rosette-reviews' ); ?></label></th>
-			<td><input type="text" maxlength="200" class="large-text" name="consent_label_optin" id="consent_label_optin" value="<?php echo esc_attr( (string) $value ); ?>" placeholder="<?php esc_attr_e( 'Email me a link to review my purchase', 'rosette-reviews' ); ?>" />
-				<p class="description"><?php esc_html_e( 'Used in opt-in mode.', 'rosette-reviews' ); ?></p></td>
+			<th scope="row"><label for="consent_label_optin"><?php esc_html_e( 'Opt-in checkbox text', 'ndv-reviews' ); ?></label></th>
+			<td><input type="text" maxlength="200" class="large-text" name="consent_label_optin" id="consent_label_optin" value="<?php echo esc_attr( (string) $value ); ?>" placeholder="<?php esc_attr_e( 'Email me a link to review my purchase', 'ndv-reviews' ); ?>" />
+				<p class="description"><?php esc_html_e( 'Used in opt-in mode.', 'ndv-reviews' ); ?></p></td>
 		</tr>
 		<?php
 	}
@@ -695,9 +695,9 @@ class Consent implements Registerable {
 	public function render_label_optout( $value ) {
 		?>
 		<tr>
-			<th scope="row"><label for="consent_label_optout"><?php esc_html_e( 'Opt-out checkbox text', 'rosette-reviews' ); ?></label></th>
-			<td><input type="text" maxlength="200" class="large-text" name="consent_label_optout" id="consent_label_optout" value="<?php echo esc_attr( (string) $value ); ?>" placeholder="<?php esc_attr_e( 'Don\'t email me a link to review my purchase', 'rosette-reviews' ); ?>" />
-				<p class="description"><?php esc_html_e( 'Used in opt-out mode.', 'rosette-reviews' ); ?></p></td>
+			<th scope="row"><label for="consent_label_optout"><?php esc_html_e( 'Opt-out checkbox text', 'ndv-reviews' ); ?></label></th>
+			<td><input type="text" maxlength="200" class="large-text" name="consent_label_optout" id="consent_label_optout" value="<?php echo esc_attr( (string) $value ); ?>" placeholder="<?php esc_attr_e( 'Don\'t email me a link to review my purchase', 'ndv-reviews' ); ?>" />
+				<p class="description"><?php esc_html_e( 'Used in opt-out mode.', 'ndv-reviews' ); ?></p></td>
 		</tr>
 		<?php
 	}
@@ -712,13 +712,13 @@ class Consent implements Registerable {
 		$value = 'send' === $value ? 'send' : 'skip';
 		?>
 		<tr>
-			<th scope="row"><label for="consent_legacy_orders"><?php esc_html_e( 'Orders placed before you turned this on', 'rosette-reviews' ); ?></label></th>
+			<th scope="row"><label for="consent_legacy_orders"><?php esc_html_e( 'Orders placed before you turned this on', 'ndv-reviews' ); ?></label></th>
 			<td>
 				<select name="consent_legacy_orders" id="consent_legacy_orders">
-					<option value="skip" <?php selected( $value, 'skip' ); ?>><?php esc_html_e( 'Don\'t send', 'rosette-reviews' ); ?></option>
-					<option value="send" <?php selected( $value, 'send' ); ?>><?php esc_html_e( 'Send', 'rosette-reviews' ); ?></option>
+					<option value="skip" <?php selected( $value, 'skip' ); ?>><?php esc_html_e( 'Don\'t send', 'ndv-reviews' ); ?></option>
+					<option value="send" <?php selected( $value, 'send' ); ?>><?php esc_html_e( 'Send', 'ndv-reviews' ); ?></option>
 				</select>
-				<p class="description"><?php esc_html_e( 'Used in opt-in mode.', 'rosette-reviews' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Used in opt-in mode.', 'ndv-reviews' ); ?></p>
 			</td>
 		</tr>
 		<?php
@@ -735,8 +735,8 @@ class Consent implements Registerable {
 	 * @return array<string,array>
 	 */
 	public function register_exporter( $exporters ) {
-		$exporters['rosette-reviews-consent'] = array(
-			'exporter_friendly_name' => __( 'Rosette Reviews: review email consent', 'rosette-reviews' ),
+		$exporters['ndv-reviews-consent'] = array(
+			'exporter_friendly_name' => __( 'NDV Reviews: review email consent', 'ndv-reviews' ),
 			'callback'               => array( $this, 'export' ),
 		);
 
@@ -750,8 +750,8 @@ class Consent implements Registerable {
 	 * @return array<string,array>
 	 */
 	public function register_eraser( $erasers ) {
-		$erasers['rosette-reviews-consent'] = array(
-			'eraser_friendly_name' => __( 'Rosette Reviews: review email consent', 'rosette-reviews' ),
+		$erasers['ndv-reviews-consent'] = array(
+			'eraser_friendly_name' => __( 'NDV Reviews: review email consent', 'ndv-reviews' ),
 			'callback'             => array( $this, 'erase' ),
 		);
 
@@ -805,10 +805,10 @@ class Consent implements Registerable {
 	public function export( $email, $page = 1 ) {
 		$orders = $this->orders_for( $email, $page );
 		$labels = array(
-			'yes'          => __( 'Agreed', 'rosette-reviews' ),
-			'no'           => __( 'Declined', 'rosette-reviews' ),
-			'not_objected' => __( 'Did not object', 'rosette-reviews' ),
-			'erased'       => __( 'Erased', 'rosette-reviews' ),
+			'yes'          => __( 'Agreed', 'ndv-reviews' ),
+			'no'           => __( 'Declined', 'ndv-reviews' ),
+			'not_objected' => __( 'Did not object', 'ndv-reviews' ),
+			'erased'       => __( 'Erased', 'ndv-reviews' ),
 		);
 		$data   = array();
 		foreach ( $orders as $order ) {
@@ -817,24 +817,24 @@ class Consent implements Registerable {
 				continue;
 			}
 			$data[] = array(
-				'group_id'    => 'rosette_reviews_review_consent',
-				'group_label' => __( 'Review email consent', 'rosette-reviews' ),
-				'item_id'     => 'rosette-reviews-consent-' . $order->get_id(),
+				'group_id'    => 'ndv_reviews_review_consent',
+				'group_label' => __( 'Review email consent', 'ndv-reviews' ),
+				'item_id'     => 'ndv-reviews-consent-' . $order->get_id(),
 				'data'        => array(
 					array(
-						'name'  => __( 'Order number', 'rosette-reviews' ),
+						'name'  => __( 'Order number', 'ndv-reviews' ),
 						'value' => (string) $order->get_order_number(),
 					),
 					array(
-						'name'  => __( 'Answer', 'rosette-reviews' ),
+						'name'  => __( 'Answer', 'ndv-reviews' ),
 						'value' => $labels[ $value ],
 					),
 					array(
-						'name'  => __( 'Date', 'rosette-reviews' ),
+						'name'  => __( 'Date', 'ndv-reviews' ),
 						'value' => '' === (string) $order->get_meta( self::META_AT ) ? '' : $order->get_meta( self::META_AT ) . ' UTC',
 					),
 					array(
-						'name'  => __( 'Checkbox text', 'rosette-reviews' ),
+						'name'  => __( 'Checkbox text', 'ndv-reviews' ),
 						'value' => (string) $order->get_meta( self::META_TEXT ),
 					),
 				),

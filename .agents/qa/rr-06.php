@@ -7,7 +7,7 @@
  * Tests call Scheduler::process() on step-2 rows directly (it doesn't wait for
  * scheduled_at). Mail is captured. Settings and fixtures are restored/removed.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DevelopmentFunctions, WordPress.Security.NonceVerification -- QA script, never shipped.
@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * The harness.
  */
-final class ROSETTE_REVIEWS_QA_RR06 {
+final class NDV_REVIEWS_QA_RR06 {
 
 	/**
 	 * Counts.
@@ -74,11 +74,11 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 	 * @return bool
 	 */
 	public function run() {
-		if ( defined( 'ROSETTE_REVIEWS_QA_RR06_PREVIEW' ) ) {
+		if ( defined( 'NDV_REVIEWS_QA_RR06_PREVIEW' ) ) {
 			return $this->preview_child();
 		}
-		if ( ! defined( 'ROSETTE_REVIEWS_API' ) || (int) ROSETTE_REVIEWS_API < 6 || ! class_exists( '\RosetteReviews\Requests\Followups' ) ) {
-			$this->line( 'ABORT: Rosette Reviews with RR-06 (ROSETTE_REVIEWS_API 6) must be active.' );
+		if ( ! defined( 'NDV_REVIEWS_API' ) || (int) NDV_REVIEWS_API < 6 || ! class_exists( '\NdvReviews\Requests\Followups' ) ) {
+			$this->line( 'ABORT: NDV Reviews with RR-06 (NDV_REVIEWS_API 6) must be active.' );
 			return false;
 		}
 		$this->setup();
@@ -111,7 +111,7 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 	 * @return object
 	 */
 	private function c() {
-		return \RosetteReviews\Plugin::instance()->container();
+		return \NdvReviews\Plugin::instance()->container();
 	}
 
 	/**
@@ -120,8 +120,8 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 	 * @return void
 	 */
 	private function setup() {
-		$this->saved['settings'] = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, null );
-		$this->saved['suppress'] = get_option( \RosetteReviews\Requests\Mailer::SUPPRESS_OPTION, null );
+		$this->saved['settings'] = get_option( NDV_REVIEWS_OPTION_SETTINGS, null );
+		$this->saved['suppress'] = get_option( \NdvReviews\Requests\Mailer::SUPPRESS_OPTION, null );
 		$this->set(
 			array(
 				'reminder_enabled'    => true,
@@ -199,7 +199,7 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 	 */
 	private function rows( $order_id ) {
 		global $wpdb;
-		$t = \RosetteReviews\Support\Db::table( 'requests' );
+		$t = \NdvReviews\Support\Db::table( 'requests' );
 		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$t}` WHERE order_id = %d ORDER BY id ASC", $order_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
@@ -257,7 +257,7 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 	 */
 	private function age( $order ) {
 		global $wpdb;
-		$t = \RosetteReviews\Support\Db::table( 'requests' );
+		$t = \NdvReviews\Support\Db::table( 'requests' );
 		$wpdb->query( $wpdb->prepare( "UPDATE `{$t}` SET sent_at = %s WHERE order_id = %d AND step = 1 AND sent_at IS NOT NULL", gmdate( 'Y-m-d H:i:s', time() - 8 * DAY_IN_SECONDS ), $order->get_id() ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
@@ -270,7 +270,7 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 	private function actions( $id ) {
 		return as_get_scheduled_actions(
 			array(
-				'hook'     => \RosetteReviews\Requests\Scheduler::SEND_HOOK,
+				'hook'     => \NdvReviews\Requests\Scheduler::SEND_HOOK,
 				'args'     => array( 'request_id' => (int) $id ),
 				'status'   => \ActionScheduler_Store::STATUS_PENDING,
 				'per_page' => 10,
@@ -322,7 +322,7 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 		$this->ok( abs( $at - $expect ) <= 60, 'AC1: scheduled_at = sent_at + 7 days (±60 s)' );
 		$acts = $this->actions( (int) $s2[0]->id );
 		$ts   = $acts ? reset( $acts )->get_schedule()->get_date()->getTimestamp() : 0;
-		$this->ok( 1 === count( $acts ) && abs( $ts - $expect ) <= 60, 'AC1: one pending rosette_reviews_send_request action at that time' );
+		$this->ok( 1 === count( $acts ) && abs( $ts - $expect ) <= 60, 'AC1: one pending ndv_reviews_send_request action at that time' );
 
 		$this->age( $order );
 		$this->mail = array();
@@ -384,7 +384,7 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 		$s2 = $this->step2( $o6->get_id() );
 		$sched->process( (int) $s2[0]->id );
 		$this->set( array( 'followup_enabled' => true ) );
-		$this->ok( 'cancelled' === $this->row( (int) $s2[0]->id )->status && false !== strpos( (string) $this->row( (int) $s2[0]->id )->error, 'turned off' ), 'AC6: turned off after scheduling → cancelled (rosette_reviews_followup_disabled)' );
+		$this->ok( 'cancelled' === $this->row( (int) $s2[0]->id )->status && false !== strpos( (string) $this->row( (int) $s2[0]->id )->error, 'turned off' ), 'AC6: turned off after scheduling → cancelled (ndv_reviews_followup_disabled)' );
 
 		$o7   = $this->order();
 		$this->send_first( $o7 );
@@ -392,11 +392,11 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 		$stub = static function () {
 			return false;
 		};
-		add_filter( 'rosette_reviews_should_send_followup', $stub );
+		add_filter( 'ndv_reviews_should_send_followup', $stub );
 		$s2 = $this->step2( $o7->get_id() );
 		$sched->process( (int) $s2[0]->id );
-		remove_filter( 'rosette_reviews_should_send_followup', $stub );
-		$this->ok( 'cancelled' === $this->row( (int) $s2[0]->id )->status && 'Skipped by a site filter.' === $this->row( (int) $s2[0]->id )->error, 'AC7: should_send_followup false → cancelled (rosette_reviews_followup_filtered)' );
+		remove_filter( 'ndv_reviews_should_send_followup', $stub );
+		$this->ok( 'cancelled' === $this->row( (int) $s2[0]->id )->status && 'Skipped by a site filter.' === $this->row( (int) $s2[0]->id )->error, 'AC7: should_send_followup false → cancelled (ndv_reviews_followup_filtered)' );
 	}
 
 	/**
@@ -409,10 +409,10 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 		$stub = static function () {
 			return false;
 		};
-		add_filter( 'rosette_reviews_should_send_reminder', $stub );
+		add_filter( 'ndv_reviews_should_send_reminder', $stub );
 		$this->mail = array();
 		$first      = $this->send_first( $o, 'manual' );
-		remove_filter( 'rosette_reviews_should_send_reminder', $stub );
+		remove_filter( 'ndv_reviews_should_send_reminder', $stub );
 		$this->ok( $first && 'sent' === $this->row( $first )->status && 1 === count( $this->mail ), 'AC8: the manual send goes out' );
 		$this->ok( ! $this->step2( $o->get_id() ), 'AC8: no follow-up is queued while another sender owns the sequence' );
 	}
@@ -427,19 +427,19 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 			return true;
 		};
 		$o    = $this->order();
-		add_filter( 'rosette_reviews_order_already_requested', $flag );
+		add_filter( 'ndv_reviews_order_already_requested', $flag );
 		$this->send_first( $o );
-		remove_filter( 'rosette_reviews_order_already_requested', $flag );
+		remove_filter( 'ndv_reviews_order_already_requested', $flag );
 		$this->ok( ! $this->step2( $o->get_id() ), 'AC9: already requested → no follow-up row' );
 
 		$o2 = $this->order();
 		$this->send_first( $o2 );
 		$this->age( $o2 );
 		$s2 = $this->step2( $o2->get_id() );
-		add_filter( 'rosette_reviews_order_already_requested', $flag );
+		add_filter( 'ndv_reviews_order_already_requested', $flag );
 		$this->c()->get( 'scheduler' )->process( (int) $s2[0]->id );
-		remove_filter( 'rosette_reviews_order_already_requested', $flag );
-		$this->ok( 'cancelled' === $this->row( (int) $s2[0]->id )->status && 'Another sender already asked this customer.' === $this->row( (int) $s2[0]->id )->error, 'AC9: set after scheduling → cancelled (rosette_reviews_already_requested)' );
+		remove_filter( 'ndv_reviews_order_already_requested', $flag );
+		$this->ok( 'cancelled' === $this->row( (int) $s2[0]->id )->status && 'Another sender already asked this customer.' === $this->row( (int) $s2[0]->id )->error, 'AC9: set after scheduling → cancelled (ndv_reviews_already_requested)' );
 	}
 
 	/**
@@ -482,17 +482,17 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 	private function pro_gate_off() {
 		global $wp_filter;
 		$removed = array();
-		if ( isset( $wp_filter['rosette_reviews_request_eligible'] ) ) {
-			foreach ( $wp_filter['rosette_reviews_request_eligible']->callbacks as $priority => $cbs ) {
+		if ( isset( $wp_filter['ndv_reviews_request_eligible'] ) ) {
+			foreach ( $wp_filter['ndv_reviews_request_eligible']->callbacks as $priority => $cbs ) {
 				foreach ( $cbs as $cb ) {
-					if ( is_array( $cb['function'] ) && is_object( $cb['function'][0] ) && 0 === strpos( get_class( $cb['function'][0] ), 'RosetteReviews\\Pro\\' ) ) {
+					if ( is_array( $cb['function'] ) && is_object( $cb['function'][0] ) && 0 === strpos( get_class( $cb['function'][0] ), 'NdvReviews\\Pro\\' ) ) {
 						$removed[] = array( $cb['function'], $priority, $cb['accepted_args'] );
 					}
 				}
 			}
 		}
 		foreach ( $removed as $r ) {
-			remove_filter( 'rosette_reviews_request_eligible', $r[0], $r[1] );
+			remove_filter( 'ndv_reviews_request_eligible', $r[0], $r[1] );
 		}
 
 		return $removed;
@@ -506,7 +506,7 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 	 */
 	private function pro_gate_on( array $removed ) {
 		foreach ( $removed as $r ) {
-			add_filter( 'rosette_reviews_request_eligible', $r[0], $r[1], $r[2] );
+			add_filter( 'ndv_reviews_request_eligible', $r[0], $r[1], $r[2] );
 		}
 	}
 
@@ -525,7 +525,7 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 		$sched->retry( (int) $id );
 		$this->drain_send( (int) $id );
 		$row = $this->row( (int) $id );
-		do_action( 'rosette_reviews_request_sent', (int) $id, $row );
+		do_action( 'ndv_reviews_request_sent', (int) $id, $row );
 		$s2 = $this->step2( $o->get_id() );
 		$this->ok( 'sent' === $row->status && 1 === count( $s2 ) && 1 === count( $this->actions( (int) $s2[0]->id ) ), 'AC11: after the retry, one step-2 row and one pending action, even with a second request_sent' );
 	}
@@ -574,18 +574,18 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 
 		// AC13: a theme override copied from today's template (no $is_followup).
 		$copy = trailingslashit( get_temp_dir() ) . 'rr06-email-request.php';
-		copy( ROSETTE_REVIEWS_DIR . 'templates/email-request.php', $copy );
+		copy( NDV_REVIEWS_DIR . 'templates/email-request.php', $copy );
 		$swap = static function ( $path, $name ) use ( $copy ) {
 			return 'email-request.php' === $name ? $copy : $path;
 		};
-		add_filter( 'rosette_reviews_template_path', $swap, 10, 2 );
+		add_filter( 'ndv_reviews_template_path', $swap, 10, 2 );
 		$o = $this->order();
 		$this->send_first( $o );
 		$this->age( $o );
 		$s2         = $this->step2( $o->get_id() );
 		$this->mail = array();
 		$this->c()->get( 'scheduler' )->process( (int) $s2[0]->id );
-		remove_filter( 'rosette_reviews_template_path', $swap, 10 );
+		remove_filter( 'ndv_reviews_template_path', $swap, 10 );
 		wp_delete_file( $copy );
 		$m = end( $this->mail );
 		$this->ok( $m && false !== strpos( $m['message'], 'RR06 follow body text' ), 'AC13: an override without $is_followup still renders the follow-up text' );
@@ -603,10 +603,10 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 			'0'  => 1,
 			'99' => 60,
 		) as $in => $want ) {
-			$_GET     = array( 'page' => \RosetteReviews\Admin\RequestsPage::PAGE_SLUG );
+			$_GET     = array( 'page' => \NdvReviews\Admin\RequestsPage::PAGE_SLUG );
 			$_POST    = array(
-				'rosette_reviews_requests_do'    => 'save',
-				'_wpnonce'            => wp_create_nonce( \RosetteReviews\Admin\RequestsPage::NONCE ),
+				'ndv_reviews_requests_do'    => 'save',
+				'_wpnonce'            => wp_create_nonce( \NdvReviews\Admin\RequestsPage::NONCE ),
 				'reminder_enabled'    => '1',
 				'reminder_status'     => (string) $s->get( 'reminder_status', 'completed' ),
 				'reminder_delay_days' => '0',
@@ -615,7 +615,7 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 				'followup_delay_days' => (string) $in,
 				'followup_subject'    => 'RR06 follow subject for {store_name}',
 				'followup_body'       => 'RR06 follow body text, {customer_name}.',
-				'rosette_reviews_fields'         => array( 'followup_enabled', 'followup_delay_days', 'followup_subject', 'followup_body' ),
+				'ndv_reviews_fields'         => array( 'followup_enabled', 'followup_delay_days', 'followup_subject', 'followup_body' ),
 			);
 			$_REQUEST = $_POST;
 			$page->handle_actions();
@@ -643,7 +643,7 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 		$stub = static function () {
 			return false;
 		};
-		add_filter( 'rosette_reviews_should_send_followup', $stub );
+		add_filter( 'ndv_reviews_should_send_followup', $stub );
 		$ok = true;
 		foreach ( array( 'auto', 'followup' ) as $source ) {
 			$o  = $this->order();
@@ -676,7 +676,7 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 				'stage'  => 'send',
 			)
 		);
-		remove_filter( 'rosette_reviews_should_send_followup', $stub );
+		remove_filter( 'ndv_reviews_should_send_followup', $stub );
 		$this->set( array( 'followup_enabled' => true ) );
 		$this->ok( $ok, 'AC15: origin=pro step-2 rows (source auto and followup) are sent, not cancelled' );
 		$this->ok( true === $res, 'AC15: the send-time listener returns true for a Pro step 3' );
@@ -690,12 +690,12 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 	 */
 	private function ac16() {
 		global $wp_filter;
-		$saved = isset( $wp_filter['rosette_reviews_request_sent'] ) ? clone $wp_filter['rosette_reviews_request_sent'] : null;
-		remove_all_actions( 'rosette_reviews_request_sent' );
+		$saved = isset( $wp_filter['ndv_reviews_request_sent'] ) ? clone $wp_filter['ndv_reviews_request_sent'] : null;
+		remove_all_actions( 'ndv_reviews_request_sent' );
 		$o = $this->order();
 		$this->send_first( $o );
 		if ( $saved ) {
-			$wp_filter['rosette_reviews_request_sent'] = $saved; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+			$wp_filter['ndv_reviews_request_sent'] = $saved; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 		}
 		$this->ok( ! $this->step2( $o->get_id() ), 'AC16: without request_sent listeners, no follow-up row' );
 	}
@@ -708,7 +708,7 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 	private function transparency() {
 		$f = $this->c()->get( 'transparency' )->facts( 0 );
 		$this->ok( true === $f['followup'], 'Transparency: the followup fact follows the setting' );
-		$this->ok( 6 <= (int) ROSETTE_REVIEWS_API && array( 'subject', 'body' ) === array_keys( $this->c()->get( 'followups' )->default_texts() ), 'ROSETTE_REVIEWS_API 6 and default_texts() {subject, body}' );
+		$this->ok( 6 <= (int) NDV_REVIEWS_API && array( 'subject', 'body' ) === array_keys( $this->c()->get( 'followups' )->default_texts() ), 'NDV_REVIEWS_API 6 and default_texts() {subject, body}' );
 	}
 
 	/**
@@ -731,7 +731,7 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 		// Both emails went out days ago: outside the 20 h cooldown, so only the
 		// new rule can stop the automatic one.
 		global $wpdb;
-		$wpdb->update( \RosetteReviews\Support\Db::table( 'requests' ), array( 'sent_at' => gmdate( 'Y-m-d H:i:s', time() - 3 * DAY_IN_SECONDS ) ), array( 'order_id' => $om->get_id() ) );
+		$wpdb->update( \NdvReviews\Support\Db::table( 'requests' ), array( 'sent_at' => gmdate( 'Y-m-d H:i:s', time() - 3 * DAY_IN_SECONDS ) ), array( 'order_id' => $om->get_id() ) );
 		$auto = $sched->queue_for_order( $om->get_id(), array( 'source' => 'auto' ) );
 		$this->mail = array();
 		$sched->process( (int) $auto );
@@ -747,7 +747,7 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 		$sched->process( (int) $f1[0]->id );
 		$this->set( array( 'followup_enabled' => true ) );
 		global $wpdb;
-		$wpdb->update( \RosetteReviews\Support\Db::table( 'requests' ), array( 'sent_at' => gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ) ), array( 'order_id' => $o2->get_id() ) );
+		$wpdb->update( \NdvReviews\Support\Db::table( 'requests' ), array( 'sent_at' => gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ) ), array( 'order_id' => $o2->get_id() ) );
 		$this->send_first( $o2, 'manual' );
 		$pending = array_filter(
 			$this->step2( $o2->get_id() ),
@@ -760,16 +760,16 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 		// The unticked checkbox saves as off.
 		$page = $this->c()->get( 'admin_requests_page' );
 		$st   = $this->c()->get( 'settings' );
-		$_GET     = array( 'page' => \RosetteReviews\Admin\RequestsPage::PAGE_SLUG );
+		$_GET     = array( 'page' => \NdvReviews\Admin\RequestsPage::PAGE_SLUG );
 		$_POST    = array(
-			'rosette_reviews_requests_do'    => 'save',
-			'_wpnonce'            => wp_create_nonce( \RosetteReviews\Admin\RequestsPage::NONCE ),
+			'ndv_reviews_requests_do'    => 'save',
+			'_wpnonce'            => wp_create_nonce( \NdvReviews\Admin\RequestsPage::NONCE ),
 			'reminder_enabled'    => '1',
 			'reminder_status'     => (string) $st->get( 'reminder_status', 'completed' ),
 			'reminder_delay_days' => '0',
 			'token_expiry_days'   => (string) $st->get( 'token_expiry_days', 60 ),
 			'followup_delay_days' => '7',
-			'rosette_reviews_fields'         => array( 'followup_enabled', 'followup_delay_days', 'followup_subject', 'followup_body' ),
+			'ndv_reviews_fields'         => array( 'followup_enabled', 'followup_delay_days', 'followup_subject', 'followup_body' ),
 		);
 		$_REQUEST = $_POST;
 		$page->handle_actions();
@@ -786,10 +786,10 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 		);
 
 		// The preview route (it exits, so in a child).
-		if ( defined( 'ROSETTE_REVIEWS_QA_BOOT' ) || file_exists( dirname( ABSPATH ) . '/boot.php' ) ) {
-			$boot    = defined( 'ROSETTE_REVIEWS_QA_BOOT' ) ? ROSETTE_REVIEWS_QA_BOOT : dirname( ABSPATH ) . '/boot.php';
+		if ( defined( 'NDV_REVIEWS_QA_BOOT' ) || file_exists( dirname( ABSPATH ) . '/boot.php' ) ) {
+			$boot    = defined( 'NDV_REVIEWS_QA_BOOT' ) ? NDV_REVIEWS_QA_BOOT : dirname( ABSPATH ) . '/boot.php';
 			$prepend = dirname( $boot ) . '/rr06-prepend.php';
-			file_put_contents( $prepend, "<?php\ndefine( 'ROSETTE_REVIEWS_QA_RR06_PREVIEW', 1 );\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			file_put_contents( $prepend, "<?php\ndefine( 'NDV_REVIEWS_QA_RR06_PREVIEW', 1 );\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' -d memory_limit=512M -d ' . escapeshellarg( 'auto_prepend_file=' . $prepend ) . ' ' . escapeshellarg( $boot ) . ' run ' . escapeshellarg( __FILE__ ) . ' 1 2>&1' );
 			wp_delete_file( $prepend );
 			$this->ok( false !== strpos( $out, 'Typed RR06 preview subject' ) && false !== strpos( $out, 'Typed RR06 preview text' ), 'Preview route: GET variant=followup with POSTed texts shows them' );
@@ -803,16 +803,16 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 	 */
 	private function preview_child() {
 		$_GET     = array(
-			'action'   => 'rosette_reviews_reminder_preview',
+			'action'   => 'ndv_reviews_reminder_preview',
 			'variant'  => 'followup',
-			'_wpnonce' => wp_create_nonce( \RosetteReviews\Admin\RequestsPage::NONCE ),
+			'_wpnonce' => wp_create_nonce( \NdvReviews\Admin\RequestsPage::NONCE ),
 		);
 		$_POST    = array(
 			'followup_subject' => 'Typed RR06 preview subject',
 			'followup_body'    => 'Typed RR06 preview text',
 		);
 		$_REQUEST = $_GET + $_POST;
-		\RosetteReviews\Plugin::instance()->container()->get( 'admin_requests_page' )->render_preview();
+		\NdvReviews\Plugin::instance()->container()->get( 'admin_requests_page' )->render_preview();
 
 		return true;
 	}
@@ -824,13 +824,13 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 	 */
 	private function teardown() {
 		global $wpdb;
-		$t = \RosetteReviews\Support\Db::table( 'requests' );
+		$t = \NdvReviews\Support\Db::table( 'requests' );
 		foreach ( $this->fx['orders'] as $id ) {
 			foreach ( $this->rows( $id ) as $row ) {
-				as_unschedule_all_actions( \RosetteReviews\Requests\Scheduler::SEND_HOOK, array( 'request_id' => (int) $row->id ) );
+				as_unschedule_all_actions( \NdvReviews\Requests\Scheduler::SEND_HOOK, array( 'request_id' => (int) $row->id ) );
 			}
 			$wpdb->delete( $t, array( 'order_id' => $id ) );
-			$wpdb->delete( \RosetteReviews\Support\Db::table( 'review_tokens' ), array( 'order_id' => $id ) );
+			$wpdb->delete( \NdvReviews\Support\Db::table( 'review_tokens' ), array( 'order_id' => $id ) );
 			$o = wc_get_order( $id );
 			if ( $o ) {
 				$o->delete( true );
@@ -843,14 +843,14 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 			wp_delete_post( $id, true );
 		}
 		if ( null === $this->saved['settings'] ) {
-			delete_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
+			delete_option( NDV_REVIEWS_OPTION_SETTINGS );
 		} else {
-			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $this->saved['settings'] );
+			update_option( NDV_REVIEWS_OPTION_SETTINGS, $this->saved['settings'] );
 		}
 		if ( null === $this->saved['suppress'] ) {
-			delete_option( \RosetteReviews\Requests\Mailer::SUPPRESS_OPTION );
+			delete_option( \NdvReviews\Requests\Mailer::SUPPRESS_OPTION );
 		} else {
-			update_option( \RosetteReviews\Requests\Mailer::SUPPRESS_OPTION, $this->saved['suppress'], false );
+			update_option( \NdvReviews\Requests\Mailer::SUPPRESS_OPTION, $this->saved['suppress'], false );
 		}
 	}
 
@@ -877,4 +877,4 @@ final class ROSETTE_REVIEWS_QA_RR06 {
 	}
 }
 
-( new ROSETTE_REVIEWS_QA_RR06() )->run();
+( new NDV_REVIEWS_QA_RR06() )->run();

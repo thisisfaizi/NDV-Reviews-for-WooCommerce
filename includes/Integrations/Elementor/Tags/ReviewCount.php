@@ -2,12 +2,12 @@
 /**
  * Elementor dynamic tag: product review count.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Integrations\Elementor\Tags;
+namespace NdvReviews\Integrations\Elementor\Tags;
 
-use RosetteReviews\Integrations\Elementor\Module;
+use NdvReviews\Integrations\Elementor\Module;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,7 +22,7 @@ class ReviewCount extends \Elementor\Core\DynamicTags\Tag {
 	 * @return string
 	 */
 	public function get_name() {
-		return 'rosette-reviews-review-count';
+		return 'ndv-reviews-review-count';
 	}
 
 	/**
@@ -31,7 +31,7 @@ class ReviewCount extends \Elementor\Core\DynamicTags\Tag {
 	 * @return string
 	 */
 	public function get_title() {
-		return __( 'Product Review Count', 'rosette-reviews' );
+		return __( 'Product Review Count', 'ndv-reviews' );
 	}
 
 	/**
@@ -40,7 +40,7 @@ class ReviewCount extends \Elementor\Core\DynamicTags\Tag {
 	 * @return string
 	 */
 	public function get_group() {
-		return 'rosette-reviews';
+		return 'ndv-reviews';
 	}
 
 	/**
@@ -59,7 +59,7 @@ class ReviewCount extends \Elementor\Core\DynamicTags\Tag {
 	 */
 	public function render() {
 		$product_id = Module::current_product_id();
-		$agg        = \RosetteReviews\Reviews\AggregateStore::get( \RosetteReviews\Reviews\Pool::resolve_id( $product_id ) );
+		$agg        = \NdvReviews\Reviews\AggregateStore::get( \NdvReviews\Reviews\Pool::resolve_id( $product_id ) );
 		// A plain integer, without thousands separators: NUMBER controls parse it.
 		echo esc_html( (string) (int) $agg['count'] );
 	}

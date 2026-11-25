@@ -2,54 +2,54 @@
 /**
  * Reviews marquee (Magic UI-style infinite scroll), vanilla CSS/JS.
  *
- * Override: copy to yourtheme/rosette-reviews/marquee.php
+ * Override: copy to yourtheme/ndv-reviews/marquee.php
  *
- * Overrides should keep the action rosette_reviews_marquee_author_badges: the
+ * Overrides should keep the action ndv_reviews_marquee_author_badges: the
  * incentive disclosure pill renders there.
  *
  * @var array<int,array<string,mixed>> $items  Review view-models.
  * @var array<string,mixed>            $args   Display args.
  * @var int                            $repeat Number of times to repeat the set.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-use RosetteReviews\Display\Html;
+use NdvReviews\Display\Html;
 
 defined( 'ABSPATH' ) || exit;
 
-$rosette_reviews_vertical = ( 'vertical' === $args['direction'] );
-$rosette_reviews_classes  = array( 'rosette-reviews-marquee' );
-$rosette_reviews_classes[] = $rosette_reviews_vertical ? 'rosette-reviews-marquee-vertical' : 'rosette-reviews-marquee-horizontal';
+$ndv_reviews_vertical = ( 'vertical' === $args['direction'] );
+$ndv_reviews_classes  = array( 'ndv-reviews-marquee' );
+$ndv_reviews_classes[] = $ndv_reviews_vertical ? 'ndv-reviews-marquee-vertical' : 'ndv-reviews-marquee-horizontal';
 if ( ! empty( $args['reverse'] ) ) {
-	$rosette_reviews_classes[] = 'rosette-reviews-marquee-reverse';
+	$ndv_reviews_classes[] = 'ndv-reviews-marquee-reverse';
 }
 if ( ! empty( $args['pause'] ) ) {
-	$rosette_reviews_classes[] = 'rosette-reviews-marquee-pause';
+	$ndv_reviews_classes[] = 'ndv-reviews-marquee-pause';
 }
 
-$rosette_reviews_style = sprintf(
-	'--rosette-reviews-duration:%ds;--rosette-reviews-gap:%dpx;',
+$ndv_reviews_style = sprintf(
+	'--ndv-reviews-duration:%ds;--ndv-reviews-gap:%dpx;',
 	max( 5, (int) $args['speed'] ),
 	max( 0, (int) $args['gap'] )
 );
 ?>
-<div class="<?php echo esc_attr( implode( ' ', $rosette_reviews_classes ) ); ?>" style="<?php echo esc_attr( $rosette_reviews_style ); ?>" role="region" aria-label="<?php esc_attr_e( 'Customer reviews', 'rosette-reviews' ); ?>">
-	<div class="rosette-reviews-marquee-track">
-		<?php for ( $rosette_reviews_r = 0; $rosette_reviews_r < $repeat; $rosette_reviews_r++ ) : ?>
-			<div class="rosette-reviews-marquee-group" <?php echo $rosette_reviews_r > 0 ? 'aria-hidden="true"' : ''; ?>>
-				<?php foreach ( $items as $rosette_reviews_review ) : ?>
-					<figure class="rosette-reviews-marquee-card">
-						<figcaption class="rosette-reviews-marquee-head">
-							<?php echo wp_kses( Html::avatar( $rosette_reviews_review['author'], 'rosette-reviews-marquee-avatar' ), \RosetteReviews\Display\Html::allowed_html() ); ?>
-							<span class="rosette-reviews-marquee-name">
-								<?php echo esc_html( $rosette_reviews_review['author'] ); ?>
+<div class="<?php echo esc_attr( implode( ' ', $ndv_reviews_classes ) ); ?>" style="<?php echo esc_attr( $ndv_reviews_style ); ?>" role="region" aria-label="<?php esc_attr_e( 'Customer reviews', 'ndv-reviews' ); ?>">
+	<div class="ndv-reviews-marquee-track">
+		<?php for ( $ndv_reviews_r = 0; $ndv_reviews_r < $repeat; $ndv_reviews_r++ ) : ?>
+			<div class="ndv-reviews-marquee-group" <?php echo $ndv_reviews_r > 0 ? 'aria-hidden="true"' : ''; ?>>
+				<?php foreach ( $items as $ndv_reviews_review ) : ?>
+					<figure class="ndv-reviews-marquee-card">
+						<figcaption class="ndv-reviews-marquee-head">
+							<?php echo wp_kses( Html::avatar( $ndv_reviews_review['author'], 'ndv-reviews-marquee-avatar' ), \NdvReviews\Display\Html::allowed_html() ); ?>
+							<span class="ndv-reviews-marquee-name">
+								<?php echo esc_html( $ndv_reviews_review['author'] ); ?>
 								<?php
-								if ( ! empty( $rosette_reviews_review['verified'] ) ) :
+								if ( ! empty( $ndv_reviews_review['verified'] ) ) :
 									/** This filter is documented in templates/review-item.php */
-									$rosette_reviews_verified_text = (string) apply_filters( 'rosette_reviews_verified_badge_text', __( 'Verified buyer', 'rosette-reviews' ), $rosette_reviews_review );
+									$ndv_reviews_verified_text = (string) apply_filters( 'ndv_reviews_verified_badge_text', __( 'Verified buyer', 'ndv-reviews' ), $ndv_reviews_review );
 									?>
-									<span class="rosette-reviews-marquee-verified" title="<?php echo esc_attr( $rosette_reviews_verified_text ); ?>"><span aria-hidden="true">&#10003;</span><span class="screen-reader-text"><?php echo esc_html( $rosette_reviews_verified_text ); ?></span></span>
+									<span class="ndv-reviews-marquee-verified" title="<?php echo esc_attr( $ndv_reviews_verified_text ); ?>"><span aria-hidden="true">&#10003;</span><span class="screen-reader-text"><?php echo esc_html( $ndv_reviews_verified_text ); ?></span></span>
 								<?php endif; ?>
 								<?php
 								/**
@@ -60,14 +60,14 @@ $rosette_reviews_style = sprintf(
 								 *
 								 * @param array<string,mixed> $review Review view-model.
 								 */
-								do_action( 'rosette_reviews_marquee_author_badges', $rosette_reviews_review );
+								do_action( 'ndv_reviews_marquee_author_badges', $ndv_reviews_review );
 								?>
 							</span>
 						</figcaption>
-						<div class="rosette-reviews-marquee-stars">
-							<?php echo wp_kses( Html::stars( $rosette_reviews_review['overall'] ? $rosette_reviews_review['overall'] : $rosette_reviews_review['rating'] ), \RosetteReviews\Display\Html::allowed_html() ); ?>
+						<div class="ndv-reviews-marquee-stars">
+							<?php echo wp_kses( Html::stars( $ndv_reviews_review['overall'] ? $ndv_reviews_review['overall'] : $ndv_reviews_review['rating'] ), \NdvReviews\Display\Html::allowed_html() ); ?>
 						</div>
-						<blockquote class="rosette-reviews-marquee-body"><?php echo esc_html( wp_trim_words( $rosette_reviews_review['content'], 28 ) ); ?></blockquote>
+						<blockquote class="ndv-reviews-marquee-body"><?php echo esc_html( wp_trim_words( $ndv_reviews_review['content'], 28 ) ); ?></blockquote>
 					</figure>
 				<?php endforeach; ?>
 			</div>

@@ -1,6 +1,6 @@
 # PRD-00: rules every feature PRD inherits
 
-Every PRD in `rosette-reviews/.agents/prd/` and `rosette-reviews-pro/.agents/prd/` follows this file. A PRD only states where it **differs** or **adds**. The reviewer rejects a PRD that contradicts anything here.
+Every PRD in `ndv-reviews/.agents/prd/` and `ndv-reviews-pro/.agents/prd/` follows this file. A PRD only states where it **differs** or **adds**. The reviewer rejects a PRD that contradicts anything here.
 
 Sources of truth: free `CLAUDE.md`, `AGENTS.md` §0 and §3, `.agents/CONTRACTS.md`; Pro `CLAUDE.md` and `AGENTS.md`.
 
@@ -26,7 +26,7 @@ Sources of truth: free `CLAUDE.md`, `AGENTS.md` §0 and §3, `.agents/CONTRACTS.
    - Tables: `ndvr_` via `Db::table()`. Meta: `_ndvr_*`.
    - Hooks: `ndv-reviews/*` (free), `ndv-reviews-pro/*` (Pro).
    - AJAX, nonces and handles: `ndvr_*`. Action Scheduler: group `ndv-reviews`, hooks `ndvr_*`.
-   - Text domains: `'rosette-reviews'` and `'rosette-reviews-pro'`, as literals.
+   - Text domains: `'ndv-reviews'` and `'ndv-reviews-pro'`, as literals.
 2. **Entry points.**
    - Every admin POST and AJAX handler checks the nonce, then the capability: `Support\Caps::manage()` for settings, `moderate_comments` for moderation. Only then does it do any work.
    - Public `nopriv` endpoints use `Forms\AntiSpam` (honeypot + per-IP rate limit).

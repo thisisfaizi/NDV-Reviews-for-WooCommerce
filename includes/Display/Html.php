@@ -2,10 +2,10 @@
 /**
  * Small presentational HTML helpers for review display.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Display;
+namespace NdvReviews\Display;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,22 +28,22 @@ class Html {
 			++$full;
 		}
 
-		$out = '<span class="rosette-reviews-stars-display" role="img" aria-label="' . esc_attr(
+		$out = '<span class="ndv-reviews-stars-display" role="img" aria-label="' . esc_attr(
 			sprintf(
 				/* translators: %s: rating out of 5. */
-				__( 'Rated %s out of 5', 'rosette-reviews' ),
+				__( 'Rated %s out of 5', 'ndv-reviews' ),
 				number_format_i18n( $rating, 1 )
 			)
 		) . '">';
 
 		for ( $i = 1; $i <= 5; $i++ ) {
-			$class = 'rosette-reviews-star-empty';
+			$class = 'ndv-reviews-star-empty';
 			if ( $i <= $full ) {
-				$class = 'rosette-reviews-star-full';
+				$class = 'ndv-reviews-star-full';
 			} elseif ( $half && $i === $full + 1 ) {
-				$class = 'rosette-reviews-star-half';
+				$class = 'ndv-reviews-star-half';
 			}
-			$out .= '<span class="rosette-reviews-star ' . esc_attr( $class ) . '"></span>';
+			$out .= '<span class="ndv-reviews-star ' . esc_attr( $class ) . '"></span>';
 		}
 
 		$out .= '</span>';
@@ -54,7 +54,7 @@ class Html {
 		 * @param string $out    Star HTML.
 		 * @param float  $rating Rating value.
 		 */
-		return (string) apply_filters( 'rosette_reviews_stars_html', $out, $rating );
+		return (string) apply_filters( 'ndv_reviews_stars_html', $out, $rating );
 	}
 
 	/**
@@ -78,7 +78,7 @@ class Html {
 
 		return sprintf(
 			'<span class="%1$s" style="background:%2$s" aria-hidden="true">%3$s</span>',
-			esc_attr( trim( 'rosette-reviews-avatar ' . $class ) ),
+			esc_attr( trim( 'ndv-reviews-avatar ' . $class ) ),
 			esc_attr( $color ),
 			esc_html( $initial )
 		);
@@ -205,18 +205,18 @@ class Html {
 
 	/**
 	 * Let add-ons that print into our hooks allow their own markup (for
-	 * example a video embed). ROSETTE_REVIEWS_API 17.
+	 * example a video embed). NDV_REVIEWS_API 17.
 	 *
 	 * @param array<string,array<string,bool>> $allowed Tags and attributes.
 	 * @return array<string,array<string,bool>>
 	 */
 	private static function filter_allowed( array $allowed ) {
 		/**
-		 * Filter the tags and attributes allowed in Rosette Reviews output.
+		 * Filter the tags and attributes allowed in NDV Reviews output.
 		 *
 		 * @param array<string,array<string,bool>> $allowed wp_kses() allowlist.
 		 */
-		$filtered = apply_filters( 'rosette_reviews_allowed_html', $allowed );
+		$filtered = apply_filters( 'ndv_reviews_allowed_html', $allowed );
 
 		return is_array( $filtered ) ? $filtered : $allowed;
 	}

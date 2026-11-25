@@ -2,12 +2,12 @@
 /**
  * Review repository — creates reviews as comments plus custom-table extras.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Reviews;
+namespace NdvReviews\Reviews;
 
-use RosetteReviews\Support\Db;
+use NdvReviews\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -93,7 +93,7 @@ class ReviewRepository {
 	public function create( array $data ) {
 		$product_id = isset( $data['product_id'] ) ? absint( $data['product_id'] ) : 0;
 		if ( ! $product_id || ! PostTypes::is_reviewable( $product_id ) ) {
-			return new \WP_Error( 'rosette_reviews_invalid_product', __( 'This item cannot be reviewed.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_invalid_product', __( 'This item cannot be reviewed.', 'ndv-reviews' ) );
 		}
 
 		// Aggregates (and the comment itself) attach to the pool — identity by
@@ -102,7 +102,7 @@ class ReviewRepository {
 
 		$content = isset( $data['content'] ) ? trim( wp_kses_post( $data['content'] ) ) : '';
 		if ( '' === $content ) {
-			return new \WP_Error( 'rosette_reviews_empty_content', __( 'Please write your review.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_empty_content', __( 'Please write your review.', 'ndv-reviews' ) );
 		}
 		// Minimum length (RR-12): customer-written sources only.
 		$long_enough = self::check_length( $content, $data );
@@ -121,10 +121,10 @@ class ReviewRepository {
 		}
 
 		if ( '' === $author ) {
-			return new \WP_Error( 'rosette_reviews_missing_author', __( 'Please enter your name.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_missing_author', __( 'Please enter your name.', 'ndv-reviews' ) );
 		}
 		if ( ! is_email( $email ) ) {
-			return new \WP_Error( 'rosette_reviews_missing_email', __( 'Please enter a valid email address.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_missing_email', __( 'Please enter a valid email address.', 'ndv-reviews' ) );
 		}
 
 		// A review without a rating would display but be left out of the product
@@ -135,13 +135,13 @@ class ReviewRepository {
 		if ( empty( $scores ) ) {
 			$plain_rating = isset( $data['rating'] ) && is_numeric( $data['rating'] ) ? (float) $data['rating'] : 0.0;
 			if ( $plain_rating < 1 || $plain_rating > 5 ) {
-				return new \WP_Error( 'rosette_reviews_missing_rating', __( 'Please give a star rating before submitting your review.', 'rosette-reviews' ) );
+				return new \WP_Error( 'ndv_reviews_missing_rating', __( 'Please give a star rating before submitting your review.', 'ndv-reviews' ) );
 			}
 		}
 
 		// Review questions (RR-11): cleaned for every source; required ones only
 		// for customer-written sources whose form rendered them.
-		$fields  = \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' );
+		$fields  = \NdvReviews\Plugin::instance()->container()->get( 'review_fields' );
 		$answers = $fields->sanitize( isset( $data['answers'] ) && is_array( $data['answers'] ) ? $data['answers'] : array() );
 		$checked = $fields->validate( $answers, isset( $data['source'] ) ? sanitize_key( (string) $data['source'] ) : 'onsite', isset( $data['answers_present'] ) ? ( is_array( $data['answers_present'] ) ? $data['answers_present'] : (bool) $data['answers_present'] ) : false );
 		if ( is_wp_error( $checked ) ) {
@@ -154,7 +154,7 @@ class ReviewRepository {
 		 * @param bool                $approved Whether to approve immediately.
 		 * @param array<string,mixed> $data     Submitted data.
 		 */
-		$approved = (int) (bool) apply_filters( 'rosette_reviews_should_approve', ! empty( $data['approved'] ), $data );
+		$approved = (int) (bool) apply_filters( 'ndv_reviews_should_approve', ! empty( $data['approved'] ), $data );
 
 		/**
 		 * Allow rejecting a review before it is stored (add-on profanity/banned-word rules).
@@ -162,7 +162,7 @@ class ReviewRepository {
 		 * @param true|\WP_Error      $ok   Pass true to allow.
 		 * @param array<string,mixed> $data Submitted data.
 		 */
-		$validation = apply_filters( 'rosette_reviews_validate_review', true, $data );
+		$validation = apply_filters( 'ndv_reviews_validate_review', true, $data );
 		if ( is_wp_error( $validation ) ) {
 			return $validation;
 		}
@@ -177,7 +177,7 @@ class ReviewRepository {
 		// RR-21: score customer submissions after every rule has passed, and
 		// hold High-risk ones that an add-on rule would publish. Inline, so it
 		// runs after every should_approve callback and before the insert.
-		$integrity = \RosetteReviews\Plugin::instance()->container()->get( 'integrity' );
+		$integrity = \NdvReviews\Plugin::instance()->container()->get( 'integrity' );
 		$risk      = null;
 		$risk_held = false;
 		if ( $integrity->enabled() && Sources::is_interactive( $source ) ) {
@@ -223,7 +223,7 @@ class ReviewRepository {
 		$comment_id = wp_insert_comment( wp_filter_comment( wp_slash( $commentdata ) ) );
 
 		if ( ! $comment_id ) {
-			return new \WP_Error( 'rosette_reviews_insert_failed', __( 'Could not save your review. Please try again.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_insert_failed', __( 'Could not save your review. Please try again.', 'ndv-reviews' ) );
 		}
 
 		// Criteria scores (already validated above).
@@ -244,29 +244,29 @@ class ReviewRepository {
 		if ( ! in_array( $recommend, array( 'yes', 'neutral', 'no' ), true ) ) {
 			$recommend = 'neutral';
 		}
-		update_comment_meta( $comment_id, '_rosette_reviews_recommend', $recommend );
+		update_comment_meta( $comment_id, '_ndv_reviews_recommend', $recommend );
 
 		if ( ! empty( $data['title'] ) ) {
-			update_comment_meta( $comment_id, '_rosette_reviews_title', wp_slash( sanitize_text_field( $data['title'] ) ) );
+			update_comment_meta( $comment_id, '_ndv_reviews_title', wp_slash( sanitize_text_field( $data['title'] ) ) );
 		}
 
-		update_comment_meta( $comment_id, '_rosette_reviews_source', $source );
+		update_comment_meta( $comment_id, '_ndv_reviews_source', $source );
 
 		// Seed the helpful counter to 0 so unvoted reviews sort as 0 under "Most
 		// helpful" rather than after every review that has the meta.
-		update_comment_meta( $comment_id, '_rosette_reviews_helpful_up', 0 );
+		update_comment_meta( $comment_id, '_ndv_reviews_helpful_up', 0 );
 
 		// Log consent (timestamp only — we don't store the raw IP) for GDPR.
 		if ( ! empty( $data['consent'] ) ) {
-			update_comment_meta( $comment_id, '_rosette_reviews_consent', current_time( 'mysql', true ) );
+			update_comment_meta( $comment_id, '_ndv_reviews_consent', current_time( 'mysql', true ) );
 		}
 
 		if ( ! empty( $data['order_id'] ) ) {
-			update_comment_meta( $comment_id, '_rosette_reviews_order_id', absint( $data['order_id'] ) );
+			update_comment_meta( $comment_id, '_ndv_reviews_order_id', absint( $data['order_id'] ) );
 		}
 		// The landing token (RR-21: a customer's other reviews from the same link are siblings).
 		if ( ! empty( $data['token_id'] ) ) {
-			update_comment_meta( $comment_id, \RosetteReviews\Integrity\Scorer::META_TOKEN, absint( $data['token_id'] ) );
+			update_comment_meta( $comment_id, \NdvReviews\Integrity\Scorer::META_TOKEN, absint( $data['token_id'] ) );
 		}
 
 		// Stored on another product's pool: remember the product it was written
@@ -277,12 +277,12 @@ class ReviewRepository {
 			update_comment_meta( $comment_id, Pool::POOLED_FROM_META, $origin );
 		}
 
-		update_comment_meta( $comment_id, '_rosette_reviews_verified', $is_verified ? 1 : 0 );
+		update_comment_meta( $comment_id, '_ndv_reviews_verified', $is_verified ? 1 : 0 );
 		if ( $is_verified ) {
 			update_comment_meta( $comment_id, 'verified', 1 );
 		}
 		// RR-23: the purchase date behind a verified review, before review_created.
-		\RosetteReviews\Plugin::instance()->container()->get( 'purchase_dates' )->record(
+		\NdvReviews\Plugin::instance()->container()->get( 'purchase_dates' )->record(
 			$comment_id,
 			array(
 				'product_id' => $product_id,
@@ -303,7 +303,7 @@ class ReviewRepository {
 		// integer `rating` meta and lose a decimal value such as 4.5.
 		if ( empty( $scores ) ) {
 			update_comment_meta( $comment_id, 'rating', (int) max( 1, min( 5, round( $plain_rating ) ) ) );
-			update_comment_meta( $comment_id, '_rosette_reviews_overall_rating', round( $plain_rating, 2 ) );
+			update_comment_meta( $comment_id, '_ndv_reviews_overall_rating', round( $plain_rating, 2 ) );
 		} else {
 			$this->ratings->recalc_review( $comment_id );
 		}
@@ -317,7 +317,7 @@ class ReviewRepository {
 		 * @param int                 $comment_id The new review comment id.
 		 * @param array<string,mixed> $data       The submitted data.
 		 */
-		do_action( 'rosette_reviews_review_created', $comment_id, $data );
+		do_action( 'ndv_reviews_review_created', $comment_id, $data );
 
 		return $comment_id;
 	}
@@ -337,7 +337,7 @@ class ReviewRepository {
 	 *
 	 * @param string              $content Review text (kses'd).
 	 * @param array<string,mixed> $data    Submission data (`source`, `product_id` …).
-	 * @return true|\WP_Error `rosette_reviews_too_short` when below the minimum.
+	 * @return true|\WP_Error `ndv_reviews_too_short` when below the minimum.
 	 */
 	public static function check_length( $content, array $data ) {
 		return ReviewLength::check( $content, $data );
@@ -427,8 +427,8 @@ class ReviewRepository {
 	 *
 	 * @param int                 $comment_id Review comment id.
 	 * @param int[]               $ids        Attachment ids.
-	 * @param string              $type       image|video (filter rosette_reviews_media_types).
-	 * @param array<string,mixed> $context    Passed to rosette_reviews_review_media_status, merged over
+	 * @param string              $type       image|video (filter ndv_reviews_media_types).
+	 * @param array<string,mixed> $context    Passed to ndv_reviews_review_media_status, merged over
 	 *                                        comment_id, type, source and origin ('api').
 	 * @return int Rows inserted.
 	 */
@@ -446,7 +446,7 @@ class ReviewRepository {
 		 *
 		 * @param string[] $types Default image and video.
 		 */
-		$types = (array) apply_filters( 'rosette_reviews_media_types', array( 'image', 'video' ) );
+		$types = (array) apply_filters( 'ndv_reviews_media_types', array( 'image', 'video' ) );
 		$type  = sanitize_key( (string) $type );
 		if ( ! in_array( $type, $types, true ) ) {
 			return 0;
@@ -457,7 +457,7 @@ class ReviewRepository {
 			array(
 				'comment_id' => $comment_id,
 				'type'       => $type,
-				'source'     => (string) get_comment_meta( $comment_id, '_rosette_reviews_source', true ),
+				'source'     => (string) get_comment_meta( $comment_id, '_ndv_reviews_source', true ),
 				'origin'     => 'api',
 			),
 			$context
@@ -485,7 +485,7 @@ class ReviewRepository {
 			 * @param int                 $attachment_id Attachment id.
 			 * @param array<string,mixed> $context       comment_id, type, source, origin.
 			 */
-			$status = (string) apply_filters( 'rosette_reviews_review_media_status', 'approved', $attachment_id, $context );
+			$status = (string) apply_filters( 'ndv_reviews_review_media_status', 'approved', $attachment_id, $context );
 
 			$ok = $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				$table,
@@ -523,7 +523,7 @@ class ReviewRepository {
 		return 'comment' === $comment->comment_type && PostTypes::is_reviewable( (int) $comment->comment_post_ID );
 	}
 
-	// ── Customer edits (RR-15, ROSETTE_REVIEWS_API 9) ───────────────────────────────
+	// ── Customer edits (RR-15, NDV_REVIEWS_API 9) ───────────────────────────────
 
 	/**
 	 * The edit engine.
@@ -546,7 +546,7 @@ class ReviewRepository {
 	 * @param int                 $comment_id Review.
 	 * @param array<string,mixed> $auth       `user_id` (int) or `email` (string, from a resolved invite).
 	 * @param string              $via        account (default) or invite (RR-22 only).
-	 * @return true|\WP_Error `rosette_reviews_edit_closed`.
+	 * @return true|\WP_Error `ndv_reviews_edit_closed`.
 	 */
 	public function editable( $comment_id, array $auth, $via = 'account' ) {
 		return $this->editor()->editable( $comment_id, $auth, $via );
@@ -569,7 +569,7 @@ class ReviewRepository {
 	}
 
 	/**
-	 * Publish a pending edit. Refused with `rosette_reviews_edit_changed` (nothing changes)
+	 * Publish a pending edit. Refused with `ndv_reviews_edit_changed` (nothing changes)
 	 * when the customer saved a newer edit than the one the moderator saw.
 	 *
 	 * @param int    $comment_id            Review.
@@ -582,7 +582,7 @@ class ReviewRepository {
 
 	/**
 	 * Discard a pending edit for a reason from non_rating_reasons(). Refused
-	 * with `rosette_reviews_edit_changed` for a stale `submitted_at`.
+	 * with `ndv_reviews_edit_changed` for a stale `submitted_at`.
 	 *
 	 * @param int    $comment_id            Review.
 	 * @param string $reason                Reason slug.
@@ -600,17 +600,17 @@ class ReviewRepository {
 	 * valid reasons (PRD-00 §2.17).
 	 *
 	 * The five core slugs are frozen (add-ons copy them) and can't be removed or
-	 * relabelled; `rosette_reviews_non_rating_reasons` may add more after them.
+	 * relabelled; `ndv_reviews_non_rating_reasons` may add more after them.
 	 *
 	 * @return array<string,string> slug => label.
 	 */
 	public function non_rating_reasons() {
 		$core = array(
-			'spam'          => __( 'Spam or advertising', 'rosette-reviews' ),
-			'offensive'     => __( 'Offensive or abusive', 'rosette-reviews' ),
-			'personal_info' => __( 'Contains personal information', 'rosette-reviews' ),
-			'off_topic'     => __( 'Not about the product', 'rosette-reviews' ),
-			'policy'        => __( 'Breaks our review policy', 'rosette-reviews' ),
+			'spam'          => __( 'Spam or advertising', 'ndv-reviews' ),
+			'offensive'     => __( 'Offensive or abusive', 'ndv-reviews' ),
+			'personal_info' => __( 'Contains personal information', 'ndv-reviews' ),
+			'off_topic'     => __( 'Not about the product', 'ndv-reviews' ),
+			'policy'        => __( 'Breaks our review policy', 'ndv-reviews' ),
 		);
 
 		/**
@@ -619,7 +619,7 @@ class ReviewRepository {
 		 *
 		 * @param array<string,string> $reasons slug => label.
 		 */
-		$filtered = apply_filters( 'rosette_reviews_non_rating_reasons', $core );
+		$filtered = apply_filters( 'ndv_reviews_non_rating_reasons', $core );
 		$extra    = array();
 		foreach ( is_array( $filtered ) ? $filtered : array() as $slug => $label ) {
 			$slug = sanitize_key( (string) $slug );

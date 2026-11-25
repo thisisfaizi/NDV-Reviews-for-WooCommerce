@@ -71,7 +71,7 @@ Request log: an order queued before the exclusion and skipped at send time shows
   - `ndv-reviews/reviewable_order_products` (int[] `$product_ids`, WC_Order `$order`): the final list after exclusions.
   - `ndv-reviews/request_excluded_product` (bool `$excluded`, int `$product_id`).
   - `ndv-reviews/request_excluded_customer` (bool `$excluded`, WC_Order `$order`).
-- **Eligibility:** `check_eligibility()` step 6 returns `WP_Error( 'ndvr_customer_excluded', __( 'Customer role is excluded from review requests.', 'rosette-reviews' ) )` when `is_excluded_customer()` is true. The code is already in RR-09's `SKIP_CODES`, so the row is `cancelled`, not `failed`.
+- **Eligibility:** `check_eligibility()` step 6 returns `WP_Error( 'ndvr_customer_excluded', __( 'Customer role is excluded from review requests.', 'ndv-reviews' ) )` when `is_excluded_customer()` is true. The code is already in RR-09's `SKIP_CODES`, so the row is `cancelled`, not `failed`.
 - **Landing:** `pending_products()` and `token_products()` return `Reviewable::filter_excluded()` of the stored list. An excluded product therefore disappears from the page, and a submit for it gets the existing "This product is not part of your review link." error (Landing.php:232-234). If nothing is left, the page shows the existing "All done" state (magic-landing.php:35-40).
 - **Cache:** a per-request static holds the three settings and the expanded excluded term set (`get_term_children()` per excluded term). It's reset on `update_option_ndv_reviews_settings`.
 - **CONTRACTS.md:** the keys, the methods, the three filters, and "Landing filters stored token products by exclusions".

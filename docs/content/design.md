@@ -1,6 +1,6 @@
 # Design System — "Trust Panel"
 
-Rosette Reviews ships a deliberate, modern visual identity — not the default WordPress look. The whole front end is self-contained and **theme-safe**: every component scopes its own design tokens under an `.rosette-reviews-` root, sets `box-sizing`, and never relies on the host theme's colors or fonts.
+NDV Reviews ships a deliberate, modern visual identity — not the default WordPress look. The whole front end is self-contained and **theme-safe**: every component scopes its own design tokens under an `.ndv-reviews-` root, sets `box-sizing`, and never relies on the host theme's colors or fonts.
 
 ## Thesis
 
@@ -26,21 +26,21 @@ The **Trust Panel**: the big average numeral + the staggered **bar-fill animatio
 
 ## Quality floor
 
-Responsive to mobile, visible keyboard focus, `prefers-reduced-motion` respected (animations resolve to their final state), and a modern admin skin scoped to Rosette Reviews screens only (`body.rosette-reviews-admin`) so the rest of wp-admin is untouched.
+Responsive to mobile, visible keyboard focus, `prefers-reduced-motion` respected (animations resolve to their final state), and a modern admin skin scoped to NDV Reviews screens only (`body.ndv-reviews-admin`) so the rest of wp-admin is untouched.
 
 ## Design settings screen (free)
 
-**Rosette Reviews → Design** lets the merchant choose how reviews look — with modern card selectors (an emerald check on the selected card, not the default WordPress look). Competitors gate design behind Pro; here it is **free**.
+**NDV Reviews → Design** lets the merchant choose how reviews look — with modern card selectors (an emerald check on the selected card, not the default WordPress look). Competitors gate design behind Pro; here it is **free**.
 
 | Control | Options | Effect |
 |---|---|---|
-| **Accent color** | swatch presets + custom picker | buttons, active filter pills, links, pagination (`--rosette-reviews-accent`) |
+| **Accent color** | swatch presets + custom picker | buttons, active filter pills, links, pagination (`--ndv-reviews-accent`) |
 | **Layout** | List / Grid | review list as rows or a 2-up card grid |
 | **Summary style** | Trust Panel / Compact | full distribution panel, or an inline score |
 | **Card style** | Soft / Bordered / Flat | surface treatment of the summary + grid cards |
 | **Rating icon** | Stars / Hearts / Thumbs / Emoji | the glyph used everywhere stars render |
 
-Choices are stored in `rosette_reviews_settings` and applied with **zero markup churn**: `Display\Design` emits a root class list (`rosette-reviews-template-grid`, `rosette-reviews-summary-compact`, …), a body-level rating class so every star instance (reviews, widgets, marquee, form) swaps together, and one inline custom property for the accent. The CSS variants live in `display.css`.
+Choices are stored in `ndv_reviews_settings` and applied with **zero markup churn**: `Display\Design` emits a root class list (`ndv-reviews-template-grid`, `ndv-reviews-summary-compact`, …), a body-level rating class so every star instance (reviews, widgets, marquee, form) swaps together, and one inline custom property for the accent. The CSS variants live in `display.css`.
 
 ## Files
 

@@ -1,6 +1,6 @@
 # Code review: RR-21 review integrity signals (+ RR-21P-3)
 
-Scope: free `rosette-reviews` commit ada597c (RR-22 PRD change excluded) and Pro `rosette-reviews-pro` commit 01a6089, branch rename/rosette-reviews. Spec: `.agents/prd/RR-21-integrity-signals.md` (rev 6 / rev 5 as-built notes plus the body). This was a static review only: `php -l` passes on Scorer.php, disposable-domains.php and Pro Ai.php. Three behaviours were checked with `php -r` (results are quoted inline). No harness was run.
+Scope: free `ndv-reviews` commit ada597c (RR-22 PRD change excluded) and Pro `ndv-reviews-pro` commit 01a6089, branch rename/ndv-reviews. Spec: `.agents/prd/RR-21-integrity-signals.md` (rev 6 / rev 5 as-built notes plus the body). This was a static review only: `php -l` passes on Scorer.php, disposable-domains.php and Pro Ai.php. Three behaviours were checked with `php -r` (results are quoted inline). No harness was run.
 
 **Summary: 2 Blockers, 3 Majors, 14 Minors, 12 Test gaps.** Both Blockers are in the free settings UI: the Integrity checkboxes don't reflect or save their state. Everything else is correct against the PRD, with one exception: the `links` signal double-counts URLs that start with `https://www.`.
 
@@ -104,7 +104,7 @@ Scope: free `rosette-reviews` commit ada597c (RR-22 PRD change excluded) and Pro
   - It is also inserted between the "Approve reviews from verified buyers" label and that label's own block description (:683), which splits the description from its checkbox.
 - **Failure scenario:** a merchant turns the hold off in free (once B2 is fixed). Pro still promises that High-risk reviews are held, so the merchant believes a safeguard is active when it isn't. That is a trust and compliance claim shown in the admin.
 - **Fix:**
-  - Show the line only when `\NdvReviews\Plugin::instance()->container()->get( 'integrity' )->hold_high()`. This is safe behind `free_api( 12 )`, where the service exists. Otherwise show "High-risk reviews are not held (Rosette Reviews → Settings → Integrity)."
+  - Show the line only when `\NdvReviews\Plugin::instance()->container()->get( 'integrity' )->hold_high()`. This is safe behind `free_api( 12 )`, where the service exists. Otherwise show "High-risk reviews are not held (NDV Reviews → Settings → Integrity)."
   - Move it after the existing description span (:683), or merge it into that span.
 
 ## Minors
@@ -116,7 +116,7 @@ Scope: free `rosette-reviews` commit ada597c (RR-22 PRD change excluded) and Pro
   - The disposable-list source and licence credit is missing (§10 build spike: "Record the source and licence in readme.txt credits").
   - The note that edited reviews aren't re-scored is missing (rev 5 "Edits (RR-15) … Documented in the readme note").
 - **Scenario:** the WP.org privacy disclosure and the merchant's privacy-policy text omit a processing step that reads IPs and emails.
-- **Fix:** add a privacy bullet (this also covers the M2 line), a credit line ("Disposable-domain list: written for Rosette Reviews, GPL"), and the edit note.
+- **Fix:** add a privacy bullet (this also covers the M2 line), a credit line ("Disposable-domain list: written for NDV Reviews, GPL"), and the edit note.
 
 ### m2 (free): the disposable list includes alias-forwarding and ordinary mailbox providers labelled "Throwaway email address"
 - **Where:** disposable-domains.php:17 (`33mail.com`), :18 (`anonaddy.me`), :24 (`cock.li`), :33 (`e4ward.com`), :90 (`spamgourmet.com`).

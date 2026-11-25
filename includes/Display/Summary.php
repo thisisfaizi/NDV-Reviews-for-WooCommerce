@@ -2,12 +2,12 @@
 /**
  * Review summary statistics for a product.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Display;
+namespace NdvReviews\Display;
 
-use RosetteReviews\Support\Db;
+use NdvReviews\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,9 +24,9 @@ class Summary {
 	 * @return array<string,mixed>
 	 */
 	public function for_product( $product_id ) {
-		$product_id = \RosetteReviews\Reviews\Pool::resolve_id( absint( $product_id ) );
+		$product_id = \NdvReviews\Reviews\Pool::resolve_id( absint( $product_id ) );
 
-		$agg          = \RosetteReviews\Reviews\AggregateStore::get( $product_id );
+		$agg          = \NdvReviews\Reviews\AggregateStore::get( $product_id );
 		$distribution = $agg['counts'];
 		$total        = $agg['count'] > 0 ? (int) $agg['count'] : array_sum( $distribution );
 		$average      = (float) $agg['average'];
@@ -58,7 +58,7 @@ class Summary {
 					COUNT(*) AS total
 				FROM {$wpdb->commentmeta} cm
 				INNER JOIN {$wpdb->comments} c ON c.comment_ID = cm.comment_id
-				WHERE cm.meta_key = '_rosette_reviews_recommend'
+				WHERE cm.meta_key = '_ndv_reviews_recommend'
 				AND c.comment_post_ID = %d
 				AND c.comment_approved = '1'",
 				$product_id
@@ -88,7 +88,7 @@ class Summary {
 				"SELECT COUNT(*)
 				FROM {$wpdb->commentmeta} cm
 				INNER JOIN {$wpdb->comments} c ON c.comment_ID = cm.comment_id
-				WHERE cm.meta_key = '_rosette_reviews_verified'
+				WHERE cm.meta_key = '_ndv_reviews_verified'
 				AND cm.meta_value = '1'
 				AND c.comment_post_ID = %d
 				AND c.comment_approved = '1'",
@@ -128,15 +128,15 @@ class Summary {
 		// A criterion that doesn't apply to this product (an add-on can narrow
 		// them) is left out, even if old reviews hold a score for it.
 		$criteria = array();
-		if ( has_filter( 'rosette_reviews_criterion_applies' ) ) {
-			foreach ( \RosetteReviews\Plugin::instance()->container()->get( 'criteria' )->get_all() as $criterion ) {
+		if ( has_filter( 'ndv_reviews_criterion_applies' ) ) {
+			foreach ( \NdvReviews\Plugin::instance()->container()->get( 'criteria' )->get_all() as $criterion ) {
 				$criteria[ (int) $criterion->id ] = $criterion;
 			}
 		}
 
 		$out = array();
 		foreach ( (array) $rows as $row ) {
-			if ( isset( $criteria[ (int) $row->id ] ) && ! \RosetteReviews\Reviews\CriteriaRepository::applies( $criteria[ (int) $row->id ], (int) $product_id ) ) {
+			if ( isset( $criteria[ (int) $row->id ] ) && ! \NdvReviews\Reviews\CriteriaRepository::applies( $criteria[ (int) $row->id ], (int) $product_id ) ) {
 				continue;
 			}
 			$out[] = array(

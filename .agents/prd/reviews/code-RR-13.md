@@ -19,7 +19,7 @@ Reviewer: independent code review, 2026-10-10. Read-only: no plugin code was edi
 
 **Reference sources.**
 - Cloudflare Turnstile server-side validation docs (fetched 2026-10-10). They say: "Maximum length: 2048 characters." "Tokens are single-use." "A replayed token will be rejected with the `timeout-or-duplicate` error code." `remoteip` is optional.
-- Pro: `grep captcha|recaptcha|siteKey` over `rosette-reviews-pro/includes` and `assets/js` finds nothing, so RR-13 has no Pro impact.
+- Pro: `grep captcha|recaptcha|siteKey` over `ndv-reviews-pro/includes` and `assets/js` finds nothing, so RR-13 has no Pro impact.
 
 **Static checks.**
 - `php -l` is clean on all 7 changed PHP files and on `rr-13.php`.
@@ -143,7 +143,7 @@ There is no runtime evidence for the JS lifecycle. LOG.md says "Manual browser c
 - The terms and privacy links match PRD §9. The build spike reports that all five resolve; I did not re-fetch them.
 - "The visitor's IP address is not sent by the plugin" is accurate: no `remoteip`.
 
-**i18n.** Every new string uses the `rosette-reviews` domain. The apostrophe in "It's off by default" is escaped correctly.
+**i18n.** Every new string uses the `ndv-reviews` domain. The apostrophe in "It's off by default" is escaped correctly.
 
 **PHP 7.4.** `??`, closures and `array_merge` are fine. There is no PHP 8 syntax in the changed files.
 
@@ -258,7 +258,7 @@ Fix:
 
 **m5. The checklist hint is stale, and the POT file is stale.**
 - `DashboardPage.php:371` still says "A honeypot and rate limit are always on. reCAPTCHA is optional." It should read something like "A captcha (reCAPTCHA, Turnstile or hCaptcha) is optional."
-- `languages/rosette-reviews.pot` still contains "Enable reCAPTCHA v3 (your own keys)" (line 870) and none of the new strings. Run `npm run makepot` before release.
+- `languages/ndv-reviews.pot` still contains "Enable reCAPTCHA v3 (your own keys)" (line 870) and none of the new strings. Run `npm run makepot` before release.
 
 **m6. The provider script loads on product pages that show no form.** Location: `ReviewForm.php:336-338` and `:345-379`.
 - `is_active_context()` is `is_product() && enable_reviews`. The script is therefore enqueued when comments are closed for the product (Renderer.php:371 returns early), for guests when guest reviews are off (they see "You must be logged in"), and for non-buyers under "verified owners only".

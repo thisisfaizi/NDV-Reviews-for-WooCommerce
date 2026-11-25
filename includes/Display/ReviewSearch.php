@@ -2,15 +2,15 @@
 /**
  * Shopper review search (RR-16).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Display;
+namespace NdvReviews\Display;
 
-use RosetteReviews\Reviews\AggregateStore;
-use RosetteReviews\Reviews\Pool;
-use RosetteReviews\Reviews\ReviewQuery;
-use RosetteReviews\Support\Registerable;
+use NdvReviews\Reviews\AggregateStore;
+use NdvReviews\Reviews\Pool;
+use NdvReviews\Reviews\ReviewQuery;
+use NdvReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,7 +24,7 @@ class ReviewSearch implements Registerable {
 	/**
 	 * GET parameter of the no-JS search.
 	 */
-	const GET_PARAM = 'rosette_reviews_q';
+	const GET_PARAM = 'ndv_reviews_q';
 
 	/**
 	 * The tab's current search per product, for the box it prints.
@@ -39,14 +39,14 @@ class ReviewSearch implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_action( 'rosette_reviews_filter_bar_end', array( $this, 'render_box' ) );
-		add_filter( 'rosette_reviews_review_body_html', array( __CLASS__, 'highlight_review' ), 10, 2 );
-		add_filter( 'rosette_reviews_review_title_html', array( __CLASS__, 'highlight_review' ), 10, 2 );
+		add_action( 'ndv_reviews_filter_bar_end', array( $this, 'render_box' ) );
+		add_filter( 'ndv_reviews_review_body_html', array( __CLASS__, 'highlight_review' ), 10, 2 );
+		add_filter( 'ndv_reviews_review_title_html', array( __CLASS__, 'highlight_review' ), 10, 2 );
 		add_filter( 'wp_robots', array( __CLASS__, 'robots' ) );
 	}
 
 	/**
-	 * A no-JS search page (?rosette_reviews_q=) isn't for search engines (m9).
+	 * A no-JS search page (?ndv_reviews_q=) isn't for search engines (m9).
 	 *
 	 * @param array<string,bool|string> $robots Directives.
 	 * @return array<string,bool|string>
@@ -82,7 +82,7 @@ class ReviewSearch implements Registerable {
 		if ( 'publish' !== get_post_status( $product_id ) || post_password_required( $product_id ) ) {
 			return false;
 		}
-		$min   = max( 0, (int) apply_filters( 'rosette_reviews_search_min_reviews', 10, $product_id ) );
+		$min   = max( 0, (int) apply_filters( 'ndv_reviews_search_min_reviews', 10, $product_id ) );
 		$agg   = AggregateStore::get( Pool::resolve_id( $product_id ) );
 		$count = max( (int) $agg['count'], (int) array_sum( (array) $agg['counts'] ) );
 
@@ -153,26 +153,26 @@ class ReviewSearch implements Registerable {
 		if ( '' === (string) $q ) {
 			return sprintf(
 				/* translators: %d: shortest search, in characters. */
-				_n( 'Type at least %d character to search.', 'Type at least %d characters to search.', ReviewQuery::SEARCH_MIN, 'rosette-reviews' ),
+				_n( 'Type at least %d character to search.', 'Type at least %d characters to search.', ReviewQuery::SEARCH_MIN, 'ndv-reviews' ),
 				ReviewQuery::SEARCH_MIN
 			);
 		}
 		if ( $truncated ) {
 			return sprintf(
 				/* translators: 1: number of reviews shown, 2: the search words. */
-				__( 'More than %1$s reviews mention “%2$s”. The newest are shown.', 'rosette-reviews' ),
+				__( 'More than %1$s reviews mention “%2$s”. The newest are shown.', 'ndv-reviews' ),
 				number_format_i18n( $total ),
 				$q
 			);
 		}
 		if ( $total <= 0 ) {
 			/* translators: %s: the search words. */
-			return sprintf( __( 'No reviews mention “%s”', 'rosette-reviews' ), $q );
+			return sprintf( __( 'No reviews mention “%s”', 'ndv-reviews' ), $q );
 		}
 
 		return sprintf(
 			/* translators: 1: number of reviews, 2: the search words. */
-			_n( '%1$s review mentions “%2$s”', '%1$s reviews mention “%2$s”', $total, 'rosette-reviews' ),
+			_n( '%1$s review mentions “%2$s”', '%1$s reviews mention “%2$s”', $total, 'ndv-reviews' ),
 			number_format_i18n( $total ),
 			$q
 		);
@@ -205,20 +205,20 @@ class ReviewSearch implements Registerable {
 			$hidden = wp_parse_args( $parts['query'] );
 		}
 		$action = strtok( $link, '?' );
-		$id     = wp_unique_id( 'rosette-reviews-search-' . $product_id . '-' );
+		$id     = wp_unique_id( 'ndv-reviews-search-' . $product_id . '-' );
 		?>
-		<form class="rosette-reviews-search" role="search" aria-label="<?php esc_attr_e( 'Search reviews', 'rosette-reviews' ); ?>" method="get" action="<?php echo esc_url( $action . '#tab-reviews' ); ?>">
+		<form class="ndv-reviews-search" role="search" aria-label="<?php esc_attr_e( 'Search reviews', 'ndv-reviews' ); ?>" method="get" action="<?php echo esc_url( $action . '#tab-reviews' ); ?>">
 			<?php foreach ( $hidden as $name => $value ) : ?>
 				<?php if ( is_scalar( $value ) && self::GET_PARAM !== $name ) : ?>
 					<input type="hidden" name="<?php echo esc_attr( (string) $name ); ?>" value="<?php echo esc_attr( (string) $value ); ?>" />
 				<?php endif; ?>
 			<?php endforeach; ?>
-			<label for="<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Search reviews', 'rosette-reviews' ); ?></label>
+			<label for="<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Search reviews', 'ndv-reviews' ); ?></label>
 			<input type="search" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( self::GET_PARAM ); ?>" minlength="2" maxlength="80" value="<?php echo esc_attr( $current['raw'] ); ?>" />
-			<button type="submit" class="rosette-reviews-search-submit"><?php esc_html_e( 'Search', 'rosette-reviews' ); ?></button>
-			<?php // A link, so it also clears without JS (the page without ?rosette_reviews_q). ?>
-			<a class="rosette-reviews-search-clear" href="<?php echo esc_url( $link . '#tab-reviews' ); ?>"<?php echo '' === $current['raw'] ? ' hidden' : ''; ?>><?php esc_html_e( 'Clear search', 'rosette-reviews' ); ?></a>
-			<p class="rosette-reviews-search-status" role="status" aria-live="polite"><?php echo esc_html( self::status_text( $current['raw'], $current['q'], $current['total'], $current['truncated'] ) ); ?></p>
+			<button type="submit" class="ndv-reviews-search-submit"><?php esc_html_e( 'Search', 'ndv-reviews' ); ?></button>
+			<?php // A link, so it also clears without JS (the page without ?ndv_reviews_q). ?>
+			<a class="ndv-reviews-search-clear" href="<?php echo esc_url( $link . '#tab-reviews' ); ?>"<?php echo '' === $current['raw'] ? ' hidden' : ''; ?>><?php esc_html_e( 'Clear search', 'ndv-reviews' ); ?></a>
+			<p class="ndv-reviews-search-status" role="status" aria-live="polite"><?php echo esc_html( self::status_text( $current['raw'], $current['q'], $current['total'], $current['truncated'] ) ); ?></p>
 		</form>
 		<?php
 	}
@@ -238,7 +238,7 @@ class ReviewSearch implements Registerable {
 
 	/**
 	 * Wrap matches of `$q` in the visible text of escaped HTML with
-	 * <mark class="rosette-reviews-mark">. Tags pass through untouched, entities are never
+	 * <mark class="ndv-reviews-mark">. Tags pass through untouched, entities are never
 	 * split, and every text piece is escaped again; only our <mark> is added.
 	 *
 	 * @param string $html Escaped / kses'd HTML.
@@ -269,7 +269,7 @@ class ReviewSearch implements Registerable {
 			$piece  = '';
 			while ( false !== ( $pos = mb_stripos( $text, $q, $offset, 'UTF-8' ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
 				$piece .= self::esc( mb_substr( $text, $offset, $pos - $offset, 'UTF-8' ) )
-					. '<mark class="rosette-reviews-mark">' . self::esc( mb_substr( $text, $pos, $len, 'UTF-8' ) ) . '</mark>';
+					. '<mark class="ndv-reviews-mark">' . self::esc( mb_substr( $text, $pos, $len, 'UTF-8' ) ) . '</mark>';
 				$offset = $pos + $len;
 			}
 			$out .= $piece . self::esc( mb_substr( $text, $offset, null, 'UTF-8' ) );

@@ -144,7 +144,7 @@ Other details:
 - The hint and counter use `--ndvr-slate` #626b7a, which is 5.38:1 on white and passes AA at 0.8em.
 
 **i18n:**
-- Every string uses the `rosette-reviews` domain.
+- Every string uses the `ndv-reviews` domain.
 - `_n()` is used for both plural strings.
 - Translator comments sit directly above each placeholder string, which `make-pot` needs.
 - `readme.txt` gains a changelog line.

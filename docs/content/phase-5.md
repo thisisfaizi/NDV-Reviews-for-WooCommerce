@@ -1,14 +1,14 @@
 # Phase 5 — Pro Foundation {badge:wip:CODE-COMPLETE}
 
 > **Goal (build-plan §15):** Pro plugin bootstrap, license provider + feature flags, unlimited criteria, video reviews, rating styles, anonymous/highlight/country, admin reply.
-> Pro lives in a **separate private repository** (`rosette-reviews-pro`) and is installed as its own plugin.
+> Pro lives in a **separate private repository** (`ndv-reviews-pro`) and is installed as its own plugin.
 
 ## Architecture — the free ↔ Pro boundary
 
-`rosette-reviews-pro` boots on the free plugin's **`rosette_reviews_loaded`** action, receiving the free `Plugin` instance (and its container). It registers gated modules through the free plugin's **documented action/filter API** and **never edits free files**. Removing Pro leaves the free plugin fully working — and the free zip contains no Pro code.
+`ndv-reviews-pro` boots on the free plugin's **`ndv_reviews_loaded`** action, receiving the free `Plugin` instance (and its container). It registers gated modules through the free plugin's **documented action/filter API** and **never edits free files**. Removing Pro leaves the free plugin fully working — and the free zip contains no Pro code.
 
 ```
-rosette-reviews-pro.php   Boots on rosette_reviews_loaded; own PSR-4 autoloader (RosetteReviews\Pro\)
+ndv-reviews-pro.php   Boots on ndv_reviews_loaded; own PSR-4 autoloader (NdvReviews\Pro\)
 includes/ProPlugin    Registers feature-gated modules
 includes/License      License (OPEN in dev) + FeatureFlags
 ```
@@ -21,13 +21,13 @@ includes/License      License (OPEN in dev) + FeatureFlags
 
 | Module | What it does | Free hook used |
 |---|---|---|
-| **Unlimited criteria** | Raises the free 3-criteria cap. | `rosette_reviews_max_criteria` |
-| **Video reviews** | Adds a video URL field; stores + embeds (oEmbed/`<video>`). | `rosette_reviews_review_form_fields`, `rosette_reviews_review_created`, `rosette_reviews_review_item_after` |
-| **Rating styles** | Stars / hearts / thumbs / emoji. | `rosette_reviews_stars_html` |
-| **Admin reply** | Merchant reply via the comment-edit meta box, shown on the storefront. | `rosette_reviews_review_item_after` |
-| **Highlight** | Pin a review to the top + "Featured" badge. | `rosette_reviews_review_items`, `rosette_reviews_review_item_after` |
+| **Unlimited criteria** | Raises the free 3-criteria cap. | `ndv_reviews_max_criteria` |
+| **Video reviews** | Adds a video URL field; stores + embeds (oEmbed/`<video>`). | `ndv_reviews_review_form_fields`, `ndv_reviews_review_created`, `ndv_reviews_review_item_after` |
+| **Rating styles** | Stars / hearts / thumbs / emoji. | `ndv_reviews_stars_html` |
+| **Admin reply** | Merchant reply via the comment-edit meta box, shown on the storefront. | `ndv_reviews_review_item_after` |
+| **Highlight** | Pin a review to the top + "Featured" badge. | `ndv_reviews_review_items`, `ndv_reviews_review_item_after` |
 
-> Free extension points added this phase: `rosette_reviews_stars_html`, `rosette_reviews_review_items`, `rosette_reviews_review_item_after`, `rosette_reviews_review_form_fields` (see Hooks & Filters).
+> Free extension points added this phase: `ndv_reviews_stars_html`, `ndv_reviews_review_items`, `ndv_reviews_review_item_after`, `ndv_reviews_review_form_fields` (see Hooks & Filters).
 
 ## Acceptance criteria (§7.1, §7.2, §7.9, §7.16)
 

@@ -2,10 +2,10 @@
 /**
  * Verified-buyer detection.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Reviews;
+namespace NdvReviews\Reviews;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -65,6 +65,6 @@ class VerifiedBuyer {
 		 * @param int    $user_id    Reviewer user id.
 		 * @param int    $product_id Product id.
 		 */
-		return (bool) apply_filters( 'rosette_reviews_is_verified_buyer', $verified, $email, $user_id, $product_id );
+		return (bool) apply_filters( 'ndv_reviews_is_verified_buyer', $verified, $email, $user_id, $product_id );
 	}
 }

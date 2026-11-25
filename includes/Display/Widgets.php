@@ -3,15 +3,15 @@
  * Shared widget renderers reused by shortcodes, blocks, classic widgets,
  * and Elementor — a single source of truth for review UI.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Display;
+namespace NdvReviews\Display;
 
-use RosetteReviews\Support\Settings;
-use RosetteReviews\Support\View;
-use RosetteReviews\Reviews\ReviewQuery;
-use RosetteReviews\Reviews\Votes;
+use NdvReviews\Support\Settings;
+use NdvReviews\Support\View;
+use NdvReviews\Reviews\ReviewQuery;
+use NdvReviews\Reviews\Votes;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -88,13 +88,13 @@ class Widgets {
 	public function enqueue( $what = 'list' ) {
 		Renderer::register_assets();
 
-		wp_enqueue_style( 'rosette-reviews-display' );
+		wp_enqueue_style( 'ndv-reviews-display' );
 
 		if ( 'list' === $what ) {
-			wp_enqueue_script( 'rosette-reviews-display' );
+			wp_enqueue_script( 'ndv-reviews-display' );
 		} elseif ( 'marquee' === $what ) {
-			wp_enqueue_style( 'rosette-reviews-marquee' );
-			wp_enqueue_script( 'rosette-reviews-marquee' );
+			wp_enqueue_style( 'ndv-reviews-marquee' );
+			wp_enqueue_script( 'ndv-reviews-marquee' );
 		}
 	}
 
@@ -108,7 +108,7 @@ class Widgets {
 			$this->settings = new Settings();
 		}
 
-		return trim( 'rosette-reviews-reviews-wrap ' . Design::classes( $this->settings ) );
+		return trim( 'ndv-reviews-reviews-wrap ' . Design::classes( $this->settings ) );
 	}
 
 	/**
@@ -118,8 +118,8 @@ class Widgets {
 	 * @return string
 	 */
 	public function stars( $post_id = 0 ) {
-		$post_id = \RosetteReviews\Reviews\Pool::resolve_id( $this->resolve_id( $post_id ) );
-		$agg     = \RosetteReviews\Reviews\AggregateStore::get( $post_id );
+		$post_id = \NdvReviews\Reviews\Pool::resolve_id( $this->resolve_id( $post_id ) );
+		$agg     = \NdvReviews\Reviews\AggregateStore::get( $post_id );
 		$average = (float) $agg['average'];
 		$count   = (int) $agg['count'];
 
@@ -149,8 +149,8 @@ class Widgets {
 		return sprintf(
 			'<div class="%1$s">%2$s%3$s</div>',
 			esc_attr( $this->wrap_classes() ),
-			wp_kses( View::render( 'summary.php', array( 'summary' => $this->summary->for_product( $post_id ) ) ), \RosetteReviews\Display\Html::allowed_html() ),
-			wp_kses( self::summary_footer( $post_id, $surface ), \RosetteReviews\Display\Html::allowed_html() )
+			wp_kses( View::render( 'summary.php', array( 'summary' => $this->summary->for_product( $post_id ) ) ), \NdvReviews\Display\Html::allowed_html() ),
+			wp_kses( self::summary_footer( $post_id, $surface ), \NdvReviews\Display\Html::allowed_html() )
 		);
 	}
 
@@ -174,7 +174,7 @@ class Widgets {
 	public static function summary_footer( $post_id, $surface ) {
 		ob_start();
 		/** This action is documented in includes/Display/Renderer.php */
-		do_action( 'rosette_reviews_summary_footer', (int) $post_id, (string) $surface );
+		do_action( 'ndv_reviews_summary_footer', (int) $post_id, (string) $surface );
 
 		return (string) ob_get_clean();
 	}
@@ -183,9 +183,9 @@ class Widgets {
 	 * A paginated review list.
 	 *
 	 * Each list is a self-contained instance: display.js finds it by the
-	 * `rosette-reviews-reviews-instance` class and reads its page size / order from the
+	 * `ndv-reviews-reviews-instance` class and reads its page size / order from the
 	 * data attributes, so several lists can live on one page. Only the first
-	 * instance carries the legacy `#rosette-reviews` / `#rosette-reviews-review-list` ids.
+	 * instance carries the legacy `#ndv-reviews` / `#ndv-reviews-review-list` ids.
 	 *
 	 * @param array<string,mixed> $args product_id, per_page, orderby, show_summary.
 	 * @return string
@@ -236,15 +236,15 @@ class Widgets {
 		$use_ids = Renderer::claim_ids();
 
 		return sprintf(
-			'<div%1$s class="%2$s rosette-reviews-reviews-instance" data-product="%3$d" data-per-page="%4$d" data-orderby="%5$s">%6$s<div class="rosette-reviews-list-status" role="status"></div><div%7$s class="rosette-reviews-review-list-wrap" aria-live="polite" aria-busy="false">%8$s</div></div>',
-			$use_ids ? ' id="rosette-reviews"' : '',
+			'<div%1$s class="%2$s ndv-reviews-reviews-instance" data-product="%3$d" data-per-page="%4$d" data-orderby="%5$s">%6$s<div class="ndv-reviews-list-status" role="status"></div><div%7$s class="ndv-reviews-review-list-wrap" aria-live="polite" aria-busy="false">%8$s</div></div>',
+			$use_ids ? ' id="ndv-reviews"' : '',
 			esc_attr( $this->wrap_classes() ),
 			(int) $args['product_id'],
 			(int) $args['per_page'],
 			esc_attr( $args['orderby'] ),
-			wp_kses( $summary_html, \RosetteReviews\Display\Html::allowed_html() ),
-			$use_ids ? ' id="rosette-reviews-review-list"' : '',
-			wp_kses( $list_html, \RosetteReviews\Display\Html::allowed_html() )
+			wp_kses( $summary_html, \NdvReviews\Display\Html::allowed_html() ),
+			$use_ids ? ' id="ndv-reviews-review-list"' : '',
+			wp_kses( $list_html, \NdvReviews\Display\Html::allowed_html() )
 		);
 	}
 
@@ -313,7 +313,7 @@ class Widgets {
 		$row2_args['reverse'] = ! $args['reverse'];
 
 		return $this->marquee_wrap(
-			'<div class="rosette-reviews-marquee-rows">'
+			'<div class="ndv-reviews-marquee-rows">'
 			. $this->render_marquee_row( $row1_items, $args )
 			. $this->render_marquee_row( $row2_items, $row2_args )
 			. '</div>'
@@ -330,10 +330,10 @@ class Widgets {
 	 */
 	private function marquee_wrap( $inner ) {
 		return sprintf(
-			'<div class="rosette-reviews-marquee-wrap">%1$s<button type="button" class="rosette-reviews-marquee-toggle" data-label-pause="%2$s" data-label-play="%3$s"><span class="rosette-reviews-marquee-toggle-icon" aria-hidden="true"></span><span class="rosette-reviews-marquee-toggle-text">%2$s</span></button></div>',
-			wp_kses( $inner, \RosetteReviews\Display\Html::allowed_html() ),
-			esc_attr__( 'Pause animation', 'rosette-reviews' ),
-			esc_attr__( 'Play animation', 'rosette-reviews' )
+			'<div class="ndv-reviews-marquee-wrap">%1$s<button type="button" class="ndv-reviews-marquee-toggle" data-label-pause="%2$s" data-label-play="%3$s"><span class="ndv-reviews-marquee-toggle-icon" aria-hidden="true"></span><span class="ndv-reviews-marquee-toggle-text">%2$s</span></button></div>',
+			wp_kses( $inner, \NdvReviews\Display\Html::allowed_html() ),
+			esc_attr__( 'Pause animation', 'ndv-reviews' ),
+			esc_attr__( 'Play animation', 'ndv-reviews' )
 		);
 	}
 
@@ -354,7 +354,7 @@ class Widgets {
 		 * @param array<int,array<string,mixed>>  $items  Resolved review items.
 		 */
 		$auto_repeat = (int) max( 2, min( 8, (int) ceil( 12 / max( 1, count( $items ) ) ) + 1 ) );
-		$repeat      = (int) apply_filters( 'rosette_reviews_marquee_repeat', $auto_repeat, $items );
+		$repeat      = (int) apply_filters( 'ndv_reviews_marquee_repeat', $auto_repeat, $items );
 
 		return View::render(
 			'marquee.php',

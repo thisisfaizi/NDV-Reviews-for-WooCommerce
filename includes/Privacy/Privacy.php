@@ -2,19 +2,19 @@
 /**
  * GDPR: personal-data export and erasure for reviews.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Privacy;
+namespace NdvReviews\Privacy;
 
-use RosetteReviews\Support\Registerable;
-use RosetteReviews\Support\Db;
-use RosetteReviews\Moderation\Actions;
-use RosetteReviews\Reviews\PostTypes;
-use RosetteReviews\Reviews\Votes;
-use RosetteReviews\Collection\TokenRepository;
-use RosetteReviews\Requests\Mailer;
-use RosetteReviews\Requests\RequestRepository;
+use NdvReviews\Support\Registerable;
+use NdvReviews\Support\Db;
+use NdvReviews\Moderation\Actions;
+use NdvReviews\Reviews\PostTypes;
+use NdvReviews\Reviews\Votes;
+use NdvReviews\Collection\TokenRepository;
+use NdvReviews\Requests\Mailer;
+use NdvReviews\Requests\RequestRepository;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -82,8 +82,8 @@ class Privacy implements Registerable {
 	 * @return array<string,mixed>
 	 */
 	public function register_exporter( $exporters ) {
-		$exporters['rosette-reviews'] = array(
-			'exporter_friendly_name' => __( 'Rosette Reviews', 'rosette-reviews' ),
+		$exporters['ndv-reviews'] = array(
+			'exporter_friendly_name' => __( 'NDV Reviews', 'ndv-reviews' ),
 			'callback'               => array( $this, 'export' ),
 		);
 
@@ -97,8 +97,8 @@ class Privacy implements Registerable {
 	 * @return array<string,mixed>
 	 */
 	public function register_eraser( $erasers ) {
-		$erasers['rosette-reviews'] = array(
-			'eraser_friendly_name' => __( 'Rosette Reviews', 'rosette-reviews' ),
+		$erasers['ndv-reviews'] = array(
+			'eraser_friendly_name' => __( 'NDV Reviews', 'ndv-reviews' ),
 			'callback'             => array( $this, 'erase' ),
 		);
 
@@ -113,10 +113,10 @@ class Privacy implements Registerable {
 	 */
 	private function answer_rows( $comment_id ) {
 		$rows = array();
-		foreach ( \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' )->answers_for_export( (int) $comment_id ) as $answer ) {
+		foreach ( \NdvReviews\Plugin::instance()->container()->get( 'review_fields' )->answers_for_export( (int) $comment_id ) as $answer ) {
 			$rows[] = array(
 				/* translators: %s: review question. */
-				'name'  => sprintf( __( 'Question: %s', 'rosette-reviews' ), $answer['label'] ),
+				'name'  => sprintf( __( 'Question: %s', 'ndv-reviews' ), $answer['label'] ),
 				'value' => $answer['value'],
 			);
 		}
@@ -197,35 +197,35 @@ class Privacy implements Registerable {
 			$id        = (int) $comment->comment_ID;
 			$fields    = array(
 				array(
-					'name'  => __( 'Product', 'rosette-reviews' ),
+					'name'  => __( 'Product', 'ndv-reviews' ),
 					'value' => get_the_title( $comment->comment_post_ID ),
 				),
 				array(
-					'name'  => __( 'Name shown', 'rosette-reviews' ),
+					'name'  => __( 'Name shown', 'ndv-reviews' ),
 					'value' => $comment->comment_author,
 				),
 				array(
-					'name'  => __( 'Rating', 'rosette-reviews' ),
-					'value' => (string) get_comment_meta( $id, '_rosette_reviews_overall_rating', true ),
+					'name'  => __( 'Rating', 'ndv-reviews' ),
+					'value' => (string) get_comment_meta( $id, '_ndv_reviews_overall_rating', true ),
 				),
 				array(
-					'name'  => __( 'Title', 'rosette-reviews' ),
-					'value' => (string) get_comment_meta( $id, '_rosette_reviews_title', true ),
+					'name'  => __( 'Title', 'ndv-reviews' ),
+					'value' => (string) get_comment_meta( $id, '_ndv_reviews_title', true ),
 				),
 				array(
-					'name'  => __( 'Review', 'rosette-reviews' ),
+					'name'  => __( 'Review', 'ndv-reviews' ),
 					'value' => $comment->comment_content,
 				),
 				...$this->answer_rows( $id ),
 				array(
-					'name'  => __( 'Date', 'rosette-reviews' ),
+					'name'  => __( 'Date', 'ndv-reviews' ),
 					'value' => $comment->comment_date,
 				),
 			);
-			$purchased = (string) get_comment_meta( $id, '_rosette_reviews_purchased_at', true );
+			$purchased = (string) get_comment_meta( $id, '_ndv_reviews_purchased_at', true );
 			if ( '' !== $purchased ) {
 				$fields[] = array(
-					'name'  => __( 'Purchase date used for this review', 'rosette-reviews' ),
+					'name'  => __( 'Purchase date used for this review', 'ndv-reviews' ),
 					'value' => get_date_from_gmt( $purchased ),
 				);
 			}
@@ -235,7 +235,7 @@ class Privacy implements Registerable {
 			foreach ( (array) $scores as $score ) {
 				$fields[] = array(
 					/* translators: %s: rating criterion name. */
-					'name'  => sprintf( __( 'Rating: %s', 'rosette-reviews' ), $score->name ),
+					'name'  => sprintf( __( 'Rating: %s', 'ndv-reviews' ), $score->name ),
 					'value' => (string) (float) $score->rating,
 				);
 			}
@@ -247,15 +247,15 @@ class Privacy implements Registerable {
 					continue;
 				}
 				$fields[] = array(
-					'name'  => 'video' === $file->type ? __( 'Video', 'rosette-reviews' ) : __( 'Photo', 'rosette-reviews' ),
+					'name'  => 'video' === $file->type ? __( 'Video', 'ndv-reviews' ) : __( 'Photo', 'ndv-reviews' ),
 					'value' => esc_url( $file->url ),
 				);
 			}
 
 			$data[] = array(
-				'group_id'    => 'rosette_reviews_reviews',
-				'group_label' => __( 'Product Reviews', 'rosette-reviews' ),
-				'item_id'     => 'rosette-reviews-review-' . $id,
+				'group_id'    => 'ndv_reviews_reviews',
+				'group_label' => __( 'Product Reviews', 'ndv-reviews' ),
+				'item_id'     => 'ndv-reviews-review-' . $id,
 				'data'        => $fields,
 			);
 		}
@@ -267,41 +267,41 @@ class Privacy implements Registerable {
 			if ( $this->requests ) {
 				foreach ( $this->requests->for_email( $email ) as $row ) {
 					$data[] = array(
-						'group_id'    => 'rosette_reviews_review_requests',
-						'group_label' => __( 'Review request emails', 'rosette-reviews' ),
-						'item_id'     => 'rosette-reviews-request-' . (int) $row->id,
+						'group_id'    => 'ndv_reviews_review_requests',
+						'group_label' => __( 'Review request emails', 'ndv-reviews' ),
+						'item_id'     => 'ndv-reviews-request-' . (int) $row->id,
 						'data'        => array(
 							array(
-								'name'  => __( 'Order', 'rosette-reviews' ),
+								'name'  => __( 'Order', 'ndv-reviews' ),
 								'value' => (string) $row->order_id,
 							),
 							array(
-								'name'  => __( 'Status', 'rosette-reviews' ),
+								'name'  => __( 'Status', 'ndv-reviews' ),
 								'value' => (string) $row->status,
 							),
 							array(
-								'name'  => __( 'Scheduled', 'rosette-reviews' ),
+								'name'  => __( 'Scheduled', 'ndv-reviews' ),
 								'value' => self::utc( $row->scheduled_at ),
 							),
 							array(
-								'name'  => __( 'Sent', 'rosette-reviews' ),
+								'name'  => __( 'Sent', 'ndv-reviews' ),
 								'value' => self::utc( $row->sent_at ),
 							),
 							array(
-								'name'  => __( 'Source', 'rosette-reviews' ),
+								'name'  => __( 'Source', 'ndv-reviews' ),
 								'value' => isset( $row->source ) ? (string) $row->source : '',
 							),
 							array(
-								'name'  => __( 'Link opened', 'rosette-reviews' ),
+								'name'  => __( 'Link opened', 'ndv-reviews' ),
 								'value' => self::utc( $row->opened_at ?? '' ),
 							),
 							array(
-								'name'  => __( 'Reviewed', 'rosette-reviews' ),
+								'name'  => __( 'Reviewed', 'ndv-reviews' ),
 								'value' => self::utc( $row->reviewed_at ?? '' ),
 							),
 							array(
-								'name'  => __( 'First name (from an uploaded list)', 'rosette-reviews' ),
-								'value' => (string) ( \RosetteReviews\Requests\RequestRepository::meta( $row )['first_name'] ?? '' ),
+								'name'  => __( 'First name (from an uploaded list)', 'ndv-reviews' ),
+								'value' => (string) ( \NdvReviews\Requests\RequestRepository::meta( $row )['first_name'] ?? '' ),
 							),
 						),
 					);
@@ -310,13 +310,13 @@ class Privacy implements Registerable {
 
 			if ( $this->mailer && $this->mailer->is_suppressed( $email ) ) {
 				$data[] = array(
-					'group_id'    => 'rosette_reviews_review_requests',
-					'group_label' => __( 'Review request emails', 'rosette-reviews' ),
-					'item_id'     => 'rosette-reviews-unsubscribed',
+					'group_id'    => 'ndv_reviews_review_requests',
+					'group_label' => __( 'Review request emails', 'ndv-reviews' ),
+					'item_id'     => 'ndv-reviews-unsubscribed',
 					'data'        => array(
 						array(
-							'name'  => __( 'Unsubscribed from review requests', 'rosette-reviews' ),
-							'value' => __( 'Yes', 'rosette-reviews' ),
+							'name'  => __( 'Unsubscribed from review requests', 'ndv-reviews' ),
+							'value' => __( 'Yes', 'ndv-reviews' ),
 						),
 					),
 				);
@@ -381,7 +381,7 @@ class Privacy implements Registerable {
 			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				$wpdb->comments,
 				array(
-					'comment_author'       => __( 'Anonymous', 'rosette-reviews' ),
+					'comment_author'       => __( 'Anonymous', 'ndv-reviews' ),
 					'comment_author_email' => '',
 					'comment_author_IP'    => '',
 					'comment_author_url'   => '',
@@ -407,17 +407,17 @@ class Privacy implements Registerable {
 
 			$wpdb->delete( Db::table( 'review_votes' ), array( 'comment_id' => $id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			Votes::recount( $id );
-			delete_comment_meta( $id, '_rosette_reviews_country' );
-			delete_comment_meta( $id, '_rosette_reviews_consent' );
-			delete_comment_meta( $id, '_rosette_reviews_title' );
-			delete_comment_meta( $id, '_rosette_reviews_order_id' );
-			delete_comment_meta( $id, '_rosette_reviews_answers' );
-			foreach ( array( '_rosette_reviews_risk', '_rosette_reviews_risk_reasons', '_rosette_reviews_risk_held', '_rosette_reviews_token_id', '_rosette_reviews_recovery_status', '_rosette_reviews_recovery_note', '_rosette_reviews_recovery_resolved_at', '_rosette_reviews_recovery_invited_at', '_rosette_reviews_purchased_at' ) as $extra_key ) {
+			delete_comment_meta( $id, '_ndv_reviews_country' );
+			delete_comment_meta( $id, '_ndv_reviews_consent' );
+			delete_comment_meta( $id, '_ndv_reviews_title' );
+			delete_comment_meta( $id, '_ndv_reviews_order_id' );
+			delete_comment_meta( $id, '_ndv_reviews_answers' );
+			foreach ( array( '_ndv_reviews_risk', '_ndv_reviews_risk_reasons', '_ndv_reviews_risk_held', '_ndv_reviews_token_id', '_ndv_reviews_recovery_status', '_ndv_reviews_recovery_note', '_ndv_reviews_recovery_resolved_at', '_ndv_reviews_recovery_invited_at', '_ndv_reviews_purchased_at' ) as $extra_key ) {
 				delete_comment_meta( $id, $extra_key ); // RR-21, RR-22, RR-23.
 			}
-			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->commentmeta} WHERE comment_id = %d AND meta_key LIKE %s", $id, $wpdb->esc_like( '_rosette_reviews_ans_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->commentmeta} WHERE comment_id = %d AND meta_key LIKE %s", $id, $wpdb->esc_like( '_ndv_reviews_ans_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			wp_cache_delete( $id, 'comment_meta' );
-			update_comment_meta( $id, '_rosette_reviews_source', 'erased' );
+			update_comment_meta( $id, '_ndv_reviews_source', 'erased' );
 
 			$removed = true;
 		}
@@ -427,7 +427,7 @@ class Privacy implements Registerable {
 		if ( $done ) {
 			if ( $this->requests ) {
 				// Pending requests to this address must never send (any origin).
-				if ( $this->requests->cancel_pending_for_email( $email, __( 'Not sent: the address was erased for privacy.', 'rosette-reviews' ) ) > 0 ) {
+				if ( $this->requests->cancel_pending_for_email( $email, __( 'Not sent: the address was erased for privacy.', 'ndv-reviews' ) ) > 0 ) {
 					$removed = true;
 				}
 				if ( $this->requests->anonymize_email( $email ) > 0 ) {

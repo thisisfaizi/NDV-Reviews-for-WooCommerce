@@ -2,17 +2,17 @@
 /**
  * "How reviews work" transparency notice (RR-03).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Display;
+namespace NdvReviews\Display;
 
-use RosetteReviews\Reviews\Pool;
-use RosetteReviews\Reviews\PostTypes;
-use RosetteReviews\Support\Caps;
-use RosetteReviews\Support\Registerable;
-use RosetteReviews\Support\Settings;
-use RosetteReviews\Support\View;
+use NdvReviews\Reviews\Pool;
+use NdvReviews\Reviews\PostTypes;
+use NdvReviews\Support\Caps;
+use NdvReviews\Support\Registerable;
+use NdvReviews\Support\Settings;
+use NdvReviews\Support\View;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  * Builds the notice from facts the code can prove (EU Omnibus / UK DMCC /
  * FTC 16 CFR 465): each sentence is keyed and shown only while it is true.
  * Features that change how reviews are handled add or replace their own keyed
- * sentence through `rosette_reviews_transparency_sentences` (RR-00 F8.3).
+ * sentence through `ndv_reviews_transparency_sentences` (RR-00 F8.3).
  *
  * Off by default on every site; the merchant switches it on after reading it.
  */
@@ -29,17 +29,17 @@ class Transparency implements Registerable {
 	/**
 	 * Cached "a third-party import exists" result.
 	 */
-	const IMPORT_TRANSIENT = 'rosette_reviews_tp_import';
+	const IMPORT_TRANSIENT = 'ndv_reviews_tp_import';
 
 	/**
 	 * User meta that hides the admin notice.
 	 */
-	const DISMISS_META = 'rosette_reviews_transparency_notice_dismissed';
+	const DISMISS_META = 'ndv_reviews_transparency_notice_dismissed';
 
 	/**
 	 * Nonce action and GET argument for the dismissal.
 	 */
-	const NONCE = 'rosette_reviews_transparency_notice';
+	const NONCE = 'ndv_reviews_transparency_notice';
 
 	/**
 	 * Allowed HTML in the merchant's extra text.
@@ -73,11 +73,11 @@ class Transparency implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_action( 'rosette_reviews_summary_footer', array( $this, 'on_summary_footer' ), 10, 2 );
-		add_filter( 'rosette_reviews_settings_fields', array( $this, 'register_fields' ) );
-		add_shortcode( 'rosette-reviews-transparency', array( $this, 'shortcode' ) );
+		add_action( 'ndv_reviews_summary_footer', array( $this, 'on_summary_footer' ), 10, 2 );
+		add_filter( 'ndv_reviews_settings_fields', array( $this, 'register_fields' ) );
+		add_shortcode( 'ndv-reviews-transparency', array( $this, 'shortcode' ) );
 
-		add_action( 'rosette_reviews_third_party_import_done', array( __CLASS__, 'forget_import' ), 10, 0 );
+		add_action( 'ndv_reviews_third_party_import_done', array( __CLASS__, 'forget_import' ), 10, 0 );
 		add_action( 'transition_comment_status', array( __CLASS__, 'forget_import' ), 10, 0 );
 		add_action( 'deleted_comment', array( __CLASS__, 'forget_import' ), 10, 0 );
 		// Importers that write the hash themselves (an add-on) clear it too.
@@ -115,7 +115,7 @@ class Transparency implements Registerable {
 
 		$facts = array(
 			/** This filter is documented in includes/Requests/Scheduler.php */
-			'reminders'             => (bool) $this->settings->get( 'reminder_enabled' ) && (bool) apply_filters( 'rosette_reviews_should_send_reminder', true, 0 ),
+			'reminders'             => (bool) $this->settings->get( 'reminder_enabled' ) && (bool) apply_filters( 'ndv_reviews_should_send_reminder', true, 0 ),
 			'reminder_status_label' => function_exists( 'wc_get_order_status_name' ) ? (string) wc_get_order_status_name( $status ) : $status,
 			'is_product_context'    => $is_product,
 			'followup'              => false,
@@ -123,10 +123,10 @@ class Transparency implements Registerable {
 			'consent_legacy'        => 'skip',
 			'verification_required' => $products_only && 'yes' === get_option( 'woocommerce_review_rating_verification_required', 'no' ),
 			'reviews_open'          => $reviews_open,
-			'submission_gated'      => false !== has_filter( 'rosette_reviews_validate_review' ),
+			'submission_gated'      => false !== has_filter( 'ndv_reviews_validate_review' ),
 			/** This filter is documented in templates/review-item.php */
-			'verified_label'        => (string) apply_filters( 'rosette_reviews_verified_badge_text', __( 'Verified buyer', 'rosette-reviews' ), array() ),
-			'auto_approve'          => false !== has_filter( 'rosette_reviews_should_approve' ),
+			'verified_label'        => (string) apply_filters( 'ndv_reviews_verified_badge_text', __( 'Verified buyer', 'ndv-reviews' ), array() ),
+			'auto_approve'          => false !== has_filter( 'ndv_reviews_should_approve' ),
 			'third_party_import'    => $this->has_third_party_import(),
 			'external'              => false,
 			'variable'              => $variable,
@@ -140,7 +140,7 @@ class Transparency implements Registerable {
 		 * @param array<string,mixed> $facts      Facts.
 		 * @param int                 $product_id Product id (0 = store-wide).
 		 */
-		$filtered = apply_filters( 'rosette_reviews_transparency_facts', $facts, $product_id );
+		$filtered = apply_filters( 'ndv_reviews_transparency_facts', $facts, $product_id );
 
 		return is_array( $filtered ) ? array_merge( $facts, $filtered ) : $facts;
 	}
@@ -184,24 +184,24 @@ class Transparency implements Registerable {
 		$s = array();
 
 		$s['source'] = ! empty( $f['external'] )
-			? __( 'Reviews come from customers and from our profiles on other sites.', 'rosette-reviews' )
-			: __( 'Reviews come from customers.', 'rosette-reviews' );
+			? __( 'Reviews come from customers and from our profiles on other sites.', 'ndv-reviews' )
+			: __( 'Reviews come from customers.', 'ndv-reviews' );
 
 		if ( ! empty( $f['reminders'] ) && ! empty( $f['is_product_context'] ) ) {
 			$opt_in = 'optin' === $f['consent'] && 'skip' === $f['consent_legacy'];
 			$label  = (string) $f['reminder_status_label'];
 			if ( $opt_in && ! empty( $f['followup'] ) ) {
 				/* translators: %s: order status name, such as "Completed". */
-				$s['requests'] = sprintf( __( 'After an order reaches the "%s" status, we email customers who agreed to this at checkout to ask for a review, and send one reminder if they haven\'t reviewed yet.', 'rosette-reviews' ), $label );
+				$s['requests'] = sprintf( __( 'After an order reaches the "%s" status, we email customers who agreed to this at checkout to ask for a review, and send one reminder if they haven\'t reviewed yet.', 'ndv-reviews' ), $label );
 			} elseif ( $opt_in ) {
 				/* translators: %s: order status name, such as "Completed". */
-				$s['requests'] = sprintf( __( 'After an order reaches the "%s" status, we email customers who agreed to this at checkout to ask for a review.', 'rosette-reviews' ), $label );
+				$s['requests'] = sprintf( __( 'After an order reaches the "%s" status, we email customers who agreed to this at checkout to ask for a review.', 'ndv-reviews' ), $label );
 			} elseif ( ! empty( $f['followup'] ) ) {
 				/* translators: %s: order status name, such as "Completed". */
-				$s['requests'] = sprintf( __( 'After an order reaches the "%s" status, we email the customer to ask for a review, and send one reminder if they haven\'t reviewed yet.', 'rosette-reviews' ), $label );
+				$s['requests'] = sprintf( __( 'After an order reaches the "%s" status, we email the customer to ask for a review, and send one reminder if they haven\'t reviewed yet.', 'ndv-reviews' ), $label );
 			} else {
 				/* translators: %s: order status name, such as "Completed". */
-				$s['requests'] = sprintf( __( 'After an order reaches the "%s" status, we email the customer to ask for a review.', 'rosette-reviews' ), $label );
+				$s['requests'] = sprintf( __( 'After an order reaches the "%s" status, we email the customer to ask for a review.', 'ndv-reviews' ), $label );
 			}
 		}
 
@@ -209,35 +209,35 @@ class Transparency implements Registerable {
 		if ( '' !== $verified ) {
 			$s['verified'] = ! empty( $f['third_party_import'] )
 				/* translators: %s: the verified badge text, such as "Verified buyer". */
-				? sprintf( __( 'A "%s" label on a review left in our store means it is linked to a purchase here: it came through a review link we emailed after that order, or the reviewer\'s account or email address has a matching order. On imported reviews, the label comes from the service they were imported from or from our order records.', 'rosette-reviews' ), $verified )
+				? sprintf( __( 'A "%s" label on a review left in our store means it is linked to a purchase here: it came through a review link we emailed after that order, or the reviewer\'s account or email address has a matching order. On imported reviews, the label comes from the service they were imported from or from our order records.', 'ndv-reviews' ), $verified )
 				/* translators: %s: the verified badge text, such as "Verified buyer". */
-				: sprintf( __( 'A "%s" label means the review is linked to a purchase in our store: it came through a review link we emailed after that order, or the reviewer\'s account or email address has a matching order.', 'rosette-reviews' ), $verified );
+				: sprintf( __( 'A "%s" label means the review is linked to a purchase in our store: it came through a review link we emailed after that order, or the reviewer\'s account or email address has a matching order.', 'ndv-reviews' ), $verified );
 		}
 
 		if ( ! empty( $f['verification_required'] ) ) {
-			$s['access'] = __( 'Only customers who bought the product can leave a review.', 'rosette-reviews' );
+			$s['access'] = __( 'Only customers who bought the product can leave a review.', 'ndv-reviews' );
 		} elseif ( ! empty( $f['reviews_open'] ) && empty( $f['submission_gated'] ) ) {
-			$s['access'] = __( 'Customers who haven\'t bought the product can also leave a review. Their reviews don\'t have the label.', 'rosette-reviews' );
+			$s['access'] = __( 'Customers who haven\'t bought the product can also leave a review. Their reviews don\'t have the label.', 'ndv-reviews' );
 		}
 
 		$s['moderation'] = ! empty( $f['auto_approve'] )
-			? __( 'We don\'t remove reviews because they are negative.', 'rosette-reviews' )
-			: __( 'We check reviews left on this store before they appear. We don\'t remove reviews because they are negative.', 'rosette-reviews' );
+			? __( 'We don\'t remove reviews because they are negative.', 'ndv-reviews' )
+			: __( 'We check reviews left on this store before they appear. We don\'t remove reviews because they are negative.', 'ndv-reviews' );
 
 		if ( ! empty( $f['third_party_import'] ) ) {
-			$s['imported'] = __( 'Some reviews were imported from another review service. They keep the status they had there.', 'rosette-reviews' );
+			$s['imported'] = __( 'Some reviews were imported from another review service. They keep the status they had there.', 'ndv-reviews' );
 		}
 
 		if ( ! empty( $f['pooled'] ) ) {
-			$s['average'] = __( 'A star rating is the average of the published reviews shown with it. Some products share their reviews, for example the versions of one item.', 'rosette-reviews' );
+			$s['average'] = __( 'A star rating is the average of the published reviews shown with it. Some products share their reviews, for example the versions of one item.', 'ndv-reviews' );
 		} elseif ( empty( $f['product_id'] ) ) {
-			$s['average'] = __( 'Each product\'s star rating is the average of its published reviews.', 'rosette-reviews' );
+			$s['average'] = __( 'Each product\'s star rating is the average of its published reviews.', 'ndv-reviews' );
 		} elseif ( empty( $f['is_product_context'] ) ) {
-			$s['average'] = __( 'The star rating is the average of all published reviews shown here.', 'rosette-reviews' );
+			$s['average'] = __( 'The star rating is the average of all published reviews shown here.', 'ndv-reviews' );
 		} elseif ( ! empty( $f['variable'] ) ) {
-			$s['average'] = __( 'The star rating is the average of all published reviews of this product, across all its options.', 'rosette-reviews' );
+			$s['average'] = __( 'The star rating is the average of all published reviews of this product, across all its options.', 'ndv-reviews' );
 		} else {
-			$s['average'] = __( 'The star rating is the average of all published reviews of this product.', 'rosette-reviews' );
+			$s['average'] = __( 'The star rating is the average of all published reviews of this product.', 'ndv-reviews' );
 		}
 
 		/**
@@ -249,7 +249,7 @@ class Transparency implements Registerable {
 		 * @param array<string,mixed>  $facts      Facts.
 		 * @param int                  $product_id Product id (0 = store-wide).
 		 */
-		$filtered = apply_filters( 'rosette_reviews_transparency_sentences', $s, $f, absint( $product_id ) );
+		$filtered = apply_filters( 'ndv_reviews_transparency_sentences', $s, $f, absint( $product_id ) );
 		$filtered = is_array( $filtered ) ? $filtered : $s;
 
 		$out = array();
@@ -290,7 +290,7 @@ class Transparency implements Registerable {
 		 * @param string $key     Setting key.
 		 * @param string $context Context.
 		 */
-		$extra = (string) apply_filters( 'rosette_reviews_translate_setting', (string) $this->settings->get( 'transparency_extra', '' ), 'transparency_extra', '' );
+		$extra = (string) apply_filters( 'ndv_reviews_translate_setting', (string) $this->settings->get( 'transparency_extra', '' ), 'transparency_extra', '' );
 
 		return View::render(
 			'transparency.php',
@@ -320,28 +320,28 @@ class Transparency implements Registerable {
 		 *
 		 * @param string[] $surfaces Default tab, summary, criteria, reviews (not the sidebar widget).
 		 */
-		$surfaces = (array) apply_filters( 'rosette_reviews_transparency_surfaces', array( 'tab', 'summary', 'criteria', 'reviews' ) );
+		$surfaces = (array) apply_filters( 'ndv_reviews_transparency_surfaces', array( 'tab', 'summary', 'criteria', 'reviews' ) );
 		if ( ! in_array( (string) $surface, $surfaces, true ) ) {
 			return;
 		}
 
-		echo wp_kses( $this->render( (int) $product_id, (string) $surface ), \RosetteReviews\Display\Html::allowed_html() );
+		echo wp_kses( $this->render( (int) $product_id, (string) $surface ), \NdvReviews\Display\Html::allowed_html() );
 	}
 
 	/**
-	 * `[rosette-reviews-transparency product_id="0"]`: the sentences as plain paragraphs
+	 * `[ndv-reviews-transparency product_id="0"]`: the sentences as plain paragraphs
 	 * for a policy page. Shown whether or not the under-ratings note is on.
 	 *
 	 * @param array<string,mixed>|string $atts Attributes.
 	 * @return string
 	 */
 	public function shortcode( $atts ) {
-		$atts = shortcode_atts( array( 'product_id' => 0 ), $atts, 'rosette-reviews-transparency' );
+		$atts = shortcode_atts( array( 'product_id' => 0 ), $atts, 'ndv-reviews-transparency' );
 
-		$widgets = \RosetteReviews\Plugin::instance()->container()->get( 'widgets' );
+		$widgets = \NdvReviews\Plugin::instance()->container()->get( 'widgets' );
 		$widgets->enqueue( 'stars' );
 
-		return wp_kses( $this->render( absint( $atts['product_id'] ), 'page', false ), \RosetteReviews\Display\Html::allowed_html() );
+		return wp_kses( $this->render( absint( $atts['product_id'] ), 'page', false ), \NdvReviews\Display\Html::allowed_html() );
 	}
 
 	/**
@@ -358,7 +358,7 @@ class Transparency implements Registerable {
 
 		$count = (int) get_comments(
 			array(
-				'meta_key' => '_rosette_reviews_import_hash', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_key' => '_ndv_reviews_import_hash', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 				'status'   => 'approve',
 				'type__in' => array( 'review', 'comment' ),
 				'count'    => true,
@@ -380,7 +380,7 @@ class Transparency implements Registerable {
 	 */
 	public static function on_meta_added( $meta_id, $comment_id, $meta_key ) {
 		unset( $meta_id, $comment_id );
-		if ( '_rosette_reviews_import_hash' === $meta_key ) {
+		if ( '_ndv_reviews_import_hash' === $meta_key ) {
 			self::forget_import();
 		}
 	}
@@ -459,24 +459,24 @@ class Transparency implements Registerable {
 		$extra = (string) $this->settings->get( 'transparency_extra', '' );
 		// transparency_extra has no render callback of its own (it is printed
 		// here), so its "rendered on this form" marker is printed here too.
-		\RosetteReviews\Admin\SettingsFields::marker( 'transparency_extra' );
+		\NdvReviews\Admin\SettingsFields::marker( 'transparency_extra' );
 		?>
-		<fieldset class="rosette-reviews-field">
-			<legend style="font-weight:700;"><?php esc_html_e( 'How reviews work', 'rosette-reviews' ); ?></legend>
+		<fieldset class="ndv-reviews-field">
+			<legend style="font-weight:700;"><?php esc_html_e( 'How reviews work', 'ndv-reviews' ); ?></legend>
 			<label style="display:flex;align-items:center;gap:8px;font-weight:400;">
 				<input type="checkbox" name="transparency_enabled" value="1" <?php checked( (bool) $value ); ?> />
-				<?php esc_html_e( 'Show a "How reviews work" note under your ratings', 'rosette-reviews' ); ?>
+				<?php esc_html_e( 'Show a "How reviews work" note under your ratings', 'ndv-reviews' ); ?>
 			</label>
-			<p class="description"><?php esc_html_e( 'One sentence says you don\'t remove reviews because they are negative. Only switch this on if that\'s how you moderate.', 'rosette-reviews' ); ?></p>
-			<p class="description"><?php esc_html_e( 'Built from your settings, so it changes when they do. You are responsible for it being true: read it, and add anything specific to your store.', 'rosette-reviews' ); ?></p>
+			<p class="description"><?php esc_html_e( 'One sentence says you don\'t remove reviews because they are negative. Only switch this on if that\'s how you moderate.', 'ndv-reviews' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Built from your settings, so it changes when they do. You are responsible for it being true: read it, and add anything specific to your store.', 'ndv-reviews' ); ?></p>
 			<?php if ( ! get_option( 'comment_moderation' ) ) : ?>
-				<p class="description"><strong><?php esc_html_e( 'Comment moderation is off (Settings → Discussion). New reviews now always wait for you, but reviews published before this update appeared without a check. Look through them before you switch the note on.', 'rosette-reviews' ); ?></strong></p>
+				<p class="description"><strong><?php esc_html_e( 'Comment moderation is off (Settings → Discussion). New reviews now always wait for you, but reviews published before this update appeared without a check. Look through them before you switch the note on.', 'ndv-reviews' ); ?></strong></p>
 			<?php endif; ?>
-			<label for="rosette-reviews-transparency-extra" style="display:block;margin-top:12px;"><?php esc_html_e( 'Anything else shoppers should know (optional)', 'rosette-reviews' ); ?></label>
-			<textarea id="rosette-reviews-transparency-extra" name="transparency_extra" rows="3" class="large-text" maxlength="1000"><?php echo esc_textarea( $extra ); ?></textarea>
-			<p class="description"><?php esc_html_e( 'Links, bold and italic are kept; everything else is removed.', 'rosette-reviews' ); ?></p>
-			<p style="margin:12px 0 4px;font-weight:600;"><?php esc_html_e( 'Shoppers see:', 'rosette-reviews' ); ?></p>
-			<div class="rosette-reviews-transparency-preview" style="padding:10px 14px;border:1px solid var(--rosette-reviews-line,#e8eaef);border-radius:8px;background:#fff;">
+			<label for="ndv-reviews-transparency-extra" style="display:block;margin-top:12px;"><?php esc_html_e( 'Anything else shoppers should know (optional)', 'ndv-reviews' ); ?></label>
+			<textarea id="ndv-reviews-transparency-extra" name="transparency_extra" rows="3" class="large-text" maxlength="1000"><?php echo esc_textarea( $extra ); ?></textarea>
+			<p class="description"><?php esc_html_e( 'Links, bold and italic are kept; everything else is removed.', 'ndv-reviews' ); ?></p>
+			<p style="margin:12px 0 4px;font-weight:600;"><?php esc_html_e( 'Shoppers see:', 'ndv-reviews' ); ?></p>
+			<div class="ndv-reviews-transparency-preview" style="padding:10px 14px;border:1px solid var(--ndv-reviews-line,#e8eaef);border-radius:8px;background:#fff;">
 				<?php
 				foreach ( $this->sentences( $this->preview_product() ) as $sentence ) {
 					echo '<p style="margin:0 0 6px;">' . esc_html( $sentence ) . '</p>';
@@ -521,22 +521,22 @@ class Transparency implements Registerable {
 			return;
 		}
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || ( 'plugins' !== $screen->id && false === strpos( (string) $screen->id, 'rosette-reviews' ) ) ) {
+		if ( ! $screen || ( 'plugins' !== $screen->id && false === strpos( (string) $screen->id, 'ndv-reviews' ) ) ) {
 			return;
 		}
 		if ( get_user_meta( get_current_user_id(), self::DISMISS_META, true ) ) {
 			return;
 		}
 
-		$settings = admin_url( 'admin.php?page=rosette-reviews-settings' );
+		$settings = admin_url( 'admin.php?page=ndv-reviews-settings' );
 		$dismiss  = wp_nonce_url( add_query_arg( self::NONCE, 1 ), self::NONCE );
 		printf(
 			'<div class="notice notice-info"><p>%1$s</p><p><a href="%2$s">%3$s</a> · <a href="%4$s">%5$s</a></p></div>',
-			esc_html__( 'Rosette Reviews can show shoppers a short "How reviews work" note under your ratings. EU consumer law expects stores that show reviews to explain how they check them. Read the text it would show, then switch it on.', 'rosette-reviews' ),
+			esc_html__( 'NDV Reviews can show shoppers a short "How reviews work" note under your ratings. EU consumer law expects stores that show reviews to explain how they check them. Read the text it would show, then switch it on.', 'ndv-reviews' ),
 			esc_url( $settings ),
-			esc_html__( 'Open Settings', 'rosette-reviews' ),
+			esc_html__( 'Open Settings', 'ndv-reviews' ),
 			esc_url( $dismiss ),
-			esc_html__( 'Dismiss', 'rosette-reviews' )
+			esc_html__( 'Dismiss', 'ndv-reviews' )
 		);
 	}
 

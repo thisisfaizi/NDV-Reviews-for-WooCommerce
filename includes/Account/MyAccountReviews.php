@@ -2,19 +2,19 @@
 /**
  * My Account "Reviews" page (RR-15).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Account;
+namespace NdvReviews\Account;
 
-use RosetteReviews\Collection\Reviewable;
-use RosetteReviews\Forms\AntiSpam;
-use RosetteReviews\Reviews\ReviewEditor;
-use RosetteReviews\Reviews\ReviewRepository;
-use RosetteReviews\Reviews\Sources;
-use RosetteReviews\Support\Registerable;
-use RosetteReviews\Support\Settings;
-use RosetteReviews\Support\View;
+use NdvReviews\Collection\Reviewable;
+use NdvReviews\Forms\AntiSpam;
+use NdvReviews\Reviews\ReviewEditor;
+use NdvReviews\Reviews\ReviewRepository;
+use NdvReviews\Reviews\Sources;
+use NdvReviews\Support\Registerable;
+use NdvReviews\Support\Settings;
+use NdvReviews\Support\View;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,8 +27,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class MyAccountReviews implements Registerable {
 
-	const FLAG       = 'rosette_reviews_rewrite_flushed';
-	const SAVE_FIELD = 'rosette_reviews_edit_review_save';
+	const FLAG       = 'ndv_reviews_rewrite_flushed';
+	const SAVE_FIELD = 'ndv_reviews_edit_review_save';
 	const RATE_MAX   = 20;
 	const LIST_MAX   = 50;
 	const DRAFT_TTL  = 600;
@@ -114,7 +114,7 @@ class MyAccountReviews implements Registerable {
 		 *
 		 * @param string $slug Default "reviews".
 		 */
-		$slug = sanitize_title( (string) apply_filters( 'rosette_reviews_myaccount_endpoint', 'reviews' ) );
+		$slug = sanitize_title( (string) apply_filters( 'ndv_reviews_myaccount_endpoint', 'reviews' ) );
 
 		return '' !== $slug ? $slug : 'reviews';
 	}
@@ -179,8 +179,8 @@ class MyAccountReviews implements Registerable {
 		 *
 		 * @param string $after Item key (default "orders"); unknown keys put it before Log out.
 		 */
-		$after = (string) apply_filters( 'rosette_reviews_myaccount_menu_position', 'orders' );
-		$label = __( 'Reviews', 'rosette-reviews' );
+		$after = (string) apply_filters( 'ndv_reviews_myaccount_menu_position', 'orders' );
+		$label = __( 'Reviews', 'ndv-reviews' );
 		$out   = array();
 		$done  = false;
 		foreach ( $items as $key => $text ) {
@@ -207,7 +207,7 @@ class MyAccountReviews implements Registerable {
 	 * @return string
 	 */
 	public function title() {
-		return esc_html__( 'Reviews', 'rosette-reviews' );
+		return esc_html__( 'Reviews', 'ndv-reviews' );
 	}
 
 	/**
@@ -219,9 +219,9 @@ class MyAccountReviews implements Registerable {
 		if ( ! $this->enabled() || ! function_exists( 'is_wc_endpoint_url' ) || ! is_wc_endpoint_url( self::endpoint() ) ) {
 			return;
 		}
-		\RosetteReviews\Display\Renderer::register_assets();
-		wp_enqueue_style( 'rosette-reviews-display' );
-		wp_enqueue_style( 'rosette-reviews', ROSETTE_REVIEWS_URL . 'assets/css/reviews.css', array( 'rosette-reviews-tokens' ), ROSETTE_REVIEWS_VERSION );
+		\NdvReviews\Display\Renderer::register_assets();
+		wp_enqueue_style( 'ndv-reviews-display' );
+		wp_enqueue_style( 'ndv-reviews', NDV_REVIEWS_URL . 'assets/css/reviews.css', array( 'ndv-reviews-tokens' ), NDV_REVIEWS_VERSION );
 	}
 
 	/**
@@ -270,12 +270,12 @@ class MyAccountReviews implements Registerable {
 			$waiting[] = array(
 				'product' => $product,
 				'ordered' => (int) $ordered,
-				'url'     => add_query_arg( 'rosette_reviews_review', '1', get_permalink( $product_id ) ) . '#rosette-reviews-review-form-wrap',
+				'url'     => add_query_arg( 'ndv_reviews_review', '1', get_permalink( $product_id ) ) . '#ndv-reviews-review-form-wrap',
 			);
 		}
 
 		$mine  = array();
-		$query = \RosetteReviews\Plugin::instance()->container()->get( 'review_query' );
+		$query = \NdvReviews\Plugin::instance()->container()->get( 'review_query' );
 		foreach ( (array) get_comments(
 			array(
 				'user_id'  => $user_id,
@@ -309,7 +309,7 @@ class MyAccountReviews implements Registerable {
 				'more'    => count( $mine ) >= self::LIST_MAX,
 			)
 		);
-		echo wp_kses( $html, \RosetteReviews\Display\Html::allowed_html() );
+		echo wp_kses( $html, \NdvReviews\Display\Html::allowed_html() );
 	}
 
 	/**
@@ -323,21 +323,21 @@ class MyAccountReviews implements Registerable {
 		$ok      = $this->reviews->editable( $id, array( 'user_id' => $user_id ) );
 		if ( true !== $ok ) {
 			printf(
-				'<p class="rosette-reviews-account-notice">%1$s</p><p><a class="button" href="%2$s">%3$s</a></p>',
-				esc_html__( 'This review can\'t be edited.', 'rosette-reviews' ),
+				'<p class="ndv-reviews-account-notice">%1$s</p><p><a class="button" href="%2$s">%3$s</a></p>',
+				esc_html__( 'This review can\'t be edited.', 'ndv-reviews' ),
 				esc_url( self::url() ),
-				esc_html__( 'Back to your reviews', 'rosette-reviews' )
+				esc_html__( 'Back to your reviews', 'ndv-reviews' )
 			);
 			return;
 		}
 
 		$comment = get_comment( $id );
 		printf(
-			'<h2 class="rosette-reviews-edit-heading">%s</h2>',
+			'<h2 class="ndv-reviews-edit-heading">%s</h2>',
 			esc_html(
 				sprintf(
 					/* translators: %s: product name. */
-					__( 'Edit your review of %s', 'rosette-reviews' ),
+					__( 'Edit your review of %s', 'ndv-reviews' ),
 					get_the_title( (int) $comment->comment_post_ID )
 				)
 			)
@@ -347,7 +347,7 @@ class MyAccountReviews implements Registerable {
 		if ( false !== $draft ) {
 			delete_transient( $draft_key );
 		}
-		echo wp_kses( self::edit_form( $id, self::url( $id ), self::url(), is_array( $draft ) ? $draft : array() ), \RosetteReviews\Display\Html::allowed_html() );
+		echo wp_kses( self::edit_form( $id, self::url( $id ), self::url(), is_array( $draft ) ? $draft : array() ), \NdvReviews\Display\Html::allowed_html() );
 	}
 
 	/**
@@ -360,7 +360,7 @@ class MyAccountReviews implements Registerable {
 	 * @return string
 	 */
 	public static function edit_form( $id, $action, $cancel_url, array $draft = array() ) {
-		$c       = \RosetteReviews\Plugin::instance()->container();
+		$c       = \NdvReviews\Plugin::instance()->container();
 		$editor  = $c->get( 'reviews' )->editor();
 		$comment = get_comment( $id );
 		$values  = array_merge( $editor->prefill( $id ), array_intersect_key( $draft, array_flip( array( 'content', 'title', 'criteria', 'rating', 'answers', 'remove_media' ) ) ) );
@@ -378,7 +378,7 @@ class MyAccountReviews implements Registerable {
 				'questions'  => $c->get( 'review_fields' )->get_active(),
 				'action'     => $action,
 				'cancel_url' => $cancel_url,
-				'nonce'      => 'rosette_reviews_edit_review_' . (int) $id,
+				'nonce'      => 'ndv_reviews_edit_review_' . (int) $id,
 				'save_field' => self::SAVE_FIELD,
 			)
 		);
@@ -401,12 +401,12 @@ class MyAccountReviews implements Registerable {
 		$back = self::url( $id );
 
 		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
-		if ( ! $id || ! wp_verify_nonce( $nonce, 'rosette_reviews_edit_review_' . $id ) ) {
-			$this->leave( __( 'Your session expired. Reload the page and try again.', 'rosette-reviews' ), 'error', $back );
+		if ( ! $id || ! wp_verify_nonce( $nonce, 'ndv_reviews_edit_review_' . $id ) ) {
+			$this->leave( __( 'Your session expired. Reload the page and try again.', 'ndv-reviews' ), 'error', $back );
 			return;
 		}
 		if ( ! is_user_logged_in() ) {
-			$this->leave( __( 'Please log in to edit your review.', 'rosette-reviews' ), 'error', self::url() );
+			$this->leave( __( 'Please log in to edit your review.', 'ndv-reviews' ), 'error', self::url() );
 			return;
 		}
 		$user_id = get_current_user_id();
@@ -419,25 +419,25 @@ class MyAccountReviews implements Registerable {
 		$input = map_deep( wp_unslash( $_POST ), 'sanitize_textarea_field' );
 		$input = is_array( $input ) ? $input : array();
 		// The review text keeps the markup WordPress allows in comments (links, emphasis), as core comments do.
-		$input['rosette_reviews_content'] = isset( $_POST['rosette_reviews_content'] ) && is_string( $_POST['rosette_reviews_content'] ) ? wp_kses_data( wp_unslash( $_POST['rosette_reviews_content'] ) ) : '';
+		$input['ndv_reviews_content'] = isset( $_POST['ndv_reviews_content'] ) && is_string( $_POST['ndv_reviews_content'] ) ? wp_kses_data( wp_unslash( $_POST['ndv_reviews_content'] ) ) : '';
 		if ( ! $this->antispam->honeypot_ok( $input ) ) {
-			$this->leave( __( 'Your changes could not be saved.', 'rosette-reviews' ), 'error', $back );
+			$this->leave( __( 'Your changes could not be saved.', 'ndv-reviews' ), 'error', $back );
 			return;
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		$data = array(
-			'content'         => isset( $input['rosette_reviews_content'] ) && is_string( $input['rosette_reviews_content'] ) ? $input['rosette_reviews_content'] : '',
-			'title'           => isset( $input['rosette_reviews_title'] ) && is_string( $input['rosette_reviews_title'] ) ? $input['rosette_reviews_title'] : '',
-			'criteria'        => isset( $input['rosette_reviews_criteria'] ) && is_array( $input['rosette_reviews_criteria'] ) ? $input['rosette_reviews_criteria'] : array(),
-			'answers'         => isset( $input['rosette_reviews_answers'] ) && is_array( $input['rosette_reviews_answers'] ) ? $input['rosette_reviews_answers'] : array(),
-			'answers_present' => \RosetteReviews\Reviews\ReviewFieldRepository::parse_present( $input['rosette_reviews_answers_present'] ?? '' ),
-			'remove_media'    => isset( $input['rosette_reviews_remove_media'] ) ? array_map( 'absint', (array) $input['rosette_reviews_remove_media'] ) : array(),
+			'content'         => isset( $input['ndv_reviews_content'] ) && is_string( $input['ndv_reviews_content'] ) ? $input['ndv_reviews_content'] : '',
+			'title'           => isset( $input['ndv_reviews_title'] ) && is_string( $input['ndv_reviews_title'] ) ? $input['ndv_reviews_title'] : '',
+			'criteria'        => isset( $input['ndv_reviews_criteria'] ) && is_array( $input['ndv_reviews_criteria'] ) ? $input['ndv_reviews_criteria'] : array(),
+			'answers'         => isset( $input['ndv_reviews_answers'] ) && is_array( $input['ndv_reviews_answers'] ) ? $input['ndv_reviews_answers'] : array(),
+			'answers_present' => \NdvReviews\Reviews\ReviewFieldRepository::parse_present( $input['ndv_reviews_answers_present'] ?? '' ),
+			'remove_media'    => isset( $input['ndv_reviews_remove_media'] ) ? array_map( 'absint', (array) $input['ndv_reviews_remove_media'] ) : array(),
 			// Set here, never read from the request.
 			'via'             => 'account',
 		);
-		if ( isset( $input['rosette_reviews_rating'] ) && is_scalar( $input['rosette_reviews_rating'] ) ) {
-			$data['rating'] = (string) $input['rosette_reviews_rating'];
+		if ( isset( $input['ndv_reviews_rating'] ) && is_scalar( $input['ndv_reviews_rating'] ) ) {
+			$data['rating'] = (string) $input['ndv_reviews_rating'];
 		}
 
 		$was_published = 'approved' === wp_get_comment_status( $id );
@@ -462,8 +462,8 @@ class MyAccountReviews implements Registerable {
 
 		$this->leave(
 			$was_published
-				? __( 'Thanks. Your changes will show after we check them. Until then your review shows as it was.', 'rosette-reviews' )
-				: __( 'Thanks. Your review is updated and still waiting for approval.', 'rosette-reviews' ),
+				? __( 'Thanks. Your changes will show after we check them. Until then your review shows as it was.', 'ndv-reviews' )
+				: __( 'Thanks. Your review is updated and still waiting for approval.', 'ndv-reviews' ),
 			'success',
 			self::url()
 		);
@@ -477,7 +477,7 @@ class MyAccountReviews implements Registerable {
 	 * @return string
 	 */
 	private static function draft_key( $user_id, $id ) {
-		return 'rosette_reviews_edit_draft_' . absint( $user_id ) . '_' . absint( $id );
+		return 'ndv_reviews_edit_draft_' . absint( $user_id ) . '_' . absint( $id );
 	}
 
 	/**

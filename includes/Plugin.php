@@ -2,14 +2,14 @@
 /**
  * Plugin orchestrator: service container + hook bootstrap.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews;
+namespace NdvReviews;
 
-use RosetteReviews\Support\Container;
-use RosetteReviews\Support\Settings;
-use RosetteReviews\Support\Registerable;
+use NdvReviews\Support\Container;
+use NdvReviews\Support\Settings;
+use NdvReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -97,49 +97,49 @@ final class Plugin {
 		$c->set(
 			'criteria',
 			static function () {
-				return new \RosetteReviews\Reviews\CriteriaRepository();
+				return new \NdvReviews\Reviews\CriteriaRepository();
 			}
 		);
 
 		$c->set(
 			'review_fields',
 			static function () {
-				return new \RosetteReviews\Reviews\ReviewFieldRepository();
+				return new \NdvReviews\Reviews\ReviewFieldRepository();
 			}
 		);
 
 		$c->set(
 			'review_field_hooks',
 			static function ( $c ) {
-				return new \RosetteReviews\Reviews\ReviewFields( $c->get( 'review_fields' ) );
+				return new \NdvReviews\Reviews\ReviewFields( $c->get( 'review_fields' ) );
 			}
 		);
 
 		$c->set(
 			'admin_questions_page',
 			static function ( $c ) {
-				return new \RosetteReviews\Admin\QuestionsPage( $c->get( 'review_fields' ) );
+				return new \NdvReviews\Admin\QuestionsPage( $c->get( 'review_fields' ) );
 			}
 		);
 
 		$c->set(
 			'rating_cache',
 			static function () {
-				return new \RosetteReviews\Reviews\RatingCache();
+				return new \NdvReviews\Reviews\RatingCache();
 			}
 		);
 
 		$c->set(
 			'verified_buyer',
 			static function () {
-				return new \RosetteReviews\Reviews\VerifiedBuyer();
+				return new \NdvReviews\Reviews\VerifiedBuyer();
 			}
 		);
 
 		$c->set(
 			'reviews',
 			static function ( $c ) {
-				return new \RosetteReviews\Reviews\ReviewRepository(
+				return new \NdvReviews\Reviews\ReviewRepository(
 					$c->get( 'rating_cache' ),
 					$c->get( 'verified_buyer' ),
 					$c->get( 'criteria' )
@@ -150,21 +150,21 @@ final class Plugin {
 		$c->set(
 			'antispam',
 			static function ( $c ) {
-				return new \RosetteReviews\Forms\AntiSpam( $c->get( 'settings' ) );
+				return new \NdvReviews\Forms\AntiSpam( $c->get( 'settings' ) );
 			}
 		);
 
 		$c->set(
 			'upload',
 			static function ( $c ) {
-				return new \RosetteReviews\Forms\Upload( $c->get( 'settings' ) );
+				return new \NdvReviews\Forms\Upload( $c->get( 'settings' ) );
 			}
 		);
 
 		$c->set(
 			'review_form',
 			static function ( $c ) {
-				return new \RosetteReviews\Forms\ReviewForm(
+				return new \NdvReviews\Forms\ReviewForm(
 					$c->get( 'settings' ),
 					$c->get( 'criteria' ),
 					$c->get( 'reviews' ),
@@ -177,35 +177,35 @@ final class Plugin {
 		$c->set(
 			'admin_dashboard_page',
 			static function ( $c ) {
-				return new \RosetteReviews\Admin\DashboardPage( $c->get( 'settings' ) );
+				return new \NdvReviews\Admin\DashboardPage( $c->get( 'settings' ) );
 			}
 		);
 
 		$c->set(
 			'admin_criteria_page',
 			static function ( $c ) {
-				return new \RosetteReviews\Admin\CriteriaPage( $c->get( 'criteria' ) );
+				return new \NdvReviews\Admin\CriteriaPage( $c->get( 'criteria' ) );
 			}
 		);
 
 		$c->set(
 			'admin_assets',
 			static function () {
-				return new \RosetteReviews\Admin\Assets();
+				return new \NdvReviews\Admin\Assets();
 			}
 		);
 
 		$c->set(
 			'admin_design_page',
 			static function ( $c ) {
-				return new \RosetteReviews\Admin\DesignPage( $c->get( 'settings' ) );
+				return new \NdvReviews\Admin\DesignPage( $c->get( 'settings' ) );
 			}
 		);
 
 		$c->set(
 			'admin_settings_page',
 			static function ( $c ) {
-				return new \RosetteReviews\Admin\SettingsPage( $c->get( 'settings' ) );
+				return new \NdvReviews\Admin\SettingsPage( $c->get( 'settings' ) );
 			}
 		);
 
@@ -214,21 +214,21 @@ final class Plugin {
 		$c->set(
 			'review_query',
 			static function () {
-				return new \RosetteReviews\Reviews\ReviewQuery();
+				return new \NdvReviews\Reviews\ReviewQuery();
 			}
 		);
 
 		$c->set(
 			'summary',
 			static function () {
-				return new \RosetteReviews\Display\Summary();
+				return new \NdvReviews\Display\Summary();
 			}
 		);
 
 		$c->set(
 			'renderer',
 			static function ( $c ) {
-				return new \RosetteReviews\Display\Renderer(
+				return new \NdvReviews\Display\Renderer(
 					$c->get( 'settings' ),
 					$c->get( 'summary' ),
 					$c->get( 'review_query' )
@@ -239,84 +239,84 @@ final class Plugin {
 		$c->set(
 			'votes',
 			static function () {
-				return new \RosetteReviews\Reviews\Votes();
+				return new \NdvReviews\Reviews\Votes();
 			}
 		);
 
 		$c->set(
 			'review_edits',
 			static function ( $c ) {
-				return new \RosetteReviews\Reviews\ReviewEdits( $c->get( 'settings' ) );
+				return new \NdvReviews\Reviews\ReviewEdits( $c->get( 'settings' ) );
 			}
 		);
 
 		$c->set(
 			'myaccount_reviews',
 			static function ( $c ) {
-				return new \RosetteReviews\Account\MyAccountReviews( $c->get( 'settings' ), $c->get( 'reviews' ), $c->get( 'reviewable' ), $c->get( 'antispam' ) );
+				return new \NdvReviews\Account\MyAccountReviews( $c->get( 'settings' ), $c->get( 'reviews' ), $c->get( 'reviewable' ), $c->get( 'antispam' ) );
 			}
 		);
 
 		$c->set(
 			'pending_edits',
 			static function ( $c ) {
-				return new \RosetteReviews\Moderation\PendingEdits( $c->get( 'reviews' ), $c->get( 'settings' ) );
+				return new \NdvReviews\Moderation\PendingEdits( $c->get( 'reviews' ), $c->get( 'settings' ) );
 			}
 		);
 
 		$c->set(
 			'health',
 			static function () {
-				return new \RosetteReviews\Admin\Health();
+				return new \NdvReviews\Admin\Health();
 			}
 		);
 
 		$c->set(
 			'purchase_dates',
 			static function () {
-				return new \RosetteReviews\Reviews\PurchaseDates();
+				return new \NdvReviews\Reviews\PurchaseDates();
 			}
 		);
 
 		$c->set(
 			'recovery',
 			static function ( $c ) {
-				return new \RosetteReviews\Reviews\Recovery( $c->get( 'settings' ) );
+				return new \NdvReviews\Reviews\Recovery( $c->get( 'settings' ) );
 			}
 		);
 
 		$c->set(
 			'integrity',
 			static function ( $c ) {
-				return new \RosetteReviews\Integrity\Scorer( $c->get( 'settings' ) );
+				return new \NdvReviews\Integrity\Scorer( $c->get( 'settings' ) );
 			}
 		);
 
 		$c->set(
 			'reports',
 			static function ( $c ) {
-				return new \RosetteReviews\Reviews\Reports( $c->get( 'settings' ), $c->get( 'antispam' ) );
+				return new \NdvReviews\Reviews\Reports( $c->get( 'settings' ), $c->get( 'antispam' ) );
 			}
 		);
 
 		$c->set(
 			'json_ld',
 			static function ( $c ) {
-				return new \RosetteReviews\Schema\JsonLd( $c->get( 'settings' ), $c->get( 'review_query' ) );
+				return new \NdvReviews\Schema\JsonLd( $c->get( 'settings' ), $c->get( 'review_query' ) );
 			}
 		);
 
 		$c->set(
 			'moderation_actions',
 			static function ( $c ) {
-				return new \RosetteReviews\Moderation\Actions( $c->get( 'rating_cache' ) );
+				return new \NdvReviews\Moderation\Actions( $c->get( 'rating_cache' ) );
 			}
 		);
 
 		$c->set(
 			'moderation_page',
 			static function ( $c ) {
-				return new \RosetteReviews\Moderation\Page(
+				return new \NdvReviews\Moderation\Page(
 					$c->get( 'criteria' ),
 					$c->get( 'review_query' ),
 					$c->get( 'rating_cache' )
@@ -329,28 +329,28 @@ final class Plugin {
 		$c->set(
 			'token_repository',
 			static function ( $c ) {
-				return new \RosetteReviews\Collection\TokenRepository( $c->get( 'settings' ) );
+				return new \NdvReviews\Collection\TokenRepository( $c->get( 'settings' ) );
 			}
 		);
 
 		$c->set(
 			'reviewable',
 			static function () {
-				return new \RosetteReviews\Collection\Reviewable();
+				return new \NdvReviews\Collection\Reviewable();
 			}
 		);
 
 		$c->set(
 			'request_repository',
 			static function () {
-				return new \RosetteReviews\Requests\RequestRepository();
+				return new \NdvReviews\Requests\RequestRepository();
 			}
 		);
 
 		$c->set(
 			'mailer',
 			static function ( $c ) {
-				return new \RosetteReviews\Requests\Mailer(
+				return new \NdvReviews\Requests\Mailer(
 					$c->get( 'settings' ),
 					$c->get( 'token_repository' ),
 					$c->get( 'reviewable' ),
@@ -362,21 +362,21 @@ final class Plugin {
 		$c->set(
 			'transparency',
 			static function ( $c ) {
-				return new \RosetteReviews\Display\Transparency( $c->get( 'settings' ) );
+				return new \NdvReviews\Display\Transparency( $c->get( 'settings' ) );
 			}
 		);
 
 		$c->set(
 			'request_tracking',
 			static function ( $c ) {
-				return new \RosetteReviews\Requests\Tracking( $c->get( 'request_repository' ) );
+				return new \NdvReviews\Requests\Tracking( $c->get( 'request_repository' ) );
 			}
 		);
 
 		$c->set(
 			'scheduler',
 			static function ( $c ) {
-				return new \RosetteReviews\Requests\Scheduler(
+				return new \NdvReviews\Requests\Scheduler(
 					$c->get( 'settings' ),
 					$c->get( 'request_repository' ),
 					$c->get( 'mailer' )
@@ -387,35 +387,35 @@ final class Plugin {
 		$c->set(
 			'multilingual',
 			static function ( $c ) {
-				return new \RosetteReviews\Integrations\Multilingual( $c->get( 'settings' ) );
+				return new \NdvReviews\Integrations\Multilingual( $c->get( 'settings' ) );
 			}
 		);
 
 		$c->set(
 			'consent',
 			static function ( $c ) {
-				return new \RosetteReviews\Requests\Consent( $c->get( 'settings' ) );
+				return new \NdvReviews\Requests\Consent( $c->get( 'settings' ) );
 			}
 		);
 
 		$c->set(
 			'followups',
 			static function ( $c ) {
-				return new \RosetteReviews\Requests\Followups( $c->get( 'settings' ), $c->get( 'scheduler' ), $c->get( 'request_repository' ) );
+				return new \NdvReviews\Requests\Followups( $c->get( 'settings' ), $c->get( 'scheduler' ), $c->get( 'request_repository' ) );
 			}
 		);
 
 		$c->set(
 			'order_actions',
 			static function ( $c ) {
-				return new \RosetteReviews\Requests\OrderActions( $c->get( 'scheduler' ), $c->get( 'request_repository' ) );
+				return new \NdvReviews\Requests\OrderActions( $c->get( 'scheduler' ), $c->get( 'request_repository' ) );
 			}
 		);
 
 		$c->set(
 			'landing',
 			static function ( $c ) {
-				return new \RosetteReviews\Collection\Landing(
+				return new \NdvReviews\Collection\Landing(
 					$c->get( 'settings' ),
 					$c->get( 'token_repository' ),
 					$c->get( 'criteria' ),
@@ -430,35 +430,35 @@ final class Plugin {
 		$c->set(
 			'unsubscribe',
 			static function ( $c ) {
-				return new \RosetteReviews\Requests\Unsubscribe( $c->get( 'mailer' ) );
+				return new \NdvReviews\Requests\Unsubscribe( $c->get( 'mailer' ) );
 			}
 		);
 
 		$c->set(
 			'health_check',
 			static function ( $c ) {
-				return new \RosetteReviews\Requests\HealthCheck( $c->get( 'settings' ) );
+				return new \NdvReviews\Requests\HealthCheck( $c->get( 'settings' ) );
 			}
 		);
 
 		$c->set(
 			'admin_notify',
 			static function ( $c ) {
-				return new \RosetteReviews\Requests\AdminNotify( $c->get( 'settings' ) );
+				return new \NdvReviews\Requests\AdminNotify( $c->get( 'settings' ) );
 			}
 		);
 
 		$c->set(
 			'review_link_focus',
 			static function () {
-				return new \RosetteReviews\Collection\ReviewLinkFocus();
+				return new \NdvReviews\Collection\ReviewLinkFocus();
 			}
 		);
 
 		$c->set(
 			'admin_requests_page',
 			static function ( $c ) {
-				return new \RosetteReviews\Admin\RequestsPage(
+				return new \NdvReviews\Admin\RequestsPage(
 					$c->get( 'settings' ),
 					$c->get( 'request_repository' ),
 					$c->get( 'mailer' ),
@@ -472,42 +472,42 @@ final class Plugin {
 		$c->set(
 			'widgets',
 			static function ( $c ) {
-				return new \RosetteReviews\Display\Widgets( $c->get( 'summary' ), $c->get( 'review_query' ) );
+				return new \NdvReviews\Display\Widgets( $c->get( 'summary' ), $c->get( 'review_query' ) );
 			}
 		);
 
 		$c->set(
 			'shortcodes',
 			static function ( $c ) {
-				return new \RosetteReviews\Integrations\Shortcodes( $c->get( 'widgets' ) );
+				return new \NdvReviews\Integrations\Shortcodes( $c->get( 'widgets' ) );
 			}
 		);
 
 		$c->set(
 			'blocks',
 			static function ( $c ) {
-				return new \RosetteReviews\Integrations\Blocks( $c->get( 'widgets' ) );
+				return new \NdvReviews\Integrations\Blocks( $c->get( 'widgets' ) );
 			}
 		);
 
 		$c->set(
 			'classic_widgets',
 			static function () {
-				return new \RosetteReviews\Integrations\ClassicWidgets();
+				return new \NdvReviews\Integrations\ClassicWidgets();
 			}
 		);
 
 		$c->set(
 			'elementor_module',
 			static function () {
-				return new \RosetteReviews\Integrations\Elementor\Module();
+				return new \NdvReviews\Integrations\Elementor\Module();
 			}
 		);
 
 		$c->set(
 			'testimonial_form',
 			static function ( $c ) {
-				return new \RosetteReviews\Forms\TestimonialForm(
+				return new \NdvReviews\Forms\TestimonialForm(
 					$c->get( 'settings' ),
 					$c->get( 'criteria' ),
 					$c->get( 'reviews' ),
@@ -520,7 +520,7 @@ final class Plugin {
 		$c->set(
 			'privacy',
 			static function ( $c ) {
-				return new \RosetteReviews\Privacy\Privacy(
+				return new \NdvReviews\Privacy\Privacy(
 					$c->get( 'token_repository' ),
 					$c->get( 'mailer' ),
 					$c->get( 'request_repository' )
@@ -531,28 +531,28 @@ final class Plugin {
 		$c->set(
 			'woo_importer',
 			static function ( $c ) {
-				return new \RosetteReviews\Importers\WooNative( $c->get( 'rating_cache' ), $c->get( 'verified_buyer' ) );
+				return new \NdvReviews\Importers\WooNative( $c->get( 'rating_cache' ), $c->get( 'verified_buyer' ) );
 			}
 		);
 
 		$c->set(
 			'csv_importer',
 			static function ( $c ) {
-				return new \RosetteReviews\Importers\Csv( $c->get( 'reviews' ), $c->get( 'rating_cache' ), $c->get( 'criteria' ) );
+				return new \NdvReviews\Importers\Csv( $c->get( 'reviews' ), $c->get( 'rating_cache' ), $c->get( 'criteria' ) );
 			}
 		);
 
 		$c->set(
 			'exporter',
 			static function ( $c ) {
-				return new \RosetteReviews\Importers\Exporter( $c->get( 'review_query' ) );
+				return new \NdvReviews\Importers\Exporter( $c->get( 'review_query' ) );
 			}
 		);
 
 		$c->set(
 			'admin_tools_page',
 			static function ( $c ) {
-				return new \RosetteReviews\Admin\ToolsPage(
+				return new \NdvReviews\Admin\ToolsPage(
 					$c->get( 'woo_importer' ),
 					$c->get( 'csv_importer' ),
 					$c->get( 'exporter' )
@@ -584,18 +584,18 @@ final class Plugin {
 		 * @var array<int,Registerable> $services
 		 */
 		$services = array(
-			new \RosetteReviews\Support\Assets(), // Serve .min assets in production (all rosette-reviews- handles).
+			new \NdvReviews\Support\Assets(), // Serve .min assets in production (all ndv-reviews- handles).
 			$this->container->get( 'review_form' ),
 			$this->container->get( 'admin_dashboard_page' ),
 			$this->container->get( 'admin_criteria_page' ),
 			$this->container->get( 'admin_questions_page' ),
 			$this->container->get( 'review_field_hooks' ),
-			new \RosetteReviews\Reviews\ReviewLength(),
+			new \NdvReviews\Reviews\ReviewLength(),
 			$this->container->get( 'admin_assets' ),
 			$this->container->get( 'admin_design_page' ),
 			$this->container->get( 'admin_settings_page' ),
 			$this->container->get( 'renderer' ),
-			new \RosetteReviews\Display\ReviewSearch(),
+			new \NdvReviews\Display\ReviewSearch(),
 			$this->container->get( 'votes' ),
 			$this->container->get( 'reports' ),
 			$this->container->get( 'integrity' ),
@@ -613,7 +613,7 @@ final class Plugin {
 			$this->container->get( 'followups' ),
 			$this->container->get( 'consent' ),
 			$this->container->get( 'multilingual' ),
-			new \RosetteReviews\Requests\Exclusions(),
+			new \NdvReviews\Requests\Exclusions(),
 			$this->container->get( 'request_tracking' ),
 			$this->container->get( 'transparency' ),
 			$this->container->get( 'landing' ),
@@ -637,7 +637,7 @@ final class Plugin {
 		 * @param Registerable[] $services Core service instances.
 		 * @param Plugin         $plugin   The plugin instance.
 		 */
-		$services = apply_filters( 'rosette_reviews_services', $services, $this );
+		$services = apply_filters( 'ndv_reviews_services', $services, $this );
 
 		foreach ( $services as $service ) {
 			if ( $service instanceof Registerable ) {
@@ -648,10 +648,10 @@ final class Plugin {
 		// The incentive disclosure pill (RR-00b E9) is registered outside the
 		// filterable list on purpose: a material-connection disclosure must not
 		// be removable (FTC 16 CFR 465, EU Omnibus).
-		( new \RosetteReviews\Display\ReviewBadges() )->register();
+		( new \NdvReviews\Display\ReviewBadges() )->register();
 		// Likewise the "Edited" label (RR-15, PRD-00 F8.1): a changed review always says so.
-		add_action( 'rosette_reviews_review_meta_after', array( \RosetteReviews\Reviews\ReviewEdits::class, 'render_edited' ) );
-		\RosetteReviews\Reviews\CriteriaRepository::listen();
+		add_action( 'ndv_reviews_review_meta_after', array( \NdvReviews\Reviews\ReviewEdits::class, 'render_edited' ) );
+		\NdvReviews\Reviews\CriteriaRepository::listen();
 
 		/**
 		 * Fires once the free plugin is fully loaded. Add-ons boot here,
@@ -659,7 +659,7 @@ final class Plugin {
 		 *
 		 * @param Plugin $plugin The plugin instance.
 		 */
-		do_action( 'rosette_reviews_loaded', $this );
+		do_action( 'ndv_reviews_loaded', $this );
 	}
 
 	/**
@@ -674,7 +674,7 @@ final class Plugin {
 
 		printf(
 			'<div class="notice notice-warning"><p>%s</p></div>',
-			esc_html__( 'Rosette Reviews requires WooCommerce to be installed and active.', 'rosette-reviews' )
+			esc_html__( 'NDV Reviews requires WooCommerce to be installed and active.', 'ndv-reviews' )
 		);
 	}
 }

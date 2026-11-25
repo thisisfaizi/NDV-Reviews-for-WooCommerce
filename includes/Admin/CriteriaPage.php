@@ -2,25 +2,25 @@
 /**
  * Admin screen: manage rating criteria.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Admin;
+namespace NdvReviews\Admin;
 
-use RosetteReviews\Support\Caps;
-use RosetteReviews\Support\Registerable;
-use RosetteReviews\Reviews\CriteriaRepository;
+use NdvReviews\Support\Caps;
+use NdvReviews\Support\Registerable;
+use NdvReviews\Reviews\CriteriaRepository;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registers the Rating Criteria screen (under the Rosette Reviews menu owned by DashboardPage).
+ * Registers the Rating Criteria screen (under the NDV Reviews menu owned by DashboardPage).
  */
 class CriteriaPage implements Registerable {
 
-	const MENU_SLUG  = 'rosette-reviews';
-	const PAGE_SLUG  = 'rosette-reviews-criteria';
-	const NONCE      = 'rosette_reviews_criteria_action';
+	const MENU_SLUG  = 'ndv-reviews';
+	const PAGE_SLUG  = 'ndv-reviews-criteria';
+	const NONCE      = 'ndv_reviews_criteria_action';
 
 	/**
 	 * Criteria repository.
@@ -63,8 +63,8 @@ class CriteriaPage implements Registerable {
 	public function register_menu() {
 		add_submenu_page(
 			self::MENU_SLUG,
-			__( 'Rating Criteria', 'rosette-reviews' ),
-			__( 'Rating Criteria', 'rosette-reviews' ),
+			__( 'Rating Criteria', 'ndv-reviews' ),
+			__( 'Rating Criteria', 'ndv-reviews' ),
 			Caps::manage( 'criteria' ),
 			self::PAGE_SLUG,
 			array( $this, 'render' )
@@ -77,51 +77,51 @@ class CriteriaPage implements Registerable {
 	 * @return void
 	 */
 	public function handle_actions() {
-		if ( ! isset( $_POST['rosette_reviews_criteria_do'] ) ) {
+		if ( ! isset( $_POST['ndv_reviews_criteria_do'] ) ) {
 			return;
 		}
 
 		if ( ! current_user_can( Caps::manage( 'criteria' ) ) ) {
-			wp_die( esc_html__( 'You are not allowed to manage review criteria.', 'rosette-reviews' ) );
+			wp_die( esc_html__( 'You are not allowed to manage review criteria.', 'ndv-reviews' ) );
 		}
 
 		check_admin_referer( self::NONCE );
 
-		$do = sanitize_key( wp_unslash( $_POST['rosette_reviews_criteria_do'] ) );
+		$do = sanitize_key( wp_unslash( $_POST['ndv_reviews_criteria_do'] ) );
 
 		if ( 'add' === $do ) {
-			$name   = isset( $_POST['rosette_reviews_name'] ) ? sanitize_text_field( wp_unslash( $_POST['rosette_reviews_name'] ) ) : '';
+			$name   = isset( $_POST['ndv_reviews_name'] ) ? sanitize_text_field( wp_unslash( $_POST['ndv_reviews_name'] ) ) : '';
 			$result = $this->criteria->insert( array( 'name' => $name ) );
-			$this->push_result( $result, __( 'Criterion added.', 'rosette-reviews' ) );
+			$this->push_result( $result, __( 'Criterion added.', 'ndv-reviews' ) );
 		} elseif ( 'delete' === $do ) {
-			$id = isset( $_POST['rosette_reviews_id'] ) ? absint( $_POST['rosette_reviews_id'] ) : 0;
+			$id = isset( $_POST['ndv_reviews_id'] ) ? absint( $_POST['ndv_reviews_id'] ) : 0;
 			$result = $this->criteria->delete( $id );
 			if ( false === $result ) {
-				$result = new \WP_Error( 'rosette_reviews_criteria_missing', __( 'That criterion no longer exists.', 'rosette-reviews' ) );
+				$result = new \WP_Error( 'ndv_reviews_criteria_missing', __( 'That criterion no longer exists.', 'ndv-reviews' ) );
 			}
-			$this->push_result( $result, __( 'Criterion deleted.', 'rosette-reviews' ) );
+			$this->push_result( $result, __( 'Criterion deleted.', 'ndv-reviews' ) );
 		} elseif ( 'toggle' === $do ) {
-			$id      = isset( $_POST['rosette_reviews_id'] ) ? absint( $_POST['rosette_reviews_id'] ) : 0;
-			$status  = isset( $_POST['rosette_reviews_status'] ) && 'active' === $_POST['rosette_reviews_status'] ? 'active' : 'inactive';
+			$id      = isset( $_POST['ndv_reviews_id'] ) ? absint( $_POST['ndv_reviews_id'] ) : 0;
+			$status  = isset( $_POST['ndv_reviews_status'] ) && 'active' === $_POST['ndv_reviews_status'] ? 'active' : 'inactive';
 			$result  = $this->criteria->update( $id, array( 'status' => $status ) );
-			$this->push_result( $result, __( 'Criterion updated.', 'rosette-reviews' ) );
+			$this->push_result( $result, __( 'Criterion updated.', 'ndv-reviews' ) );
 		} else {
-			$id = isset( $_POST['rosette_reviews_id'] ) ? absint( $_POST['rosette_reviews_id'] ) : 0;
+			$id = isset( $_POST['ndv_reviews_id'] ) ? absint( $_POST['ndv_reviews_id'] ) : 0;
 
 			/**
 			 * Handle a Rating Criteria action this page doesn't know (RR-20; an add-on's
 			 * "Show for"). Runs only after the capability and nonce checks.
 			 *
 			 * @param true|\WP_Error|null $result null when not handled.
-			 * @param string              $do     The posted rosette_reviews_criteria_do value.
+			 * @param string              $do     The posted ndv_reviews_criteria_do value.
 			 * @param int                 $id     The posted criterion id (0 when none).
 			 */
-			$result = apply_filters( 'rosette_reviews_criteria_handle_action', null, $do, $id );
+			$result = apply_filters( 'ndv_reviews_criteria_handle_action', null, $do, $id );
 			if ( true === $result || is_wp_error( $result ) ) {
-				$this->push_result( $result, __( 'Criterion updated.', 'rosette-reviews' ) );
+				$this->push_result( $result, __( 'Criterion updated.', 'ndv-reviews' ) );
 			} elseif ( null !== $result ) {
 				// Only true or a WP_Error mean anything; never report another value as success.
-				$this->push_result( new \WP_Error( 'rosette_reviews_criteria_action', __( 'That change could not be saved.', 'rosette-reviews' ) ), '' );
+				$this->push_result( new \WP_Error( 'ndv_reviews_criteria_action', __( 'That change could not be saved.', 'ndv-reviews' ) ), '' );
 			}
 		}
 	}
@@ -163,7 +163,7 @@ class CriteriaPage implements Registerable {
 		$at_cap   = $active >= $max;
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Rating Criteria', 'rosette-reviews' ); ?></h1>
+			<h1><?php esc_html_e( 'Rating Criteria', 'ndv-reviews' ); ?></h1>
 
 			<?php foreach ( $this->notices as $notice ) : ?>
 				<div class="notice notice-<?php echo 'error' === $notice['type'] ? 'error' : 'success'; ?> is-dismissible">
@@ -171,13 +171,13 @@ class CriteriaPage implements Registerable {
 				</div>
 			<?php endforeach; ?>
 
-			<div class="rosette-reviews-card">
-				<div class="rosette-reviews-card-header"><h2><?php esc_html_e( 'Active criteria', 'rosette-reviews' ); ?></h2></div>
+			<div class="ndv-reviews-card">
+				<div class="ndv-reviews-card-header"><h2><?php esc_html_e( 'Active criteria', 'ndv-reviews' ); ?></h2></div>
 				<p class="description">
 					<?php
 					printf(
 						/* translators: 1: active count, 2: max allowed. */
-						esc_html__( 'Customers rate each active criterion when leaving a review. Active: %1$d of %2$d.', 'rosette-reviews' ),
+						esc_html__( 'Customers rate each active criterion when leaving a review. Active: %1$d of %2$d.', 'ndv-reviews' ),
 						(int) $active,
 						(int) $max
 					);
@@ -187,35 +187,35 @@ class CriteriaPage implements Registerable {
 				<table class="widefat striped">
 					<thead>
 						<tr>
-							<th><?php esc_html_e( 'Name', 'rosette-reviews' ); ?></th>
-							<th><?php esc_html_e( 'Status', 'rosette-reviews' ); ?></th>
-							<th><?php esc_html_e( 'Actions', 'rosette-reviews' ); ?></th>
+							<th><?php esc_html_e( 'Name', 'ndv-reviews' ); ?></th>
+							<th><?php esc_html_e( 'Status', 'ndv-reviews' ); ?></th>
+							<th><?php esc_html_e( 'Actions', 'ndv-reviews' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
 						<?php if ( empty( $all ) ) : ?>
-							<tr><td colspan="3"><?php esc_html_e( 'No criteria yet.', 'rosette-reviews' ); ?></td></tr>
+							<tr><td colspan="3"><?php esc_html_e( 'No criteria yet.', 'ndv-reviews' ); ?></td></tr>
 						<?php endif; ?>
 						<?php foreach ( $all as $criterion ) : ?>
 							<tr>
 								<td>
 									<?php echo esc_html( $criterion->name ); ?>
 								</td>
-								<td><?php echo esc_html( 'active' === $criterion->status ? __( 'Active', 'rosette-reviews' ) : __( 'Inactive', 'rosette-reviews' ) ); ?></td>
+								<td><?php echo esc_html( 'active' === $criterion->status ? __( 'Active', 'ndv-reviews' ) : __( 'Inactive', 'ndv-reviews' ) ); ?></td>
 								<td>
 									<form method="post" style="display:inline;">
 										<?php wp_nonce_field( self::NONCE ); ?>
-										<input type="hidden" name="rosette_reviews_id" value="<?php echo esc_attr( $criterion->id ); ?>" />
-										<input type="hidden" name="rosette_reviews_status" value="<?php echo 'active' === $criterion->status ? 'inactive' : 'active'; ?>" />
-										<button type="submit" name="rosette_reviews_criteria_do" value="toggle" class="button button-small">
-											<?php echo esc_html( 'active' === $criterion->status ? __( 'Deactivate', 'rosette-reviews' ) : __( 'Activate', 'rosette-reviews' ) ); ?>
+										<input type="hidden" name="ndv_reviews_id" value="<?php echo esc_attr( $criterion->id ); ?>" />
+										<input type="hidden" name="ndv_reviews_status" value="<?php echo 'active' === $criterion->status ? 'inactive' : 'active'; ?>" />
+										<button type="submit" name="ndv_reviews_criteria_do" value="toggle" class="button button-small">
+											<?php echo esc_html( 'active' === $criterion->status ? __( 'Deactivate', 'ndv-reviews' ) : __( 'Activate', 'ndv-reviews' ) ); ?>
 										</button>
 									</form>
-									<form method="post" style="display:inline;" onsubmit="return confirm('<?php echo esc_js( __( 'Delete this criterion and its scores?', 'rosette-reviews' ) ); ?>');">
+									<form method="post" style="display:inline;" onsubmit="return confirm('<?php echo esc_js( __( 'Delete this criterion and its scores?', 'ndv-reviews' ) ); ?>');">
 										<?php wp_nonce_field( self::NONCE ); ?>
-										<input type="hidden" name="rosette_reviews_id" value="<?php echo esc_attr( $criterion->id ); ?>" />
-										<button type="submit" name="rosette_reviews_criteria_do" value="delete" class="button button-small button-link-delete">
-											<?php esc_html_e( 'Delete', 'rosette-reviews' ); ?>
+										<input type="hidden" name="ndv_reviews_id" value="<?php echo esc_attr( $criterion->id ); ?>" />
+										<button type="submit" name="ndv_reviews_criteria_do" value="delete" class="button button-small button-link-delete">
+											<?php esc_html_e( 'Delete', 'ndv-reviews' ); ?>
 										</button>
 									</form>
 									<?php
@@ -224,7 +224,7 @@ class CriteriaPage implements Registerable {
 									 *
 									 * @param Criteria $criterion Criterion.
 									 */
-									do_action( 'rosette_reviews_criteria_row_after', $criterion );
+									do_action( 'ndv_reviews_criteria_row_after', $criterion );
 									?>
 								</td>
 							</tr>
@@ -233,8 +233,8 @@ class CriteriaPage implements Registerable {
 				</table>
 			</div>
 
-			<div class="rosette-reviews-card">
-				<div class="rosette-reviews-card-header"><h2><?php esc_html_e( 'Add a criterion', 'rosette-reviews' ); ?></h2></div>
+			<div class="ndv-reviews-card">
+				<div class="ndv-reviews-card-header"><h2><?php esc_html_e( 'Add a criterion', 'ndv-reviews' ); ?></h2></div>
 
 				<?php if ( $at_cap ) : ?>
 					<div class="notice notice-info inline">
@@ -242,7 +242,7 @@ class CriteriaPage implements Registerable {
 							<?php
 							printf(
 								/* translators: %d: max criteria. */
-								esc_html__( 'This site allows up to %d active criteria. Deactivate one to add another.', 'rosette-reviews' ),
+								esc_html__( 'This site allows up to %d active criteria. Deactivate one to add another.', 'ndv-reviews' ),
 								(int) $max
 							);
 							?>
@@ -251,9 +251,9 @@ class CriteriaPage implements Registerable {
 				<?php else : ?>
 					<form method="post">
 						<?php wp_nonce_field( self::NONCE ); ?>
-						<input type="text" name="rosette_reviews_name" required maxlength="191" placeholder="<?php esc_attr_e( 'e.g. Comfort', 'rosette-reviews' ); ?>" />
-						<button type="submit" name="rosette_reviews_criteria_do" value="add" class="button button-primary">
-							<?php esc_html_e( 'Add criterion', 'rosette-reviews' ); ?>
+						<input type="text" name="ndv_reviews_name" required maxlength="191" placeholder="<?php esc_attr_e( 'e.g. Comfort', 'ndv-reviews' ); ?>" />
+						<button type="submit" name="ndv_reviews_criteria_do" value="add" class="button button-primary">
+							<?php esc_html_e( 'Add criterion', 'ndv-reviews' ); ?>
 						</button>
 					</form>
 				<?php endif; ?>

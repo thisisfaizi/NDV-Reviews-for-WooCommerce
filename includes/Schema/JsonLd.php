@@ -2,14 +2,14 @@
 /**
  * Review JSON-LD output with duplicate-avoidance.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Schema;
+namespace NdvReviews\Schema;
 
-use RosetteReviews\Support\Registerable;
-use RosetteReviews\Support\Settings;
-use RosetteReviews\Reviews\ReviewQuery;
+use NdvReviews\Support\Registerable;
+use NdvReviews\Support\Settings;
+use NdvReviews\Reviews\ReviewQuery;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -73,7 +73,7 @@ class JsonLd implements Registerable {
 		add_filter( 'woocommerce_structured_data_product', array( $this, 'enrich_woo_product' ), 20, 2 );
 		// RR-25: after WooCommerce Brands (20) and the ratings (20).
 		add_filter( 'woocommerce_structured_data_product', array( $this, 'add_identifiers' ), 30, 2 );
-		add_filter( 'rosette_reviews_settings_fields', array( $this, 'register_fields' ) );
+		add_filter( 'ndv_reviews_settings_fields', array( $this, 'register_fields' ) );
 		// Woo prints its structured data on wp_footer (10); by 20 we know
 		// whether it produced a Product node for this page.
 		add_action( 'wp_footer', array( $this, 'maybe_output' ), 20 );
@@ -114,8 +114,8 @@ class JsonLd implements Registerable {
 			return $markup;
 		}
 
-		$queried    = \RosetteReviews\Reviews\Pool::resolve_id( get_queried_object_id() );
-		$product_id = \RosetteReviews\Reviews\Pool::resolve_id( (int) $product->get_id() );
+		$queried    = \NdvReviews\Reviews\Pool::resolve_id( get_queried_object_id() );
+		$product_id = \NdvReviews\Reviews\Pool::resolve_id( (int) $product->get_id() );
 		if ( $product_id !== $queried ) {
 			// Some other product rendered on the page — not the main node.
 			return $markup;
@@ -127,7 +127,7 @@ class JsonLd implements Registerable {
 		$markup = array_merge( $markup, $this->rating_nodes( $product_id ) );
 
 		/** This filter is documented in maybe_output() below. */
-		return (array) apply_filters( 'rosette_reviews_json_ld', $markup, $product_id );
+		return (array) apply_filters( 'ndv_reviews_json_ld', $markup, $product_id );
 	}
 
 	/**
@@ -138,7 +138,7 @@ class JsonLd implements Registerable {
 	 * @return array<string,mixed>
 	 */
 	private function rating_nodes( $product_id ) {
-		$agg     = \RosetteReviews\Reviews\AggregateStore::get( $product_id );
+		$agg     = \NdvReviews\Reviews\AggregateStore::get( $product_id );
 		$average = (float) $agg['average'];
 		$count   = (int) $agg['count'];
 
@@ -221,7 +221,7 @@ class JsonLd implements Registerable {
 
 		// Ratings come from the review pool; the name, address and identifiers
 		// are the page's own product (a pooled product isn't its pool master).
-		$product_id = \RosetteReviews\Reviews\Pool::resolve_id( get_queried_object_id() );
+		$product_id = \NdvReviews\Reviews\Pool::resolve_id( get_queried_object_id() );
 		$product    = function_exists( 'wc_get_product' ) ? wc_get_product( get_queried_object_id() ) : null;
 		if ( ! $product ) {
 			return;
@@ -251,7 +251,7 @@ class JsonLd implements Registerable {
 		 * @param array $data       Schema data.
 		 * @param int   $product_id Product id.
 		 */
-		$data = apply_filters( 'rosette_reviews_json_ld', $data, $product_id );
+		$data = apply_filters( 'ndv_reviews_json_ld', $data, $product_id );
 		// A filter removed the rating and the reviews (for example a listing whose
 		// rating shows only on another product): a Product node with neither is
 		// invalid, so print nothing.
@@ -328,13 +328,13 @@ class JsonLd implements Registerable {
 	 * @return array<string,string> Slug => label.
 	 */
 	public static function brand_sources() {
-		$out = array( 'auto' => __( 'WooCommerce Brands (automatic)', 'rosette-reviews' ) );
+		$out = array( 'auto' => __( 'WooCommerce Brands (automatic)', 'ndv-reviews' ) );
 		if ( function_exists( 'wc_get_attribute_taxonomies' ) ) {
 			foreach ( (array) wc_get_attribute_taxonomies() as $attr ) {
 				$slug = 'pa_' . $attr->attribute_name;
 				if ( taxonomy_exists( $slug ) ) {
 					/* translators: 1: attribute label, 2: taxonomy slug. */
-					$out[ $slug ] = sprintf( __( 'Attribute: %1$s (%2$s)', 'rosette-reviews' ), $attr->attribute_label, $slug );
+					$out[ $slug ] = sprintf( __( 'Attribute: %1$s (%2$s)', 'ndv-reviews' ), $attr->attribute_label, $slug );
 				}
 			}
 		}
@@ -344,7 +344,7 @@ class JsonLd implements Registerable {
 				continue;
 			}
 			/* translators: 1: taxonomy label, 2: taxonomy slug. */
-			$out[ $tax->name ] = sprintf( __( 'Taxonomy: %1$s (%2$s)', 'rosette-reviews' ), $tax->labels->singular_name, $tax->name );
+			$out[ $tax->name ] = sprintf( __( 'Taxonomy: %1$s (%2$s)', 'ndv-reviews' ), $tax->labels->singular_name, $tax->name );
 		}
 
 		return $out;
@@ -358,16 +358,16 @@ class JsonLd implements Registerable {
 	 */
 	public function render_gtin_field( $value ) {
 		?>
-		<div class="rosette-reviews-field" style="margin-top:14px;">
-			<p class="description" id="rosette-reviews-schema-ids-intro"><?php esc_html_e( 'Product identifiers are added only when WooCommerce or your SEO plugin hasn\'t already set them. Nothing is overwritten.', 'rosette-reviews' ); ?></p>
-			<label for="rosette-reviews-schema-gtin-meta"><?php esc_html_e( 'GTIN from a custom field', 'rosette-reviews' ); ?></label>
-			<input type="text" id="rosette-reviews-schema-gtin-meta" name="schema_gtin_meta" class="regular-text" list="rosette-reviews-gtin-keys" value="<?php echo esc_attr( (string) $value ); ?>" aria-describedby="rosette-reviews-schema-ids-intro rosette-reviews-schema-gtin-help" />
-			<datalist id="rosette-reviews-gtin-keys">
+		<div class="ndv-reviews-field" style="margin-top:14px;">
+			<p class="description" id="ndv-reviews-schema-ids-intro"><?php esc_html_e( 'Product identifiers are added only when WooCommerce or your SEO plugin hasn\'t already set them. Nothing is overwritten.', 'ndv-reviews' ); ?></p>
+			<label for="ndv-reviews-schema-gtin-meta"><?php esc_html_e( 'GTIN from a custom field', 'ndv-reviews' ); ?></label>
+			<input type="text" id="ndv-reviews-schema-gtin-meta" name="schema_gtin_meta" class="regular-text" list="ndv-reviews-gtin-keys" value="<?php echo esc_attr( (string) $value ); ?>" aria-describedby="ndv-reviews-schema-ids-intro ndv-reviews-schema-gtin-help" />
+			<datalist id="ndv-reviews-gtin-keys">
 				<?php foreach ( array( '_gtin', '_wpm_gtin_code', 'hwp_product_gtin', '_alg_ean', '_ts_gtin' ) as $key ) : ?>
 					<option value="<?php echo esc_attr( $key ); ?>"></option>
 				<?php endforeach; ?>
 			</datalist>
-			<p class="description" id="rosette-reviews-schema-gtin-help"><?php esc_html_e( 'Only if your GTINs are stored by another plugin. WooCommerce\'s own GTIN field is used automatically. Leave empty to turn this off.', 'rosette-reviews' ); ?></p>
+			<p class="description" id="ndv-reviews-schema-gtin-help"><?php esc_html_e( 'Only if your GTINs are stored by another plugin. WooCommerce\'s own GTIN field is used automatically. Leave empty to turn this off.', 'ndv-reviews' ); ?></p>
 		</div>
 		<?php
 	}
@@ -380,10 +380,10 @@ class JsonLd implements Registerable {
 	 */
 	public function render_mpn_field( $value ) {
 		?>
-		<div class="rosette-reviews-field">
-			<label for="rosette-reviews-schema-mpn-meta"><?php esc_html_e( 'MPN from a custom field', 'rosette-reviews' ); ?></label>
-			<input type="text" id="rosette-reviews-schema-mpn-meta" name="schema_mpn_meta" class="regular-text" value="<?php echo esc_attr( (string) $value ); ?>" aria-describedby="rosette-reviews-schema-ids-intro rosette-reviews-schema-mpn-help" />
-			<p class="description" id="rosette-reviews-schema-mpn-help"><?php esc_html_e( 'The product meta key that holds the manufacturer part number. Leave empty to turn this off.', 'rosette-reviews' ); ?></p>
+		<div class="ndv-reviews-field">
+			<label for="ndv-reviews-schema-mpn-meta"><?php esc_html_e( 'MPN from a custom field', 'ndv-reviews' ); ?></label>
+			<input type="text" id="ndv-reviews-schema-mpn-meta" name="schema_mpn_meta" class="regular-text" value="<?php echo esc_attr( (string) $value ); ?>" aria-describedby="ndv-reviews-schema-ids-intro ndv-reviews-schema-mpn-help" />
+			<p class="description" id="ndv-reviews-schema-mpn-help"><?php esc_html_e( 'The product meta key that holds the manufacturer part number. Leave empty to turn this off.', 'ndv-reviews' ); ?></p>
 		</div>
 		<?php
 	}
@@ -397,9 +397,9 @@ class JsonLd implements Registerable {
 	public function render_brand_field( $value ) {
 		$value = self::sanitize_brand_source( $value );
 		?>
-		<div class="rosette-reviews-field">
-			<label for="rosette-reviews-schema-brand-source"><?php esc_html_e( 'Brand from', 'rosette-reviews' ); ?></label>
-			<select id="rosette-reviews-schema-brand-source" name="schema_brand_source" style="max-width:340px;" aria-describedby="rosette-reviews-schema-ids-intro">
+		<div class="ndv-reviews-field">
+			<label for="ndv-reviews-schema-brand-source"><?php esc_html_e( 'Brand from', 'ndv-reviews' ); ?></label>
+			<select id="ndv-reviews-schema-brand-source" name="schema_brand_source" style="max-width:340px;" aria-describedby="ndv-reviews-schema-ids-intro">
 				<?php foreach ( self::brand_sources() as $slug => $label ) : ?>
 					<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $value, $slug ); ?>><?php echo esc_html( $label ); ?></option>
 				<?php endforeach; ?>
@@ -420,7 +420,7 @@ class JsonLd implements Registerable {
 		if ( 'off' === $this->mode() || ! $this->is_single_product_context() || ! $product instanceof \WC_Product || ! is_array( $markup ) ) {
 			return $markup;
 		}
-		if ( \RosetteReviews\Reviews\Pool::resolve_id( (int) $product->get_id() ) !== \RosetteReviews\Reviews\Pool::resolve_id( get_queried_object_id() ) ) {
+		if ( \NdvReviews\Reviews\Pool::resolve_id( (int) $product->get_id() ) !== \NdvReviews\Reviews\Pool::resolve_id( get_queried_object_id() ) ) {
 			return $markup;
 		}
 
@@ -508,7 +508,7 @@ class JsonLd implements Registerable {
 		 * @param array<string,mixed> $markup  The node so far.
 		 * @param string              $context woo|standalone.
 		 */
-		$add = (array) apply_filters( 'rosette_reviews_schema_identifiers', $add, $product, $markup, $context );
+		$add = (array) apply_filters( 'ndv_reviews_schema_identifiers', $add, $product, $markup, $context );
 		$add = array_intersect_key( $add, array_flip( array( 'gtin', 'mpn', 'brand' ) ) );
 		if ( isset( $add['gtin'] ) && $has_gtin ) {
 			unset( $add['gtin'] );
@@ -583,7 +583,7 @@ class JsonLd implements Registerable {
 			$active = false !== has_action( 'wp_footer', array( WC()->structured_data, 'output_structured_data' ) );
 		}
 
-		return (bool) apply_filters( 'rosette_reviews_woo_structured_data_active', $active );
+		return (bool) apply_filters( 'ndv_reviews_woo_structured_data_active', $active );
 	}
 
 	/**
@@ -602,6 +602,6 @@ class JsonLd implements Registerable {
 		 *
 		 * @param bool $active Whether an SEO plugin handles product schema.
 		 */
-		return (bool) apply_filters( 'rosette_reviews_seo_plugin_active', $active );
+		return (bool) apply_filters( 'ndv_reviews_seo_plugin_active', $active );
 	}
 }

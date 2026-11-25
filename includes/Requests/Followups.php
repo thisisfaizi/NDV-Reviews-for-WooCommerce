@@ -2,18 +2,18 @@
 /**
  * One follow-up reminder after a free request was sent (RR-06).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Requests;
+namespace NdvReviews\Requests;
 
-use RosetteReviews\Support\Registerable;
-use RosetteReviews\Support\Settings;
+use NdvReviews\Support\Registerable;
+use NdvReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Hangs off RR-09's `rosette_reviews_request_sent`: when a free step-1 request
+ * Hangs off RR-09's `ndv_reviews_request_sent`: when a free step-1 request
  * (automatic or manual) went out, one step-2 row is queued N days later,
  * through the same pipeline, so the log, cooldown, suppression, consent,
  * exclusions and tracking apply. The step-2 row is checked again at send
@@ -65,24 +65,24 @@ class Followups implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_action( 'rosette_reviews_request_sent', array( $this, 'on_request_sent' ), 10, 2 );
-		add_filter( 'rosette_reviews_request_eligible', array( $this, 'at_send' ), 10, 3 );
-		add_filter( 'rosette_reviews_settings_fields', array( $this, 'register_fields' ) );
-		add_filter( 'rosette_reviews_transparency_facts', array( $this, 'transparency_fact' ) );
+		add_action( 'ndv_reviews_request_sent', array( $this, 'on_request_sent' ), 10, 2 );
+		add_filter( 'ndv_reviews_request_eligible', array( $this, 'at_send' ), 10, 3 );
+		add_filter( 'ndv_reviews_settings_fields', array( $this, 'register_fields' ) );
+		add_filter( 'ndv_reviews_transparency_facts', array( $this, 'transparency_fact' ) );
 	}
 
 	/**
 	 * The built-in follow-up copy (before translation). RR-06P reads it as the
-	 * default for its later steps (ROSETTE_REVIEWS_API 6).
+	 * default for its later steps (NDV_REVIEWS_API 6).
 	 *
 	 * @return array{subject:string,body:string}
 	 */
 	public function default_texts() {
 		return array(
 			/* translators: %s: store name. */
-			'subject' => __( 'A quick reminder: how was your order from %s?', 'rosette-reviews' ),
+			'subject' => __( 'A quick reminder: how was your order from %s?', 'ndv-reviews' ),
 			/* translators: %s: store name. */
-			'body'    => __( 'A few days ago we asked how your order from %s went. If you have a minute, your review helps other shoppers choose.', 'rosette-reviews' ),
+			'body'    => __( 'A few days ago we asked how your order from %s went. If you have a minute, your review helps other shoppers choose.', 'ndv-reviews' ),
 		);
 	}
 
@@ -119,7 +119,7 @@ class Followups implements Registerable {
 		}
 
 		/** This filter is documented in includes/Requests/Scheduler.php */
-		if ( ! apply_filters( 'rosette_reviews_should_send_reminder', true, $order_id ) ) {
+		if ( ! apply_filters( 'ndv_reviews_should_send_reminder', true, $order_id ) ) {
 			return; // Add-on automation or an ESP owns the sequence.
 		}
 		$order = wc_get_order( $order_id );
@@ -164,7 +164,7 @@ class Followups implements Registerable {
 		if ( 'free' === ( $context['origin'] ?? '' ) && 'auto' === ( $context['source'] ?? '' ) && 1 === (int) ( $context['step'] ?? 1 )
 			&& 'send' === ( $context['stage'] ?? '' ) && ! is_wp_error( $eligible )
 			&& $order instanceof \WC_Order && $this->requests->has_sent( $order->get_id(), 'followup', 'free' ) ) {
-			return new \WP_Error( 'rosette_reviews_already_requested', __( 'The customer already got a review request and a reminder for this order.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_already_requested', __( 'The customer already got a review request and a reminder for this order.', 'ndv-reviews' ) );
 		}
 
 		if ( 'free' !== ( $context['origin'] ?? '' ) || 'followup' !== ( $context['source'] ?? '' ) ) {
@@ -175,7 +175,7 @@ class Followups implements Registerable {
 		}
 
 		if ( ! $this->settings->get( 'followup_enabled' ) ) {
-			return new \WP_Error( 'rosette_reviews_followup_disabled', __( 'Follow-ups were turned off after this one was scheduled.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_followup_disabled', __( 'Follow-ups were turned off after this one was scheduled.', 'ndv-reviews' ) );
 		}
 
 		$order_id = $order instanceof \WC_Order ? (int) $order->get_id() : 0;
@@ -188,11 +188,11 @@ class Followups implements Registerable {
 		 * @param int         $order_id Order id.
 		 * @param object|null $request  The follow-up row.
 		 */
-		if ( ! apply_filters( 'rosette_reviews_should_send_followup', true, $order_id, $request ) ) {
-			return new \WP_Error( 'rosette_reviews_followup_filtered', __( 'Skipped by a site filter.', 'rosette-reviews' ) );
+		if ( ! apply_filters( 'ndv_reviews_should_send_followup', true, $order_id, $request ) ) {
+			return new \WP_Error( 'ndv_reviews_followup_filtered', __( 'Skipped by a site filter.', 'ndv-reviews' ) );
 		}
 		if ( $order instanceof \WC_Order && $this->scheduler->order_already_requested( $order ) ) {
-			return new \WP_Error( 'rosette_reviews_already_requested', __( 'Another sender already asked this customer.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_already_requested', __( 'Another sender already asked this customer.', 'ndv-reviews' ) );
 		}
 
 		return $eligible;
@@ -269,10 +269,10 @@ class Followups implements Registerable {
 	public function render_enabled( $value ) {
 		?>
 		<tr>
-			<th scope="row"><?php esc_html_e( 'Follow-up', 'rosette-reviews' ); ?></th>
+			<th scope="row"><?php esc_html_e( 'Follow-up', 'ndv-reviews' ); ?></th>
 			<td>
-				<label><input type="checkbox" name="followup_enabled" value="1" <?php checked( (bool) $value ); ?> /> <?php esc_html_e( 'Send one reminder if they haven\'t reviewed', 'rosette-reviews' ); ?></label>
-				<p class="description"><?php esc_html_e( 'Applies to automatic and manual requests sent after you turn this on. Not sent if the customer has reviewed everything, has unsubscribed, or another sender handles review requests for the order.', 'rosette-reviews' ); ?></p>
+				<label><input type="checkbox" name="followup_enabled" value="1" <?php checked( (bool) $value ); ?> /> <?php esc_html_e( 'Send one reminder if they haven\'t reviewed', 'ndv-reviews' ); ?></label>
+				<p class="description"><?php esc_html_e( 'Applies to automatic and manual requests sent after you turn this on. Not sent if the customer has reviewed everything, has unsubscribed, or another sender handles review requests for the order.', 'ndv-reviews' ); ?></p>
 			</td>
 		</tr>
 		<?php
@@ -287,7 +287,7 @@ class Followups implements Registerable {
 	public function render_delay( $value ) {
 		?>
 		<tr>
-			<th scope="row"><label for="followup_delay_days"><?php esc_html_e( 'Days after the first email', 'rosette-reviews' ); ?></label></th>
+			<th scope="row"><label for="followup_delay_days"><?php esc_html_e( 'Days after the first email', 'ndv-reviews' ); ?></label></th>
 			<td><input type="number" min="1" max="60" name="followup_delay_days" id="followup_delay_days" value="<?php echo esc_attr( (string) max( 1, min( 60, (int) $value ) ) ); ?>" class="small-text" /></td>
 		</tr>
 		<?php
@@ -303,7 +303,7 @@ class Followups implements Registerable {
 		$default = sprintf( $this->default_texts()['subject'], '{store_name}' );
 		?>
 		<tr>
-			<th scope="row"><label for="followup_subject"><?php esc_html_e( 'Follow-up subject', 'rosette-reviews' ); ?></label></th>
+			<th scope="row"><label for="followup_subject"><?php esc_html_e( 'Follow-up subject', 'ndv-reviews' ); ?></label></th>
 			<td><input type="text" name="followup_subject" id="followup_subject" class="large-text" value="<?php echo esc_attr( (string) $value ); ?>" placeholder="<?php echo esc_attr( $default ); ?>" /></td>
 		</tr>
 		<?php
@@ -317,13 +317,13 @@ class Followups implements Registerable {
 	 */
 	public function render_body( $value ) {
 		/* translators: %s: the default follow-up text. */
-		$default = sprintf( __( "Hi {customer_name},\n\n%s", 'rosette-reviews' ), sprintf( $this->default_texts()['body'], '{store_name}' ) );
+		$default = sprintf( __( "Hi {customer_name},\n\n%s", 'ndv-reviews' ), sprintf( $this->default_texts()['body'], '{store_name}' ) );
 		?>
 		<tr>
-			<th scope="row"><label for="followup_body"><?php esc_html_e( 'Follow-up text', 'rosette-reviews' ); ?></label></th>
+			<th scope="row"><label for="followup_body"><?php esc_html_e( 'Follow-up text', 'ndv-reviews' ); ?></label></th>
 			<td>
 				<textarea name="followup_body" id="followup_body" class="large-text" rows="5" placeholder="<?php echo esc_attr( $default ); ?>"><?php echo esc_textarea( (string) $value ); ?></textarea>
-				<p class="description"><?php esc_html_e( 'Leave empty to use the default shown. Same merge tags as the first email.', 'rosette-reviews' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Leave empty to use the default shown. Same merge tags as the first email.', 'ndv-reviews' ); ?></p>
 			</td>
 		</tr>
 		<?php

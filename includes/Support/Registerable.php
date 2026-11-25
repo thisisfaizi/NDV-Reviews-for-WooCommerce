@@ -2,10 +2,10 @@
 /**
  * Registerable service contract.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Support;
+namespace NdvReviews\Support;
 
 defined( 'ABSPATH' ) || exit;
 

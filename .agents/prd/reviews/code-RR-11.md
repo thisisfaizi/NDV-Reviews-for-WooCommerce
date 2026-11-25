@@ -11,7 +11,7 @@ For those files, every file:line below comes from `git show fa803f8:<file>`. Eve
 
 **Files read.** Free plugin:
 - New: `Reviews/ReviewFieldRepository.php`, `Reviews/ReviewFields.php`, `Forms/FieldRenderer.php`, `Admin/QuestionsPage.php`
-- Changed: `Reviews/ReviewRepository.php`, `Reviews/ReviewQuery.php`, `Forms/ReviewForm.php`, `Forms/TestimonialForm.php`, `Collection/Landing.php`, `templates/magic-landing.php`, `Moderation/Page.php`, `Importers/Exporter.php`, `Importers/Csv.php`, `Privacy/Privacy.php`, `Uninstall.php`, `Installer.php`, `rosette-reviews.php`, `Plugin.php`, `Admin/DashboardPage.php`, `Support/Caps.php`, the three CSS files
+- Changed: `Reviews/ReviewRepository.php`, `Reviews/ReviewQuery.php`, `Forms/ReviewForm.php`, `Forms/TestimonialForm.php`, `Collection/Landing.php`, `templates/magic-landing.php`, `Moderation/Page.php`, `Importers/Exporter.php`, `Importers/Csv.php`, `Privacy/Privacy.php`, `Uninstall.php`, `Installer.php`, `ndv-reviews.php`, `Plugin.php`, `Admin/DashboardPage.php`, `Support/Caps.php`, the three CSS files
 - Context: `Reviews/Sources.php`, `Display/Renderer.php` (`ajax_list`, `render_form`), `assets/js/display.js`, `reviews.js`, `collect.js`, `Admin/ToolsPage.php`, `Admin/CriteriaPage.php`, `templates/review-item.php`, `.agents/qa/rr-11.php`, `.agents/qa/rr-00.php`
 - Docs: the PRD (rev 3 plus build notes) and `CONTRACTS.md` "Review questions"
 
@@ -183,7 +183,7 @@ No caller in the tree uses an interactive source without passing answers (but se
 - Pro REST and the Elementor grid get answers with no Pro change.
 
 **i18n and accessibility:**
-- Every string uses `rosette-reviews`, and every `sprintf` has a translator comment.
+- Every string uses `ndv-reviews`, and every `sprintf` has a translator comment.
 - `_n` is used for the cap notice.
 - Choice and Yes/No render as `fieldset`/`legend`. Text has `<label for>`.
 - The visible `*` is `aria-hidden`, with `required` on the inputs.

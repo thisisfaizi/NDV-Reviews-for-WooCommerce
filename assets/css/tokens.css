@@ -1,5 +1,5 @@
 /**
- * Rosette Reviews — shared front-end design tokens.
+ * NDV Reviews — shared front-end design tokens.
  *
  * Single canonical source for the customer-facing "Trust Panel" design
  * system. Every front-end stylesheet in both plugins (free display/collect/
@@ -14,27 +14,27 @@
  * separate token set — it's a different visual context, not customer-facing.
  */
 :root {
-	--rosette-reviews-ink: #181a1f;
-	--rosette-reviews-slate: #626b7a;
-	--rosette-reviews-faint: #687180; /* 4.5:1 on --rosette-reviews-haze, 4.9:1 on white */
-	--rosette-reviews-paper: #ffffff;
-	--rosette-reviews-haze: #f5f6f8;
-	--rosette-reviews-line: #e8eaef;
-	--rosette-reviews-gold: #d97706; /* filled stars: 3.2:1 on white (non-text minimum 3:1) */
-	--rosette-reviews-star-empty: #c5cad3;
-	--rosette-reviews-heart: #d6334f;
-	--rosette-reviews-gold-soft: #fbe7c6;
-	--rosette-reviews-verdant: #0f7d5b;
-	--rosette-reviews-verdant-soft: #e7f3ee;
-	--rosette-reviews-rose: #c0392b;
+	--ndv-reviews-ink: #181a1f;
+	--ndv-reviews-slate: #626b7a;
+	--ndv-reviews-faint: #687180; /* 4.5:1 on --ndv-reviews-haze, 4.9:1 on white */
+	--ndv-reviews-paper: #ffffff;
+	--ndv-reviews-haze: #f5f6f8;
+	--ndv-reviews-line: #e8eaef;
+	--ndv-reviews-gold: #d97706; /* filled stars: 3.2:1 on white (non-text minimum 3:1) */
+	--ndv-reviews-star-empty: #c5cad3;
+	--ndv-reviews-heart: #d6334f;
+	--ndv-reviews-gold-soft: #fbe7c6;
+	--ndv-reviews-verdant: #0f7d5b;
+	--ndv-reviews-verdant-soft: #e7f3ee;
+	--ndv-reviews-rose: #c0392b;
 	/* Accent defaults; Display\Design::inline_css() overrides both from the
 	   Design screen (accent-ink = readable text colour on the accent). */
-	--rosette-reviews-accent: #181a1f;
-	--rosette-reviews-accent-ink: #ffffff;
+	--ndv-reviews-accent: #181a1f;
+	--ndv-reviews-accent-ink: #ffffff;
 	/* Base text size every review surface scales from (Design > Text size). */
-	--rosette-reviews-text: 15px;
-	--rosette-reviews-r: 16px;
-	--rosette-reviews-r-sm: 10px;
-	--rosette-reviews-shadow: 0 1px 2px rgba(20,22,28,.05), 0 14px 30px -20px rgba(20,22,28,.25);
-	--rosette-reviews-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--ndv-reviews-text: 15px;
+	--ndv-reviews-r: 16px;
+	--ndv-reviews-r-sm: 10px;
+	--ndv-reviews-shadow: 0 1px 2px rgba(20,22,28,.05), 0 14px 30px -20px rgba(20,22,28,.25);
+	--ndv-reviews-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }

@@ -2,18 +2,18 @@
 /**
  * Incentive disclosure pill on review cards (RR-00b E9).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Display;
+namespace NdvReviews\Display;
 
-use RosetteReviews\Support\Registerable;
+use NdvReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Prints "Offered/Received an incentive for reviewing" on any review whose
- * `_rosette_reviews_incentive_offered` meta is set, on full cards and marquee cards.
+ * `_ndv_reviews_incentive_offered` meta is set, on full cards and marquee cards.
  *
  * It is a listener on the author-badge actions, not a template block, so it
  * survives theme overrides that keep those actions, and it stays when the
@@ -30,8 +30,8 @@ class ReviewBadges implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_action( 'rosette_reviews_review_author_badges', array( $this, 'incentive_pill' ), 5 );
-		add_action( 'rosette_reviews_marquee_author_badges', array( $this, 'incentive_pill' ), 5 );
+		add_action( 'ndv_reviews_review_author_badges', array( $this, 'incentive_pill' ), 5 );
+		add_action( 'ndv_reviews_marquee_author_badges', array( $this, 'incentive_pill' ), 5 );
 	}
 
 	/**
@@ -44,15 +44,15 @@ class ReviewBadges implements Registerable {
 		$review = is_array( $review ) ? $review : array();
 		$value  = isset( $review['incentive'] ) ? (string) $review['incentive'] : '';
 		if ( '' === $value && ! empty( $review['id'] ) ) {
-			$value = \RosetteReviews\Reviews\ReviewQuery::incentive( (int) $review['id'] );
+			$value = \NdvReviews\Reviews\ReviewQuery::incentive( (int) $review['id'] );
 		}
 		if ( '' === $value ) {
 			return;
 		}
 
 		$default = 'received' === $value
-			? __( 'Received an incentive for reviewing', 'rosette-reviews' )
-			: __( 'Offered an incentive for reviewing', 'rosette-reviews' );
+			? __( 'Received an incentive for reviewing', 'ndv-reviews' )
+			: __( 'Offered an incentive for reviewing', 'ndv-reviews' );
 
 		/**
 		 * Filter the incentive pill text. $review['incentive'] says which value
@@ -62,11 +62,11 @@ class ReviewBadges implements Registerable {
 		 * @param string              $label  Default text.
 		 * @param array<string,mixed> $review Review view-model.
 		 */
-		$label = apply_filters( 'rosette_reviews_incentive_label', $default, $review );
+		$label = apply_filters( 'ndv_reviews_incentive_label', $default, $review );
 		if ( ! is_string( $label ) || '' === trim( $label ) ) {
 			$label = $default;
 		}
 
-		echo '<span class="rosette-reviews-pill rosette-reviews-incentive-badge">' . esc_html( $label ) . '</span>';
+		echo '<span class="ndv-reviews-pill ndv-reviews-incentive-badge">' . esc_html( $label ) . '</span>';
 	}
 }

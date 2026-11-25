@@ -2,16 +2,16 @@
 /**
  * Builds and sends review-request emails.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Requests;
+namespace NdvReviews\Requests;
 
-use RosetteReviews\Support\Settings;
-use RosetteReviews\Support\View;
-use RosetteReviews\Collection\TokenRepository;
-use RosetteReviews\Collection\Reviewable;
-use RosetteReviews\Reviews\PostTypes;
+use NdvReviews\Support\Settings;
+use NdvReviews\Support\View;
+use NdvReviews\Collection\TokenRepository;
+use NdvReviews\Collection\Reviewable;
+use NdvReviews\Reviews\PostTypes;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Mailer {
 
-	const SUPPRESS_OPTION = 'rosette_reviews_unsubscribed';
+	const SUPPRESS_OPTION = 'ndv_reviews_unsubscribed';
 
 	/**
 	 * Settings.
@@ -122,7 +122,7 @@ class Mailer {
 		 * @param \WC_Order|null      $order    Order (null for list rows).
 		 * @param array<string,mixed> $context  Context (see check_eligibility()).
 		 */
-		$filtered = apply_filters( 'rosette_reviews_request_eligible', $result, $order, $context );
+		$filtered = apply_filters( 'ndv_reviews_request_eligible', $result, $order, $context );
 
 		return ( true === $filtered || is_wp_error( $filtered ) ) ? $filtered : $result;
 	}
@@ -138,7 +138,7 @@ class Mailer {
 	private function eligibility_steps( $order, array $context, $is_list ) {
 		if ( ! $is_list ) {
 			if ( ! $order ) {
-				return new \WP_Error( 'rosette_reviews_no_order', __( 'Order not found.', 'rosette-reviews' ) );
+				return new \WP_Error( 'ndv_reviews_no_order', __( 'Order not found.', 'ndv-reviews' ) );
 			}
 
 			// The send runs days after the qualifying status change; the order can
@@ -146,36 +146,36 @@ class Mailer {
 			// customer requesting a refund is the common case). Check the current
 			// status every time.
 			$ineligible_statuses = (array) apply_filters(
-				'rosette_reviews_reminder_ineligible_order_statuses',
+				'ndv_reviews_reminder_ineligible_order_statuses',
 				array( 'cancelled', 'refunded', 'failed', 'trash' )
 			);
 			if ( in_array( $order->get_status(), $ineligible_statuses, true ) ) {
-				return new \WP_Error( 'rosette_reviews_order_ineligible', __( 'Order is no longer eligible for a review request.', 'rosette-reviews' ) );
+				return new \WP_Error( 'ndv_reviews_order_ineligible', __( 'Order is no longer eligible for a review request.', 'ndv-reviews' ) );
 			}
 		}
 
 		$email = $is_list ? (string) $context['email'] : (string) $order->get_billing_email();
 		if ( ! is_email( $email ) ) {
-			return new \WP_Error( 'rosette_reviews_no_email', __( 'No valid email address.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_no_email', __( 'No valid email address.', 'ndv-reviews' ) );
 		}
 
 		if ( $this->is_suppressed( $email ) ) {
-			return new \WP_Error( 'rosette_reviews_unsubscribed', __( 'Recipient has unsubscribed.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_unsubscribed', __( 'Recipient has unsubscribed.', 'ndv-reviews' ) );
 		}
 
 		// RR-07: checkout consent (a recorded refusal blocks in every mode).
-		if ( ! $is_list && $order && ! \RosetteReviews\Plugin::instance()->container()->get( 'consent' )->allows( $order ) ) {
-			return new \WP_Error( 'rosette_reviews_no_consent', __( 'Customer didn\'t agree to review emails.', 'rosette-reviews' ) );
+		if ( ! $is_list && $order && ! \NdvReviews\Plugin::instance()->container()->get( 'consent' )->allows( $order ) ) {
+			return new \WP_Error( 'ndv_reviews_no_consent', __( 'Customer didn\'t agree to review emails.', 'ndv-reviews' ) );
 		}
 
 		// RR-05: the customer account has a role the store excludes.
 		if ( ! $is_list && $this->reviewable->is_excluded_customer( $order ) ) {
-			return new \WP_Error( 'rosette_reviews_customer_excluded', __( 'Customer role is excluded from review requests.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_customer_excluded', __( 'Customer role is excluded from review requests.', 'ndv-reviews' ) );
 		}
 
 		$products = $is_list ? $this->list_products( $email, (array) $context['products'] ) : $this->reviewable->for_order( $order );
 		if ( empty( $products ) ) {
-			return new \WP_Error( 'rosette_reviews_nothing_to_review', __( 'No reviewable products in this order.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_nothing_to_review', __( 'No reviewable products in this order.', 'ndv-reviews' ) );
 		}
 
 		// Cooldown: at send time always; at queue time only for manual sends,
@@ -191,9 +191,9 @@ class Mailer {
 			 * @param int                 $seconds Default 20 hours.
 			 * @param array<string,mixed> $context Eligibility context.
 			 */
-			$cooldown = max( 0, (int) apply_filters( 'rosette_reviews_request_cooldown', 20 * HOUR_IN_SECONDS, $context ) );
+			$cooldown = max( 0, (int) apply_filters( 'ndv_reviews_request_cooldown', 20 * HOUR_IN_SECONDS, $context ) );
 			if ( $last && $cooldown > 0 && strtotime( $last . ' UTC' ) > time() - $cooldown ) {
-				return new \WP_Error( 'rosette_reviews_cooldown', __( 'A review request was sent to this customer recently.', 'rosette-reviews' ) );
+				return new \WP_Error( 'ndv_reviews_cooldown', __( 'A review request was sent to this customer recently.', 'ndv-reviews' ) );
 			}
 		}
 
@@ -201,7 +201,7 @@ class Mailer {
 		// already queued when it was turned off isn't sent either. Manual,
 		// follow-up, list and add-on rows don't depend on it.
 		if ( 'send' === $context['stage'] && 'free' === $context['origin'] && 'auto' === $context['source'] && ! $this->settings->get( 'reminder_enabled' ) ) {
-			return new \WP_Error( 'rosette_reviews_reminders_disabled', __( 'Review reminders were turned off after this one was scheduled.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_reminders_disabled', __( 'Review reminders were turned off after this one was scheduled.', 'ndv-reviews' ) );
 		}
 
 		return true;
@@ -262,18 +262,18 @@ class Mailer {
 			}
 		}
 		if ( ! $order ) {
-			return new \WP_Error( 'rosette_reviews_no_order', __( 'Order not found.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_no_order', __( 'Order not found.', 'ndv-reviews' ) );
 		}
 
 		$email    = $order->get_billing_email();
 		$products = $this->reviewable->for_order( $order );
 		if ( empty( $products ) ) {
-			return new \WP_Error( 'rosette_reviews_nothing_to_review', __( 'No reviewable products in this order.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_nothing_to_review', __( 'No reviewable products in this order.', 'ndv-reviews' ) );
 		}
 
 		$token = $this->tokens->create_order_token_row( $order->get_id(), $email, $products, $order->get_customer_id() );
 		if ( ! $token['id'] ) {
-			return new \WP_Error( 'rosette_reviews_token_failed', __( 'The review link could not be created.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_token_failed', __( 'The review link could not be created.', 'ndv-reviews' ) );
 		}
 		if ( $request_id && $this->requests ) {
 			$this->requests->set_token( $request_id, $token['id'] );
@@ -281,7 +281,7 @@ class Mailer {
 		// RR-08: the email is built in the order's language (the site's default
 		// language when unknown, never the current request's, so an admin retry
 		// never uses the admin's own); wp_mail() runs after the locale is restored.
-		$multilingual = \RosetteReviews\Plugin::instance()->container()->get( 'multilingual' );
+		$multilingual = \NdvReviews\Plugin::instance()->container()->get( 'multilingual' );
 		$lang         = $multilingual->send_language( $order );
 		$target       = $lang['locale'];
 		$link         = $this->tracked_link( $this->build_link( $token['raw'], $lang['code'] ), $variant );
@@ -308,7 +308,7 @@ class Mailer {
 
 		$sent = wp_mail( $email, $texts['subject'], $this->with_pixel( $texts['body'], $request_id ), $this->headers( $email ) );
 
-		return $sent ? true : new \WP_Error( 'rosette_reviews_mail_failed', __( 'wp_mail() returned false.', 'rosette-reviews' ) );
+		return $sent ? true : new \WP_Error( 'ndv_reviews_mail_failed', __( 'wp_mail() returned false.', 'ndv-reviews' ) );
 	}
 
 	/**
@@ -325,12 +325,12 @@ class Mailer {
 	public function send_to_list_recipient( $email, $first_name, array $products, $request_id ) {
 		$email = sanitize_email( (string) $email );
 		if ( ! is_email( $email ) ) {
-			return new \WP_Error( 'rosette_reviews_no_email', __( 'No valid email address.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_no_email', __( 'No valid email address.', 'ndv-reviews' ) );
 		}
 
 		$products = $this->list_products( $email, $products );
 		if ( empty( $products ) ) {
-			return new \WP_Error( 'rosette_reviews_nothing_to_review', __( 'No reviewable products in this order.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_nothing_to_review', __( 'No reviewable products in this order.', 'ndv-reviews' ) );
 		}
 
 		// An unsaved order object so the templates (and theme overrides) can use
@@ -341,7 +341,7 @@ class Mailer {
 
 		$token = $this->tokens->create_list_token( $email, $products );
 		if ( ! $token['id'] ) {
-			return new \WP_Error( 'rosette_reviews_token_failed', __( 'The review link could not be created.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_token_failed', __( 'The review link could not be created.', 'ndv-reviews' ) );
 		}
 		if ( $request_id && $this->requests ) {
 			$this->requests->set_token( absint( $request_id ), $token['id'] );
@@ -351,7 +351,7 @@ class Mailer {
 		// A list recipient has no order: {order_number} must stay empty, not
 		// show the preview's sample number.
 		// It has no order language either: built in the site's default (RR-08).
-		$multilingual       = \RosetteReviews\Plugin::instance()->container()->get( 'multilingual' );
+		$multilingual       = \NdvReviews\Plugin::instance()->container()->get( 'multilingual' );
 		$lang               = $multilingual->default_language();
 		$this->list_context = true;
 		$this->lang_code    = $lang['code'];
@@ -377,7 +377,7 @@ class Mailer {
 
 		$sent = wp_mail( $email, $texts['subject'], $this->with_pixel( $texts['body'], absint( $request_id ) ), $this->headers( $email ) );
 
-		return $sent ? true : new \WP_Error( 'rosette_reviews_mail_failed', __( 'wp_mail() returned false.', 'rosette-reviews' ) );
+		return $sent ? true : new \WP_Error( 'ndv_reviews_mail_failed', __( 'wp_mail() returned false.', 'ndv-reviews' ) );
 	}
 
 	/**
@@ -398,7 +398,7 @@ class Mailer {
 		 * @param object|null                       $row   Request row (null on the legacy path).
 		 * @param \WC_Order|null                    $order Order (null for list rows).
 		 */
-		$filtered = apply_filters( 'rosette_reviews_request_email_texts', $texts, $row, $order );
+		$filtered = apply_filters( 'ndv_reviews_request_email_texts', $texts, $row, $order );
 
 		return array(
 			'subject' => isset( $filtered['subject'] ) ? (string) $filtered['subject'] : $texts['subject'],
@@ -419,7 +419,7 @@ class Mailer {
 		}
 
 		$tags = array(
-			'utm_source'   => 'rosette-reviews',
+			'utm_source'   => 'ndv-reviews',
 			'utm_medium'   => 'email',
 			'utm_campaign' => 'review-request',
 		);
@@ -484,13 +484,13 @@ class Mailer {
 
 		$to = sanitize_email( (string) $to );
 		if ( ! is_email( $to ) ) {
-			return new \WP_Error( 'rosette_reviews_no_email', __( 'The notice has no valid recipient.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_no_email', __( 'The notice has no valid recipient.', 'ndv-reviews' ) );
 		}
 
 		$marketing = ! empty( $args['marketing'] );
 		$customer  = $marketing || ! empty( $args['customer'] );
 		if ( $customer && $this->is_suppressed( $to ) ) {
-			return new \WP_Error( 'rosette_reviews_unsubscribed', __( 'Recipient has unsubscribed.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_unsubscribed', __( 'Recipient has unsubscribed.', 'ndv-reviews' ) );
 		}
 
 		// Subjects are plain text: no tags, no line breaks, no HTML entities.
@@ -520,7 +520,7 @@ class Mailer {
 
 		$sent = wp_mail( $to, $subject, $body, $this->headers( $marketing ? $to : '' ) );
 
-		return $sent ? true : new \WP_Error( 'rosette_reviews_mail_failed', __( 'wp_mail() returned false.', 'rosette-reviews' ) );
+		return $sent ? true : new \WP_Error( 'ndv_reviews_mail_failed', __( 'wp_mail() returned false.', 'ndv-reviews' ) );
 	}
 
 	/**
@@ -533,7 +533,7 @@ class Mailer {
 	 */
 	public function send_test( $to ) {
 		if ( ! is_email( $to ) ) {
-			return new \WP_Error( 'rosette_reviews_test_email', __( 'Enter a valid email address.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_test_email', __( 'Enter a valid email address.', 'ndv-reviews' ) );
 		}
 
 		$sample = $this->sample();
@@ -546,14 +546,14 @@ class Mailer {
 
 		$subject = $sample['real']
 			/* translators: %s: email subject. */
-			? sprintf( __( '[Test] %s', 'rosette-reviews' ), $this->subject( $sample['order'], $link ) )
+			? sprintf( __( '[Test] %s', 'ndv-reviews' ), $this->subject( $sample['order'], $link ) )
 			/* translators: %s: email subject. */
-			: sprintf( __( '[Test, sample data: no completed orders yet] %s', 'rosette-reviews' ), $this->subject( $sample['order'], $link ) );
+			: sprintf( __( '[Test, sample data: no completed orders yet] %s', 'ndv-reviews' ), $this->subject( $sample['order'], $link ) );
 		$body    = $this->body( $sample['order'], $sample['products'], $link, $to );
 
 		$sent = wp_mail( $to, $subject, $body, $this->headers( $to ) );
 
-		return $sent ? true : new \WP_Error( 'rosette_reviews_mail_failed', __( 'wp_mail() returned false — check your SMTP/mail configuration.', 'rosette-reviews' ) );
+		return $sent ? true : new \WP_Error( 'ndv_reviews_mail_failed', __( 'wp_mail() returned false — check your SMTP/mail configuration.', 'ndv-reviews' ) );
 	}
 
 	/**
@@ -618,8 +618,8 @@ class Mailer {
 		// No completed order yet: an unsaved order object so templates (and
 		// theme overrides) can call the usual WC_Order getters.
 		$order = new \WC_Order();
-		$order->set_billing_first_name( __( 'Alex', 'rosette-reviews' ) );
-		$order->set_billing_last_name( __( 'Sample', 'rosette-reviews' ) );
+		$order->set_billing_first_name( __( 'Alex', 'ndv-reviews' ) );
+		$order->set_billing_last_name( __( 'Sample', 'ndv-reviews' ) );
 		$order->set_billing_email( 'customer@example.com' );
 
 		$products = get_posts(
@@ -647,9 +647,9 @@ class Mailer {
 	 * @return string
 	 */
 	public function build_link( $token, $lang = '' ) {
-		$base = '' !== (string) $lang ? \RosetteReviews\Plugin::instance()->container()->get( 'multilingual' )->home_url( (string) $lang ) : home_url( '/' );
+		$base = '' !== (string) $lang ? \NdvReviews\Plugin::instance()->container()->get( 'multilingual' )->home_url( (string) $lang ) : home_url( '/' );
 
-		return add_query_arg( 'rosette_reviews_k', rawurlencode( $token ), $base );
+		return add_query_arg( 'ndv_reviews_k', rawurlencode( $token ), $base );
 	}
 
 	/**
@@ -662,8 +662,8 @@ class Mailer {
 	public function unsubscribe_link( $email ) {
 		return add_query_arg(
 			array(
-				'rosette_reviews_unsub' => rawurlencode( $email ),
-				'rosette_reviews_key'   => $this->unsub_key( $email ),
+				'ndv_reviews_unsub' => rawurlencode( $email ),
+				'ndv_reviews_key'   => $this->unsub_key( $email ),
 			),
 			home_url( '/' )
 		);
@@ -689,11 +689,11 @@ class Mailer {
 		}
 
 		if ( 'followup' === $variant ) {
-			return sprintf( \RosetteReviews\Plugin::instance()->container()->get( 'followups' )->default_texts()['subject'], $this->store_name() );
+			return sprintf( \NdvReviews\Plugin::instance()->container()->get( 'followups' )->default_texts()['subject'], $this->store_name() );
 		}
 
 		/* translators: %s: store name. */
-		return sprintf( __( 'How was your order from %s?', 'rosette-reviews' ), $this->store_name() );
+		return sprintf( __( 'How was your order from %s?', 'ndv-reviews' ), $this->store_name() );
 	}
 
 	/**
@@ -753,7 +753,7 @@ class Mailer {
 			esc_html(
 				sprintf(
 					/* translators: 1: customer first name, 2: review link. */
-					__( "Hi %1\$s,\n\nCould you review what you bought? Your review link:\n%2\$s", 'rosette-reviews' ),
+					__( "Hi %1\$s,\n\nCould you review what you bought? Your review link:\n%2\$s", 'ndv-reviews' ),
 					$order->get_billing_first_name(),
 					$link
 				)
@@ -771,7 +771,7 @@ class Mailer {
 	private $lang_code = '';
 
 	/**
-	 * A stored merchant text through `rosette_reviews_translate_setting` (RR-08),
+	 * A stored merchant text through `ndv_reviews_translate_setting` (RR-08),
 	 * before merge tags and sanitising, so a translation is cleaned the same
 	 * way as the original.
 	 *
@@ -788,7 +788,7 @@ class Mailer {
 		 * @param string $key     Setting key.
 		 * @param string $lang    Language code ('' = current).
 		 */
-		$filtered = apply_filters( 'rosette_reviews_translate_setting', $value, $key, $this->lang_code );
+		$filtered = apply_filters( 'ndv_reviews_translate_setting', $value, $key, $this->lang_code );
 
 		return is_string( $filtered ) ? $filtered : $value;
 	}
@@ -803,8 +803,8 @@ class Mailer {
 	private function default_followup_intro( $order ) {
 		$name     = trim( (string) $order->get_billing_first_name() );
 		/* translators: %s: customer first name. */
-		$greeting = '' !== $name ? sprintf( __( 'Hi %s,', 'rosette-reviews' ), $name ) : __( 'Hello,', 'rosette-reviews' );
-		$text = sprintf( \RosetteReviews\Plugin::instance()->container()->get( 'followups' )->default_texts()['body'], $this->store_name() );
+		$greeting = '' !== $name ? sprintf( __( 'Hi %s,', 'ndv-reviews' ), $name ) : __( 'Hello,', 'ndv-reviews' );
+		$text = sprintf( \NdvReviews\Plugin::instance()->container()->get( 'followups' )->default_texts()['body'], $this->store_name() );
 
 		return '<h1 style="margin:0 0 8px;font-size:22px;color:#111;">' . esc_html( $greeting ) . '</h1><p style="margin:0 0 16px;">' . esc_html( $text ) . '</p>';
 	}

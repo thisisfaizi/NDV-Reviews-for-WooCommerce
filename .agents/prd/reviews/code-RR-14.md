@@ -1,10 +1,10 @@
 # Code review: RR-14 (Report a review)
 
-Reviewer: independent code review, 2026-10-10. Read-only: no plugin code was edited, no QA harness was run, WordPress was not booted and nothing was installed. The build reviewed is the uncommitted working tree on `rename/rosette-reviews` (on top of `24345b1`), against PRD `.agents/prd/RR-14-report-review.md` rev 5 (reconciliation block plus §2–§13) and `.agents/CONTRACTS.md` "Report a review (RR-14 …)".
+Reviewer: independent code review, 2026-10-10. Read-only: no plugin code was edited, no QA harness was run, WordPress was not booted and nothing was installed. The build reviewed is the uncommitted working tree on `rename/ndv-reviews` (on top of `24345b1`), against PRD `.agents/prd/RR-14-report-review.md` rev 5 (reconciliation block plus §2–§13) and `.agents/CONTRACTS.md` "Report a review (RR-14 …)".
 
 **Files read.**
 - `includes/Reviews/Reports.php` (new, whole file)
-- `git diff` of `includes/Installer.php`, `rosette-reviews.php`, `includes/Uninstall.php`, `includes/Plugin.php`, `includes/Display/Renderer.php`, `assets/js/display.js`, `assets/css/display.css`, `assets/css/admin.css`, `readme.txt`, `.agents/qa/rr-11.php`, PRD rev 5 block
+- `git diff` of `includes/Installer.php`, `ndv-reviews.php`, `includes/Uninstall.php`, `includes/Plugin.php`, `includes/Display/Renderer.php`, `assets/js/display.js`, `assets/css/display.css`, `assets/css/admin.css`, `readme.txt`, `.agents/qa/rr-11.php`, PRD rev 5 block
 - `assets/js/display.js` (whole delegated click handler, list AJAX, report handlers)
 - `.agents/qa/rr-14.php` and `.agents/qa/rr-14-js.mjs` (whole files)
 - `includes/Forms/AntiSpam.php`, `includes/Reviews/Votes.php`, `includes/Moderation/Actions.php`, `includes/Moderation/Page.php` (`row_action_url()`, `handle_actions()`, `dispatch_custom()`, `apply_status()`, `preserved_filters()`), `includes/Moderation/ListTable.php` (`extra_views()`, `get_columns()`, `get_views()`, `prepare_items()`, `filter_row_actions()`, `column_default()`)
@@ -19,11 +19,11 @@ Reviewer: independent code review, 2026-10-10. Read-only: no plugin code was edi
 - WooCommerce `includes/class-wc-comments.php:656-661`: front-end comments on products (replies included) are re-typed `review`; admin-side replies keep `comment`.
 
 **Static checks.**
-- `php -l` (PHP 8.3 CLI) is clean on `Reports.php`, `Installer.php`, `Plugin.php`, `Uninstall.php`, `Renderer.php`, `rosette-reviews.php`, `rr-14.php` and `rr-11.php`.
+- `php -l` (PHP 8.3 CLI) is clean on `Reports.php`, `Installer.php`, `Plugin.php`, `Uninstall.php`, `Renderer.php`, `ndv-reviews.php`, `rr-14.php` and `rr-11.php`.
 - PHPCS (`phpcs.xml.dist`, excluding ValidHookName and PrefixAllGlobals) reports 0 issues on the six changed plugin PHP files.
 - `node --check` passes on `display.js` and `display.min.js`. The `.min` builds (`display.min.js`, `display.min.css`, `admin.min.css`) are newer than their sources (23:11:21 vs 23:05–23:06) and contain the new code (`reportAction`, `ndvr-report-cancel`, `ndvrBusy`, `.ndvr-report-status:empty`, `.ndvr-dash-chip`).
 - `node .agents/qa/rr-14-js.mjs`: 14/14 PASS (7 checks × source and `.min`).
-- `languages/rosette-reviews.pot` has no RR-14 strings. It has no RR-11 or RR-13 strings either (last regenerated at the rebrand, `e75715f`), so this is a pre-existing release task, not an RR-14 defect.
+- `languages/ndv-reviews.pot` has no RR-14 strings. It has no RR-11 or RR-13 strings either (last regenerated at the rebrand, `e75715f`), so this is a pre-existing release task, not an RR-14 defect.
 
 ---
 
@@ -172,7 +172,7 @@ The harness is green (44/44 per LOG.md, not re-run here). It can't see M1 to M3:
 **RTL and mobile.** The new CSS uses only symmetric padding, flex and `gap`, and the select and textarea are `width:100%`. The honeypot's `left:-9999px` inline style copies `ReviewForm`/`TestimonialForm`.
 
 **i18n.**
-- Every string uses `rosette-reviews`, and every placeholder has a translators comment.
+- Every string uses `ndv-reviews`, and every placeholder has a translators comment.
 - The column header uses `_n()`.
 - Numbers go through `number_format_i18n()` and the held date through `wp_date()` on the GMT value.
 

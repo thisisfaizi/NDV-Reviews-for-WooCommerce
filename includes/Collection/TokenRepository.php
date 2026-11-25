@@ -2,13 +2,13 @@
 /**
  * Tokenized review-collection links (sign, store, verify).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Collection;
+namespace NdvReviews\Collection;
 
-use RosetteReviews\Support\Db;
-use RosetteReviews\Support\Settings;
+use NdvReviews\Support\Db;
+use NdvReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -147,7 +147,7 @@ class TokenRepository {
 			 *
 			 * @param int $days Default: the "Link expiry" setting.
 			 */
-			$expiry  = (int) apply_filters( 'rosette_reviews_token_expiry_days', $default );
+			$expiry  = (int) apply_filters( 'ndv_reviews_token_expiry_days', $default );
 			$expires = $expiry > 0 ? gmdate( 'Y-m-d H:i:s', time() + ( $expiry * DAY_IN_SECONDS ) ) : null;
 		}
 
@@ -203,7 +203,7 @@ class TokenRepository {
 	 */
 	public function create_edit_token( $comment_id, $email, $user_id = 0 ) {
 		global $wpdb;
-		$created = $this->create_row( 'edit', null, $user_id ? absint( $user_id ) : null, $email, array(), \RosetteReviews\Reviews\Recovery::INVITE_TTL );
+		$created = $this->create_row( 'edit', null, $user_id ? absint( $user_id ) : null, $email, array(), \NdvReviews\Reviews\Recovery::INVITE_TTL );
 		if ( $created['id'] ) {
 			$written = $wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				Db::table( 'review_tokens' ),

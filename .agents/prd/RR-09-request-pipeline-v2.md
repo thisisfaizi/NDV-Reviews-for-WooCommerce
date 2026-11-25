@@ -28,7 +28,7 @@ Non-goals:
 
 ## 3. User experience
 - **Review Reminders settings**, fieldset "Tracking":
-  - "Add UTM tags to the review link" (off). Tags: `utm_source=rosette-reviews&utm_medium=email&utm_campaign=review-request`, plus `utm_content=followup` on follow-ups.
+  - "Add UTM tags to the review link" (off). Tags: `utm_source=ndv-reviews&utm_medium=email&utm_campaign=review-request`, plus `utm_content=followup` on follow-ups.
   - "Count email opens with a tracking image" (off). Help: "Adds a 1×1 image to the email. Some mail apps block it, and some privacy laws need consent for it. Link clicks and reviews are counted without it."
 - **Request log:**
   - columns: Source (Automatic, Manual, Follow-up, Campaign, Pro automation, Earlier version); Link opened; Reviewed;

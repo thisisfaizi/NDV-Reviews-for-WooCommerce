@@ -106,7 +106,7 @@ Non-goals:
      - no record and the order was created before `ndv_reviews_consent_enabled_at` → `consent_legacy_orders === 'send'`;
      - otherwise false.
   5. The result passes through the filter `ndv-reviews/review_consent_allows` (bool, WC_Order).
-- **Eligibility:** step 5 returns `WP_Error( 'ndvr_no_consent', __( "Customer didn't agree to review emails.", 'rosette-reviews' ) )` when `allows()` is false.
+- **Eligibility:** step 5 returns `WP_Error( 'ndvr_no_consent', __( "Customer didn't agree to review emails.", 'ndv-reviews' ) )` when `allows()` is false.
 - **Settings keys** (F6 registry, page `reminders`):
   - `consent_mode` ('off'|'optin'|'optout', default 'off')
   - `consent_label_optin` (string, '' = default text)
@@ -130,7 +130,7 @@ Non-goals:
 - **Mirror for block checkout:** on `woocommerce_store_api_checkout_update_order_from_request`, if `$request['additional_fields']` contains our id, record its boolean. Otherwise record nothing (rev 4, M1: the `_wc_other/…` order meta is never read, as WooCommerce may have synced it from the customer). The recorded text is `$this->block_label`, the label registered on `woocommerce_init`; the listener never calls `translate_setting` again during the Store API request.
 - **Recording:** opt-in: ticked → `yes`, unticked → `no`. Opt-out: ticked → `no`, unticked → `not_objected`. The classic path records `$this->label( $mode )` from the same request.
 - **Privacy:**
-  - exporter key `ndv-reviews-consent` ("Rosette Reviews: review email consent"), group `ndvr_review_consent`, label "Review email consent";
+  - exporter key `ndv-reviews-consent` ("NDV Reviews: review email consent"), group `ndvr_review_consent`, label "Review email consent";
   - eraser key `ndv-reviews-consent`.
 - **Uninstall registry** (RR-00 F2):
   - order meta (both storage engines): the four `_ndvr_review_consent*` keys and `_wc_other/ndv-reviews/review-email-consent`;
@@ -159,7 +159,7 @@ Non-goals:
   - save the order.
   It also deletes the user meta for the account with that email. `erased` blocks sending in every mode, so an erasure can never turn a "no" into a send.
 - **Opt-in uninstall:** removes all the keys in the registry, from both order storage engines.
-- **Readme privacy notes:** "If you turn on checkout consent, Rosette Reviews saves the customer's answer, the time and the checkbox wording on the order. They are included in WordPress personal data exports and erasures."
+- **Readme privacy notes:** "If you turn on checkout consent, NDV Reviews saves the customer's answer, the time and the checkbox wording on the order. They are included in WordPress personal data exports and erasures."
 
 ## 10. Performance and assets
 - Checkout: one field; no extra query, no JS, no CSS (WooCommerce styles the checkbox).

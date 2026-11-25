@@ -104,7 +104,7 @@ If the mode is changed without `update_option` (an option filter, a direct DB wr
 - That is after `after_setup_theme`, so there is no WC 11 `_doing_it_wrong` (CheckoutFields.php:210-213) and no WP JIT-translation notice (l10n.php:1444).
 - It is gated by mode, `block_field_supported( WC_VERSION )` and `function_exists`.
 - `woocommerce_register_additional_checkout_field()` re-queues itself if `woocommerce_blocks_loaded` hasn't run yet (Domain/Services/functions.php:17-25).
-- `register()` is wired on `plugins_loaded` (rosette-reviews.php:95-102), well before init.
+- `register()` is wired on `plugins_loaded` (ndv-reviews.php:95-102), well before init.
 
 **Block record and save timing (11.2):**
 - **POST.** `update_order_from_request( $request, false )` persists the request fields (CheckoutTrait.php:212), then fires our action (:254). The order is saved later by `update_status( 'pending' )`. If something throws in between, the catch in `get_route_post_response()` saves the order. Our `update_meta_data()` therefore persists.
@@ -142,7 +142,7 @@ If the mode is changed without `update_option` (an option filter, a direct DB wr
 - **PHP and WP.** There is no PHP 8 syntax. `\Throwable` and static closures are fine on 7.4. Everything used (`has_block( name, id )`, the privacy filters, `update_option(..., false)`) exists in WP 6.0.
 - **WC 8.0–8.8.** The block field isn't registered. The warning shows only when the checkout page has the block (AC13). The 8.9+ hooks (`update_draft`, `get_default_value_for_*`) simply never fire there.
 
-**i18n.** All strings use the `rosette-reviews` domain. Translator comments sit on every `sprintf`. The labels go through RR-08 (`Multilingual::STRINGS` lists both keys, :45-46).
+**i18n.** All strings use the `ndv-reviews` domain. Translator comments sit on every `sprintf`. The labels go through RR-08 (`Multilingual::STRINGS` lists both keys, :45-46).
 
 ---
 
@@ -251,7 +251,7 @@ When `_at` is empty, the sentence ends in "on ". Fall back to the plain status, 
 
 **m10. List-recipient sends skip consent** (Mailer.php:167, `! $is_list`). Pro list campaigns can email someone who declined at checkout, if their address is on an imported list. That is defensible, since there's no order and the legal basis is different, but it is undocumented. Owner decision: either document it ("consent applies to order-based requests"), or in opt-in mode check whether the email has any `no` record.
 
-**m11. Pro Engine** (Engine.php:155-163): `link()` mints an order token before the gate refuses the send. The refusal is then written as an order note ("Rosette Reviews automation (email): Customer didn't agree …") on every scheduled step. This is harmless but wasteful. It's on the Pro side; fold it into RR-06P.
+**m11. Pro Engine** (Engine.php:155-163): `link()` mints an order token before the gate refuses the send. The refusal is then written as an order note ("NDV Reviews automation (email): Customer didn't agree …") on every scheduled step. This is harmless but wasteful. It's on the Pro side; fold it into RR-06P.
 
 **m12. Nits:**
 - `Mailer` fetches `consent` through `Plugin::instance()->container()` (Mailer.php:167) rather than having it injected.

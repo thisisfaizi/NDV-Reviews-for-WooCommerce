@@ -2,10 +2,10 @@
 /**
  * Review pooling resolver (S3).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Reviews;
+namespace NdvReviews\Reviews;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,7 +25,7 @@ class Pool {
 	 * Comment meta: the top-level product a review was written for, stored only
 	 * when the review lives on a different (pool) post (RR-00b E5).
 	 */
-	const POOLED_FROM_META = '_rosette_reviews_pooled_from';
+	const POOLED_FROM_META = '_ndv_reviews_pooled_from';
 
 	/**
 	 * Resolve the pool id for a post.
@@ -43,7 +43,7 @@ class Pool {
 		 * @param int $pool_id Default: the post itself.
 		 * @param int $post_id The original post id.
 		 */
-		$pool_id = (int) apply_filters( 'rosette_reviews_review_pool_id', $post_id, $post_id );
+		$pool_id = (int) apply_filters( 'ndv_reviews_review_pool_id', $post_id, $post_id );
 
 		return $pool_id > 0 ? $pool_id : $post_id;
 	}
@@ -155,7 +155,7 @@ class Pool {
 		}
 
 		if ( $touched ) {
-			$ratings = \RosetteReviews\Plugin::instance()->container()->get( 'rating_cache' );
+			$ratings = \NdvReviews\Plugin::instance()->container()->get( 'rating_cache' );
 			foreach ( array_keys( $touched ) as $post_id ) {
 				wp_update_comment_count( $post_id );
 				$ratings->recalc_product( $post_id );

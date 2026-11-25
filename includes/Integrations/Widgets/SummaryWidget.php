@@ -2,12 +2,12 @@
 /**
  * Classic widget: review summary / stars.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Integrations\Widgets;
+namespace NdvReviews\Integrations\Widgets;
 
-use RosetteReviews\Plugin;
+use NdvReviews\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,9 +21,9 @@ class SummaryWidget extends \WP_Widget {
 	 */
 	public function __construct() {
 		parent::__construct(
-			'rosette_reviews_summary',
-			__( 'Rosette Reviews: Summary', 'rosette-reviews' ),
-			array( 'description' => __( 'Rating summary for a product.', 'rosette-reviews' ) )
+			'ndv_reviews_summary',
+			__( 'NDV Reviews: Summary', 'ndv-reviews' ),
+			array( 'description' => __( 'Rating summary for a product.', 'ndv-reviews' ) )
 		);
 	}
 
@@ -45,7 +45,7 @@ class SummaryWidget extends \WP_Widget {
 		if ( ! empty( $instance['title'] ) ) {
 			echo wp_kses_post( $args['before_title'] ) . esc_html( $instance['title'] ) . wp_kses_post( $args['after_title'] );
 		}
-		echo wp_kses( $html, \RosetteReviews\Display\Html::allowed_html() );
+		echo wp_kses( $html, \NdvReviews\Display\Html::allowed_html() );
 		echo wp_kses_post( $args['after_widget'] );
 	}
 
@@ -60,11 +60,11 @@ class SummaryWidget extends \WP_Widget {
 		$product = isset( $instance['product_id'] ) ? (int) $instance['product_id'] : 0;
 		?>
 		<p>
-			<label for="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>"><?php esc_html_e( 'Title:', 'rosette-reviews' ); ?></label>
+			<label for="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>"><?php esc_html_e( 'Title:', 'ndv-reviews' ); ?></label>
 			<input class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'title' ) ); ?>" type="text" value="<?php echo esc_attr( $title ); ?>" />
 		</p>
 		<p>
-			<label for="<?php echo esc_attr( $this->get_field_id( 'product_id' ) ); ?>"><?php esc_html_e( 'Product ID (0 = current):', 'rosette-reviews' ); ?></label>
+			<label for="<?php echo esc_attr( $this->get_field_id( 'product_id' ) ); ?>"><?php esc_html_e( 'Product ID (0 = current):', 'ndv-reviews' ); ?></label>
 			<input class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'product_id' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'product_id' ) ); ?>" type="number" value="<?php echo esc_attr( $product ); ?>" />
 		</p>
 		<?php

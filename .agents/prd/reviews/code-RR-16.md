@@ -1,18 +1,18 @@
 # Code review: RR-16 (shopper review search)
 
-Reviewer: independent code review, 2026-10-11. Read-only: no plugin code was edited, no QA harness was run, WordPress was not booted and nothing was installed. The build reviewed is commit `aa5fa88` ("RR-16: shopper review search") on `rename/rosette-reviews`, against PRD `.agents/prd/RR-16-review-search.md` rev 4 (the reconciliation at the top overrides the body) and `.agents/CONTRACTS.md` "Review search (RR-16, NDVR_API 10, no schema)". The working tree has unrelated uncommitted RR-15 changes (`MyAccountReviews.php`, `ReviewEdits.php`, a `display.css` hunk for `.ndvr-edit-note`, …). They were not reviewed. Every line reference below is to `aa5fa88`.
+Reviewer: independent code review, 2026-10-11. Read-only: no plugin code was edited, no QA harness was run, WordPress was not booted and nothing was installed. The build reviewed is commit `aa5fa88` ("RR-16: shopper review search") on `rename/ndv-reviews`, against PRD `.agents/prd/RR-16-review-search.md` rev 4 (the reconciliation at the top overrides the body) and `.agents/CONTRACTS.md` "Review search (RR-16, NDVR_API 10, no schema)". The working tree has unrelated uncommitted RR-15 changes (`MyAccountReviews.php`, `ReviewEdits.php`, a `display.css` hunk for `.ndvr-edit-note`, …). They were not reviewed. Every line reference below is to `aa5fa88`.
 
 **Files read.**
 - `includes/Display/ReviewSearch.php` (whole file, new)
 - `includes/Reviews/ReviewQuery.php` (`paginate()`, `normalize_search()`, `search_ids()`, `empty_result()`, `is_viewable()`)
 - `includes/Display/Renderer.php` (`register_assets()`, `render_reviews_tab()`, `render_topic_pills()`, `render_filter_bar()`, `ajax_list()`)
-- `includes/Plugin.php` (registration hunk), `rosette-reviews.php` (`NDVR_API`), `readme.txt` hunk
+- `includes/Plugin.php` (registration hunk), `ndv-reviews.php` (`NDVR_API`), `readme.txt` hunk
 - `includes/Forms/AntiSpam.php` (`rate_limit()`, `rate_key()`, `ip_hash()`)
 - `includes/Reviews/AggregateStore.php` (`get()`), `includes/Reviews/RatingCache.php` (`recalc_product()`), `includes/Display/Summary.php` (`for_product()`), `includes/Reviews/ReviewRepository.php` (title storage)
 - `templates/review-item.php` (the F5 title and body filters), `templates/review-list.php`
 - `assets/js/display.js` (whole file) and `display.min.js` (the fetch and status functions), the `display.css` hunk, `assets/css/tokens.css`
-- `.agents/qa/rr-16.php` (whole file), the `.agents/LOG.md` RR-16 entry, `languages/rosette-reviews.pot`
-- Pro: `grep filter_bar_end|review_body_html|review_title_html|review_items|ndvr:list-request|ndvr_list_reviews|'search'` over `rosette-reviews-pro` finds nothing, so RR-16 has no Pro coupling.
+- `.agents/qa/rr-16.php` (whole file), the `.agents/LOG.md` RR-16 entry, `languages/ndv-reviews.pot`
+- Pro: `grep filter_bar_end|review_body_html|review_title_html|review_items|ndvr:list-request|ndvr_list_reviews|'search'` over `ndv-reviews-pro` finds nothing, so RR-16 has no Pro coupling.
 
 **Reference sources.**
 - WordPress `wp-includes/formatting.php:5708-5747` (`_sanitize_text_fields`), `:5263-5280` (`wp_pre_kses_less_than` and its callback).
@@ -21,7 +21,7 @@ Reviewer: independent code review, 2026-10-11. Read-only: no plugin code was edi
 - WooCommerce `assets/js/frontend/single-product.js:18` (opens the reviews tab for `#tab-reviews`).
 
 **Static checks.**
-- `php -l` is clean on `ReviewSearch.php`, `ReviewQuery.php`, `Renderer.php`, `Plugin.php`, `rosette-reviews.php` and `rr-16.php`.
+- `php -l` is clean on `ReviewSearch.php`, `ReviewQuery.php`, `Renderer.php`, `Plugin.php`, `ndv-reviews.php` and `rr-16.php`.
 - PHPCS (`phpcs.xml.dist`, ignoring ValidHookName and PrefixAllGlobals) finds 0 issues in `ReviewSearch.php` and `Renderer.php`. In `ReviewQuery.php` every hit (:23, :70-76, :345, :421-424, :521-524, :566, :595, :654, :710) is on a line that `git blame` dates to before RR-16 (`fbb634e`, `6dc2a14`, `ad858c6`, `e8fca31`, `fc336a5`). The RR-16 lines are clean.
 - `node --check` passes on `display.js` and `display.min.js`. The minified build matches the source, including the M1 regression: `…?(r.innerHTML=i.data.html,T(e,…)):i&&i.data&&i.data.message&&a.q&&(T(e,i.data.message),t&&r.scrollIntoView(…))`.
 - One `php -r` probe with no WordPress loaded (PHP 8.3.35), to check the highlighter's offset arithmetic. `mb_stripos` plus `mb_substr` returns exactly the matched text for `straße`/`Straße`, `STRASSE`, `İstanbul` and `ǆ`/`ǅ`, and for a haystack with an invalid byte. mbstring uses simple (1:1) case folding for `mb_stripos`, so offsets never drift. PHP 7.4 was not probed; it uses the same simple folding (from memory, not verified here).
@@ -280,7 +280,7 @@ None.
 - **Fix:** When `ReviewSearch::get_query()` is non-empty on a product page, add `noindex` through the `wp_robots` filter (WP 5.7+) and send `nocache_headers()`, or at least `Cache-Control: private`. Note the GET bypass in CONTRACTS.
 
 **m10. i18n and docs.**
-- `languages/rosette-reviews.pot` wasn't regenerated: it contains no "mention" strings and no "Too many searches". Run `wp i18n make-pot` (or the project's equivalent) before release.
+- `languages/ndv-reviews.pot` wasn't regenerated: it contains no "mention" strings and no "Too many searches". Run `wp i18n make-pot` (or the project's equivalent) before release.
 - "Type at least 2 characters to search." hard-codes the number. If the minimum ever becomes filterable, use `sprintf( _n( 'Type at least %d character…', …, $min ), $min )`.
 - The `paginate()` docblock (:23-37) lists neither `search` (nor the older `tag`/`answers`) in `@param`, nor `search` in `@return`.
 

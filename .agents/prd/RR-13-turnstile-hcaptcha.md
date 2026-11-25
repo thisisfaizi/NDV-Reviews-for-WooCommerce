@@ -86,7 +86,7 @@ Free:
   - :66-:70 "External services": "connects to one external service" becomes the three services;
   - :85 FAQ, "reCAPTCHA is the only optional feature that uses an outside service" → "The optional captchas are the only features that use an outside service, with your own keys."
 
-Pro: no `AntiSpam` caller in Pro (grep of `rosette-reviews-pro/includes`), so there's no Pro task. The `Forms\PublicCta` note from rev 1 is dropped.
+Pro: no `AntiSpam` caller in Pro (grep of `ndv-reviews-pro/includes`), so there's no Pro task. The `Forms\PublicCta` note from rev 1 is dropped.
 
 ## 6. Contract delta
 - **Settings keys (F6, card "Spam Protection"):**

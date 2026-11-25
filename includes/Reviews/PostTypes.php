@@ -2,10 +2,10 @@
 /**
  * Reviewable post-type registry (S1).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Reviews;
+namespace NdvReviews\Reviews;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class PostTypes {
 	public static function all() {
 		$types = array( 'product' );
 
-		$stored = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array() );
+		$stored = get_option( NDV_REVIEWS_OPTION_SETTINGS, array() );
 		if ( is_array( $stored ) && ! empty( $stored['reviewable_post_types'] ) && is_array( $stored['reviewable_post_types'] ) ) {
 			$types = array_values( array_unique( array_merge( array( 'product' ), array_map( 'sanitize_key', $stored['reviewable_post_types'] ) ) ) );
 		}
@@ -33,7 +33,7 @@ class PostTypes {
 		 *
 		 * @param string[] $types Post types that accept reviews.
 		 */
-		$types = (array) apply_filters( 'rosette_reviews_reviewable_post_types', $types );
+		$types = (array) apply_filters( 'ndv_reviews_reviewable_post_types', $types );
 
 		return array_values( array_filter( array_map( 'sanitize_key', $types ) ) );
 	}

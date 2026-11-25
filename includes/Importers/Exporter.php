@@ -2,13 +2,13 @@
 /**
  * Exporter: reviews to CSV / JSON (no lock-in).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Importers;
+namespace NdvReviews\Importers;
 
-use RosetteReviews\Reviews\PostTypes;
-use RosetteReviews\Reviews\ReviewQuery;
+use NdvReviews\Reviews\PostTypes;
+use NdvReviews\Reviews\ReviewQuery;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -57,7 +57,7 @@ class Exporter {
 	 */
 	private function question_columns() {
 		$out = array();
-		foreach ( \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' )->get_all() as $id => $field ) {
+		foreach ( \NdvReviews\Plugin::instance()->container()->get( 'review_fields' )->get_all() as $id => $field ) {
 			$out[ 'q_' . $field['slug'] ] = (int) $id;
 		}
 
@@ -72,7 +72,7 @@ class Exporter {
 	private function rows() {
 		$page      = 1;
 		$questions = $this->question_columns();
-		$fields    = \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' );
+		$fields    = \NdvReviews\Plugin::instance()->container()->get( 'review_fields' );
 
 		do {
 			$comments = (array) get_comments(
@@ -154,7 +154,7 @@ class Exporter {
 	public function stream_csv() {
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename="rosette-reviews-export-' . gmdate( 'Ymd' ) . '.csv"' );
+		header( 'Content-Disposition: attachment; filename="ndv-reviews-export-' . gmdate( 'Ymd' ) . '.csv"' );
 
 		$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
 		$this->write_csv( $out );
@@ -191,7 +191,7 @@ class Exporter {
 	public function stream_json() {
 		nocache_headers();
 		header( 'Content-Type: application/json; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename="rosette-reviews-export-' . gmdate( 'Ymd' ) . '.json"' );
+		header( 'Content-Disposition: attachment; filename="ndv-reviews-export-' . gmdate( 'Ymd' ) . '.json"' );
 
 		$first = true;
 		echo '[';

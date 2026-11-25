@@ -2,40 +2,40 @@
 /**
  * RR-20 (1.0.1): free's generic criterion contract. Free has no category
  * scoping (that is Pro's, tested in Pro's rr-20s.php / rr-20p.php); it only
- * offers `rosette_reviews_criterion_applies` and
- * `rosette_reviews_criterion_covers_all` (ROSETTE_REVIEWS_API 17).
+ * offers `ndv_reviews_criterion_applies` and
+ * `ndv_reviews_criterion_covers_all` (NDV_REVIEWS_API 17).
  *
  *     php -d memory_limit=512M boot.php run <free>/.agents/qa/rr-20.php 1   (QA site, D:/.devcache/qa-site)
- *     wp eval-file <free>/.agents/qa/rr-20.php --user=<admin> [--skip-plugins=rosette-reviews-pro]
+ *     wp eval-file <free>/.agents/qa/rr-20.php --user=<admin> [--skip-plugins=ndv-reviews-pro]
  *
- * Needs free with ROSETTE_REVIEWS_API 17 and WooCommerce. Any add-on callbacks on
+ * Needs free with NDV_REVIEWS_API 17 and WooCommerce. Any add-on callbacks on
  * the criterion hooks (Pro's CategoryScope) are set aside for the run, so it
  * passes with Pro active or not.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
 // phpcs:disable WordPress.PHP.DevelopmentFunctions, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.Security.NonceVerification -- QA script, never shipped.
 
-use RosetteReviews\Installer;
-use RosetteReviews\Reviews\Criteria;
-use RosetteReviews\Reviews\CriteriaRepository;
+use NdvReviews\Installer;
+use NdvReviews\Reviews\Criteria;
+use NdvReviews\Reviews\CriteriaRepository;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * The harness.
  */
-final class ROSETTE_REVIEWS_QA_RR20 {
+final class NDV_REVIEWS_QA_RR20 {
 
 	/**
 	 * Hooks an add-on may use; set aside for the run.
 	 */
 	const HOOKS = array(
-		'rosette_reviews_criterion_applies',
-		'rosette_reviews_criterion_covers_all',
-		'rosette_reviews_active_criteria',
-		'rosette_reviews_max_criteria',
+		'ndv_reviews_criterion_applies',
+		'ndv_reviews_criterion_covers_all',
+		'ndv_reviews_active_criteria',
+		'ndv_reviews_max_criteria',
 	);
 
 	/**
@@ -79,8 +79,8 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 	 * @return bool
 	 */
 	public function run() {
-		if ( ! defined( 'ROSETTE_REVIEWS_API' ) || ROSETTE_REVIEWS_API < 17 || ! method_exists( CriteriaRepository::class, 'covers_all' ) ) {
-			$this->line( 'ABORT: free with ROSETTE_REVIEWS_API 17 must be active.' );
+		if ( ! defined( 'NDV_REVIEWS_API' ) || NDV_REVIEWS_API < 17 || ! method_exists( CriteriaRepository::class, 'covers_all' ) ) {
+			$this->line( 'ABORT: free with NDV_REVIEWS_API 17 must be active.' );
 			return false;
 		}
 		ob_start();
@@ -107,7 +107,7 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 	 * @return object
 	 */
 	private function c() {
-		return \RosetteReviews\Plugin::instance()->container();
+		return \NdvReviews\Plugin::instance()->container();
 	}
 
 	/**
@@ -126,7 +126,7 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 	 */
 	private function setup() {
 		global $wpdb, $wp_filter;
-		$this->saved_criteria = (array) $wpdb->get_results( 'SELECT id, status FROM ' . $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'criteria' );
+		$this->saved_criteria = (array) $wpdb->get_results( 'SELECT id, status FROM ' . $wpdb->prefix . NDV_REVIEWS_TABLE_PREFIX . 'criteria' );
 		foreach ( self::HOOKS as $hook ) {
 			if ( isset( $wp_filter[ $hook ] ) ) {
 				$this->stashed[ $hook ] = $wp_filter[ $hook ];
@@ -150,8 +150,8 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 	 */
 	private function teardown() {
 		global $wpdb, $wp_filter;
-		remove_filter( 'rosette_reviews_criterion_applies', array( $this, 'narrow' ), 10 );
-		remove_filter( 'rosette_reviews_criterion_covers_all', array( $this, 'only_wide' ), 10 );
+		remove_filter( 'ndv_reviews_criterion_applies', array( $this, 'narrow' ), 10 );
+		remove_filter( 'ndv_reviews_criterion_covers_all', array( $this, 'only_wide' ), 10 );
 		foreach ( $this->fx['comments'] as $id ) {
 			wp_delete_comment( $id, true );
 		}
@@ -159,8 +159,8 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 			wp_delete_post( $pid, true );
 		}
 		foreach ( $this->fx['criteria'] as $cid ) {
-			$wpdb->delete( $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'review_criteria', array( 'criteria_id' => $cid ) );
-			$wpdb->delete( $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'criteria', array( 'id' => $cid ) );
+			$wpdb->delete( $wpdb->prefix . NDV_REVIEWS_TABLE_PREFIX . 'review_criteria', array( 'criteria_id' => $cid ) );
+			$wpdb->delete( $wpdb->prefix . NDV_REVIEWS_TABLE_PREFIX . 'criteria', array( 'id' => $cid ) );
 		}
 		$this->restore_statuses();
 		foreach ( $this->stashed as $hook => $callbacks ) {
@@ -181,7 +181,7 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 		global $wpdb;
 		foreach ( $this->saved_criteria as $row ) {
 			$wpdb->update(
-				$wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'criteria',
+				$wpdb->prefix . NDV_REVIEWS_TABLE_PREFIX . 'criteria',
 				array( 'status' => $row->status ),
 				array( 'id' => (int) $row->id )
 			);
@@ -201,7 +201,7 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 		$all = $this->ids( $this->repo()->get_active() );
 		$in  = $this->ids( $this->repo()->get_active( $this->fx['in'] ) );
 		$out = $this->ids( $this->repo()->get_active( $this->fx['out'] ) );
-		$this->ok( ! has_filter( 'rosette_reviews_criterion_applies' ) && $all && $all === $in && $all === $out && in_array( $this->fx['x'], $all, true ), '(a) with no criterion_applies callback, get_active( $product ) equals get_active() for every product, in order' );
+		$this->ok( ! has_filter( 'ndv_reviews_criterion_applies' ) && $all && $all === $in && $all === $out && in_array( $this->fx['x'], $all, true ), '(a) with no criterion_applies callback, get_active( $product ) equals get_active() for every product, in order' );
 
 		$applies = true;
 		$covers  = true;
@@ -216,7 +216,7 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 		CriteriaRepository::flush();
 		$q   = 0;
 		$spy = static function ( $sql ) use ( &$q ) {
-			if ( false !== strpos( $sql, 'rosette_reviews_criteria' ) && false === strpos( $sql, 'review_criteria' ) ) {
+			if ( false !== strpos( $sql, 'ndv_reviews_criteria' ) && false === strpos( $sql, 'review_criteria' ) ) {
 				++$q;
 			}
 			return $sql;
@@ -241,7 +241,7 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 		}
 		$before = wp_list_pluck( $this->c()->get( 'summary' )->for_product( $this->fx['out'] )['criteria'], 'name' );
 
-		add_filter( 'rosette_reviews_criterion_applies', array( $this, 'narrow' ), 10, 3 );
+		add_filter( 'ndv_reviews_criterion_applies', array( $this, 'narrow' ), 10, 3 );
 		CriteriaRepository::flush();
 		$out = $this->ids( $this->repo()->get_active( $this->fx['out'] ) );
 		$in  = $this->ids( $this->repo()->get_active( $this->fx['in'] ) );
@@ -262,7 +262,7 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 		$sum_in  = wp_list_pluck( $this->c()->get( 'summary' )->for_product( $this->fx['in'] )['criteria'], 'name' );
 		$this->ok( in_array( 'RR20 Narrow', $before, true ) && ! in_array( 'RR20 Narrow', $sum_out, true ) && in_array( 'RR20 Wide', $sum_out, true ) && in_array( 'RR20 Narrow', $sum_in, true ), '(b) the Out summary leaves out Narrow although a review holds a score for it (it showed before the callback); In shows it' );
 
-		remove_filter( 'rosette_reviews_criterion_applies', array( $this, 'narrow' ), 10 );
+		remove_filter( 'ndv_reviews_criterion_applies', array( $this, 'narrow' ), 10 );
 		CriteriaRepository::flush();
 		$this->ok( in_array( $x, $this->ids( $this->repo()->get_active( $this->fx['out'] ) ), true ), '(b) with the callback removed, Out gets Narrow again' );
 	}
@@ -302,18 +302,18 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 		$x    = $this->fx['x'];
 		$y    = $this->fx['y'];
 
-		add_filter( 'rosette_reviews_criterion_covers_all', array( $this, 'only_wide' ), 10, 2 );
+		add_filter( 'ndv_reviews_criterion_covers_all', array( $this, 'only_wide' ), 10, 2 );
 		CriteriaRepository::flush();
 		$count = $repo->active_global_count();
 		$last  = $repo->is_last_active( $repo->find( $y ) );
 		$off   = $repo->update( $y, array( 'status' => 'inactive' ) );
 		$del   = $repo->delete( $y );
 		$still = $repo->find( $y );
-		$this->ok( 1 === $count && $last && is_wp_error( $off ) && 'rosette_reviews_criteria_last_active' === $off->get_error_code() && is_wp_error( $del ) && 'rosette_reviews_criteria_last_active' === $del->get_error_code() && $still && 'active' === $still->status, '(c) when covers_all is false for every other active criterion, deactivating or deleting the last one (Wide) is refused with rosette_reviews_criteria_last_active' );
+		$this->ok( 1 === $count && $last && is_wp_error( $off ) && 'ndv_reviews_criteria_last_active' === $off->get_error_code() && is_wp_error( $del ) && 'ndv_reviews_criteria_last_active' === $del->get_error_code() && $still && 'active' === $still->status, '(c) when covers_all is false for every other active criterion, deactivating or deleting the last one (Wide) is refused with ndv_reviews_criteria_last_active' );
 		$narrow_off = $repo->update( $x, array( 'status' => 'inactive' ) );
 		$narrow_on  = $repo->update( $x, array( 'status' => 'active' ) );
 		$this->ok( true === $narrow_off && true === $narrow_on && ! $repo->is_last_active( $repo->find( $x ) ), '(c) a criterion that doesn\'t cover every product (Narrow) can still be deactivated' );
-		remove_filter( 'rosette_reviews_criterion_covers_all', array( $this, 'only_wide' ), 10 );
+		remove_filter( 'ndv_reviews_criterion_covers_all', array( $this, 'only_wide' ), 10 );
 		CriteriaRepository::flush();
 
 		// Without the callback: refused only when it's the last active criterion.
@@ -321,7 +321,7 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 		$on  = $repo->update( $y, array( 'status' => 'active' ) );
 		$this->ok( true === $off && true === $on && ! $repo->is_last_active( $repo->find( $y ) ), '(c) with the callback removed, Wide can be deactivated while other criteria are active' );
 
-		$table = $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'criteria';
+		$table = $wpdb->prefix . NDV_REVIEWS_TABLE_PREFIX . 'criteria';
 		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET status = 'inactive' WHERE id <> %d", $y ) );
 		CriteriaRepository::flush();
 		$last = $repo->is_last_active( $repo->find( $y ) );
@@ -329,7 +329,7 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 		$del  = $repo->delete( $y );
 		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET status = 'active' WHERE id = %d", $x ) );
 		$this->restore_statuses();
-		$this->ok( $last && is_wp_error( $off ) && 'rosette_reviews_criteria_last_active' === $off->get_error_code() && is_wp_error( $del ) && 'rosette_reviews_criteria_last_active' === $del->get_error_code() && 'active' === $repo->find( $y )->status, '(c) … and refused when it is the only active criterion left' );
+		$this->ok( $last && is_wp_error( $off ) && 'ndv_reviews_criteria_last_active' === $off->get_error_code() && is_wp_error( $del ) && 'ndv_reviews_criteria_last_active' === $del->get_error_code() && 'active' === $repo->find( $y )->status, '(c) … and refused when it is the only active criterion left' );
 	}
 
 	/**
@@ -362,13 +362,13 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 		$this->ok( $c instanceof Criteria && ! $props, '(d) a Criteria object has no scope, scope_id or scope_ids property' . ( $props ? ' [found: ' . implode( ', ', $props ) . ']' : '' ) );
 
 		$ml = $this->c()->get( 'multilingual' );
-		$this->ok( ! has_filter( 'rosette_reviews_criteria_term_ids' ) && is_object( $ml ) && ! method_exists( $ml, 'default_language_terms' ), '(d) no rosette_reviews_criteria_term_ids filter and no Multilingual::default_language_terms()' );
+		$this->ok( ! has_filter( 'ndv_reviews_criteria_term_ids' ) && is_object( $ml ) && ! method_exists( $ml, 'default_language_terms' ), '(d) no ndv_reviews_criteria_term_ids filter and no Multilingual::default_language_terms()' );
 
 		$schema = new \ReflectionMethod( Installer::class, 'schema' );
 		$schema->setAccessible( true );
 		$sql = '';
-		foreach ( (array) $schema->invoke( null, 'wp_rosette_reviews_', '' ) as $statement ) {
-			if ( false !== strpos( $statement, 'CREATE TABLE wp_rosette_reviews_criteria ' ) ) {
+		foreach ( (array) $schema->invoke( null, 'wp_ndv_reviews_', '' ) as $statement ) {
+			if ( false !== strpos( $statement, 'CREATE TABLE wp_ndv_reviews_criteria ' ) ) {
 				$sql = $statement;
 			}
 		}
@@ -419,7 +419,7 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 		$this->fx['comments'][] = $id;
 		foreach ( $scores as $cid => $stars ) {
 			$wpdb->insert(
-				$wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'review_criteria',
+				$wpdb->prefix . NDV_REVIEWS_TABLE_PREFIX . 'review_criteria',
 				array(
 					'comment_id'  => $id,
 					'criteria_id' => (int) $cid,
@@ -453,7 +453,7 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 	 * @return int[]
 	 */
 	private function form_ids( $html ) {
-		preg_match_all( '/name="rosette_reviews_criteria\[(\d+)\]"\s+value="5"/', (string) $html, $m );
+		preg_match_all( '/name="ndv_reviews_criteria\[(\d+)\]"\s+value="5"/', (string) $html, $m );
 
 		return array_map( 'intval', array_values( array_unique( $m[1] ) ) );
 	}
@@ -498,4 +498,4 @@ final class ROSETTE_REVIEWS_QA_RR20 {
 	}
 }
 
-( new ROSETTE_REVIEWS_QA_RR20() )->run();
+( new NDV_REVIEWS_QA_RR20() )->run();

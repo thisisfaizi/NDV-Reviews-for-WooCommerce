@@ -2,16 +2,16 @@
 /**
  * "Reviewed 3 weeks after purchase" (RR-23).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Display;
+namespace NdvReviews\Display;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Turns a verified review's purchase date into a short, factual label.
- * Add-ons call text() at ROSETTE_REVIEWS_API 14.
+ * Add-ons call text() at NDV_REVIEWS_API 14.
  */
 final class Ownership {
 
@@ -44,26 +44,26 @@ final class Ownership {
 			return '';
 		}
 		if ( $days < 2 ) {
-			return __( 'Reviewed soon after purchase', 'rosette-reviews' );
+			return __( 'Reviewed soon after purchase', 'ndv-reviews' );
 		}
 		if ( $days < 14 ) {
 			/* translators: %s: number of days. */
-			return sprintf( _n( 'Reviewed %s day after purchase', 'Reviewed %s days after purchase', $days, 'rosette-reviews' ), number_format_i18n( $days ) );
+			return sprintf( _n( 'Reviewed %s day after purchase', 'Reviewed %s days after purchase', $days, 'ndv-reviews' ), number_format_i18n( $days ) );
 		}
 		if ( $days < 63 ) {
 			$weeks = (int) floor( $days / 7 );
 			/* translators: %s: number of weeks. */
-			return sprintf( _n( 'Reviewed %s week after purchase', 'Reviewed %s weeks after purchase', $weeks, 'rosette-reviews' ), number_format_i18n( $weeks ) );
+			return sprintf( _n( 'Reviewed %s week after purchase', 'Reviewed %s weeks after purchase', $weeks, 'ndv-reviews' ), number_format_i18n( $weeks ) );
 		}
 		// 24 months are 730.5 days: 730 days still reads "23 months".
 		if ( $days < 730.5 ) {
 			$months = (int) floor( $days / 30.4375 );
 			/* translators: %s: number of months. */
-			return sprintf( _n( 'Reviewed %s month after purchase', 'Reviewed %s months after purchase', $months, 'rosette-reviews' ), number_format_i18n( $months ) );
+			return sprintf( _n( 'Reviewed %s month after purchase', 'Reviewed %s months after purchase', $months, 'ndv-reviews' ), number_format_i18n( $months ) );
 		}
 		$years = (int) floor( $days / 365.25 );
 		/* translators: %s: number of years. */
-		return sprintf( _n( 'Reviewed %s year after purchase', 'Reviewed %s years after purchase', $years, 'rosette-reviews' ), number_format_i18n( $years ) );
+		return sprintf( _n( 'Reviewed %s year after purchase', 'Reviewed %s years after purchase', $years, 'ndv-reviews' ), number_format_i18n( $years ) );
 	}
 
 	/**
@@ -80,7 +80,7 @@ final class Ownership {
 		if ( empty( $review['verified'] ) || '' === $purchased || '' === $reviewed ) {
 			return '';
 		}
-		$on = (bool) \RosetteReviews\Plugin::instance()->container()->get( 'settings' )->get( 'ownership_time', true );
+		$on = (bool) \NdvReviews\Plugin::instance()->container()->get( 'settings' )->get( 'ownership_time', true );
 
 		/**
 		 * Filter whether a review shows how long after purchase it was written.
@@ -88,7 +88,7 @@ final class Ownership {
 		 * @param bool                $show   Default: the "ownership_time" setting.
 		 * @param array<string,mixed> $review View-model.
 		 */
-		if ( ! apply_filters( 'rosette_reviews_show_ownership_time', $on, $review ) ) {
+		if ( ! apply_filters( 'ndv_reviews_show_ownership_time', $on, $review ) ) {
 			return '';
 		}
 		$days = self::days_between( $purchased, $reviewed );
@@ -104,7 +104,7 @@ final class Ownership {
 		 * @param array<string,mixed> $review  View-model.
 		 * @param int                 $seconds Seconds between purchase and review.
 		 */
-		return (string) apply_filters( 'rosette_reviews_ownership_time_text', $text, $review, (int) ( strtotime( $reviewed . ' UTC' ) - strtotime( $purchased . ' UTC' ) ) );
+		return (string) apply_filters( 'ndv_reviews_ownership_time_text', $text, $review, (int) ( strtotime( $reviewed . ' UTC' ) - strtotime( $purchased . ' UTC' ) ) );
 	}
 
 	/**
@@ -118,6 +118,6 @@ final class Ownership {
 		if ( '' === $text ) {
 			return;
 		}
-		printf( '<span class="rosette-reviews-ownership">%s</span>', esc_html( $text ) );
+		printf( '<span class="ndv-reviews-ownership">%s</span>', esc_html( $text ) );
 	}
 }

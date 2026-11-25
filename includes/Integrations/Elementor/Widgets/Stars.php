@@ -2,13 +2,13 @@
 /**
  * Elementor widget: aggregate star rating.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Integrations\Elementor\Widgets;
+namespace NdvReviews\Integrations\Elementor\Widgets;
 
-use RosetteReviews\Plugin;
-use RosetteReviews\Integrations\Elementor\Module;
+use NdvReviews\Plugin;
+use NdvReviews\Integrations\Elementor\Module;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,7 +25,7 @@ class Stars extends \Elementor\Widget_Base {
 	 * @return string
 	 */
 	public function get_name() {
-		return 'rosette-reviews-stars';
+		return 'ndv-reviews-stars';
 	}
 
 	/**
@@ -34,7 +34,7 @@ class Stars extends \Elementor\Widget_Base {
 	 * @return string
 	 */
 	public function get_title() {
-		return __( 'Star Rating', 'rosette-reviews' );
+		return __( 'Star Rating', 'ndv-reviews' );
 	}
 
 	/**
@@ -52,7 +52,7 @@ class Stars extends \Elementor\Widget_Base {
 	 * @return string[]
 	 */
 	public function get_categories() {
-		return array( 'rosette-reviews' );
+		return array( 'ndv-reviews' );
 	}
 
 	/**
@@ -62,7 +62,7 @@ class Stars extends \Elementor\Widget_Base {
 	 * @return string[]
 	 */
 	public function get_style_depends() {
-		return array( 'rosette-reviews-display' );
+		return array( 'ndv-reviews-display' );
 	}
 
 	/**
@@ -90,11 +90,11 @@ class Stars extends \Elementor\Widget_Base {
 	 * @return void
 	 */
 	protected function register_controls() {
-		$this->start_controls_section( 'content', array( 'label' => __( 'Content', 'rosette-reviews' ) ) );
+		$this->start_controls_section( 'content', array( 'label' => __( 'Content', 'ndv-reviews' ) ) );
 		$this->add_control(
 			'product_id',
 			array(
-				'label'       => __( 'Product ID (0 = current)', 'rosette-reviews' ),
+				'label'       => __( 'Product ID (0 = current)', 'ndv-reviews' ),
 				'type'        => \Elementor\Controls_Manager::NUMBER,
 				'default'     => 0,
 			)
@@ -104,24 +104,24 @@ class Stars extends \Elementor\Widget_Base {
 		$this->start_controls_section(
 			'style',
 			array(
-				'label' => __( 'Style', 'rosette-reviews' ),
+				'label' => __( 'Style', 'ndv-reviews' ),
 				'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
 			)
 		);
 		$this->add_control(
 			'star_size',
 			array(
-				'label'      => __( 'Star size', 'rosette-reviews' ),
+				'label'      => __( 'Star size', 'ndv-reviews' ),
 				'type'       => \Elementor\Controls_Manager::SLIDER,
 				'size_units' => array( 'px' ),
 				'range'      => array( 'px' => array( 'min' => 10, 'max' => 48 ) ),
-				'selectors'  => array( '{{WRAPPER}} .rosette-reviews-stars-display' => 'font-size: {{SIZE}}{{UNIT}};' ),
+				'selectors'  => array( '{{WRAPPER}} .ndv-reviews-stars-display' => 'font-size: {{SIZE}}{{UNIT}};' ),
 			)
 		);
-		$this->add_color_control( 'star_filled_color', __( 'Filled star color', 'rosette-reviews' ), array( '.rosette-reviews-star-full', '.rosette-reviews-star-half::after' ) );
-		$this->add_color_control( 'star_empty_color', __( 'Empty star color', 'rosette-reviews' ), array( '.rosette-reviews-star-empty', '.rosette-reviews-star-half' ) );
-		$this->add_color_control( 'count_color', __( 'Count text color', 'rosette-reviews' ), '.rosette-reviews-stars-count' );
-		$this->add_typography_control( 'count_typography', '.rosette-reviews-stars-count' );
+		$this->add_color_control( 'star_filled_color', __( 'Filled star color', 'ndv-reviews' ), array( '.ndv-reviews-star-full', '.ndv-reviews-star-half::after' ) );
+		$this->add_color_control( 'star_empty_color', __( 'Empty star color', 'ndv-reviews' ), array( '.ndv-reviews-star-empty', '.ndv-reviews-star-half' ) );
+		$this->add_color_control( 'count_color', __( 'Count text color', 'ndv-reviews' ), '.ndv-reviews-stars-count' );
+		$this->add_typography_control( 'count_typography', '.ndv-reviews-stars-count' );
 		$this->end_controls_section();
 	}
 
@@ -133,6 +133,6 @@ class Stars extends \Elementor\Widget_Base {
 	protected function render() {
 		$settings = $this->get_settings_for_display();
 		$product  = ! empty( $settings['product_id'] ) ? (int) $settings['product_id'] : Module::current_product_id();
-		echo wp_kses( Plugin::instance()->container()->get( 'widgets' )->stars( $product ), \RosetteReviews\Display\Html::allowed_html() );
+		echo wp_kses( Plugin::instance()->container()->get( 'widgets' )->stars( $product ), \NdvReviews\Display\Html::allowed_html() );
 	}
 }

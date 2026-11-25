@@ -2,10 +2,10 @@
 /**
  * Deactivation handler.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews;
+namespace NdvReviews;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,7 +22,7 @@ class Deactivator {
 	 */
 	public static function deactivate() {
 		// Cancel pending jobs for every Action Scheduler hook the plugin owns
-		// (group 'rosette-reviews'). Pass the hook alone: with a group, Action
+		// (group 'ndv-reviews'). Pass the hook alone: with a group, Action
 		// Scheduler matches the (empty) args exactly and cancels nothing. Jobs
 		// left queued would fail anyway once their callback is gone; whatever
 		// they were for is re-queued after reactivation.

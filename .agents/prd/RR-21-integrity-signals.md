@@ -20,7 +20,7 @@ Rev 6 (as built):
 - **Reasons stored:** `ip_burst`/`email_burst` hold the count including this review; `similar` the matched review id; `fast` the seconds; `links` the link count; others 1.
 - **`Scorer::holds( $comment_id )`** (NDVR_API 12): true when the hold is on and the stored score is High; Pro AI auto-publish skips such reviews (RR-21P-3, built).
 - **Admin:** column `risk` before the date ("Not checked" for older reviews), view `high_risk` (approved and pending), Overview chip counts pending High reviews, edit-screen row `#ndvr-risk` notes when the hold changed the decision. Pills: neutral, amber, danger in admin.css.
-- **Privacy:** an exporter "Rosette Reviews: review checks"; free's review eraser deletes the four keys.
+- **Privacy:** an exporter "NDV Reviews: review checks"; free's review eraser deletes the four keys.
 - **Tests:** rr-21.php 25/25; AC13 17.4 ms per score with 3,000 extra reviews on the SQLite QA site (the bounded queries keep the cost flat; 50,000 was not seeded on this memory-constrained machine). Pro rr-14p.php adds RR-21P-3.
 
 Rev 5 (reconciled with the code after RR-11 to RR-20, before building):
@@ -103,7 +103,7 @@ Free:
 - Privacy export and erase.
 
 Pro (paired tasks, Pro never edited by free):
-- **Pro task RR-21P-1:** `Moderation\Plus::auto_approve()` (Plus.php:52-75) returns true for qualifying reviews. Free then holds High-risk ones inline. Pro should show in its auto-approve help: "High-risk reviews are still held for checking (Rosette Reviews → Settings → Integrity)." This depends on the F8.2 Pro task (remove `auto_approve_min_stars`).
+- **Pro task RR-21P-1:** `Moderation\Plus::auto_approve()` (Plus.php:52-75) returns true for qualifying reviews. Free then holds High-risk ones inline. Pro should show in its auto-approve help: "High-risk reviews are still held for checking (NDV Reviews → Settings → Integrity)." This depends on the F8.2 Pro task (remove `auto_approve_min_stars`).
 - **Pro task RR-21P-2:** Pro `AI\Ai` stores `spam_score` in `ndvr_ai_meta` (Installer.php:171-183). Optional: show it next to our Risk column. No change is required.
 - Pro Manual and External reviews bypass `create()` (ManualReviews.php:166, ExternalReviews.php:858), so they're never scored. That's correct: they're not customer submissions.
 

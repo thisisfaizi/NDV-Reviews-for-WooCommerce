@@ -2,12 +2,12 @@
 /**
  * Classic widget: top-rated products.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Integrations\Widgets;
+namespace NdvReviews\Integrations\Widgets;
 
-use RosetteReviews\Display\Html;
+use NdvReviews\Display\Html;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,9 +21,9 @@ class TopRatedWidget extends \WP_Widget {
 	 */
 	public function __construct() {
 		parent::__construct(
-			'rosette_reviews_top_rated',
-			__( 'Rosette Reviews: Top-Rated Products', 'rosette-reviews' ),
-			array( 'description' => __( 'Your highest-rated products.', 'rosette-reviews' ) )
+			'ndv_reviews_top_rated',
+			__( 'NDV Reviews: Top-Rated Products', 'ndv-reviews' ),
+			array( 'description' => __( 'Your highest-rated products.', 'ndv-reviews' ) )
 		);
 	}
 
@@ -59,20 +59,20 @@ class TopRatedWidget extends \WP_Widget {
 			return;
 		}
 
-		wp_enqueue_style( 'rosette-reviews-display', ROSETTE_REVIEWS_URL . 'assets/css/display.css', array( 'rosette-reviews-tokens' ), ROSETTE_REVIEWS_VERSION );
+		wp_enqueue_style( 'ndv-reviews-display', NDV_REVIEWS_URL . 'assets/css/display.css', array( 'ndv-reviews-tokens' ), NDV_REVIEWS_VERSION );
 
 		echo wp_kses_post( $args['before_widget'] );
-		$title = ! empty( $instance['title'] ) ? $instance['title'] : __( 'Top-rated products', 'rosette-reviews' );
+		$title = ! empty( $instance['title'] ) ? $instance['title'] : __( 'Top-rated products', 'ndv-reviews' );
 		echo wp_kses_post( $args['before_title'] ) . esc_html( $title ) . wp_kses_post( $args['after_title'] );
 
-		echo '<ul class="rosette-reviews-top-rated" style="list-style:none;margin:0;padding:0;">';
+		echo '<ul class="ndv-reviews-top-rated" style="list-style:none;margin:0;padding:0;">';
 		foreach ( $products as $product ) {
 			$avg = (float) get_post_meta( $product->ID, '_wc_average_rating', true );
 			echo '<li style="padding:8px 0;display:flex;align-items:center;gap:10px;">';
 			$thumb = get_the_post_thumbnail( $product->ID, array( 40, 40 ) );
-			echo wp_kses( $thumb, \RosetteReviews\Display\Html::allowed_html() );
+			echo wp_kses( $thumb, \NdvReviews\Display\Html::allowed_html() );
 			echo '<span><a href="' . esc_url( get_permalink( $product->ID ) ) . '" style="text-decoration:none;">' . esc_html( get_the_title( $product->ID ) ) . '</a><br>';
-			echo wp_kses( Html::stars( $avg ), \RosetteReviews\Display\Html::allowed_html() );
+			echo wp_kses( Html::stars( $avg ), \NdvReviews\Display\Html::allowed_html() );
 			echo '</span></li>';
 		}
 		echo '</ul>';
@@ -91,11 +91,11 @@ class TopRatedWidget extends \WP_Widget {
 		$limit = isset( $instance['limit'] ) ? (int) $instance['limit'] : 5;
 		?>
 		<p>
-			<label for="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>"><?php esc_html_e( 'Title:', 'rosette-reviews' ); ?></label>
+			<label for="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>"><?php esc_html_e( 'Title:', 'ndv-reviews' ); ?></label>
 			<input class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'title' ) ); ?>" type="text" value="<?php echo esc_attr( $title ); ?>" />
 		</p>
 		<p>
-			<label for="<?php echo esc_attr( $this->get_field_id( 'limit' ) ); ?>"><?php esc_html_e( 'Number of products:', 'rosette-reviews' ); ?></label>
+			<label for="<?php echo esc_attr( $this->get_field_id( 'limit' ) ); ?>"><?php esc_html_e( 'Number of products:', 'ndv-reviews' ); ?></label>
 			<input class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'limit' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'limit' ) ); ?>" type="number" value="<?php echo esc_attr( $limit ); ?>" />
 		</p>
 		<?php

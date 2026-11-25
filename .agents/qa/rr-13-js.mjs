@@ -132,35 +132,35 @@ function turnstileStub( renderReturns = 'w1' ) {
 }
 
 // ── reviews.js ───────────────────────────────────────────────────────────
-function productPage( file, { provider = 'turnstile', cfg = null, rating = true, tokenName = 'rosette_reviews_captcha_token', ready = true, before = '', widgets = {} } = {} ) {
+function productPage( file, { provider = 'turnstile', cfg = null, rating = true, tokenName = 'ndv_reviews_captcha_token', ready = true, before = '', widgets = {} } = {} ) {
 	const token  = el( 'input', { attrs: { name: tokenName } } );
 	const widget = el( 'div', { attrs: { 'data-sitekey': 'k' } } );
 	const btn    = el( 'button', { attrs: { type: 'submit' } } );
 	const msg    = el( 'div' );
 	const q      = {
-		'.rosette-reviews-form-message': msg,
-		'input[name="rosette_reviews_captcha_token"], input[name="rosette_reviews_recaptcha_token"]': token,
-		'input[name^="rosette_reviews_criteria"]:checked': rating ? el( 'input', { value: '5' } ) : null,
+		'.ndv-reviews-form-message': msg,
+		'input[name="ndv_reviews_captcha_token"], input[name="ndv_reviews_recaptcha_token"]': token,
+		'input[name^="ndv_reviews_criteria"]:checked': rating ? el( 'input', { value: '5' } ) : null,
 	};
 	if ( 'turnstile' === provider || 'hcaptcha' === provider ) {
-		q[ '.rosette-reviews-captcha' ] = widget;
+		q[ '.ndv-reviews-captcha' ] = widget;
 	}
 	const form = el( 'form', { q, qa: { '[type="submit"]': [ btn ] } } );
 	const ctx  = sandbox( Object.assign( { tokenInput: token }, widgets ) );
 	ctx.document = {
-		getElementById: ( id ) => ( 'rosette-reviews-review-form' === id ? form : null ),
+		getElementById: ( id ) => ( 'ndv-reviews-review-form' === id ? form : null ),
 		createElement: ( tag ) => { const c = el( tag ); ctx.created.push( c ); return c; },
 		head: el( 'head' ),
 		querySelectorAll: () => [],
 	};
-	ctx.rosetteReviewsReviews = cfg || {
+	ctx.ndvReviewsReviews = cfg || {
 		ajaxUrl: '/wp-admin/admin-ajax.php',
-		action: 'rosette_reviews_submit_review',
+		action: 'ndv_reviews_submit_review',
 		captcha: { provider, siteKey: 'k' },
 		i18n: { captcha: WAIT, rating: 'Rate it', error: 'Err', submitting: '…', thanks: 'Thanks' },
 	};
 	if ( ready ) {
-		ctx.rosetteReviewsCaptchaLoaded = true;
+		ctx.ndvReviewsCaptchaLoaded = true;
 	}
 	if ( before ) {
 		vm.runInContext( before, ctx );
@@ -243,11 +243,11 @@ async function reviewsCases( file ) {
 		const t       = turnstileStub();
 		const { ctx } = productPage( file, { ready: false, before: READY, widgets: { turnstile: t } } );
 		const pre     = t.renders.length;
-		ctx.rosetteReviewsCaptchaReady();
+		ctx.ndvReviewsCaptchaReady();
 		const mid = t.renders.length;
 		ctx.fire( 'load' );
 		ctx.advance( 0 );
-		ok( '' !== READY && 0 === pre && 1 === mid && 1 === t.renders.length, `${ file } M3: the widget renders from rosetteReviewsCaptchaReady (0 before, 1 after) and the load fallback adds none` );
+		ok( '' !== READY && 0 === pre && 1 === mid && 1 === t.renders.length, `${ file } M3: the widget renders from ndvReviewsCaptchaReady (0 before, 1 after) and the load fallback adds none` );
 	}
 	// Load fallback when the callback never runs.
 	{
@@ -263,13 +263,13 @@ async function reviewsCases( file ) {
 		const g     = { ready: ( cb ) => cb(), execute: ( key, opts ) => { calls.push( [ key, opts.action ] ); return Promise.resolve( 'rtok' ); } };
 		const { ctx, form } = productPage( file, {
 			provider: 'none',
-			tokenName: 'rosette_reviews_recaptcha_token',
-			cfg: { ajaxUrl: '/a', action: 'rosette_reviews_submit_review', siteKey: 'old-key', i18n: {} },
+			tokenName: 'ndv_reviews_recaptcha_token',
+			cfg: { ajaxUrl: '/a', action: 'ndv_reviews_submit_review', siteKey: 'old-key', i18n: {} },
 			widgets: { grecaptcha: g },
 		} );
 		form.dispatch( 'submit' );
 		await flush();
-		ok( 1 === ctx.fetches.length && 'rtok' === ctx.fetches[ 0 ].token && 'old-key' === ( calls[ 0 ] || [] )[ 0 ] && 'review' === ( calls[ 0 ] || [] )[ 1 ], `${ file } M2: a page cached before RR-13 (siteKey only) gets a reCAPTCHA token into rosette_reviews_recaptcha_token` );
+		ok( 1 === ctx.fetches.length && 'rtok' === ctx.fetches[ 0 ].token && 'old-key' === ( calls[ 0 ] || [] )[ 0 ] && 'review' === ( calls[ 0 ] || [] )[ 1 ], `${ file } M2: a page cached before RR-13 (siteKey only) gets a reCAPTCHA token into ndv_reviews_recaptcha_token` );
 	}
 	// reCAPTCHA ready() that never fires → timeout, nothing sent.
 	{
@@ -295,27 +295,27 @@ function collectPage( file, { attrs = {}, forms = 1, widgets = {}, ready = true 
 	const list = [];
 	for ( let i = 0; i < forms; i++ ) {
 		const q = {
-			'.rosette-reviews-form-message': el( 'div' ),
-			'.rosette-reviews-collect-submit': el( 'button' ),
+			'.ndv-reviews-form-message': el( 'div' ),
+			'.ndv-reviews-collect-submit': el( 'button' ),
 		};
 		if ( 'turnstile' === attrs[ 'data-captcha-provider' ] || 'hcaptcha' === attrs[ 'data-captcha-provider' ] ) {
-			q[ '.rosette-reviews-captcha' ] = el( 'div', { attrs: { 'data-sitekey': 'k' } } );
+			q[ '.ndv-reviews-captcha' ] = el( 'div', { attrs: { 'data-sitekey': 'k' } } );
 		}
 		list.push( el( 'form', { q } ) );
 	}
 	const rootEl = el( 'div', {
-		attrs: Object.assign( { 'data-ajax-url': '/a', 'data-action': 'rosette_reviews_testimonial_submit' }, attrs ),
-		qa: { '.rosette-reviews-collect-form': list },
+		attrs: Object.assign( { 'data-ajax-url': '/a', 'data-action': 'ndv_reviews_testimonial_submit' }, attrs ),
+		qa: { '.ndv-reviews-collect-form': list },
 	} );
 	const ctx = sandbox( widgets );
 	ctx.document = {
-		querySelectorAll: ( s ) => ( '.rosette-reviews-collect' === s ? [ rootEl ] : [] ),
+		querySelectorAll: ( s ) => ( '.ndv-reviews-collect' === s ? [ rootEl ] : [] ),
 		createElement: ( tag ) => { const c = el( tag ); ctx.created.push( c ); return c; },
 		head: el( 'head' ),
 		getElementById: () => null,
 	};
 	if ( ready ) {
-		ctx.rosetteReviewsCaptchaLoaded = true;
+		ctx.ndvReviewsCaptchaLoaded = true;
 	}
 	vm.runInContext( readFileSync( join( root, 'assets/js', file ), 'utf8' ), ctx );
 	return { ctx, forms: list };
@@ -332,7 +332,7 @@ async function collectCases( file ) {
 		ctx.grecaptcha = { ready: ( cb ) => cb(), execute: () => Promise.resolve( 'ctok' ) };
 		( scripts[ 0 ] && scripts[ 0 ].onload ) && scripts[ 0 ].onload();
 		await flush();
-		ok( 1 === scripts.length && /render=old$/.test( scripts[ 0 ].src || '' ) && 2 === ctx.fetches.length && 'ctok' === ctx.fetches[ 0 ].body.get( 'rosette_reviews_captcha_token' ), `${ file } M2: a root cached before RR-13 loads reCAPTCHA once for both forms, then sends each with a token` );
+		ok( 1 === scripts.length && /render=old$/.test( scripts[ 0 ].src || '' ) && 2 === ctx.fetches.length && 'ctok' === ctx.fetches[ 0 ].body.get( 'ndv_reviews_captcha_token' ), `${ file } M2: a root cached before RR-13 loads reCAPTCHA once for both forms, then sends each with a token` );
 	}
 	// Current markup: never adds a script.
 	{
@@ -340,7 +340,7 @@ async function collectCases( file ) {
 		const { ctx, forms } = collectPage( file, { attrs: { 'data-captcha-provider': 'recaptcha', 'data-captcha-key': 'k', 'data-recaptcha-key': 'k', 'data-captcha-message': 'Wait!' }, widgets: { grecaptcha: g } } );
 		forms[ 0 ].dispatch( 'submit' );
 		await flush();
-		ok( 0 === ctx.created.filter( ( c ) => 'script' === c.tagName ).length && 1 === ctx.fetches.length && 'cur' === ctx.fetches[ 0 ].body.get( 'rosette_reviews_captcha_token' ), `${ file } AC2: current markup adds no <script> and sends the reCAPTCHA token` );
+		ok( 0 === ctx.created.filter( ( c ) => 'script' === c.tagName ).length && 1 === ctx.fetches.length && 'cur' === ctx.fetches[ 0 ].body.get( 'ndv_reviews_captcha_token' ), `${ file } AC2: current markup adds no <script> and sends the reCAPTCHA token` );
 	}
 	// Turnstile, two forms: each waits for its own callback.
 	{
@@ -353,7 +353,7 @@ async function collectCases( file ) {
 		const afterOther = ctx.fetches.length;
 		t.renders[ 0 ].opts.callback( 'first' );
 		await flush();
-		ok( 2 === t.renders.length && 0 === afterOther && 1 === ctx.fetches.length && 'first' === ctx.fetches[ 0 ].body.get( 'rosette_reviews_captcha_token' ) && 'w1' === t.resets[ 0 ], `${ file } M1: with two forms, a submit waits for its own widget's token (the other form's doesn't release it)` );
+		ok( 2 === t.renders.length && 0 === afterOther && 1 === ctx.fetches.length && 'first' === ctx.fetches[ 0 ].body.get( 'ndv_reviews_captcha_token' ) && 'w1' === t.resets[ 0 ], `${ file } M1: with two forms, a submit waits for its own widget's token (the other form's doesn't release it)` );
 	}
 	// Turnstile timeout → the root's message, no request.
 	{
@@ -363,8 +363,8 @@ async function collectCases( file ) {
 		await flush();
 		ctx.advance( 15000 );
 		await flush();
-		const msg = forms[ 0 ].q[ '.rosette-reviews-form-message' ];
-		const btn = forms[ 0 ].q[ '.rosette-reviews-collect-submit' ];
+		const msg = forms[ 0 ].q[ '.ndv-reviews-form-message' ];
+		const btn = forms[ 0 ].q[ '.ndv-reviews-collect-submit' ];
 		ok( 0 === ctx.fetches.length && 'Wait!' === msg.textContent && false === btn.disabled && 0 === t.resets.length, `${ file } M1: no token after 15 s → data-captcha-message, no request, no reset, button enabled` );
 	}
 	// Double submit → one request.
@@ -382,7 +382,7 @@ async function collectCases( file ) {
 		const { ctx, forms } = collectPage( file );
 		forms[ 0 ].dispatch( 'submit' );
 		await flush();
-		ok( 1 === ctx.fetches.length && null === ctx.fetches[ 0 ].body.get( 'rosette_reviews_captcha_token' ), `${ file }: the landing page (no provider) sends at once without a token` );
+		ok( 1 === ctx.fetches.length && null === ctx.fetches[ 0 ].body.get( 'ndv_reviews_captcha_token' ), `${ file }: the landing page (no provider) sends at once without a token` );
 	}
 	// Onload queue.
 	{
@@ -390,7 +390,7 @@ async function collectCases( file ) {
 		const { ctx } = collectPage( file, { attrs: { 'data-captcha-provider': 'turnstile', 'data-captcha-key': 'k' }, widgets: { turnstile: t }, ready: false } );
 		const before  = t.renders.length;
 		vm.runInContext( READY, ctx );
-		ctx.rosetteReviewsCaptchaReady();
+		ctx.ndvReviewsCaptchaReady();
 		ctx.fire( 'load' );
 		ctx.advance( 0 );
 		ok( 0 === before && 1 === t.renders.length, `${ file } M3: forms render from the queue (0 before, 1 after) and the load fallback adds none` );

@@ -4,24 +4,24 @@
  *
  *     php boot.php run .agents/qa/rr-16.php 1   (QA site, D:/.devcache/qa-site)
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
 // phpcs:disable WordPress.PHP.DevelopmentFunctions, WordPress.Security.NonceVerification, WordPress.WP.AlternativeFunctions, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.WP.GlobalVariablesOverride.Prohibited -- QA script, never shipped.
 
-use RosetteReviews\Display\ReviewSearch;
+use NdvReviews\Display\ReviewSearch;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Thrown by the die handlers.
  */
-final class ROSETTE_REVIEWS_QA_16_Die extends \Exception {}
+final class NDV_REVIEWS_QA_16_Die extends \Exception {}
 
 /**
  * The harness.
  */
-final class ROSETTE_REVIEWS_QA_RR16 {
+final class NDV_REVIEWS_QA_RR16 {
 
 	/**
 	 * Counts.
@@ -78,7 +78,7 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 	 */
 	public function run() {
 		if ( ! class_exists( ReviewSearch::class ) ) {
-			$this->line( 'ABORT: Rosette Reviews with RR-16 must be active.' );
+			$this->line( 'ABORT: NDV Reviews with RR-16 must be active.' );
 			return false;
 		}
 		ob_start();
@@ -111,7 +111,7 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 	 * @return object
 	 */
 	private function c() {
-		return \RosetteReviews\Plugin::instance()->container();
+		return \NdvReviews\Plugin::instance()->container();
 	}
 
 	/**
@@ -158,7 +158,7 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 			throw new \RuntimeException( $id->get_error_message() );
 		}
 		if ( isset( $extra['helpful'] ) ) {
-			update_comment_meta( $id, '_rosette_reviews_helpful_up', (int) $extra['helpful'] );
+			update_comment_meta( $id, '_ndv_reviews_helpful_up', (int) $extra['helpful'] );
 		}
 		$this->fx['comments'][] = (int) $id;
 
@@ -171,9 +171,9 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 	 * @return void
 	 */
 	private function setup() {
-		$this->saved['free']  = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, null );
+		$this->saved['free']  = get_option( NDV_REVIEWS_OPTION_SETTINGS, null );
 		$this->saved['perma'] = get_option( 'permalink_structure' );
-		add_filter( 'rosette_reviews_max_review_fields', '__return_zero' );
+		add_filter( 'ndv_reviews_max_review_fields', '__return_zero' );
 		wp_set_current_user( 1 );
 		$this->p     = $this->product( 'Main' );
 		$this->small = $this->product( 'Small' );
@@ -201,12 +201,12 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 	 */
 	private function ajax( array $post, $ip = '10.16.1.1' ) {
 		$_SERVER['REMOTE_ADDR'] = $ip;
-		$_POST                  = $post + array( 'nonce' => wp_create_nonce( \RosetteReviews\Display\Renderer::NONCE ) );
+		$_POST                  = $post + array( 'nonce' => wp_create_nonce( \NdvReviews\Display\Renderer::NONCE ) );
 		$_REQUEST               = $_POST;
 		$this->status           = 0;
 		$die                    = static function () {
 			return static function () {
-				throw new ROSETTE_REVIEWS_QA_16_Die();
+				throw new NDV_REVIEWS_QA_16_Die();
 			};
 		};
 		$ajax                   = static function () {
@@ -222,7 +222,7 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 		ob_start();
 		try {
 			$this->c()->get( 'renderer' )->ajax_list();
-		} catch ( ROSETTE_REVIEWS_QA_16_Die $e ) {
+		} catch ( NDV_REVIEWS_QA_16_Die $e ) {
 			unset( $e );
 		}
 		$out = (string) ob_get_clean();
@@ -264,7 +264,7 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 	 * @return int[]
 	 */
 	private function ids( $html ) {
-		preg_match_all( '/<li class="rosette-reviews-review" id="rosette-reviews-review-(\d+)"/', $html, $m );
+		preg_match_all( '/<li class="ndv-reviews-review" id="ndv-reviews-review-(\d+)"/', $html, $m );
 
 		return array_map( 'intval', $m[1] );
 	}
@@ -284,10 +284,10 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 		$doc->loadHTML( '<?xml encoding="utf-8"?><div>' . $big . '</div>' );
 		libxml_clear_errors();
 		$x     = new \DOMXPath( $doc );
-		$form  = $x->query( '//*[contains(@class,"rosette-reviews-filter-bar")]//form[contains(@class,"rosette-reviews-search")]' )->item( 0 );
+		$form  = $x->query( '//*[contains(@class,"ndv-reviews-filter-bar")]//form[contains(@class,"ndv-reviews-search")]' )->item( 0 );
 		$input = $form ? $x->query( './/input[@type="search"]', $form )->item( 0 ) : null;
 		$label = $input ? $x->query( './/label[@for="' . $input->getAttribute( 'id' ) . '"]', $form )->length : 0;
-		$this->ok( $form && 'search' === $form->getAttribute( 'role' ) && $input && 1 === $label && 1 === $x->query( './/*[@role="status"]', $form )->length && false === strpos( $small, 'rosette-reviews-search' ), 'AC1: 12 reviews → a labelled search form with a status line in the filter bar; 5 reviews → none' );
+		$this->ok( $form && 'search' === $form->getAttribute( 'role' ) && $input && 1 === $label && 1 === $x->query( './/*[@role="status"]', $form )->length && false === strpos( $small, 'ndv-reviews-search' ), 'AC1: 12 reviews → a labelled search form with a status line in the filter bar; 5 reviews → none' );
 	}
 
 	/**
@@ -304,7 +304,7 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 		);
 		$html = (string) ( $res['data']['html'] ?? '' );
 		$this->ok( ! empty( $res['success'] ) && 4 === (int) $res['data']['total'] && 4 === count( $this->ids( $html ) ) && 'battery' === $res['data']['q'] && '4 reviews mention “battery”' === $res['data']['status'], 'AC2: q=battery → the 4 reviews whose text or title mentions it, total 4, status announced (' . ( $res['data']['total'] ?? '?' ) . ')' );
-		$this->ok( false !== strpos( $html, '<mark class="rosette-reviews-mark">battery</mark>' ) && false !== strpos( $html, '<mark class="rosette-reviews-mark">BATTERY</mark>' ) && false !== strpos( $html, '<mark class="rosette-reviews-mark">Battery</mark>' ), 'AC2: matches keep their casing inside <mark class="rosette-reviews-mark">, in the body and the title' );
+		$this->ok( false !== strpos( $html, '<mark class="ndv-reviews-mark">battery</mark>' ) && false !== strpos( $html, '<mark class="ndv-reviews-mark">BATTERY</mark>' ) && false !== strpos( $html, '<mark class="ndv-reviews-mark">Battery</mark>' ), 'AC2: matches keep their casing inside <mark class="ndv-reviews-mark">, in the body and the title' );
 
 		$leak = 0;
 		foreach ( array( 'jane.doe@example.invalid', 'Jane Doe', '10.16.9.9', 'example.invalid' ) as $i => $q ) {
@@ -341,7 +341,7 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 				'number'     => 1,
 			)
 		);
-		$this->ok( 3 === (int) ( $res['data']['total'] ?? 0 ) && 1 === count( $ids ) && (int) ( $expect[0] ?? 0 ) === ( $ids[0] ?? -1 ) && false !== strpos( (string) $res['data']['html'], 'rosette-reviews-page' ), 'AC4: battery + 5★ + helpful + page 2 of 1 per page → the second most helpful, total 3' );
+		$this->ok( 3 === (int) ( $res['data']['total'] ?? 0 ) && 1 === count( $ids ) && (int) ( $expect[0] ?? 0 ) === ( $ids[0] ?? -1 ) && false !== strpos( (string) $res['data']['html'], 'ndv-reviews-page' ), 'AC4: battery + 5★ + helpful + page 2 of 1 per page → the second most helpful, total 3' );
 	}
 
 	/**
@@ -403,7 +403,7 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 			'10.16.6.4'
 		);
 		$ah = (string) ( $a['data']['html'] ?? '' );
-		$this->ok( false === strpos( (string) $s['data']['html'], '<script>alert' ) && 'No reviews mention “<script>alert(1)</script>”' === $s['data']['status'] && false !== strpos( $this->tab( $this->p, array( 'rosette_reviews_q' => '<script>alert(1)</script>' ) ), 'No reviews mention “&lt;script&gt;alert(1)&lt;/script&gt;”' ) && 1 === (int) $p['data']['total'] && 1 === (int) $u['data']['total'] && 1 === (int) $a['data']['total'] && false !== strpos( $ah, '<mark class="rosette-reviews-mark">&amp; chips</mark>' ), 'AC6: <script> is searched as text (the JSON line is written with textContent; the no-JS line is escaped); "0%" and "t_c" match only literal text (1 each); "& chips" matches the &amp; review and highlights without breaking the entity' );
+		$this->ok( false === strpos( (string) $s['data']['html'], '<script>alert' ) && 'No reviews mention “<script>alert(1)</script>”' === $s['data']['status'] && false !== strpos( $this->tab( $this->p, array( 'ndv_reviews_q' => '<script>alert(1)</script>' ) ), 'No reviews mention “&lt;script&gt;alert(1)&lt;/script&gt;”' ) && 1 === (int) $p['data']['total'] && 1 === (int) $u['data']['total'] && 1 === (int) $a['data']['total'] && false !== strpos( $ah, '<mark class="ndv-reviews-mark">&amp; chips</mark>' ), 'AC6: <script> is searched as text (the JSON line is written with textContent; the no-JS line is escaped); "0%" and "t_c" match only literal text (1 each); "& chips" matches the &amp; review and highlights without breaking the entity' );
 
 		$st = $this->ajax(
 			array(
@@ -481,7 +481,7 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 		);
 		$this->ok( ! empty( $cached['success'] ), 'M4: paging a search already run (cached) isn\'t counted, even at the limit' );
 		$_SERVER['REMOTE_ADDR'] = $ip;
-		delete_transient( 'rosette_reviews_rl_list_' . $this->c()->get( 'antispam' )->ip_hash() );
+		delete_transient( 'ndv_reviews_rl_list_' . $this->c()->get( 'antispam' )->ip_hash() );
 	}
 
 	/**
@@ -490,9 +490,9 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 	 * @return void
 	 */
 	private function ac11_ac15() {
-		$html = $this->tab( $this->p, array( 'rosette_reviews_q' => 'battery' ) );
+		$html = $this->tab( $this->p, array( 'ndv_reviews_q' => 'battery' ) );
 		$ids  = $this->ids( $html );
-		$this->ok( 4 === count( $ids ) && false !== strpos( $html, '4 reviews mention “battery”' ) && false !== strpos( $html, 'value="battery"' ) && false !== strpos( $html, '<mark class="rosette-reviews-mark">' ), 'AC11: ?rosette_reviews_q=battery renders the filtered list, the status and the filled box on the server' );
+		$this->ok( 4 === count( $ids ) && false !== strpos( $html, '4 reviews mention “battery”' ) && false !== strpos( $html, 'value="battery"' ) && false !== strpos( $html, '<mark class="ndv-reviews-mark">' ), 'AC11: ?ndv_reviews_q=battery renders the filtered list, the status and the filled box on the server' );
 
 		update_option( 'permalink_structure', '' );
 		global $wp_rewrite;
@@ -504,7 +504,7 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 		$doc->loadHTML( '<?xml encoding="utf-8"?><div>' . $html . '</div>' );
 		libxml_clear_errors();
 		$x      = new \DOMXPath( $doc );
-		$form   = $x->query( '//form[contains(@class,"rosette-reviews-search")]' )->item( 0 );
+		$form   = $x->query( '//form[contains(@class,"ndv-reviews-search")]' )->item( 0 );
 		$action = $form ? $form->getAttribute( 'action' ) : '';
 		$hidden = array();
 		if ( $form ) {
@@ -514,7 +514,7 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 		}
 		$base = strtok( $action, '#' );
 		parse_str( (string) wp_parse_url( $link, PHP_URL_QUERY ), $expect );
-		$get   = $hidden + array( 'rosette_reviews_q' => 'battery' );
+		$get   = $hidden + array( 'ndv_reviews_q' => 'battery' );
 		$plain = $this->tab( $this->p, $get );
 		update_option( 'permalink_structure', $this->saved['perma'] );
 		$wp_rewrite->init();
@@ -527,12 +527,12 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 	 * @return void
 	 */
 	private function ac12() {
-		$dir  = get_stylesheet_directory() . '/rosette-reviews';
+		$dir  = get_stylesheet_directory() . '/ndv-reviews';
 		$file = $dir . '/review-item.php';
 		$made = ! is_dir( $dir ) && wp_mkdir_p( $dir );
-		$tpl  = (string) file_get_contents( ROSETTE_REVIEWS_DIR . 'templates/review-item.php' );
-		$tpl  = preg_replace( "/\(string\) apply_filters\( 'rosette_reviews_review_title_html', (esc_html\( \\\$review\['title'\] \)), \\\$review \)/", '$1', $tpl );
-		$tpl  = preg_replace( "/\(string\) apply_filters\( 'rosette_reviews_review_body_html', (wp_kses_post\( wpautop\( \\\$review\['content'\] \) \)), \\\$review \)/", '$1', $tpl );
+		$tpl  = (string) file_get_contents( NDV_REVIEWS_DIR . 'templates/review-item.php' );
+		$tpl  = preg_replace( "/\(string\) apply_filters\( 'ndv_reviews_review_title_html', (esc_html\( \\\$review\['title'\] \)), \\\$review \)/", '$1', $tpl );
+		$tpl  = preg_replace( "/\(string\) apply_filters\( 'ndv_reviews_review_body_html', (wp_kses_post\( wpautop\( \\\$review\['content'\] \) \)), \\\$review \)/", '$1', $tpl );
 		file_put_contents( $file, $tpl );
 		$res = $this->ajax(
 			array(
@@ -546,7 +546,7 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 			rmdir( $dir );
 		}
 		$html = (string) ( $res['data']['html'] ?? '' );
-		$this->ok( false === strpos( $tpl, "apply_filters( 'rosette_reviews_review_body_html'" ) && 4 === (int) ( $res['data']['total'] ?? 0 ) && false === strpos( $html, 'rosette-reviews-mark' ) && 4 === count( $this->ids( $html ) ), 'AC12: an override without the F5 filters lists the results without <mark> and without errors (' . (int) ( $res['data']['total'] ?? -1 ) . ', ' . count( $this->ids( $html ) ) . ', mark ' . (int) ( false !== strpos( $html, 'rosette-reviews-mark' ) ) . ', tpl ' . (int) ( false === strpos( $tpl, "apply_filters( 'rosette_reviews_review_body_html'" ) ) . ')' );
+		$this->ok( false === strpos( $tpl, "apply_filters( 'ndv_reviews_review_body_html'" ) && 4 === (int) ( $res['data']['total'] ?? 0 ) && false === strpos( $html, 'ndv-reviews-mark' ) && 4 === count( $this->ids( $html ) ), 'AC12: an override without the F5 filters lists the results without <mark> and without errors (' . (int) ( $res['data']['total'] ?? -1 ) . ', ' . count( $this->ids( $html ) ) . ', mark ' . (int) ( false !== strpos( $html, 'ndv-reviews-mark' ) ) . ', tpl ' . (int) ( false === strpos( $tpl, "apply_filters( 'ndv_reviews_review_body_html'" ) ) . ')' );
 	}
 
 	/**
@@ -560,7 +560,7 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 		$pool = static function ( $id ) use ( $a, $b ) {
 			return (int) $id === $b ? $a : $id;
 		};
-		add_filter( 'rosette_reviews_review_pool_id', $pool );
+		add_filter( 'ndv_reviews_review_pool_id', $pool );
 		$tab = $this->tab( $b );
 		$res = $this->ajax(
 			array(
@@ -569,8 +569,8 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 			),
 			'10.16.14.1'
 		);
-		remove_filter( 'rosette_reviews_review_pool_id', $pool );
-		$this->ok( false !== strpos( $tab, 'class="rosette-reviews-search"' ) && 4 === (int) ( $res['data']['total'] ?? 0 ), 'AC14: a product pooled onto P gets the box and finds P\'s 4 battery reviews' );
+		remove_filter( 'ndv_reviews_review_pool_id', $pool );
+		$this->ok( false !== strpos( $tab, 'class="ndv-reviews-search"' ) && 4 === (int) ( $res['data']['total'] ?? 0 ), 'AC14: a product pooled onto P gets the box and finds P\'s 4 battery reviews' );
 	}
 
 	/**
@@ -596,7 +596,7 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 		$found = 0;
 		for ( $i = 0; $i < 10; $i++ ) {
 			// Uncached: the 5-minute result cache would make this a cache read.
-			$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient%rosette\\_reviews\\_sq\\_%'" );
+			$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient%ndv\\_reviews\\_sq\\_%'" );
 			wp_cache_flush();
 			$found = count( $query->search_ids( $p, 'battery' ) );
 		}
@@ -636,7 +636,7 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 		$heart  = $this->ajax( array( 'product_id' => (string) $p, 'q' => '<3 this' ), '10.16.21.1' );
 		$pct    = $this->ajax( array( 'product_id' => (string) $p, 'q' => '100%acrylic' ), '10.16.21.2' );
 		$quote  = $this->ajax( array( 'product_id' => (string) $p, 'q' => 'don’t & won’t' ), '10.16.21.3' );
-		$this->ok( 1 === (int) ( $heart['data']['total'] ?? 0 ) && 1 === (int) ( $pct['data']['total'] ?? 0 ) && 1 === (int) ( $quote['data']['total'] ?? 0 ) && false !== strpos( (string) $heart['data']['html'], '<mark class="rosette-reviews-mark">&lt;3 this</mark>' ) && '1 review mentions “<3 this”' === $heart['data']['status'], 'm1/m5: "<3 this", "100%acrylic" and "don’t & won’t" are searched as typed and found once each; the mark is escaped' );
+		$this->ok( 1 === (int) ( $heart['data']['total'] ?? 0 ) && 1 === (int) ( $pct['data']['total'] ?? 0 ) && 1 === (int) ( $quote['data']['total'] ?? 0 ) && false !== strpos( (string) $heart['data']['html'], '<mark class="ndv-reviews-mark">&lt;3 this</mark>' ) && '1 review mentions “<3 this”' === $heart['data']['status'], 'm1/m5: "<3 this", "100%acrylic" and "don’t & won’t" are searched as typed and found once each; the mark is escaped' );
 
 		// Gap 4: pending, spam, trashed reviews and replies are never found.
 		$pending = $this->review( $p, 'Hidden zebra words pending.' );
@@ -678,10 +678,10 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 		$cap = static function () {
 			return 2;
 		};
-		add_filter( 'rosette_reviews_search_max_ids', $cap );
+		add_filter( 'ndv_reviews_search_max_ids', $cap );
 		$ids     = $this->c()->get( 'review_query' )->search_ids( $this->p, 'battery' );
 		$capped  = $this->ajax( array( 'product_id' => (string) $this->p, 'q' => 'battery' ), '10.16.23.1' );
-		remove_filter( 'rosette_reviews_search_max_ids', $cap );
+		remove_filter( 'ndv_reviews_search_max_ids', $cap );
 		$this->ok( 2 === count( $ids ) && 2 === (int) ( $capped['data']['total'] ?? 0 ) && 'More than 2 reviews mention “battery”. The newest are shown.' === ( $capped['data']['status'] ?? '' ), 'M3: with a cap of 2, the 2 newest of 4 matches come back and the line says there are more' );
 
 		// Gap 7: AC9 with a query that matches only some reviews of the small product.
@@ -692,11 +692,11 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 		global $post, $wp_query;
 		$saved_query = $wp_query;
 		$wp_query    = new \WP_Query( array( 'p' => $this->p, 'post_type' => 'product' ) ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
-		$_GET        = array( 'rosette_reviews_q' => 'battery' );
+		$_GET        = array( 'ndv_reviews_q' => 'battery' );
 		$robots      = apply_filters( 'wp_robots', array() );
 		$_GET        = array();
 		$wp_query    = $saved_query; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
-		$this->ok( ! empty( $robots['noindex'] ) && ! empty( $robots['follow'] ), 'm9: a product page with ?rosette_reviews_q= is noindex, follow' );
+		$this->ok( ! empty( $robots['noindex'] ) && ! empty( $robots['follow'] ), 'm9: a product page with ?ndv_reviews_q= is noindex, follow' );
 		unset( $post );
 	}
 
@@ -741,13 +741,13 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 			wp_delete_post( $id, true );
 		}
 		if ( null === $this->saved['free'] ) {
-			delete_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
+			delete_option( NDV_REVIEWS_OPTION_SETTINGS );
 		} else {
-			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $this->saved['free'] );
+			update_option( NDV_REVIEWS_OPTION_SETTINGS, $this->saved['free'] );
 		}
 		update_option( 'permalink_structure', $this->saved['perma'] );
 		global $wpdb;
-		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_rosette\\_reviews\\_sq\\_%' OR option_name LIKE '\\_transient\\_timeout\\_rosette\\_reviews\\_sq\\_%' OR option_name LIKE '\\_transient\\_rosette\\_reviews\\_rl\\_list\\_%' OR option_name LIKE '\\_transient\\_timeout\\_rosette\\_reviews\\_rl\\_list\\_%'" );
+		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_ndv\\_reviews\\_sq\\_%' OR option_name LIKE '\\_transient\\_timeout\\_ndv\\_reviews\\_sq\\_%' OR option_name LIKE '\\_transient\\_ndv\\_reviews\\_rl\\_list\\_%' OR option_name LIKE '\\_transient\\_timeout\\_ndv\\_reviews\\_rl\\_list\\_%'" );
 		wp_cache_flush();
 		$this->line( 'cleanup: fixtures removed, settings restored' );
 	}
@@ -775,4 +775,4 @@ final class ROSETTE_REVIEWS_QA_RR16 {
 	}
 }
 
-( new ROSETTE_REVIEWS_QA_RR16() )->run();
+( new NDV_REVIEWS_QA_RR16() )->run();

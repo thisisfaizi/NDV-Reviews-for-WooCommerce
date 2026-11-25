@@ -1,10 +1,10 @@
 # Code review: RR-25 "GTIN, MPN and brand in product structured data"
 
-Scope: free `rosette-reviews` commit 91b9c37 (HEAD), branch rename/rosette-reviews. Spec: `.agents/prd/RR-25-schema-identifiers.md` (the rev 4 notes plus the body, AC1–AC11) and the RR-25 entry in `.agents/CONTRACTS.md` (:406-409). This was a static review only.
+Scope: free `ndv-reviews` commit 91b9c37 (HEAD), branch rename/ndv-reviews. Spec: `.agents/prd/RR-25-schema-identifiers.md` (the rev 4 notes plus the body, AC1–AC11) and the RR-25 entry in `.agents/CONTRACTS.md` (:406-409). This was a static review only.
 - `php -l` passes on JsonLd.php, SettingsPage.php, SettingsFields.php and rr-25.php. The CLI is PHP 8.3, so PHP 7.4 compatibility was checked by reading the code.
 - The harness was not run, because the QA site is in use. The commit's "13/13" and "mutations 11/11 killed" can't be verified from the repo; there is no mutation log.
 - WooCommerce 11.2.0 was read in the QA site's copy (`D:/.devcache/qa-site/wordpress/wp-content/plugins/woocommerce`), and WordPress core 7.1.3 in the same site.
-- Yoast SEO, Rank Math, SEOPress and AIOSEO are **not installed** on the QA site (its plugins are akismet, rosette-reviews, rosette-reviews-pro, sqlite-database-integration and woocommerce). How they hook `woocommerce_structured_data_product` is therefore **not verified** here, and no finding depends on it.
+- Yoast SEO, Rank Math, SEOPress and AIOSEO are **not installed** on the QA site (its plugins are akismet, ndv-reviews, ndv-reviews-pro, sqlite-database-integration and woocommerce). How they hook `woocommerce_structured_data_product` is therefore **not verified** here, and no finding depends on it.
 
 Line numbers: JsonLd.php and SettingsPage.php in the working tree match the commit (`git diff HEAD` on both is empty). Other files in the working tree have uncommitted RR-24 changes; none are cited here.
 
@@ -79,7 +79,7 @@ The core is sound:
   - The brand source is `sanitize_key` plus membership in `brand_sources()` (:313-317). Taxonomies exist by then, because the save runs on `admin_init`.
 - **Escaping and i18n:**
   - Every attribute uses `esc_attr`, every label `esc_html`/`esc_html_e`, and the select uses `selected()` (:353-403).
-  - The two `sprintf` strings have translator comments on the line directly above (:330, :340), and the text domain is `rosette-reviews` throughout.
+  - The two `sprintf` strings have translator comments on the line directly above (:330, :340), and the text domain is `ndv-reviews` throughout.
 - **Accessibility basics:**
   - Each input and the select has a `<label for>`.
   - The two text inputs have `aria-describedby` pointing at their help paragraphs (:358/:364, :379/:380).
@@ -89,7 +89,7 @@ The core is sound:
   - At most one term read per page (see m5).
   - `brand_sources()` runs once per product page (only when `brand` is absent), twice per settings render and once per save. `wc_get_attribute_taxonomies()` is cached, so the cost is small (see m10 for a nit).
 - **PHP 7.4:** there are no arrow functions, `match`, nullsafe operators, named arguments or union types. The closures are plain `static function`. `mb_substr` is polyfilled by core.
-- **Pro:** Pro has no schema hooks (a grep for `json_ld`, `structured_data` and `identifiers_for` in rosette-reviews-pro finds nothing). `NDVR_API` is 16 (rosette-reviews.php:38), as in CONTRACTS.
+- **Pro:** Pro has no schema hooks (a grep for `json_ld`, `structured_data` and `identifiers_for` in ndv-reviews-pro finds nothing). `NDVR_API` is 16 (ndv-reviews.php:38), as in CONTRACTS.
 
 ## Blockers
 None.

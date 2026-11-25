@@ -2,14 +2,14 @@
 /**
  * Review display shortcodes.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Integrations;
+namespace NdvReviews\Integrations;
 
-use RosetteReviews\Support\Registerable;
-use RosetteReviews\Display\Html;
-use RosetteReviews\Display\Widgets;
+use NdvReviews\Support\Registerable;
+use NdvReviews\Display\Html;
+use NdvReviews\Display\Widgets;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -41,15 +41,15 @@ class Shortcodes implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_shortcode( 'rosette-reviews', array( $this, 'reviews' ) );
-		add_shortcode( 'rosette-reviews-summary', array( $this, 'summary' ) );
-		add_shortcode( 'rosette-reviews-criteria-graph', array( $this, 'criteria_graph' ) );
-		add_shortcode( 'rosette-reviews-stars', array( $this, 'stars' ) );
-		add_shortcode( 'rosette-reviews-marquee', array( $this, 'marquee' ) );
+		add_shortcode( 'ndv-reviews', array( $this, 'reviews' ) );
+		add_shortcode( 'ndv-reviews-summary', array( $this, 'summary' ) );
+		add_shortcode( 'ndv-reviews-criteria-graph', array( $this, 'criteria_graph' ) );
+		add_shortcode( 'ndv-reviews-stars', array( $this, 'stars' ) );
+		add_shortcode( 'ndv-reviews-marquee', array( $this, 'marquee' ) );
 	}
 
 	/**
-	 * [rosette-reviews product_id="" per_page="10" orderby="recent" show_summary="0"]
+	 * [ndv-reviews product_id="" per_page="10" orderby="recent" show_summary="0"]
 	 *
 	 * @param array<string,mixed>|string $atts Attributes.
 	 * @return string
@@ -64,7 +64,7 @@ class Shortcodes implements Registerable {
 				'show_summary' => '',
 			),
 			$atts,
-			'rosette-reviews'
+			'ndv-reviews'
 		);
 
 		return wp_kses(
@@ -82,31 +82,31 @@ class Shortcodes implements Registerable {
 	}
 
 	/**
-	 * [rosette-reviews-summary product_id=""]
+	 * [ndv-reviews-summary product_id=""]
 	 *
 	 * @param array<string,mixed>|string $atts Attributes.
 	 * @return string
 	 */
 	public function summary( $atts ) {
-		$atts = shortcode_atts( array( 'product_id' => 0 ), $atts, 'rosette-reviews-summary' );
+		$atts = shortcode_atts( array( 'product_id' => 0 ), $atts, 'ndv-reviews-summary' );
 
 		return wp_kses( $this->widgets->summary( (int) $atts['product_id'] ), Html::allowed_html() );
 	}
 
 	/**
-	 * [rosette-reviews-criteria-graph product_id=""]
+	 * [ndv-reviews-criteria-graph product_id=""]
 	 *
 	 * @param array<string,mixed>|string $atts Attributes.
 	 * @return string
 	 */
 	public function criteria_graph( $atts ) {
-		$atts = shortcode_atts( array( 'product_id' => 0 ), $atts, 'rosette-reviews-criteria-graph' );
+		$atts = shortcode_atts( array( 'product_id' => 0 ), $atts, 'ndv-reviews-criteria-graph' );
 
 		return wp_kses( $this->widgets->criteria_graph( (int) $atts['product_id'] ), Html::allowed_html() );
 	}
 
 	/**
-	 * [rosette-reviews-stars post_id=""]
+	 * [ndv-reviews-stars post_id=""]
 	 *
 	 * @param array<string,mixed>|string $atts Attributes.
 	 * @return string
@@ -118,14 +118,14 @@ class Shortcodes implements Registerable {
 				'product_id' => 0,
 			),
 			$atts,
-			'rosette-reviews-stars'
+			'ndv-reviews-stars'
 		);
 
 		return wp_kses( $this->widgets->stars( (int) ( $atts['post_id'] ? $atts['post_id'] : $atts['product_id'] ) ), Html::allowed_html() );
 	}
 
 	/**
-	 * [rosette-reviews-marquee source="all" category="" min_rating="0" speed="40" rows="1" ...]
+	 * [ndv-reviews-marquee source="all" category="" min_rating="0" speed="40" rows="1" ...]
 	 * `source="category"` + `category="<slug-or-id>"` restricts to products in that
 	 * product_cat term. `rows="2"` renders two independent tracks (crisscross).
 	 *
@@ -150,7 +150,7 @@ class Shortcodes implements Registerable {
 				'rows'       => 1,
 			),
 			$atts,
-			'rosette-reviews-marquee'
+			'ndv-reviews-marquee'
 		);
 
 		// Category accepts a term id or a slug (e.g. category="24" or category="skincare").

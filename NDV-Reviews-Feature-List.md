@@ -1,10 +1,10 @@
-# Rosette Reviews — Feature List (Free vs Pro), as shipped in 1.0.0
+# NDV Reviews — Feature List (Free vs Pro), as shipped in 1.0.0
 
 This list describes what the code does today, verified in the 2026-10 release audit
 (`.agents/AUDIT-2026-10.md`). Planned work is listed separately at the end and is not a claim.
 
 **Positioning against ReviewX (2.5.x):** ReviewX requires a cloud account for every user (free included),
-syncs store data to its servers, refuses localhost, and caps free reminder emails at 20/month. Rosette Reviews
+syncs store data to its servers, refuses localhost, and caps free reminder emails at 20/month. NDV Reviews
 runs entirely on the merchant's server: no account, no quota, no data leaves the site. ReviewX has no
 product Q&A and no AI review summary.
 
@@ -19,7 +19,7 @@ product Q&A and no AI review summary.
   address, preheader); one-click `List-Unsubscribe`; unsubscribe requires confirmation.
 - Signed multi-product review link (no login); guest-friendly name field; reviews marked verified.
 - QR code + share link per product (local SVG, download), opens the review form.
-- Testimonial form shortcode (`[rosette-reviews-form]`/`[rosette-reviews-testimonial]`).
+- Testimonial form shortcode (`[ndv-reviews-form]`/`[ndv-reviews-testimonial]`).
 - New-review email to the admin (off / all / awaiting approval).
 
 ### Display
@@ -65,7 +65,7 @@ product Q&A and no AI review summary.
 - Share buttons, generated share cards, auto-post to a Facebook page / webhook.
 - Analytics: monthly volume/average, rating distribution, keywords, CSV export.
 - REST API (read-only, public products only), signed webhooks with retries and delivery log, WP-CLI.
-- Review Manager role (`rosette_reviews_manage_reviews`) without WooCommerce settings access.
+- Review Manager role (`ndv_reviews_manage_reviews`) without WooCommerce settings access.
 - Variation review pooling; verified-purchase gating; banned words (whole-word); auto-approve rules;
   low-rating alerts.
 
@@ -102,7 +102,7 @@ Free:
   review in 12 months), replies to low reviews, recent vs all-time rating; computed in the background.
 - GTIN (check-digit validated), MPN and brand in product structured data from fields you choose, only when
   WooCommerce or an SEO plugin left them out.
-- [rosette-reviews show_summary="1"] shows the summary above the list.
+- [ndv-reviews show_summary="1"] shows the summary above the list.
 
 Pro (next release):
 - Product groups: identical listings (colours, pack sizes) share reviews, with a same-category check, an attestation, a

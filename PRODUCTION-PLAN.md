@@ -1,4 +1,4 @@
-# Rosette Reviews — Marquee Overhaul + Production-Grade Plan
+# NDV Reviews — Marquee Overhaul + Production-Grade Plan
 
 Status: **PLAN ONLY — no code yet.** Sourced from three code audits (marquee deep-dive, free-plugin
 audit, Pro-plugin audit) run 2026-07. Severity: 🔴 Critical · 🟠 High · 🟡 Medium · ⚪ Low.
@@ -13,10 +13,10 @@ audit, Pro-plugin audit) run 2026-07. Severity: 🔴 Critical · 🟠 High · �
 plus the Gutenberg marquee block.
 
 ### A1 🟠 Fix the seamless infinite loop (the core ask)
-- **Root cause:** the animation is on `.rosette-reviews-marquee-track` and translates `calc(-100% - gap)` = the
+- **Root cause:** the animation is on `.ndv-reviews-marquee-track` and translates `calc(-100% - gap)` = the
   **whole track** (both duplicated groups), so the entire strip scrolls off then snaps back — a visible
   jump, not a loop.
-- **Fix:** move the animation onto each `.rosette-reviews-marquee-group` and translate exactly one group width
+- **Fix:** move the animation onto each `.ndv-reviews-marquee-group` and translate exactly one group width
   (`-100%` of the group) — OR keep it on the track but translate `-50%` (two-group track). Standard
   Magic-UI pattern: track = N identical groups, animate `translateX(0 → -100%/N)`.
 - Account for the inter-group `gap` in the translate distance (the current `- gap` term only makes
@@ -29,7 +29,7 @@ plus the Gutenberg marquee block.
 - Replace the single `reverse` boolean with a real `direction` control: **left / right** for horizontal,
   **up / down** for vertical (map right/down → the existing `reverse` CSS internally).
 - Expose it on **all surfaces**: Elementor `MarqueeWidget` (currently only horizontal/vertical),
-  the `[rosette-reviews-marquee]` shortcode (already has `reverse`; add named `direction`), and the block.
+  the `[ndv-reviews-marquee]` shortcode (already has `reverse`; add named `direction`), and the block.
 
 ### A3 🟡 Visual polish ("make it look better")
 - **Avatar bug:** `marquee.php` calls `get_avatar('', 36, '', $author)` with an **empty identifier** →
@@ -77,10 +77,10 @@ plus the Gutenberg marquee block.
   comment_id IN (…)`), map in PHP. File: `includes/Reviews/ReviewQuery.php`.
 
 ### B4 🟡 Cleanup correctness
-- **Deactivator** clears a cron hook (`rosette_reviews_daily`) that is never scheduled; the real reminder
-  actions (`rosette_reviews_send_request`, Action Scheduler group `rosette-reviews`) are **not** unscheduled.
-- **uninstall.php** (opt-in data removal) misses: `rosette_reviews_unsubscribed` option, review comments +
-  `_rosette_reviews_*` meta, uploaded attachments, transients (`rosette_reviews_rl_*`, `rosette_reviews_activated`), pending AS
+- **Deactivator** clears a cron hook (`ndv_reviews_daily`) that is never scheduled; the real reminder
+  actions (`ndv_reviews_send_request`, Action Scheduler group `ndv-reviews`) are **not** unscheduled.
+- **uninstall.php** (opt-in data removal) misses: `ndv_reviews_unsubscribed` option, review comments +
+  `_ndv_reviews_*` meta, uploaded attachments, transients (`ndv_reviews_rl_*`, `ndv_reviews_activated`), pending AS
   jobs. Files: `includes/Deactivator.php`, `uninstall.php`.
 
 ### B5 🟡 Accessibility
@@ -103,16 +103,16 @@ plus the Gutenberg marquee block.
 ## Part C — Pro plugin, production-grade + licensing
 
 ### C1 🔴 Public AI translate endpoint = unmetered spend/DoS
-- `wp_ajax_nopriv_rosette_reviews_translate` → `AiService::translate()` makes a **live paid API call with no cache,
+- `wp_ajax_nopriv_ndv_reviews_translate` → `AiService::translate()` makes a **live paid API call with no cache,
   no rate limit**, on a public nonce, for **any** comment id. A bot can drain the merchant's AI key.
-- **Fix:** cache per `comment_id+locale` in `rosette_reviews_ai_meta` (as the docstring already claims), rate-limit,
+- **Fix:** cache per `comment_id+locale` in `ndv_reviews_ai_meta` (as the docstring already claims), rate-limit,
   restrict to review comment types. Files: `includes/Multilingual/Translate.php`, `includes/AI/AiService.php`.
 
 ### C2 🟠 Settings save clobbers keys owned by other screens
 - `Admin/SettingsPage.php` does a **full `update_option()` replace** from a fixed key list; other writers
   (`ExternalReviews::save_sync_interval`, and the missing `automation_steps`/`sms_template`/`wa_template`)
   live in the **same option** → saving Pro Settings **erases** them (e.g. external sync interval resets).
-- **Fix:** every Pro screen must **merge** into `rosette_reviews_pro_settings`, never replace.
+- **Fix:** every Pro screen must **merge** into `ndv_reviews_pro_settings`, never replace.
 
 ### C3 🟠 Duplicate review-request senders (double/triple messaging)
 - Three systems fire on order completion with no mutual exclusion: free `Requests\Scheduler`, Pro
@@ -126,11 +126,11 @@ plus the Gutenberg marquee block.
   unsettable. Either **build the steps UI** or stop advertising multi-step/SMS/WhatsApp drip.
 - **Trust badges dead:** `Feeds\Badges` reads `google_profile_url`/`trustpilot_url` (no fields; zeroed on
   every save per C2); Trustpilot badge shows the site's own Woo aggregate mislabeled "Trustpilot".
-- **Duplicate `[rosette-reviews-google-badge]`** registered by both `Feeds\Badges` and `External\ExternalReviews`
+- **Duplicate `[ndv-reviews-google-badge]`** registered by both `Feeds\Badges` and `External\ExternalReviews`
   (ExternalReviews wins) — remove the dead one.
 
 ### C5 🟡 Version header mismatch
-- `rosette-reviews-pro.php` header says `Version: 1.7.4` while `ROSETTE_REVIEWS_PRO_VERSION` is `1.9.0` — WP shows the
+- `ndv-reviews-pro.php` header says `Version: 1.7.4` while `NDV_REVIEWS_PRO_VERSION` is `1.9.0` — WP shows the
   wrong version and update logic keys off the header. Bump the header to match.
 
 ### C6 🟡 Robustness / correctness
@@ -140,12 +140,12 @@ plus the Gutenberg marquee block.
   API call in `after_summary`) → Action Scheduler only.
 - **Mask secrets** on the Pro Settings form (AI/Twilio/WhatsApp/ESP keys are echoed as input values); the
   masked "leave blank to keep" pattern already exists in `ExternalReviews` — apply everywhere.
-- `AutoPoster` marks `_rosette_reviews_posted` even when the post failed (fire-and-forget) — check response, allow
+- `AutoPoster` marks `_ndv_reviews_posted` even when the post failed (fire-and-forget) — check response, allow
   retry. Add a nonce to `ManualReviews::ajax_search`. `ManualReviews` insert bypasses
-  `rosette_reviews_review_created` (skips AI/webhooks) — document or wire it in.
+  `ndv_reviews_review_created` (skips AI/webhooks) — document or wire it in.
 
 ### C7 🟡 i18n
-- No `load_plugin_textdomain( 'rosette-reviews-pro' )` + no `/languages` loader → bundled translations never
+- No `load_plugin_textdomain( 'ndv-reviews-pro' )` + no `/languages` loader → bundled translations never
   load (off-directory paid plugin has no auto-source). Add it.
 
 ### C8 🟡 Licensing readiness (deferred by design, but plan the path)
@@ -160,7 +160,7 @@ plus the Gutenberg marquee block.
 - Surface the **sentiment/spam AI scores** already computed+cached (trend, spam queue, per-review
   scores) — data exists, UI doesn't. Request→review **conversion tracking** on tokened reminder links.
   Per-review CSV export with AI fields. Image AI moderation / reviewer reputation / velocity dedup.
-  Clean up the orphaned `rosette_reviews_review_manager` role on uninstall.
+  Clean up the orphaned `ndv_reviews_review_manager` role on uninstall.
 
 ---
 
@@ -171,9 +171,9 @@ Review Section, Marquee) expose **only a Content section — no Style tab at all
 widgets have only sparse, uneven style controls (Helpful = label + align only; Photos = thumb-size
 only). Users can't match the widgets to their theme without writing custom CSS.
 
-**Approach (low-risk, no render changes):** every widget already outputs stable `.rosette-reviews-*` classes, and
-`display.css` already reads CSS custom properties (`--rosette-reviews-gold`, `--rosette-reviews-accent`, `--rosette-reviews-line`…). So
-add Elementor **Style-tab** sections whose controls use `selectors` → `{{WRAPPER}} .rosette-reviews-… { prop:
+**Approach (low-risk, no render changes):** every widget already outputs stable `.ndv-reviews-*` classes, and
+`display.css` already reads CSS custom properties (`--ndv-reviews-gold`, `--ndv-reviews-accent`, `--ndv-reviews-line`…). So
+add Elementor **Style-tab** sections whose controls use `selectors` → `{{WRAPPER}} .ndv-reviews-… { prop:
 {{VALUE}} }` (or set a CSS var). Elementor generates scoped CSS; the PHP render is untouched. Use
 Elementor group controls (`Group_Control_Typography`, `Group_Control_Border`, `Group_Control_Box_Shadow`,
 `Group_Control_Background`) and responsive controls where it matters.
@@ -185,9 +185,9 @@ each widget declares `get_style_depends()` so `display.css`/`elementor.css` load
 already do this; add to the 4 free widgets too).
 
 ### D1 — Free widgets (add Style tabs in the free plugin)
-- **Stars** (`.rosette-reviews-stars-display`): star size, filled color (`.rosette-reviews-star-full`), empty color
-  (`.rosette-reviews-star-empty/.rosette-reviews-star-half`), gap, alignment; count typography + color if shown.
-- **Summary** (`.rosette-reviews-summary-*`): overall-number typography/color, stars size/color, distribution &
+- **Stars** (`.ndv-reviews-stars-display`): star size, filled color (`.ndv-reviews-star-full`), empty color
+  (`.ndv-reviews-star-empty/.ndv-reviews-star-half`), gap, alignment; count typography + color if shown.
+- **Summary** (`.ndv-reviews-summary-*`): overall-number typography/color, stars size/color, distribution &
   criteria bar colors (fill + track) / height / radius, row spacing, box background/border/radius/padding,
   alignment.
 - **Review Section** (the card — biggest): card background, border, radius, box-shadow, padding, hover
@@ -256,7 +256,7 @@ That file is a raw `wp_comments`+`wp_posts` JOIN export from a site running the 
 **no SKU column**; product identity is only recoverable via `post_title`/`post_name` (slug), since
 `comment_post_ID`/`ID` are the *source* site's internal WP post ids and are meaningless here.
 
-**Existing code:** `rosette_reviews_pro_includes/Importers/ProImporter.php` already did third-party CSV import
+**Existing code:** `ndv_reviews_pro_includes/Importers/ProImporter.php` already did third-party CSV import
 (positioned for Judge.me/Loox/Yotpo/Stamped), reusing free's `ReviewRepository::create()` via the DI
 container — the right reuse pattern, extended rather than replaced. Before this pass it had: an alias-based
 column mapper with no format-independent fallback, a 3-tier product resolver (literal id → SKU → slug, no
@@ -296,7 +296,7 @@ nothing was written to `wp_comments`. Two independent causes, both now fixed (se
 
 ### E3 🟢 SHIPPED — De-dup
 - `dedupe_hash( $product_id, $email, $content )` (md5 of the three, matching the docblock's original claim)
-  is checked via `is_duplicate()` before every `create()` call, and stamped as `_rosette_reviews_import_hash` comment
+  is checked via `is_duplicate()` before every `create()` call, and stamped as `_ndv_reviews_import_hash` comment
   meta on success. **Live-verified a real bug in the first implementation attempt**: `get_comments()` with
   a bare `meta_key`/`meta_value` silently returned 0 even with a matching row present, because WooCommerce
   globally filters `get_comments()` to exclude every comment on a `product` post unless the query explicitly
@@ -322,7 +322,7 @@ nothing was written to `wp_comments`. Two independent causes, both now fixed (se
   criterion, etc.) and passes the result through `ReviewRepository::create()`'s existing `criteria` param
   — no new storage mechanism needed, this was already the correct integration point.
 - Live-verified against real sample rows (3-value `reviewx_rating` arrays) on a site with 4 active criteria
-  (Quality/Value/Service/Comfort): mapped correctly to criteria ids 1/2/3 in the `rosette_reviews_review_criteria`
+  (Quality/Value/Service/Comfort): mapped correctly to criteria ids 1/2/3 in the `ndv_reviews_review_criteria`
   table, id 4 (Comfort) correctly left unmapped rather than guessed.
 - **Not built:** the criteria-mapping *UI* (letting a merchant see the source plugin's criteria labels and
   explicitly choose which of their own criteria each maps to, instead of positional order). Positional
@@ -331,7 +331,7 @@ nothing was written to `wp_comments`. Two independent causes, both now fixed (se
 
 ### E6 — Where this lives
 - **Pro only**, extending the existing `Importers/ProImporter.php` + its admin screen
-  (`rosette-reviews-import-pro` / "Import+"). No free-plugin changes — Pro already reuses
+  (`ndv-reviews-import-pro` / "Import+"). No free-plugin changes — Pro already reuses
   `ReviewRepository::create()` via the container, the established cross-repo pattern. Free's own
   `Importers/Csv.php` (fixed 9-column round-trip format for free's own `Exporter.php`) is unrelated and
   untouched by this plan.
@@ -355,6 +355,6 @@ nothing was written to `wp_comments`. Two independent causes, both now fixed (se
   0 console errors, screenshots at desktop + mobile widths.
 - Aggregates: submit a rating-less review is now rejected; approve/edit flows keep the product average in
   sync (`SHOW` the `_wc_average_rating` before/after).
-- AI endpoint: hammer `rosette_reviews_translate` unauthenticated → confirm cache hit + rate-limit (no repeat API
+- AI endpoint: hammer `ndv_reviews_translate` unauthenticated → confirm cache hit + rate-limit (no repeat API
   calls). Settings: save Pro Settings → confirm `external_sync_interval` survives.
 - Build zip + Plugin Check (free) → 0 errors before any .org resubmit.

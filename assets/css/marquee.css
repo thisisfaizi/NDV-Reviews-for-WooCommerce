@@ -1,7 +1,7 @@
 /**
- * Rosette Reviews — reviews marquee (Magic UI-style), vanilla CSS. Theme-safe.
+ * NDV Reviews — reviews marquee (Magic UI-style), vanilla CSS. Theme-safe.
  *
- * Seamless loop: each .rosette-reviews-marquee-group (an identical copy of the review set)
+ * Seamless loop: each .ndv-reviews-marquee-group (an identical copy of the review set)
  * animates by exactly one group width + gap, so the next copy slides into the
  * previous copy's place with no visible jump. Enough copies are rendered to
  * overflow the viewport (see marquee_items repeat calc).
@@ -9,122 +9,122 @@
 
 /* Design tokens: see tokens.css (:root, shared front-end source). */
 
-/* rows=2 variant: two independent .rosette-reviews-marquee tracks stacked with a gap
-   between them (each row is otherwise a complete, unmodified .rosette-reviews-marquee). */
-.rosette-reviews-marquee-rows { display: flex; flex-direction: column; gap: 14px; }
+/* rows=2 variant: two independent .ndv-reviews-marquee tracks stacked with a gap
+   between them (each row is otherwise a complete, unmodified .ndv-reviews-marquee). */
+.ndv-reviews-marquee-rows { display: flex; flex-direction: column; gap: 14px; }
 
 /* Wrapper: holds the track(s) plus the pause/play button (outside the masked,
    animated element so it never moves or fades). */
-.rosette-reviews-marquee-wrap { position: relative; font-family: var(--rosette-reviews-font); font-size: var(--rosette-reviews-text); }
-.rosette-reviews-marquee-toggle {
+.ndv-reviews-marquee-wrap { position: relative; font-family: var(--ndv-reviews-font); font-size: var(--ndv-reviews-text); }
+.ndv-reviews-marquee-toggle {
 	display: inline-flex;
 	align-items: center;
 	gap: 7px;
 	min-height: 36px;
 	margin: 10px 0 0;
 	padding: 0 14px;
-	border: 1px solid var(--rosette-reviews-line);
+	border: 1px solid var(--ndv-reviews-line);
 	border-radius: 999px;
-	background: var(--rosette-reviews-paper);
-	color: var(--rosette-reviews-slate);
+	background: var(--ndv-reviews-paper);
+	color: var(--ndv-reviews-slate);
 	font: inherit;
 	font-size: 0.8em;
 	font-weight: 600;
 	line-height: 1;
 	cursor: pointer;
 }
-.rosette-reviews-marquee-toggle:hover { border-color: var(--rosette-reviews-ink); color: var(--rosette-reviews-ink); }
-.rosette-reviews-marquee-toggle:focus-visible { outline: 2px solid var(--rosette-reviews-accent); outline-offset: 2px; }
+.ndv-reviews-marquee-toggle:hover { border-color: var(--ndv-reviews-ink); color: var(--ndv-reviews-ink); }
+.ndv-reviews-marquee-toggle:focus-visible { outline: 2px solid var(--ndv-reviews-accent); outline-offset: 2px; }
 /* Pause glyph (two bars) / play glyph (triangle), drawn with CSS. */
-.rosette-reviews-marquee-toggle-icon { width: 10px; height: 10px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; box-sizing: border-box; }
-.rosette-reviews-marquee-wrap.is-paused .rosette-reviews-marquee-toggle-icon { border-style: solid; border-width: 5px 0 5px 9px; border-color: transparent transparent transparent currentColor; width: 0; height: 0; }
-.rosette-reviews-marquee-wrap.is-paused .rosette-reviews-marquee-group { animation-play-state: paused; }
+.ndv-reviews-marquee-toggle-icon { width: 10px; height: 10px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; box-sizing: border-box; }
+.ndv-reviews-marquee-wrap.is-paused .ndv-reviews-marquee-toggle-icon { border-style: solid; border-width: 5px 0 5px 9px; border-color: transparent transparent transparent currentColor; width: 0; height: 0; }
+.ndv-reviews-marquee-wrap.is-paused .ndv-reviews-marquee-group { animation-play-state: paused; }
 
-.rosette-reviews-marquee {
-	--rosette-reviews-duration: 40s;
-	--rosette-reviews-gap: 18px;
-	font-family: var(--rosette-reviews-font);
-	font-size: var(--rosette-reviews-text);
+.ndv-reviews-marquee {
+	--ndv-reviews-duration: 40s;
+	--ndv-reviews-gap: 18px;
+	font-family: var(--ndv-reviews-font);
+	font-size: var(--ndv-reviews-text);
 	display: flex;
 	overflow: hidden;
-	gap: var(--rosette-reviews-gap);
+	gap: var(--ndv-reviews-gap);
 	-webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 	mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
-.rosette-reviews-marquee * { box-sizing: border-box; }
+.ndv-reviews-marquee * { box-sizing: border-box; }
 
-.rosette-reviews-marquee-track { display: flex; gap: var(--rosette-reviews-gap); width: max-content; }
-.rosette-reviews-marquee-group { display: flex; gap: var(--rosette-reviews-gap); flex-shrink: 0; }
+.ndv-reviews-marquee-track { display: flex; gap: var(--ndv-reviews-gap); width: max-content; }
+.ndv-reviews-marquee-group { display: flex; gap: var(--ndv-reviews-gap); flex-shrink: 0; }
 
 /* Animate each group by one group width (+ the inter-group gap) for a seamless
    loop. All groups move in lockstep; identical content makes the reset invisible. */
-.rosette-reviews-marquee-horizontal .rosette-reviews-marquee-group { animation: rosette-reviews-scroll-x var(--rosette-reviews-duration) linear infinite; }
-.rosette-reviews-marquee-horizontal.rosette-reviews-marquee-reverse .rosette-reviews-marquee-group { animation-direction: reverse; }
+.ndv-reviews-marquee-horizontal .ndv-reviews-marquee-group { animation: ndv-reviews-scroll-x var(--ndv-reviews-duration) linear infinite; }
+.ndv-reviews-marquee-horizontal.ndv-reviews-marquee-reverse .ndv-reviews-marquee-group { animation-direction: reverse; }
 
-.rosette-reviews-marquee-vertical {
+.ndv-reviews-marquee-vertical {
 	flex-direction: column;
 	max-height: 480px;
 	-webkit-mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
 	mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
 }
-.rosette-reviews-marquee-vertical .rosette-reviews-marquee-track { flex-direction: column; width: auto; }
-.rosette-reviews-marquee-vertical .rosette-reviews-marquee-group { flex-direction: column; animation: rosette-reviews-scroll-y var(--rosette-reviews-duration) linear infinite; }
-.rosette-reviews-marquee-vertical.rosette-reviews-marquee-reverse .rosette-reviews-marquee-group { animation-direction: reverse; }
+.ndv-reviews-marquee-vertical .ndv-reviews-marquee-track { flex-direction: column; width: auto; }
+.ndv-reviews-marquee-vertical .ndv-reviews-marquee-group { flex-direction: column; animation: ndv-reviews-scroll-y var(--ndv-reviews-duration) linear infinite; }
+.ndv-reviews-marquee-vertical.ndv-reviews-marquee-reverse .ndv-reviews-marquee-group { animation-direction: reverse; }
 
 /* Pause on hover / keyboard focus (JS toggles focus). */
-.rosette-reviews-marquee-pause:hover .rosette-reviews-marquee-group { animation-play-state: paused; }
+.ndv-reviews-marquee-pause:hover .ndv-reviews-marquee-group { animation-play-state: paused; }
 
-.rosette-reviews-marquee-card {
+.ndv-reviews-marquee-card {
 	box-sizing: border-box;
 	width: clamp(240px, 78vw, 320px);
 	flex-shrink: 0;
-	background: var(--rosette-reviews-paper);
-	border: 1px solid var(--rosette-reviews-line);
+	background: var(--ndv-reviews-paper);
+	border: 1px solid var(--ndv-reviews-line);
 	border-radius: 16px;
 	padding: 20px;
 	margin: 0;
 	box-shadow: 0 1px 2px rgba(20,22,28,.04), 0 14px 30px -22px rgba(20,22,28,.3);
 	transition: transform .18s ease, box-shadow .18s ease;
 }
-.rosette-reviews-marquee-card:hover {
+.ndv-reviews-marquee-card:hover {
 	transform: translateY(-3px);
 	box-shadow: 0 2px 4px rgba(20,22,28,.05), 0 22px 40px -20px rgba(20,22,28,.38);
 }
-.rosette-reviews-marquee-head { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
-.rosette-reviews-marquee-head img { border-radius: 50%; width: 36px; height: 36px; }
+.ndv-reviews-marquee-head { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.ndv-reviews-marquee-head img { border-radius: 50%; width: 36px; height: 36px; }
 
-/* Initials avatar: base style is .rosette-reviews-avatar in display.css; this sizes it. */
-.rosette-reviews-marquee-avatar { width: 36px; height: 36px; font-size: 15px; }
-.rosette-reviews-marquee-name { font-weight: 700; font-size: 0.933em; color: var(--rosette-reviews-ink); }
-.rosette-reviews-marquee-verified { color: var(--rosette-reviews-verdant); margin-left: 4px; font-weight: 800; }
-.rosette-reviews-marquee-name .rosette-reviews-pill {
+/* Initials avatar: base style is .ndv-reviews-avatar in display.css; this sizes it. */
+.ndv-reviews-marquee-avatar { width: 36px; height: 36px; font-size: 15px; }
+.ndv-reviews-marquee-name { font-weight: 700; font-size: 0.933em; color: var(--ndv-reviews-ink); }
+.ndv-reviews-marquee-verified { color: var(--ndv-reviews-verdant); margin-left: 4px; font-weight: 800; }
+.ndv-reviews-marquee-name .ndv-reviews-pill {
 	display: inline-flex;
 	margin-left: 6px;
 	font-size: 0.733em;
 	font-weight: 600;
 	line-height: 1.4;
 	padding: 0 7px;
-	border: 1px solid var(--rosette-reviews-line);
+	border: 1px solid var(--ndv-reviews-line);
 	border-radius: 999px;
-	color: var(--rosette-reviews-slate);
-	background: var(--rosette-reviews-haze);
+	color: var(--ndv-reviews-slate);
+	background: var(--ndv-reviews-haze);
 	vertical-align: middle;
 }
-.rosette-reviews-marquee-stars { margin-bottom: 10px; }
-.rosette-reviews-marquee-stars .rosette-reviews-stars-display { font-size: 1em; }
-.rosette-reviews-marquee-stars .rosette-reviews-star-empty, .rosette-reviews-marquee-stars .rosette-reviews-star-half { color: var(--rosette-reviews-star-empty); }
-.rosette-reviews-marquee-body { margin: 0; padding: 0; border: 0; font-size: 0.933em; color: #3a4150; line-height: 1.6; }
+.ndv-reviews-marquee-stars { margin-bottom: 10px; }
+.ndv-reviews-marquee-stars .ndv-reviews-stars-display { font-size: 1em; }
+.ndv-reviews-marquee-stars .ndv-reviews-star-empty, .ndv-reviews-marquee-stars .ndv-reviews-star-half { color: var(--ndv-reviews-star-empty); }
+.ndv-reviews-marquee-body { margin: 0; padding: 0; border: 0; font-size: 0.933em; color: #3a4150; line-height: 1.6; }
 
-@keyframes rosette-reviews-scroll-x { from { transform: translateX(0); } to { transform: translateX(calc(-100% - var(--rosette-reviews-gap))); } }
-@keyframes rosette-reviews-scroll-y { from { transform: translateY(0); } to { transform: translateY(calc(-100% - var(--rosette-reviews-gap))); } }
+@keyframes ndv-reviews-scroll-x { from { transform: translateX(0); } to { transform: translateX(calc(-100% - var(--ndv-reviews-gap))); } }
+@keyframes ndv-reviews-scroll-y { from { transform: translateY(0); } to { transform: translateY(calc(-100% - var(--ndv-reviews-gap))); } }
 
 @media (prefers-reduced-motion: reduce) {
-	.rosette-reviews-marquee {
+	.ndv-reviews-marquee {
 		-webkit-mask-image: none;
 		mask-image: none;
 		overflow-x: auto;
 	}
-	.rosette-reviews-marquee-group { animation: none !important; }
-	.rosette-reviews-marquee-vertical { max-height: none; }
-	.rosette-reviews-marquee-toggle { display: none; } /* nothing moves, nothing to pause */
+	.ndv-reviews-marquee-group { animation: none !important; }
+	.ndv-reviews-marquee-vertical { max-height: none; }
+	.ndv-reviews-marquee-toggle { display: none; } /* nothing moves, nothing to pause */
 }

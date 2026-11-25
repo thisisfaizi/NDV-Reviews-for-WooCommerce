@@ -2,12 +2,12 @@
 /**
  * Review-request unsubscribe endpoint.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Requests;
+namespace NdvReviews\Requests;
 
-use RosetteReviews\Support\Registerable;
+use NdvReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -53,12 +53,12 @@ class Unsubscribe implements Registerable {
 	 */
 	public function maybe_handle() {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- the HMAC key in the URL is the credential; one-click POSTs from mail clients (RFC 8058) cannot carry a nonce.
-		if ( empty( $_GET['rosette_reviews_unsub'] ) || empty( $_GET['rosette_reviews_key'] ) ) {
+		if ( empty( $_GET['ndv_reviews_unsub'] ) || empty( $_GET['ndv_reviews_key'] ) ) {
 			return;
 		}
 
-		$email = sanitize_email( wp_unslash( $_GET['rosette_reviews_unsub'] ) );
-		$key   = sanitize_text_field( wp_unslash( $_GET['rosette_reviews_key'] ) );
+		$email = sanitize_email( wp_unslash( $_GET['ndv_reviews_unsub'] ) );
+		$key   = sanitize_text_field( wp_unslash( $_GET['ndv_reviews_key'] ) );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		$ok      = is_email( $email ) && hash_equals( $this->mailer->unsub_key( $email ), $key );
@@ -70,19 +70,19 @@ class Unsubscribe implements Registerable {
 		$confirm = false;
 		if ( ! $ok ) {
 			status_header( 400 );
-			$message = __( 'This unsubscribe link is invalid or has expired.', 'rosette-reviews' );
+			$message = __( 'This unsubscribe link is invalid or has expired.', 'ndv-reviews' );
 		} elseif ( $is_post ) {
 			$this->mailer->suppress( $email );
-			$message = __( 'You have been unsubscribed from review requests.', 'rosette-reviews' );
+			$message = __( 'You have been unsubscribed from review requests.', 'ndv-reviews' );
 		} elseif ( $this->mailer->is_suppressed( $email ) ) {
-			$message = __( 'You are already unsubscribed from review requests.', 'rosette-reviews' );
+			$message = __( 'You are already unsubscribed from review requests.', 'ndv-reviews' );
 		} else {
 			$confirm = true;
 			/* translators: %s: email address. */
-			$message = sprintf( __( 'Stop sending review request emails to %s?', 'rosette-reviews' ), $email );
+			$message = sprintf( __( 'Stop sending review request emails to %s?', 'ndv-reviews' ), $email );
 		}
 		// A standalone page: print our one registered stylesheet in its head.
-		wp_register_style( 'rosette-reviews-unsubscribe', ROSETTE_REVIEWS_URL . 'assets/css/unsubscribe.css', array(), ROSETTE_REVIEWS_VERSION );
+		wp_register_style( 'ndv-reviews-unsubscribe', NDV_REVIEWS_URL . 'assets/css/unsubscribe.css', array(), NDV_REVIEWS_VERSION );
 		?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -90,19 +90,19 @@ class Unsubscribe implements Registerable {
 	<meta charset="<?php bloginfo( 'charset' ); ?>" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<meta name="robots" content="noindex,nofollow" />
-	<title><?php esc_html_e( 'Unsubscribe', 'rosette-reviews' ); ?></title>
-		<?php wp_print_styles( 'rosette-reviews-unsubscribe' ); ?>
+	<title><?php esc_html_e( 'Unsubscribe', 'ndv-reviews' ); ?></title>
+		<?php wp_print_styles( 'ndv-reviews-unsubscribe' ); ?>
 </head>
 <body>
 	<div>
-		<h1><?php esc_html_e( 'Review requests', 'rosette-reviews' ); ?></h1>
+		<h1><?php esc_html_e( 'Review requests', 'ndv-reviews' ); ?></h1>
 		<p><?php echo esc_html( $message ); ?></p>
 		<?php if ( $confirm ) : ?>
 			<form method="post" action="<?php echo esc_url( $this->mailer->unsubscribe_link( $email ) ); ?>">
-				<p><button type="submit"><?php esc_html_e( 'Unsubscribe', 'rosette-reviews' ); ?></button></p>
+				<p><button type="submit"><?php esc_html_e( 'Unsubscribe', 'ndv-reviews' ); ?></button></p>
 			</form>
 		<?php endif; ?>
-		<p><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Return to the store', 'rosette-reviews' ); ?></a></p>
+		<p><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Return to the store', 'ndv-reviews' ); ?></a></p>
 	</div>
 </body>
 </html>

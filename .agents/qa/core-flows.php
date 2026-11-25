@@ -2,7 +2,7 @@
 /**
  * Core-flow regression harness (AGENTS.md §5.1, PRD-00 §3).
  *
- * Run inside WordPress with WooCommerce and Rosette Reviews active, on a TEST
+ * Run inside WordPress with WooCommerce and NDV Reviews active, on a TEST
  * site only (it deactivates/reactivates the plugin's jobs and writes fixtures):
  *
  *     wp eval-file .agents/qa/core-flows.php
@@ -12,13 +12,13 @@
  * the settings option is restored byte-for-byte.
  *
  * Flow 9 (opt-in uninstall) is destructive: it runs only when the constant
- * ROSETTE_REVIEWS_QA_UNINSTALL is true. The opt-out half of flow 9 always runs.
+ * NDV_REVIEWS_QA_UNINSTALL is true. The opt-out half of flow 9 always runs.
  * Flows 4 (AJAX in a browser), 10 (Plugin Check) and 11 (Pro UI) stay manual;
  * the harness prints what to check.
  *
  * Not shipped: `.agents` is in .distignore.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DevelopmentFunctions, WordPress.WP.AlternativeFunctions -- QA script, never shipped.
@@ -28,7 +28,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * The harness. One instance per run.
  */
-final class ROSETTE_REVIEWS_QA_Core_Flows {
+final class NDV_REVIEWS_QA_Core_Flows {
 
 	/**
 	 * Passed and failed check counts.
@@ -85,12 +85,12 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 	 * @return bool True when every check passed.
 	 */
 	public function run() {
-		if ( ! class_exists( '\RosetteReviews\Plugin' ) || ! class_exists( 'WooCommerce' ) ) {
-			$this->line( 'ABORT: Rosette Reviews and WooCommerce must both be active.' );
+		if ( ! class_exists( '\NdvReviews\Plugin' ) || ! class_exists( 'WooCommerce' ) ) {
+			$this->line( 'ABORT: NDV Reviews and WooCommerce must both be active.' );
 			return false;
 		}
 
-		$this->settings_before = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, false );
+		$this->settings_before = get_option( NDV_REVIEWS_OPTION_SETTINGS, false );
 		$this->ip_before       = isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- restored verbatim.
 		add_filter( 'pre_wp_mail', array( $this, 'capture_mail' ), 1, 2 );
 
@@ -153,7 +153,7 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 
 		$user_id = wp_insert_user(
 			array(
-				'user_login' => 'rosette_reviews_qa_' . wp_generate_password( 6, false ),
+				'user_login' => 'ndv_reviews_qa_' . wp_generate_password( 6, false ),
 				'user_pass'  => wp_generate_password(),
 				'user_email' => $this->email( 'user' ),
 				'role'       => 'customer',
@@ -186,7 +186,7 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 			$comment                      = get_comment( $id );
 			$this->ok( $comment && 'review' === $comment->comment_type, "flow 1: {$label} review is comment_type=review" );
 			$this->ok( $comment && '0' === (string) $comment->comment_approved, "flow 1: {$label} review waits in moderation" );
-			$this->ok( 'onsite' === get_comment_meta( $id, '_rosette_reviews_source', true ), "flow 1: {$label} review has _rosette_reviews_source=onsite" );
+			$this->ok( 'onsite' === get_comment_meta( $id, '_ndv_reviews_source', true ), "flow 1: {$label} review has _ndv_reviews_source=onsite" );
 		}
 
 		return array(
@@ -214,7 +214,7 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 				'source'     => 'onsite',
 			)
 		);
-		$this->ok( is_wp_error( $none ) && 'rosette_reviews_missing_rating' === $none->get_error_code(), 'flow 2: review without a rating is rejected', $this->err( $none ) );
+		$this->ok( is_wp_error( $none ) && 'ndv_reviews_missing_rating' === $none->get_error_code(), 'flow 2: review without a rating is rejected', $this->err( $none ) );
 		if ( is_int( $none ) ) {
 			$this->fixtures['comments'][] = $none;
 		}
@@ -231,7 +231,7 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 		wp_set_comment_status( $reviews['user'], 'approve' );
 		$this->expect_aggregate( $product, 2, 3.0, 'flow 2: approving the 2-star review' );
 
-		$agg    = \RosetteReviews\Reviews\AggregateStore::get( $product );
+		$agg    = \NdvReviews\Reviews\AggregateStore::get( $product );
 		$counts = array_map( 'intval', (array) $agg['counts'] );
 		$this->ok( 1 === $counts[4] && 1 === $counts[2] && 0 === $counts[5], 'flow 2: distribution has one 4 and one 2', wp_json_encode( $counts ) );
 	}
@@ -243,15 +243,15 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 	 * @return void
 	 */
 	private function flow_render( $product ) {
-		$list = do_shortcode( '[rosette-reviews product_id="' . (int) $product . '"]' );
+		$list = do_shortcode( '[ndv-reviews product_id="' . (int) $product . '"]' );
 		$this->ok( false !== strpos( $list, 'QA guest review body.' ), 'flow 3: reviews list shows the approved review' );
 		$this->ok( false !== strpos( $list, 'QA guest title' ), 'flow 3: reviews list shows the review title' );
 		$this->ok( false === strpos( $list, 'No stars here.' ), 'flow 3: the rejected review is absent' );
 
-		$summary = do_shortcode( '[rosette-reviews-summary product_id="' . (int) $product . '"]' );
-		$this->ok( '' !== trim( $summary ) && false !== strpos( $summary, 'rosette-reviews-' ), 'flow 3: summary renders' );
+		$summary = do_shortcode( '[ndv-reviews-summary product_id="' . (int) $product . '"]' );
+		$this->ok( '' !== trim( $summary ) && false !== strpos( $summary, 'ndv-reviews-' ), 'flow 3: summary renders' );
 
-		$stars = do_shortcode( '[rosette-reviews-stars product_id="' . (int) $product . '"]' );
+		$stars = do_shortcode( '[ndv-reviews-stars product_id="' . (int) $product . '"]' );
 		$this->ok( '' !== trim( $stars ), 'flow 3: stars render' );
 	}
 
@@ -276,7 +276,7 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 		$other                  = $votes->vote( $id );
 
 		$this->ok( 1 === $first, 'flow 5: first guest vote counts', $this->err( $first ) );
-		$this->ok( is_wp_error( $again ) && 'rosette_reviews_already_voted' === $again->get_error_code(), 'flow 5: same IP cannot vote twice' );
+		$this->ok( is_wp_error( $again ) && 'ndv_reviews_already_voted' === $again->get_error_code(), 'flow 5: same IP cannot vote twice' );
 		$this->ok( 2 === $other, 'flow 5: a second IP counts', $this->err( $other ) );
 
 		if ( ! empty( $this->fixtures['users'] ) ) {
@@ -288,7 +288,7 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 			$this->ok( is_wp_error( $twice ), 'flow 5: signed-in user cannot vote twice' );
 		}
 
-		$this->ok( 3 === (int) get_comment_meta( $id, '_rosette_reviews_helpful_up', true ), 'flow 5: _rosette_reviews_helpful_up matches the vote rows' );
+		$this->ok( 3 === (int) get_comment_meta( $id, '_ndv_reviews_helpful_up', true ), 'flow 5: _ndv_reviews_helpful_up matches the vote rows' );
 	}
 
 	/**
@@ -328,7 +328,7 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 		$order->update_status( 'completed' );
 		$scheduler->on_order_status( $order->get_id() );
 
-		$table = $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'requests';
+		$table = $wpdb->prefix . NDV_REVIEWS_TABLE_PREFIX . 'requests';
 		$rows  = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM `{$table}` WHERE order_id = %d", $order->get_id() ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- prefix + literal.
 		$rows  = array_map( 'intval', (array) $rows );
 
@@ -340,7 +340,7 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 		$request_id = $rows[0];
 
 		if ( function_exists( 'as_next_scheduled_action' ) ) {
-			$next = as_next_scheduled_action( \RosetteReviews\Requests\Scheduler::SEND_HOOK, array( 'request_id' => $request_id ), 'rosette-reviews' );
+			$next = as_next_scheduled_action( \NdvReviews\Requests\Scheduler::SEND_HOOK, array( 'request_id' => $request_id ), 'ndv-reviews' );
 			$this->ok( is_int( $next ) && $next > time() + 6 * DAY_IN_SECONDS, 'flow 6: Action Scheduler job queued about 7 days out' );
 		}
 
@@ -369,7 +369,7 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 		$this->ok( count( $this->mails ) === $process_again, 'flow 6: re-running the job sends nothing' );
 
 		if ( function_exists( 'as_unschedule_all_actions' ) ) {
-			as_unschedule_all_actions( \RosetteReviews\Requests\Scheduler::SEND_HOOK, array( 'request_id' => $request_id ), 'rosette-reviews' );
+			as_unschedule_all_actions( \NdvReviews\Requests\Scheduler::SEND_HOOK, array( 'request_id' => $request_id ), 'ndv-reviews' );
 		}
 	}
 
@@ -414,24 +414,24 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 		global $wpdb;
 
 		$snapshot = function () use ( $wpdb ) {
-			$criteria = $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'criteria';
+			$criteria = $wpdb->prefix . NDV_REVIEWS_TABLE_PREFIX . 'criteria';
 			return array(
-				'settings' => get_option( ROSETTE_REVIEWS_OPTION_SETTINGS ),
-				'db'       => get_option( ROSETTE_REVIEWS_OPTION_DB_VERSION ),
-				'options'  => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE 'rosette\\_reviews\\_%'" ),
+				'settings' => get_option( NDV_REVIEWS_OPTION_SETTINGS ),
+				'db'       => get_option( NDV_REVIEWS_OPTION_DB_VERSION ),
+				'options'  => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE 'ndv\\_reviews\\_%'" ),
 				'criteria' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$criteria}`" ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- prefix + literal.
-				'reviews'  => (int) $wpdb->get_var( "SELECT COUNT(DISTINCT comment_id) FROM {$wpdb->commentmeta} WHERE meta_key = '_rosette_reviews_source'" ),
+				'reviews'  => (int) $wpdb->get_var( "SELECT COUNT(DISTINCT comment_id) FROM {$wpdb->commentmeta} WHERE meta_key = '_ndv_reviews_source'" ),
 			);
 		};
 
 		$before = $snapshot();
-		\RosetteReviews\Deactivator::deactivate();
-		\RosetteReviews\Activator::activate();
-		delete_transient( 'rosette_reviews_activated' );
+		\NdvReviews\Deactivator::deactivate();
+		\NdvReviews\Activator::activate();
+		delete_transient( 'ndv_reviews_activated' );
 		// The next booted request re-flushes and re-creates the My Account
 		// rewrite flag (RR-15 M1); simulate it.
-		if ( class_exists( '\RosetteReviews\Account\MyAccountReviews' ) ) {
-			\RosetteReviews\Plugin::instance()->container()->get( 'myaccount_reviews' )->maybe_flush();
+		if ( class_exists( '\NdvReviews\Account\MyAccountReviews' ) ) {
+			\NdvReviews\Plugin::instance()->container()->get( 'myaccount_reviews' )->maybe_flush();
 		}
 		$after = $snapshot();
 
@@ -441,45 +441,45 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 	}
 
 	/**
-	 * Flow 9: opt-out uninstall keeps everything; opt-in (ROSETTE_REVIEWS_QA_UNINSTALL) removes it.
+	 * Flow 9: opt-out uninstall keeps everything; opt-in (NDV_REVIEWS_QA_UNINSTALL) removes it.
 	 *
 	 * @return void
 	 */
 	private function flow_uninstall() {
 		global $wpdb;
 
-		$file = ROSETTE_REVIEWS_DIR . 'uninstall.php';
+		$file = NDV_REVIEWS_DIR . 'uninstall.php';
 		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
-			define( 'WP_UNINSTALL_PLUGIN', ROSETTE_REVIEWS_BASENAME );
+			define( 'WP_UNINSTALL_PLUGIN', NDV_REVIEWS_BASENAME );
 		}
 
-		$tables = \RosetteReviews\Installer::table_names();
+		$tables = \NdvReviews\Installer::table_names();
 		$exists = function ( $table ) use ( $wpdb ) {
 			return (bool) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
 		};
 
-		$settings = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array() );
+		$settings = get_option( NDV_REVIEWS_OPTION_SETTINGS, array() );
 		$settings = is_array( $settings ) ? $settings : array();
-		update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array_merge( $settings, array( 'remove_data_on_uninstall' => false ) ) );
+		update_option( NDV_REVIEWS_OPTION_SETTINGS, array_merge( $settings, array( 'remove_data_on_uninstall' => false ) ) );
 		include $file;
 		$kept = count( array_filter( $tables, $exists ) );
 		$this->ok( count( $tables ) === $kept, 'flow 9: opt-out uninstall keeps every table', "{$kept}/" . count( $tables ) );
-		$this->ok( false !== get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, false ), 'flow 9: opt-out uninstall keeps settings' );
+		$this->ok( false !== get_option( NDV_REVIEWS_OPTION_SETTINGS, false ), 'flow 9: opt-out uninstall keeps settings' );
 		$this->restore_settings();
 
-		if ( ! defined( 'ROSETTE_REVIEWS_QA_UNINSTALL' ) || ! ROSETTE_REVIEWS_QA_UNINSTALL ) {
-			$this->line( 'SKIP: flow 9 opt-in uninstall (define ROSETTE_REVIEWS_QA_UNINSTALL true; it deletes all plugin data).' );
+		if ( ! defined( 'NDV_REVIEWS_QA_UNINSTALL' ) || ! NDV_REVIEWS_QA_UNINSTALL ) {
+			$this->line( 'SKIP: flow 9 opt-in uninstall (define NDV_REVIEWS_QA_UNINSTALL true; it deletes all plugin data).' );
 			return;
 		}
 
-		update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array_merge( $settings, array( 'remove_data_on_uninstall' => true ) ) );
+		update_option( NDV_REVIEWS_OPTION_SETTINGS, array_merge( $settings, array( 'remove_data_on_uninstall' => true ) ) );
 		include $file;
 		$left = array_values( array_filter( $tables, $exists ) );
 		$this->ok( empty( $left ), 'flow 9: opt-in uninstall drops every table', implode( ',', $left ) );
-		$this->ok( false === get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, false ), 'flow 9: opt-in uninstall deletes settings' );
-		$this->ok( false === get_option( ROSETTE_REVIEWS_OPTION_DB_VERSION, false ), 'flow 9: opt-in uninstall deletes the DB version' );
+		$this->ok( false === get_option( NDV_REVIEWS_OPTION_SETTINGS, false ), 'flow 9: opt-in uninstall deletes settings' );
+		$this->ok( false === get_option( NDV_REVIEWS_OPTION_DB_VERSION, false ), 'flow 9: opt-in uninstall deletes the DB version' );
 		if ( function_exists( 'as_has_scheduled_action' ) ) {
-			$this->ok( ! as_has_scheduled_action( \RosetteReviews\Requests\Scheduler::SEND_HOOK ), 'flow 9: no pending send jobs remain' );
+			$this->ok( ! as_has_scheduled_action( \NdvReviews\Requests\Scheduler::SEND_HOOK ), 'flow 9: no pending send jobs remain' );
 		}
 		$this->line( 'NOTE: plugin data removed. Reactivate the plugin to recreate it.' );
 	}
@@ -508,7 +508,7 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 	 */
 	private function make_product() {
 		$product = new \WC_Product_Simple();
-		$product->set_name( 'Rosette QA product' );
+		$product->set_name( 'NDV QA product' );
 		$product->set_status( 'publish' );
 		$product->set_regular_price( '10' );
 		$product->set_reviews_allowed( true );
@@ -529,7 +529,7 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 	 * @return void
 	 */
 	private function expect_aggregate( $product, $count, $average, $label ) {
-		$agg = \RosetteReviews\Reviews\AggregateStore::get( $product );
+		$agg = \NdvReviews\Reviews\AggregateStore::get( $product );
 		$this->ok(
 			(int) $agg['count'] === $count && abs( (float) $agg['average'] - $average ) < 0.01,
 			$label . " (count {$count}, average {$average})",
@@ -544,7 +544,7 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 	 * @return object
 	 */
 	private function service( $id ) {
-		return \RosetteReviews\Plugin::instance()->container()->get( $id );
+		return \NdvReviews\Plugin::instance()->container()->get( $id );
 	}
 
 	/**
@@ -554,7 +554,7 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 	 * @return string
 	 */
 	private function email( $who ) {
-		$email                      = strtolower( 'rosette-reviews-qa-' . $who . '-' . wp_generate_password( 6, false, false ) . '@example.invalid' );
+		$email                      = strtolower( 'ndv-reviews-qa-' . $who . '-' . wp_generate_password( 6, false, false ) . '@example.invalid' );
 		$this->fixtures['emails'][] = $email;
 		return $email;
 	}
@@ -574,7 +574,7 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 			$_SERVER['REMOTE_ADDR'] = $this->ip_before;
 		}
 
-		$prefix = $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX;
+		$prefix = $wpdb->prefix . NDV_REVIEWS_TABLE_PREFIX;
 		foreach ( $this->fixtures['comments'] as $id ) {
 			$wpdb->delete( $prefix . 'review_votes', array( 'comment_id' => (int) $id ), array( '%d' ) );
 			wp_delete_comment( (int) $id, true );
@@ -613,9 +613,9 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 	 */
 	private function restore_settings() {
 		if ( false === $this->settings_before ) {
-			delete_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
+			delete_option( NDV_REVIEWS_OPTION_SETTINGS );
 		} else {
-			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $this->settings_before );
+			update_option( NDV_REVIEWS_OPTION_SETTINGS, $this->settings_before );
 		}
 	}
 
@@ -665,7 +665,7 @@ final class ROSETTE_REVIEWS_QA_Core_Flows {
 	}
 }
 
-$rosette_reviews_qa_ok = ( new ROSETTE_REVIEWS_QA_Core_Flows() )->run();
-if ( defined( 'WP_CLI' ) && WP_CLI && ! $rosette_reviews_qa_ok ) {
+$ndv_reviews_qa_ok = ( new NDV_REVIEWS_QA_Core_Flows() )->run();
+if ( defined( 'WP_CLI' ) && WP_CLI && ! $ndv_reviews_qa_ok ) {
 	\WP_CLI::halt( 1 );
 }

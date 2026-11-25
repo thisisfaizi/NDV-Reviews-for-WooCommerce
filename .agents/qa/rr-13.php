@@ -6,24 +6,24 @@
  *
  * Provider calls are stubbed with pre_http_request; no network.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
 // phpcs:disable WordPress.PHP.DevelopmentFunctions, WordPress.Security.NonceVerification, WordPress.WP.AlternativeFunctions, WordPress.WP.GlobalVariablesOverride.Prohibited -- QA script, never shipped.
 
-use RosetteReviews\Forms\AntiSpam;
+use NdvReviews\Forms\AntiSpam;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Thrown by the die handlers.
  */
-final class ROSETTE_REVIEWS_QA_13_Die extends \Exception {}
+final class NDV_REVIEWS_QA_13_Die extends \Exception {}
 
 /**
  * The harness.
  */
-final class ROSETTE_REVIEWS_QA_RR13 {
+final class NDV_REVIEWS_QA_RR13 {
 
 	/**
 	 * Counts.
@@ -77,7 +77,7 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 	 */
 	public function run() {
 		if ( ! method_exists( AntiSpam::class, 'provider' ) ) {
-			$this->line( 'ABORT: Rosette Reviews with RR-13 must be active.' );
+			$this->line( 'ABORT: NDV Reviews with RR-13 must be active.' );
 			return false;
 		}
 		$this->setup();
@@ -104,7 +104,7 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 	 * @return object
 	 */
 	private function c() {
-		return \RosetteReviews\Plugin::instance()->container();
+		return \NdvReviews\Plugin::instance()->container();
 	}
 
 	/**
@@ -123,9 +123,9 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 	 * @return void
 	 */
 	private function setup() {
-		$this->saved['free']    = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, null );
+		$this->saved['free']    = get_option( NDV_REVIEWS_OPTION_SETTINGS, null );
 		$this->saved['verify']  = get_option( 'woocommerce_review_rating_verification_required', null );
-		$this->saved['version'] = get_option( ROSETTE_REVIEWS_OPTION_DB_VERSION );
+		$this->saved['version'] = get_option( NDV_REVIEWS_OPTION_DB_VERSION );
 		update_option( 'woocommerce_review_rating_verification_required', 'no' );
 		$this->set(
 			array(
@@ -137,9 +137,9 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 		);
 		add_filter( 'wp_is_comment_flood', '__return_false', 99 );
 		add_filter( 'pre_wp_mail', '__return_true', 1 );
-		add_filter( 'rosette_reviews_max_review_fields', '__return_zero' );
+		add_filter( 'ndv_reviews_max_review_fields', '__return_zero' );
 		add_filter(
-			'rosette_reviews_rate_limit_per_hour',
+			'ndv_reviews_rate_limit_per_hour',
 			static function () {
 				return 1000;
 			}
@@ -179,7 +179,7 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 		$p->set_regular_price( '10' );
 		$p->set_reviews_allowed( true );
 		$this->product = (int) $p->save();
-		foreach ( array( '[rosette-reviews-testimonial product_id="' . $this->product . '"]', 'No form here.' ) as $content ) {
+		foreach ( array( '[ndv-reviews-testimonial product_id="' . $this->product . '"]', 'No form here.' ) as $content ) {
 			$this->pages[] = (int) wp_insert_post(
 				array(
 					'post_type'    => 'page',
@@ -264,11 +264,11 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 		wp_set_current_user( 0 );
 		$_SERVER['REMOTE_ADDR'] = '10.13.' . wp_rand( 1, 250 ) . '.' . wp_rand( 1, 250 );
 		$_POST                  = $extra + array(
-			'rosette_reviews_nonce'    => wp_create_nonce( \RosetteReviews\Forms\ReviewForm::NONCE_ACTION ),
-			'nonce'         => wp_create_nonce( \RosetteReviews\Forms\TestimonialForm::NONCE ),
+			'ndv_reviews_nonce'    => wp_create_nonce( \NdvReviews\Forms\ReviewForm::NONCE_ACTION ),
+			'nonce'         => wp_create_nonce( \NdvReviews\Forms\TestimonialForm::NONCE ),
 			'product_id'    => (string) $this->product,
-			'rosette_reviews_consent'  => '1',
-			'rosette_reviews_criteria' => $scores,
+			'ndv_reviews_consent'  => '1',
+			'ndv_reviews_criteria' => $scores,
 			'comment'       => 'A captcha-checked review that is long enough.',
 			'author'        => 'Guest',
 			'email'         => 'rr13-' . wp_generate_password( 5, false, false ) . '@example.invalid',
@@ -276,7 +276,7 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 		$_REQUEST               = $_POST;
 		$die                    = static function () {
 			return static function () {
-				throw new ROSETTE_REVIEWS_QA_13_Die();
+				throw new NDV_REVIEWS_QA_13_Die();
 			};
 		};
 		$ajax                   = static function () {
@@ -288,7 +288,7 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 		ob_start();
 		try {
 			$this->c()->get( 'testimonial' === $which ? 'testimonial_form' : 'review_form' )->handle_submit();
-		} catch ( ROSETTE_REVIEWS_QA_13_Die $e ) {
+		} catch ( NDV_REVIEWS_QA_13_Die $e ) {
 			unset( $e );
 		}
 		$out = (string) ob_get_clean();
@@ -310,10 +310,10 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 	 * @return void
 	 */
 	private function ac1_ac2_ac11() {
-		$handles    = array( 'rosette-reviews-recaptcha', 'rosette-reviews-turnstile', 'rosette-reviews-hcaptcha' );
+		$handles    = array( 'ndv-reviews-recaptcha', 'ndv-reviews-turnstile', 'ndv-reviews-hcaptcha' );
 		$q1         = $this->product_queue();
 		list( $q2 ) = $this->page_queue( $this->pages[0] );
-		$this->ok( in_array( 'rosette-reviews', $q1, true ) && in_array( 'rosette-reviews-collect', $q2, true ) && ! array_intersect( $handles, array_merge( $q1, $q2 ) ), 'AC1: by default neither the product page nor the [rosette-reviews-testimonial] page enqueues a captcha script' );
+		$this->ok( in_array( 'ndv-reviews', $q1, true ) && in_array( 'ndv-reviews-collect', $q2, true ) && ! array_intersect( $handles, array_merge( $q1, $q2 ) ), 'AC1: by default neither the product page nor the [ndv-reviews-testimonial] page enqueues a captcha script' );
 
 		$this->set(
 			array(
@@ -323,31 +323,31 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 			)
 		);
 		$q1                = $this->product_queue();
-		$src               = wp_scripts()->registered['rosette-reviews-turnstile']->src ?? '';
-		$rdeps             = wp_scripts()->registered['rosette-reviews']->deps ?? array();
-		$before            = implode( '', (array) wp_scripts()->get_data( 'rosette-reviews-turnstile', 'before' ) );
-		$l10n              = (string) wp_scripts()->get_data( 'rosette-reviews', 'data' );
+		$src               = wp_scripts()->registered['ndv-reviews-turnstile']->src ?? '';
+		$rdeps             = wp_scripts()->registered['ndv-reviews']->deps ?? array();
+		$before            = implode( '', (array) wp_scripts()->get_data( 'ndv-reviews-turnstile', 'before' ) );
+		$l10n              = (string) wp_scripts()->get_data( 'ndv-reviews', 'data' );
 		list( $q2, $html ) = $this->page_queue( $this->pages[0] );
-		$deps              = wp_scripts()->registered['rosette-reviews-collect']->deps;
+		$deps              = wp_scripts()->registered['ndv-reviews-collect']->deps;
 		list( $q3 )        = $this->page_queue( $this->pages[1] );
-		$this->ok( in_array( 'rosette-reviews-turnstile', $q1, true ) && ! array_intersect( array( 'rosette-reviews-recaptcha', 'rosette-reviews-hcaptcha' ), $q1 ) && in_array( 'rosette-reviews-turnstile', $deps, true ) && in_array( 'rosette-reviews-turnstile', $rdeps, true ) && ! array_intersect( array( 'rosette-reviews-recaptcha', 'rosette-reviews-hcaptcha' ), $q2 ), 'AC2 (gaps 1, 3): Turnstile → only rosette-reviews-turnstile, a dependency of rosette-reviews (captured on the product page) and of rosette-reviews-collect on the [rosette-reviews-testimonial] page' );
-		$this->ok( false !== strpos( (string) $src, 'onload=rosetteReviewsCaptchaReady' ) && false !== strpos( $before, 'window.rosetteReviewsCaptchaReady=function' ) && false !== strpos( $l10n, '"captcha":"Please complete the verification' ) && false !== strpos( $l10n, '"rating":' ), 'M3: the script URL names onload=rosetteReviewsCaptchaReady, which an inline script defines before it; the form gets the wait and rating messages' );
+		$this->ok( in_array( 'ndv-reviews-turnstile', $q1, true ) && ! array_intersect( array( 'ndv-reviews-recaptcha', 'ndv-reviews-hcaptcha' ), $q1 ) && in_array( 'ndv-reviews-turnstile', $deps, true ) && in_array( 'ndv-reviews-turnstile', $rdeps, true ) && ! array_intersect( array( 'ndv-reviews-recaptcha', 'ndv-reviews-hcaptcha' ), $q2 ), 'AC2 (gaps 1, 3): Turnstile → only ndv-reviews-turnstile, a dependency of ndv-reviews (captured on the product page) and of ndv-reviews-collect on the [ndv-reviews-testimonial] page' );
+		$this->ok( false !== strpos( (string) $src, 'onload=ndvReviewsCaptchaReady' ) && false !== strpos( $before, 'window.ndvReviewsCaptchaReady=function' ) && false !== strpos( $l10n, '"captcha":"Please complete the verification' ) && false !== strpos( $l10n, '"rating":' ), 'M3: the script URL names onload=ndvReviewsCaptchaReady, which an inline script defines before it; the form gets the wait and rating messages' );
 		$this->ok( false !== strpos( $html, 'data-captcha-message="Please complete the verification, then submit again."' ), 'M1: the testimonial root carries the translated wait message' );
 		$this->ok( ! array_intersect( $handles, $q3 ), 'AC2: a page without a form enqueues no captcha script' );
 		$this->ok( 0 === strpos( (string) $src, 'https://challenges.cloudflare.com/turnstile/v0/api.js' ) && false !== strpos( (string) $src, 'render=explicit' ), 'AC2: the Turnstile script is the explicit-render URL' );
 
 		$form = $this->product_form();
-		$this->ok( 1 === preg_match( '/<div class="rosette-reviews-captcha" data-provider="turnstile" data-sitekey="1x00000000000000000000AA"><\/div>/', $form ) && false !== strpos( $form, 'name="rosette_reviews_captcha_token"' ), 'AC11: the product form has .rosette-reviews-captcha[data-provider=turnstile][data-sitekey] and rosette_reviews_captcha_token' );
-		$this->ok( false !== strpos( $html, 'data-captcha-provider="turnstile"' ) && false !== strpos( $html, 'data-captcha-key="1x00000000000000000000AA"' ) && false !== strpos( $html, 'class="rosette-reviews-captcha" data-provider="turnstile"' ), 'AC11: the testimonial root has data-captcha-provider="turnstile" and the form a widget container' );
+		$this->ok( 1 === preg_match( '/<div class="ndv-reviews-captcha" data-provider="turnstile" data-sitekey="1x00000000000000000000AA"><\/div>/', $form ) && false !== strpos( $form, 'name="ndv_reviews_captcha_token"' ), 'AC11: the product form has .ndv-reviews-captcha[data-provider=turnstile][data-sitekey] and ndv_reviews_captcha_token' );
+		$this->ok( false !== strpos( $html, 'data-captcha-provider="turnstile"' ) && false !== strpos( $html, 'data-captcha-key="1x00000000000000000000AA"' ) && false !== strpos( $html, 'class="ndv-reviews-captcha" data-provider="turnstile"' ), 'AC11: the testimonial root has data-captcha-provider="turnstile" and the form a widget container' );
 
-		$src = (string) file_get_contents( ROSETTE_REVIEWS_DIR . 'assets/js/collect.js' );
+		$src = (string) file_get_contents( NDV_REVIEWS_DIR . 'assets/js/collect.js' );
 		$fn  = preg_match( '/function legacyRecaptcha\( root \) \{(.*?)\n\t\}\n/s', $src, $lm ) ? $lm[1] : '';
 		$this->ok( 1 === substr_count( $src, "createElement( 'script' )" ) && false !== strpos( $fn, "createElement( 'script' )" ) && false !== strpos( $fn, "root.getAttribute( 'data-captcha-provider' ) || ! root.getAttribute( 'data-recaptcha-key' )" ), 'AC2 (rev 4): collect.js adds a <script> only in legacyRecaptcha(), for markup cached before RR-13 (data-recaptcha-key without data-captcha-provider)' );
-		$rv = (string) file_get_contents( ROSETTE_REVIEWS_DIR . 'assets/js/reviews.js' );
-		$this->ok( false !== strpos( $rv, "cfg.siteKey ? { provider: 'recaptcha', siteKey: cfg.siteKey }" ) && false !== strpos( $rv, 'input[name="rosette_reviews_recaptcha_token"]' ), 'M2: reviews.js falls back to the cached page\'s siteKey and rosette_reviews_recaptcha_token' );
+		$rv = (string) file_get_contents( NDV_REVIEWS_DIR . 'assets/js/reviews.js' );
+		$this->ok( false !== strpos( $rv, "cfg.siteKey ? { provider: 'recaptcha', siteKey: cfg.siteKey }" ) && false !== strpos( $rv, 'input[name="ndv_reviews_recaptcha_token"]' ), 'M2: reviews.js falls back to the cached page\'s siteKey and ndv_reviews_recaptcha_token' );
 		foreach ( array( 'reviews', 'collect' ) as $js ) {
-			$min = (string) file_get_contents( ROSETTE_REVIEWS_DIR . 'assets/js/' . $js . '.min.js' );
-			$this->ok( false !== strpos( $min, 'rosetteReviewsCaptchaQueue' ) && false !== strpos( $min, '15e3' ), "M1/M3 ({$js}.min.js): the build renders from the onload queue and waits up to 15 s for a token" );
+			$min = (string) file_get_contents( NDV_REVIEWS_DIR . 'assets/js/' . $js . '.min.js' );
+			$this->ok( false !== strpos( $min, 'ndvReviewsCaptchaQueue' ) && false !== strpos( $min, '15e3' ), "M1/M3 ({$js}.min.js): the build renders from the onload queue and waits up to 15 s for a token" );
 		}
 	}
 
@@ -359,7 +359,7 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 	private function ac3_to_ac6() {
 		// Turnstile.
 		$this->answer = array( 'success' => true );
-		$res          = $this->submit( array( 'rosette_reviews_captcha_token' => 'tok-ok' ) );
+		$res          = $this->submit( array( 'ndv_reviews_captcha_token' => 'tok-ok' ) );
 		$call         = $this->http[0] ?? array(
 			'url'  => '',
 			'args' => array(),
@@ -367,7 +367,7 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 		$this->ok( ! empty( $res['success'] ), 'AC3: Turnstile success → the review is accepted (' . wp_json_encode( $res ) . ')' );
 		$this->ok( 'https://challenges.cloudflare.com/turnstile/v0/siteverify' === $call['url'] && ! empty( $call['args']['reject_unsafe_urls'] ) && 5 === (int) ( $call['args']['timeout'] ?? 0 ) && isset( $call['args']['body']['secret'], $call['args']['body']['response'] ) && ! isset( $call['args']['body']['remoteip'] ), 'AC3: siteverify through wp_safe_remote_post, 5 s timeout, no remoteip' );
 		$this->answer = array( 'success' => false );
-		$res          = $this->submit( array( 'rosette_reviews_captcha_token' => 'tok-bad' ) );
+		$res          = $this->submit( array( 'ndv_reviews_captcha_token' => 'tok-bad' ) );
 		$this->ok( empty( $res['success'] ) && 'Captcha verification failed. Please try again.' === ( $res['data']['message'] ?? '' ), 'AC3: a failed check → 400 with the captcha message' );
 
 		// Widget's own field name is accepted too.
@@ -383,15 +383,15 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 				'hcaptcha_secret'   => '0x0000000000000000000000000000000000000000',
 			)
 		);
-		$res = $this->submit( array( 'rosette_reviews_captcha_token' => 'h-ok' ) );
+		$res = $this->submit( array( 'ndv_reviews_captcha_token' => 'h-ok' ) );
 		$this->ok( ! empty( $res['success'] ) && 'https://api.hcaptcha.com/siteverify' === ( $this->http[0]['url'] ?? '' ) && ! empty( $this->http[0]['args']['reject_unsafe_urls'] ), 'AC4: hCaptcha success via its siteverify endpoint' );
 		$this->answer = array( 'success' => false );
-		$res          = $this->submit( array( 'rosette_reviews_captcha_token' => 'h-bad' ) );
+		$res          = $this->submit( array( 'ndv_reviews_captcha_token' => 'h-bad' ) );
 		$this->ok( empty( $res['success'] ), 'AC4: a failed hCaptcha check → 400' );
 
 		// AC5.
 		$this->answer = array( 'success' => true );
-		$res          = $this->submit( array( 'rosette_reviews_captcha_token' => '' ) );
+		$res          = $this->submit( array( 'ndv_reviews_captcha_token' => '' ) );
 		$this->ok( empty( $res['success'] ) && ! $this->http, 'AC5: an empty token with a provider and secret → 400, no call' );
 		$this->set(
 			array(
@@ -404,13 +404,13 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 			'success' => true,
 			'score'   => 0.9,
 		);
-		$res          = $this->submit( array( 'rosette_reviews_recaptcha_token' => 'old-client' ) );
-		$this->ok( ! empty( $res['success'] ) && 'old-client' === ( $this->http[0]['args']['body']['response'] ?? '' ), 'AC5: an old client sending only rosette_reviews_recaptcha_token still verifies' );
+		$res          = $this->submit( array( 'ndv_reviews_recaptcha_token' => 'old-client' ) );
+		$this->ok( ! empty( $res['success'] ) && 'old-client' === ( $this->http[0]['args']['body']['response'] ?? '' ), 'AC5: an old client sending only ndv_reviews_recaptcha_token still verifies' );
 		$this->answer = array(
 			'success' => true,
 			'score'   => 0.1,
 		);
-		$res          = $this->submit( array( 'rosette_reviews_captcha_token' => 'low' ) );
+		$res          = $this->submit( array( 'ndv_reviews_captcha_token' => 'low' ) );
 		$this->ok( empty( $res['success'] ), 'reCAPTCHA keeps its score threshold' );
 
 		// AC6.
@@ -418,10 +418,10 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 		$spy   = static function () use ( &$fired ) {
 			++$fired;
 		};
-		add_action( 'rosette_reviews_captcha_unreachable', $spy );
+		add_action( 'ndv_reviews_captcha_unreachable', $spy );
 		$this->answer = new \WP_Error( 'http_request_failed', 'down' );
-		$res          = $this->submit( array( 'rosette_reviews_captcha_token' => 'x' ) );
-		remove_action( 'rosette_reviews_captcha_unreachable', $spy );
+		$res          = $this->submit( array( 'ndv_reviews_captcha_token' => 'x' ) );
+		remove_action( 'ndv_reviews_captcha_unreachable', $spy );
 		$this->answer = array( 'success' => true );
 		$this->ok( ! empty( $res['success'] ) && 1 === $fired, 'AC6: an unreachable provider allows the review and fires captcha_unreachable once' );
 	}
@@ -432,16 +432,16 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 	 * @return void
 	 */
 	private function ac7() {
-		$all = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array() );
+		$all = get_option( NDV_REVIEWS_OPTION_SETTINGS, array() );
 		unset( $all['captcha_provider'] );
 		$all['recaptcha_enabled'] = true;
 		$all['recaptcha_secret']  = 'x';
-		update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $all );
-		update_option( ROSETTE_REVIEWS_OPTION_DB_VERSION, (string) ( \RosetteReviews\Installer::V_FOUNDATIONS - 1 ), true );
-		delete_transient( \RosetteReviews\Installer::BACKOFF_TRANSIENT );
+		update_option( NDV_REVIEWS_OPTION_SETTINGS, $all );
+		update_option( NDV_REVIEWS_OPTION_DB_VERSION, (string) ( \NdvReviews\Installer::V_FOUNDATIONS - 1 ), true );
+		delete_transient( \NdvReviews\Installer::BACKOFF_TRANSIENT );
 		$before = AntiSpam::provider();
-		\RosetteReviews\Installer::maybe_upgrade();
-		$stored = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array() );
+		\NdvReviews\Installer::maybe_upgrade();
+		$stored = get_option( NDV_REVIEWS_OPTION_SETTINGS, array() );
 		$this->ok( 'recaptcha' === $before && 'recaptcha' === ( $stored['captcha_provider'] ?? '' ), 'AC7: before the step provider() is recaptcha; after maybe_upgrade() the stored provider is recaptcha' );
 		$page = $this->c()->get( 'admin_settings_page' );
 		ob_start();
@@ -465,8 +465,8 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 		);
 		$page     = $this->c()->get( 'admin_settings_page' );
 		$_POST    = array(
-			'rosette_reviews_settings_save'  => '1',
-			'_wpnonce'            => wp_create_nonce( \RosetteReviews\Admin\SettingsPage::NONCE ),
+			'ndv_reviews_settings_save'  => '1',
+			'_wpnonce'            => wp_create_nonce( \NdvReviews\Admin\SettingsPage::NONCE ),
 			'enable_reviews'      => '1',
 			'allow_guest_reviews' => '1',
 			'captcha_provider'    => 'turnstile',
@@ -482,7 +482,7 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 		$page->render();
 		$html = (string) ob_get_clean();
 		$this->ok( 'SECRET-TURNSTILE-KEEP' === $s->get( 'turnstile_secret' ) && 'site-t2' === $s->get( 'turnstile_site_key' ) && false === strpos( $html, 'SECRET-TURNSTILE-KEEP' ), 'AC8: a blank Turnstile secret keeps the stored one, which never appears in the page' );
-		$opt = (array) get_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
+		$opt = (array) get_option( NDV_REVIEWS_OPTION_SETTINGS );
 		$this->ok( 'turnstile' === AntiSpam::provider() && array_key_exists( 'recaptcha_enabled', $opt ) && false === $opt['recaptcha_enabled'], 'Save (gap 2, m7): the provider select is stored and recaptcha_enabled mirrors it (false for Turnstile)' );
 
 		$dash = $this->c()->get( 'admin_dashboard_page' );
@@ -505,7 +505,7 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 	 * @return void
 	 */
 	private function ac10() {
-		$r  = (string) file_get_contents( ROSETTE_REVIEWS_DIR . 'readme.txt' );
+		$r  = (string) file_get_contents( NDV_REVIEWS_DIR . 'readme.txt' );
 		$ok = false !== strpos( $r, 'optional captcha: Google reCAPTCHA v3, Cloudflare Turnstile or hCaptcha' )
 			&& false !== strpos( $r, 'The optional captchas are the only features that use an outside service' )
 			&& false !== strpos( $r, '**Cloudflare Turnstile**' ) && false !== strpos( $r, '**hCaptcha**' )
@@ -530,26 +530,26 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 
 		// Gap 6: the hCaptcha body.
 		$this->answer = array( 'success' => true );
-		$this->submit( array( 'rosette_reviews_captcha_token' => 'h-body' ) );
+		$this->submit( array( 'ndv_reviews_captcha_token' => 'h-body' ) );
 		$a = $this->http[0]['args'] ?? array();
 		$this->ok( '10000000-ffff-ffff-ffff-000000000001' === ( $a['body']['sitekey'] ?? '' ) && 5 === (int) ( $a['timeout'] ?? 0 ) && ! isset( $a['body']['remoteip'] ) && 'h-body' === ( $a['body']['response'] ?? '' ), 'Gap 6: hCaptcha sends sitekey, a 5 s timeout and no remoteip' );
 
 		// Gap 8: the standalone form verifies too.
 		$this->answer = array( 'success' => false );
-		$t1           = $this->submit( array( 'rosette_reviews_captcha_token' => 'h-t' ), 'testimonial' );
+		$t1           = $this->submit( array( 'ndv_reviews_captcha_token' => 'h-t' ), 'testimonial' );
 		$this->answer = array( 'success' => true );
-		$t2           = $this->submit( array( 'rosette_reviews_captcha_token' => 'h-t2' ), 'testimonial' );
-		$this->ok( empty( $t1['success'] ) && ! empty( $t2['success'] ) && 'https://api.hcaptcha.com/siteverify' === ( $this->http[0]['url'] ?? '' ), 'Gap 8: rosette_reviews_testimonial_submit refuses a failed token and accepts a good one' );
+		$t2           = $this->submit( array( 'ndv_reviews_captcha_token' => 'h-t2' ), 'testimonial' );
+		$this->ok( empty( $t1['success'] ) && ! empty( $t2['success'] ) && 'https://api.hcaptcha.com/siteverify' === ( $this->http[0]['url'] ?? '' ), 'Gap 8: ndv_reviews_testimonial_submit refuses a failed token and accepts a good one' );
 
 		// m3: an over-long token is refused without a call.
-		$res = $this->submit( array( 'rosette_reviews_captcha_token' => str_repeat( 'a', AntiSpam::TOKEN_MAX + 1 ) ) );
+		$res = $this->submit( array( 'ndv_reviews_captcha_token' => str_repeat( 'a', AntiSpam::TOKEN_MAX + 1 ) ) );
 		$this->ok( empty( $res['success'] ) && ! $this->http, 'm3: a token over ' . AntiSpam::TOKEN_MAX . ' characters is refused with no HTTP call' );
 
 		// Gap 9: response shapes.
 		$this->answer = array( 'success' => 'true' );
-		$r1           = $this->submit( array( 'rosette_reviews_captcha_token' => 'shape' ) );
+		$r1           = $this->submit( array( 'ndv_reviews_captcha_token' => 'shape' ) );
 		$this->answer = array( '_raw' => '<html>oops</html>' );
-		$r2           = $this->submit( array( 'rosette_reviews_captcha_token' => 'shape' ) );
+		$r2           = $this->submit( array( 'ndv_reviews_captcha_token' => 'shape' ) );
 		$this->ok( empty( $r1['success'] ) && empty( $r2['success'] ), 'Gap 9: "success":"true" (a string) and a non-JSON 200 both fail closed' );
 
 		// m3: a 5xx is an outage: allowed, recorded, shown, cleared on recovery.
@@ -558,36 +558,36 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 			'_code' => 503,
 			'_raw'  => 'Service Unavailable',
 		);
-		$r3           = $this->submit( array( 'rosette_reviews_captcha_token' => 'outage' ) );
+		$r3           = $this->submit( array( 'ndv_reviews_captcha_token' => 'outage' ) );
 		$note         = AntiSpam::last_unreachable();
 		ob_start();
 		$this->c()->get( 'admin_settings_page' )->render();
 		$html = (string) ob_get_clean();
 		$this->ok( ! empty( $r3['success'] ) && $note && 'hcaptcha' === $note['provider'] && 'HTTP 503' === $note['error'] && false !== strpos( $html, 'hCaptcha could not be reached on' ), 'm3: a provider 503 allows the review like an outage, is recorded, and the settings card says so' );
 		$this->answer = array( 'success' => true );
-		$this->submit( array( 'rosette_reviews_captcha_token' => 'recovered' ) );
+		$this->submit( array( 'ndv_reviews_captcha_token' => 'recovered' ) );
 		$this->ok( null === AntiSpam::last_unreachable(), 'm3: the next successful verification clears the outage note' );
 
 		// Gap 10 / m3: a filtered URL that isn't valid falls back to the built-in one.
 		$bad = static function () {
 			return 'not a url';
 		};
-		add_filter( 'rosette_reviews_captcha_verify_url', $bad );
-		$this->submit( array( 'rosette_reviews_captcha_token' => 'filtered' ) );
-		remove_filter( 'rosette_reviews_captcha_verify_url', $bad );
+		add_filter( 'ndv_reviews_captcha_verify_url', $bad );
+		$this->submit( array( 'ndv_reviews_captcha_token' => 'filtered' ) );
+		remove_filter( 'ndv_reviews_captcha_verify_url', $bad );
 		$good = static function () {
 			return 'https://1.1.1.1/siteverify';
 		};
-		add_filter( 'rosette_reviews_captcha_verify_url', $good );
-		$this->submit( array( 'rosette_reviews_captcha_token' => 'filtered2' ) );
+		add_filter( 'ndv_reviews_captcha_verify_url', $good );
+		$this->submit( array( 'ndv_reviews_captcha_token' => 'filtered2' ) );
 		$second = $this->http[0]['url'] ?? '';
-		remove_filter( 'rosette_reviews_captcha_verify_url', $good );
+		remove_filter( 'ndv_reviews_captcha_verify_url', $good );
 		$this->ok( 'https://1.1.1.1/siteverify' === $second, 'Gap 10: a valid filtered verify URL is used' );
-		$this->submit( array( 'rosette_reviews_captcha_token' => 'filtered3' ) );
-		add_filter( 'rosette_reviews_captcha_verify_url', $bad );
-		$this->submit( array( 'rosette_reviews_captcha_token' => 'filtered4' ) );
+		$this->submit( array( 'ndv_reviews_captcha_token' => 'filtered3' ) );
+		add_filter( 'ndv_reviews_captcha_verify_url', $bad );
+		$this->submit( array( 'ndv_reviews_captcha_token' => 'filtered4' ) );
 		$fallback = $this->http[0]['url'] ?? '';
-		remove_filter( 'rosette_reviews_captcha_verify_url', $bad );
+		remove_filter( 'ndv_reviews_captcha_verify_url', $bad );
 		$this->ok( 'https://api.hcaptcha.com/siteverify' === $fallback, 'Gap 10 / m3: an invalid filtered URL falls back to the provider\'s endpoint (no silent fail-open)' );
 
 		// m8: reCAPTCHA needs a score and the review action.
@@ -599,19 +599,19 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 			)
 		);
 		$this->answer = array( 'success' => true );
-		$n1           = $this->submit( array( 'rosette_reviews_captcha_token' => 'noscore' ) );
+		$n1           = $this->submit( array( 'ndv_reviews_captcha_token' => 'noscore' ) );
 		$this->answer = array(
 			'success' => true,
 			'score'   => 0.9,
 			'action'  => 'login',
 		);
-		$n2           = $this->submit( array( 'rosette_reviews_captcha_token' => 'otheraction' ) );
+		$n2           = $this->submit( array( 'ndv_reviews_captcha_token' => 'otheraction' ) );
 		$this->answer = array(
 			'success' => true,
 			'score'   => 0.9,
 			'action'  => 'review',
 		);
-		$n3           = $this->submit( array( 'rosette_reviews_captcha_token' => 'good' ) );
+		$n3           = $this->submit( array( 'ndv_reviews_captcha_token' => 'good' ) );
 		$this->ok( empty( $n1['success'] ) && empty( $n2['success'] ) && ! empty( $n3['success'] ), 'm8: reCAPTCHA refuses a response without a score or for another action; score 0.9 for "review" passes' );
 
 		// Gap 7 / m4: one key missing → no call, the card warns, the checklist isn't done.
@@ -622,7 +622,7 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 				'turnstile_secret' => '',
 			)
 		);
-		$g1 = $this->submit( array( 'rosette_reviews_captcha_token' => '' ) );
+		$g1 = $this->submit( array( 'ndv_reviews_captcha_token' => '' ) );
 		$c1 = count( $this->http );
 		$this->set(
 			array(
@@ -663,7 +663,7 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 			)
 		);
 		$closed = $this->product_queue();
-		$l10n   = (string) wp_scripts()->get_data( 'rosette-reviews', 'data' );
+		$l10n   = (string) wp_scripts()->get_data( 'ndv-reviews', 'data' );
 		wp_update_post(
 			array(
 				'ID'             => $this->product,
@@ -676,7 +676,7 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 		$guest = $this->product_queue();
 		wp_set_current_user( $prev );
 		$this->set( array( 'allow_guest_reviews' => true ) );
-		$this->ok( in_array( 'rosette-reviews-turnstile', $open, true ) && ! in_array( 'rosette-reviews-turnstile', $closed, true ) && false !== strpos( $l10n, '"provider":"none"' ) && ! in_array( 'rosette-reviews-turnstile', $guest, true ), 'm6: the provider script loads on an open product, not when reviews are closed or a guest must log in' );
+		$this->ok( in_array( 'ndv-reviews-turnstile', $open, true ) && ! in_array( 'ndv-reviews-turnstile', $closed, true ) && false !== strpos( $l10n, '"provider":"none"' ) && ! in_array( 'ndv-reviews-turnstile', $guest, true ), 'm6: the provider script loads on an open product, not when reviews are closed or a guest must log in' );
 
 		// Gap 11: settings edge cases.
 		$page  = $this->c()->get( 'admin_settings_page' );
@@ -692,8 +692,8 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 		$after = array();
 		foreach ( $saves as $post ) {
 			$_POST    = $post + array(
-				'rosette_reviews_settings_save'  => '1',
-				'_wpnonce'            => wp_create_nonce( \RosetteReviews\Admin\SettingsPage::NONCE ),
+				'ndv_reviews_settings_save'  => '1',
+				'_wpnonce'            => wp_create_nonce( \NdvReviews\Admin\SettingsPage::NONCE ),
 				'enable_reviews'      => '1',
 				'allow_guest_reviews' => '1',
 			);
@@ -701,21 +701,21 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 			$page->handle_save();
 			$_POST    = array();
 			$_REQUEST = array();
-			$opt      = (array) get_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
+			$opt      = (array) get_option( NDV_REVIEWS_OPTION_SETTINGS );
 			$after[]  = array( AntiSpam::provider(), (string) ( $opt['turnstile_secret'] ?? '' ), $opt['recaptcha_enabled'] ?? null );
 		}
 		$this->ok( 'none' === $after[0][0] && 'turnstile' === $after[1][0] && '' === $after[1][1] && 'recaptcha' === $after[2][0] && true === $after[2][2] && false === $after[0][2], 'Gap 11 / m7: an unknown provider saves as none; the remove box clears the Turnstile secret; saving reCAPTCHA mirrors recaptcha_enabled = true' );
 
 		// Gap 12: AC7 after an earlier Settings::update().
-		$all = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array() );
+		$all = get_option( NDV_REVIEWS_OPTION_SETTINGS, array() );
 		unset( $all['captcha_provider'] );
 		$all['recaptcha_enabled'] = true;
-		update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $all );
+		update_option( NDV_REVIEWS_OPTION_SETTINGS, $all );
 		$this->set( array( 'photo_uploads' => false ) );
 		$mid = AntiSpam::provider();
-		update_option( ROSETTE_REVIEWS_OPTION_DB_VERSION, (string) ( \RosetteReviews\Installer::V_FOUNDATIONS - 1 ), true );
-		delete_transient( \RosetteReviews\Installer::BACKOFF_TRANSIENT );
-		\RosetteReviews\Installer::maybe_upgrade();
+		update_option( NDV_REVIEWS_OPTION_DB_VERSION, (string) ( \NdvReviews\Installer::V_FOUNDATIONS - 1 ), true );
+		delete_transient( \NdvReviews\Installer::BACKOFF_TRANSIENT );
+		\NdvReviews\Installer::maybe_upgrade();
 		$this->ok( 'recaptcha' === $mid && 'recaptcha' === AntiSpam::provider(), 'Gap 12: a Settings::update() from another screen before the upgrade step keeps reCAPTCHA' );
 	}
 
@@ -768,16 +768,16 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 			wp_delete_post( $id, true );
 		}
 		if ( null === $this->saved['free'] ) {
-			delete_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
+			delete_option( NDV_REVIEWS_OPTION_SETTINGS );
 		} else {
-			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $this->saved['free'] );
+			update_option( NDV_REVIEWS_OPTION_SETTINGS, $this->saved['free'] );
 		}
 		if ( null === $this->saved['verify'] ) {
 			delete_option( 'woocommerce_review_rating_verification_required' );
 		} else {
 			update_option( 'woocommerce_review_rating_verification_required', $this->saved['verify'] );
 		}
-		update_option( ROSETTE_REVIEWS_OPTION_DB_VERSION, (string) $this->saved['version'], true );
+		update_option( NDV_REVIEWS_OPTION_DB_VERSION, (string) $this->saved['version'], true );
 	}
 
 	/**
@@ -803,4 +803,4 @@ final class ROSETTE_REVIEWS_QA_RR13 {
 	}
 }
 
-( new ROSETTE_REVIEWS_QA_RR13() )->run();
+( new NDV_REVIEWS_QA_RR13() )->run();

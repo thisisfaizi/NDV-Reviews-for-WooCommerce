@@ -2,17 +2,17 @@
 /**
  * Minimal service container.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Support;
+namespace NdvReviews\Support;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Tiny PSR-11-flavoured container with lazy singletons.
  *
- * Add-ons hook the same container via the `rosette_reviews_loaded` action to register
+ * Add-ons hook the same container via the `ndv_reviews_loaded` action to register
  * and resolve its own services without editing free files.
  */
 class Container {

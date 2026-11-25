@@ -1,8 +1,8 @@
 # Code review: RR-24 "Review health on the Overview" (+ RR-24P-1)
 
-Scope: free `rosette-reviews` commit e3eb167 and Pro `rosette-reviews-pro` commit 587031f, branch rename/rosette-reviews. Spec: `.agents/prd/RR-24-review-health.md` (the rev 4 notes plus the body, AC1–AC13) and the RR-24 entry in `.agents/CONTRACTS.md`. Harness: `.agents/qa/rr-24.php`. This was a static review only. `php -l` passes on Health.php, ListTable.php, Page.php, Plugin.php, Uninstall.php, rr-24.php and Pro AdminReply.php. No harness was run, because the QA site is in use. WooCommerce 11.2.0 and its bundled Action Scheduler 4.1.0 were read in the QA site's copy (`D:/.devcache/qa-site/.../plugins/woocommerce`), and WordPress core in `D:/.devcache/qa-site/wordpress`.
+Scope: free `ndv-reviews` commit e3eb167 and Pro `ndv-reviews-pro` commit 587031f, branch rename/ndv-reviews. Spec: `.agents/prd/RR-24-review-health.md` (the rev 4 notes plus the body, AC1–AC13) and the RR-24 entry in `.agents/CONTRACTS.md`. Harness: `.agents/qa/rr-24.php`. This was a static review only. `php -l` passes on Health.php, ListTable.php, Page.php, Plugin.php, Uninstall.php, rr-24.php and Pro AdminReply.php. No harness was run, because the QA site is in use. WooCommerce 11.2.0 and its bundled Action Scheduler 4.1.0 were read in the QA site's copy (`D:/.devcache/qa-site/.../plugins/woocommerce`), and WordPress core in `D:/.devcache/qa-site/wordpress`.
 
-Line numbers: the working tree has uncommitted RR-25 changes (SettingsPage.php, JsonLd.php, rosette-reviews.php, the RR-25 PRD and harness). None of the RR-24 files differ from e3eb167, so every line number below matches both the commit and the working tree.
+Line numbers: the working tree has uncommitted RR-25 changes (SettingsPage.php, JsonLd.php, ndv-reviews.php, the RR-25 PRD and harness). None of the RR-24 files differ from e3eb167, so every line number below matches both the commit and the working tree.
 
 **Summary: 0 Blockers, 2 Majors, 12 Minors, 11 Test gaps.**
 

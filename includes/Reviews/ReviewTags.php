@@ -2,10 +2,10 @@
 /**
  * Review topic/tag substrate (S4).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Reviews;
+namespace NdvReviews\Reviews;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class ReviewTags {
 
-	const META = '_rosette_reviews_tag';
+	const META = '_ndv_reviews_tag';
 
 	/**
 	 * Replace a review's tags.
@@ -89,7 +89,7 @@ class ReviewTags {
 					"SELECT cm.meta_value AS tag, COUNT(*) AS total
 					FROM {$wpdb->commentmeta} cm
 					INNER JOIN {$wpdb->comments} c ON c.comment_ID = cm.comment_id
-					WHERE cm.meta_key = '_rosette_reviews_tag' AND c.comment_approved = '1' AND c.comment_post_ID IN ( %d, %d )
+					WHERE cm.meta_key = '_ndv_reviews_tag' AND c.comment_approved = '1' AND c.comment_post_ID IN ( %d, %d )
 					GROUP BY cm.meta_value ORDER BY total DESC",
 					$post_id,
 					$pool_id
@@ -101,7 +101,7 @@ class ReviewTags {
 				"SELECT cm.meta_value AS tag, COUNT(*) AS total
 				FROM {$wpdb->commentmeta} cm
 				INNER JOIN {$wpdb->comments} c ON c.comment_ID = cm.comment_id
-				WHERE cm.meta_key = '_rosette_reviews_tag' AND c.comment_approved = '1'
+				WHERE cm.meta_key = '_ndv_reviews_tag' AND c.comment_approved = '1'
 				GROUP BY cm.meta_value ORDER BY total DESC"
 			);
 		}
@@ -140,7 +140,7 @@ class ReviewTags {
 					"SELECT cm.comment_id
 					FROM {$wpdb->commentmeta} cm
 					INNER JOIN {$wpdb->comments} c ON c.comment_ID = cm.comment_id
-					WHERE cm.meta_key = '_rosette_reviews_tag' AND cm.meta_value = %s AND c.comment_approved = '1' AND c.comment_post_ID IN ( %d, %d )",
+					WHERE cm.meta_key = '_ndv_reviews_tag' AND cm.meta_value = %s AND c.comment_approved = '1' AND c.comment_post_ID IN ( %d, %d )",
 					$tag,
 					$post_id,
 					$pool_id
@@ -153,7 +153,7 @@ class ReviewTags {
 					"SELECT cm.comment_id
 					FROM {$wpdb->commentmeta} cm
 					INNER JOIN {$wpdb->comments} c ON c.comment_ID = cm.comment_id
-					WHERE cm.meta_key = '_rosette_reviews_tag' AND cm.meta_value = %s AND c.comment_approved = '1'",
+					WHERE cm.meta_key = '_ndv_reviews_tag' AND cm.meta_value = %s AND c.comment_approved = '1'",
 					$tag
 				)
 			);

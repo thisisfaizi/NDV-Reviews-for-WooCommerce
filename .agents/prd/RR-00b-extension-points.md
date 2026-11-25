@@ -2,7 +2,7 @@
 
 Status: prd-ok (rev 4) · Plan: F (paired Pro tasks live in the Pro PRDs that consume each point) · Inherits PRD-00 + RR-00 (+ RR-09) · **Schema `Installer::V_QA_EMAIL`** (planned v7 in PRD-00 §4: `ndvr_questions.author_email`, `notified_at`; the number is fixed at merge, RR-00 F3) · **Raises `NDVR_API` to 4** (RR-00 F3b) · Built after RR-00 and RR-09, before any of Pro RR-01, 02, 06P, 10, 17, 18, 19.
 
-Review round 1 batch C (`rosette-reviews-pro/.agents/prd/reviews/round1-C-pro.md`) found free-side changes spread across seven Pro PRDs, some specified twice and some not at all. This PRD owns every one of them. Each item is a neutral extension point: free gains an API, hook or data guarantee that any add-on could use, and contains no Pro feature logic (PRD-00 §2.6).
+Review round 1 batch C (`ndv-reviews-pro/.agents/prd/reviews/round1-C-pro.md`) found free-side changes spread across seven Pro PRDs, some specified twice and some not at all. This PRD owns every one of them. Each item is a neutral extension point: free gains an API, hook or data guarantee that any add-on could use, and contains no Pro feature logic (PRD-00 §2.6).
 
 ## 1. Problem and who it's for
 Pro may not edit free files (Pro AGENTS.md §0), so every Pro feature that needs free behaviour to change needs a free change first. Today:
@@ -160,14 +160,14 @@ Invariant, documented in `Pool::resolve_id()`'s docblock: `resolve_id( resolve_i
 - New `Importers\Csv::unguard_cell( string $value ): string` holds the inline undo at Csv.php:105-108, which then calls it.
 
 ### 6.12 E12 Compatibility contract (`NDVR_API` 4)
-- **This PRD sets `NDVR_API` to 4** (`define( 'NDVR_API', 4 )` beside `NDVR_VERSION`, rosette-reviews.php:34; RR-00 F3b defines the constant). Level 4 is cumulative. RR-00 and RR-09 merge before this PRD, so a free that reports 4 has all of their API too. Pro features in this programme gate on 4.
+- **This PRD sets `NDVR_API` to 4** (`define( 'NDVR_API', 4 )` beside `NDVR_VERSION`, ndv-reviews.php:34; RR-00 F3b defines the constant). Level 4 is cumulative. RR-00 and RR-09 merge before this PRD, so a free that reports 4 has all of their API too. Pro features in this programme gate on 4.
 - **What level 4 guarantees** (the list CONTRACTS records):
   - RR-00: `Reviews\Sources::interactive()` / `is_interactive()` / `is_customer_editable()`; `Installer::is_current()` and the `Installer::V_*` constants; the F4 moderation filters and action; the F5 template actions and filters; `Mailer::send_notice()`; `rate_limit()`, `honeypot_ok()` and `ip_hash()` on the container service `antispam` (`Plugin.php:130-132`), called as `Plugin::instance()->container()->get( 'antispam' )->rate_limit( $bucket, $max )`.
   - RR-09: `queue_for_order()` / `queue_for_email()` on the `scheduler` service and `check_eligibility()` on the `mailer` service (instance methods, reached through the container); `Scheduler::SKIP_CODES`; the actions `request_sent` and `request_converted`; `TokenRepository::create_list_token()`.
   - RR-00b: E1 to E11 above, including `marquee_author_badges` and the `offered`/`received` incentive values.
 - **How add-ons check:** `defined( 'NDVR_API' ) && NDVR_API >= 4`. Free 1.0.0 and older define no `NDVR_API`, which counts as below every level. Add-ons don't use `method_exists()` or `version_compare( NDVR_VERSION, … )` for this. `NDVR_VERSION` stays a display value only, unchanged by this PRD (PRD-00 §2.14).
 - **Schema-backed features** still check `Installer::is_current( Installer::V_QA_EMAIL )` (or the matching constant) at run time, because the API level says the code exists, not that the upgrade has run.
-- Below the level, an add-on keeps the dependent feature off and shows the RR-00 F3b notice: "Update Rosette Reviews to use {feature}."
+- Below the level, an add-on keeps the dependent feature off and shows the RR-00 F3b notice: "Update NDV Reviews to use {feature}."
 
 ### 6.13 CONTRACTS.md additions (both repos, Pro mirror)
 Constant `NDVR_API` (4) as the compatibility contract, with the §6.12 list. Actions `aggregate_saved`, `landing_form_fields`, `marquee_author_badges`, `review_author_badges` (documented). Filters `verified_badge_text`, `incentive_label`, `media_types`, `with_media_types`, `held_media_days`, `landing_style_handles`, `landing_script_handles`; `review_media_status` third argument `$context`. Methods `attach_media`, `media()`/`media_bulk()` `$type`, `has_reviewed()` third argument `$user_id`, `Pool::orphans()`/`restore()` (restore moves descendants), `Upload::request_too_large()`, `Exporter::csv_cell()`, `Csv::unguard_cell()`. Comment meta `_ndvr_pooled_from`, `_ndvr_incentive_offered` (`offered` | `received`). View-model keys `incentive`, `incentivized`. CSS classes `.ndvr-pill`, `.ndvr-incentive-badge`. Action Scheduler `ndvr_media_cleanup`. Columns `questions.author_email`, `questions.notified_at` (`V_QA_EMAIL`).

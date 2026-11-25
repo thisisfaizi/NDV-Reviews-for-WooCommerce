@@ -1,6 +1,6 @@
-# Rosette Reviews — WooCommerce Reviews Plugin: Complete Build Plan
+# NDV Reviews — WooCommerce Reviews Plugin: Complete Build Plan
 
-> **Name:** `Rosette Reviews` — a Nowdigiverse product. Naming, prefixes, namespace, and table prefix are centralized in §13 if anything needs to change later.
+> **Name:** `NDV Reviews` — a Nowdigiverse product. Naming, prefixes, namespace, and table prefix are centralized in §13 if anything needs to change later.
 > **Audience for this document:** an autonomous AI software engineer (Claude Code). This is a build spec, not marketing copy. Build in the phase order of §15. Every feature lists a **Tier (Free/Pro)** and **Acceptance Criteria**.
 > **Goal:** A faster, more reliable, privacy-first competitor to **ReviewX** (reviewx.io, self-hosted plugin) and **WiserReview** (wiserreview.com, metered SaaS) that ships a genuinely useful free version on WordPress.org and a Pro add-on with everything they charge for — plus the features they're missing or do badly.
 > **Revision:** Plan v1.3. v1.1 added a WiserReview competitive pass (QR collection, Google/Facebook review import, standalone testimonial forms, topic filters, AI highlight, social auto-posting, bulk campaigns, expanded widgets, connectors, team roles — §19). v1.2 added Elementor + Loop Builder compatibility (§20). v1.3 adds the **tokenized multi-product review-collection link** with WooCommerce + Klaviyo + Mailchimp + Brevo + universal-webhook distribution (§21) and the **Reviews Marquee + traditional/classic widgets** (§22). All threaded into the split (§4), widgets (§9), integrations (§10), and phases (§15).
@@ -154,9 +154,9 @@ Design rule: **the free version must be genuinely useful and WordPress.org-compl
 - **Cart/Checkout Blocks** compatible.
 - **Frontend JS:** Preact (or vanilla + minimal) for the review widget — keep total JS < ~40 KB gzipped. **No jQuery dependency** in new code.
 - **Admin JS:** React (aligns with WP/Woo admin) via `@wordpress/scripts`. Build with `wp-scripts`.
-- **CSS:** scoped, prefixed (`rosette-reviews-`), CSS variables for theming. No global resets that leak.
+- **CSS:** scoped, prefixed (`ndv-reviews-`), CSS variables for theming. No global resets that leak.
 - **Build:** `@wordpress/scripts` (webpack) for blocks + admin app; PHP autoload via Composer PSR-4.
-- **i18n:** all strings translatable, text-domain `rosette-reviews`, `.pot` generated.
+- **i18n:** all strings translatable, text-domain `ndv-reviews`, `.pot` generated.
 
 ### 5.2 Core principle — Self-hosted, no forced SaaS
 
@@ -169,12 +169,12 @@ No account, no email capture, no data sync as a precondition of use. Any cloud/A
 ### 5.3 Two-plugin architecture
 
 ```
-rosette-reviews/        (FREE — WordPress.org)
-rosette-reviews-pro/    (PRO  — sold/licensed separately, requires free as dependency)
+ndv-reviews/        (FREE — WordPress.org)
+ndv-reviews-pro/    (PRO  — sold/licensed separately, requires free as dependency)
 ```
 
 - Free plugin exposes a **stable internal API** (actions, filters, service container) that Pro hooks into. Pro **never** edits free files.
-- Free declares: `do_action('rosette_reviews_loaded', $plugin)`. Pro boots on that hook, checks license, registers Pro modules.
+- Free declares: `do_action('ndv_reviews_loaded', $plugin)`. Pro boots on that hook, checks license, registers Pro modules.
 - Free must **degrade gracefully** if Pro is absent and **never** contain locked/obfuscated Pro code (WP.org rule). "Upsell" UI in free is plain, dismissible, and points to a URL — no bundled premium code.
 
 ### 5.4 Licensing (Pro)
@@ -223,11 +223,11 @@ Pro (add-on)
 
 **Decision:** store the review itself as a WordPress **comment** with `comment_type = 'review'` (same as native Woo) for maximum compatibility, native moderation reuse, and trivial migration. Store everything extra in **custom tables**. This makes "import native Woo reviews" essentially free and keeps schema/SEO working even if our plugin is later disabled.
 
-### 6.1 Custom tables (prefix `{$wpdb->prefix}rosette_reviews_`)
+### 6.1 Custom tables (prefix `{$wpdb->prefix}ndv_reviews_`)
 
 ```sql
 -- Criteria definitions (global + per product/category override)
-CREATE TABLE rosette_reviews_criteria (
+CREATE TABLE ndv_reviews_criteria (
   id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name          VARCHAR(191) NOT NULL,
   slug          VARCHAR(191) NOT NULL,
@@ -239,7 +239,7 @@ CREATE TABLE rosette_reviews_criteria (
 );
 
 -- Per-review criteria scores (links to a comment_ID)
-CREATE TABLE rosette_reviews_review_criteria (
+CREATE TABLE ndv_reviews_review_criteria (
   id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   comment_id    BIGINT UNSIGNED NOT NULL,
   criteria_id   BIGINT UNSIGNED NOT NULL,
@@ -249,7 +249,7 @@ CREATE TABLE rosette_reviews_review_criteria (
 );
 
 -- Review media (photos/videos)
-CREATE TABLE rosette_reviews_review_media (
+CREATE TABLE ndv_reviews_review_media (
   id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   comment_id    BIGINT UNSIGNED NOT NULL,
   type          ENUM('image','video','video_url') NOT NULL,
@@ -261,7 +261,7 @@ CREATE TABLE rosette_reviews_review_media (
 );
 
 -- Review votes (helpful/not, one per user/IP)
-CREATE TABLE rosette_reviews_review_votes (
+CREATE TABLE ndv_reviews_review_votes (
   id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   comment_id    BIGINT UNSIGNED NOT NULL,
   user_id       BIGINT UNSIGNED NULL,
@@ -272,7 +272,7 @@ CREATE TABLE rosette_reviews_review_votes (
 );
 
 -- Request/automation queue + log (PRO automation writes here; FREE email uses it too)
-CREATE TABLE rosette_reviews_requests (
+CREATE TABLE ndv_reviews_requests (
   id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   order_id      BIGINT UNSIGNED NOT NULL,
   customer_id   BIGINT UNSIGNED NULL,
@@ -289,7 +289,7 @@ CREATE TABLE rosette_reviews_requests (
 );
 
 -- Product Q&A (PRO)
-CREATE TABLE rosette_reviews_questions (
+CREATE TABLE ndv_reviews_questions (
   id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   product_id    BIGINT UNSIGNED NOT NULL,
   user_id       BIGINT UNSIGNED NULL,
@@ -300,7 +300,7 @@ CREATE TABLE rosette_reviews_questions (
   created_at    DATETIME NOT NULL,
   KEY product_idx (product_id, status)
 );
-CREATE TABLE rosette_reviews_answers (
+CREATE TABLE ndv_reviews_answers (
   id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   question_id   BIGINT UNSIGNED NOT NULL,
   user_id       BIGINT UNSIGNED NULL,
@@ -314,7 +314,7 @@ CREATE TABLE rosette_reviews_answers (
 );
 
 -- AI enrichment cache (PRO)
-CREATE TABLE rosette_reviews_ai_meta (
+CREATE TABLE ndv_reviews_ai_meta (
   id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   object_type   ENUM('review','product') NOT NULL,
   object_id     BIGINT UNSIGNED NOT NULL,
@@ -330,11 +330,11 @@ CREATE TABLE rosette_reviews_ai_meta (
 
 ### 6.2 Comment meta keys (on the review comment)
 
-`_rosette_reviews_recommend` (yes|neutral|no), `_rosette_reviews_verified` (1|0), `_rosette_reviews_anonymous` (1|0), `_rosette_reviews_highlight` (1|0), `_rosette_reviews_country` (ISO code), `_rosette_reviews_helpful_up`, `_rosette_reviews_helpful_down`, `_rosette_reviews_overall_rating` (cached avg of criteria), `_rosette_reviews_order_id`. Native Woo `rating` meta is kept in sync for compatibility.
+`_ndv_reviews_recommend` (yes|neutral|no), `_ndv_reviews_verified` (1|0), `_ndv_reviews_anonymous` (1|0), `_ndv_reviews_highlight` (1|0), `_ndv_reviews_country` (ISO code), `_ndv_reviews_helpful_up`, `_ndv_reviews_helpful_down`, `_ndv_reviews_overall_rating` (cached avg of criteria), `_ndv_reviews_order_id`. Native Woo `rating` meta is kept in sync for compatibility.
 
 ### 6.3 Options
 
-Single autoloaded option `rosette_reviews_settings` (array, versioned schema). Pro uses `rosette_reviews_pro_settings`. Avoid option sprawl.
+Single autoloaded option `ndv_reviews_settings` (array, versioned schema). Pro uses `ndv_reviews_pro_settings`. Avoid option sprawl.
 
 ---
 
@@ -348,7 +348,7 @@ Admin defines criteria; form renders a star control per criterion; overall = mea
 
 ### 7.2 Review form (photo/video, consent, anti-spam) — *Free (photo), Pro (video)*
 Fields: rating(s), title (optional toggle), body, recommend, name/email (guests), photo upload (free), video upload/URL (Pro), consent checkbox. Anti-spam: reCAPTCHA v3 (free), honeypot (free), per-IP/email rate limit (free), profanity/banned-words (Pro).
-**AC:** ☐ AJAX submit, no full reload. ☐ Client + server validation. ☐ Images validated (mime, size, count) and stored via WP media + `rosette_reviews_review_media`. ☐ Honeypot + nonce + capability checks. ☐ Guest vs verified-buyer limits enforced. ☐ Works on block & classic product templates.
+**AC:** ☐ AJAX submit, no full reload. ☐ Client + server validation. ☐ Images validated (mime, size, count) and stored via WP media + `ndv_reviews_review_media`. ☐ Honeypot + nonce + capability checks. ☐ Guest vs verified-buyer limits enforced. ☐ Works on block & classic product templates.
 
 ### 7.3 Verified-buyer badge — *Free*
 Mark review verified if the email/user matches a completed order for that product.
@@ -367,7 +367,7 @@ Valid JSON-LD: `Product` + `AggregateRating` + `Review` (and `QAPage` for Q&A in
 **AC:** ☐ No duplicate AggregateRating. ☐ Validates in Google Rich Results test. ☐ Setting to disable if SEO plugin handles it.
 
 ### 7.7 Review-request email (reliability is the headline) — *Free (1 email), Pro (multi-step/SMS/WhatsApp)*
-On configurable order status (default: completed), enqueue an `rosette_reviews_requests` row + an **Action Scheduler** job. Customizable template (placeholders, product image, direct-from-email star links → prefilled form, auto-login token optional). **Test-send**, **email log** with status/retry, unsubscribe page + token. Pro: steps 2..n, channel = SMS/WhatsApp (Twilio / WhatsApp Cloud API, user creds), per-segment rules, smart send-time, coupon embed.
+On configurable order status (default: completed), enqueue an `ndv_reviews_requests` row + an **Action Scheduler** job. Customizable template (placeholders, product image, direct-from-email star links → prefilled form, auto-login token optional). **Test-send**, **email log** with status/retry, unsubscribe page + token. Pro: steps 2..n, channel = SMS/WhatsApp (Twilio / WhatsApp Cloud API, user creds), per-segment rules, smart send-time, coupon embed.
 **AC:** ☐ Reminder reliably fires via Action Scheduler (not WP-cron-only) and is visible in the log. ☐ Retry on failure with backoff; failures surfaced in UI. ☐ Test-send works. ☐ Unsubscribe honored. ☐ One-click "leave a review from email" pre-fills the form. ☐ No duplicate requests per order/product.
 *(This directly fixes ReviewX's most damaging, repeated complaint.)*
 
@@ -384,7 +384,7 @@ Questions tab on product page; community + merchant answers; voting; moderation 
 **AC:** ☐ Ask/answer/vote with moderation. ☐ Merchant answers badged. ☐ QAPage schema validates. ☐ Spam protection shared with reviews.
 
 ### 7.11 AI module (BYO key) — *Pro*
-Provider-agnostic adapter (OpenAI / Anthropic / Gemini), user supplies key. Functions: product-level **summary** ("Customers say…"), per-review **sentiment**, **auto-tags/keywords**, **suggested admin reply**, **fake-review/spam score**, **translate review**. All cached in `rosette_reviews_ai_meta`; run async via Action Scheduler; manual "regenerate." Costs are the user's (no markup, no proxy).
+Provider-agnostic adapter (OpenAI / Anthropic / Gemini), user supplies key. Functions: product-level **summary** ("Customers say…"), per-review **sentiment**, **auto-tags/keywords**, **suggested admin reply**, **fake-review/spam score**, **translate review**. All cached in `ndv_reviews_ai_meta`; run async via Action Scheduler; manual "regenerate." Costs are the user's (no markup, no proxy).
 **AC:** ☐ Works with at least 2 providers behind one interface. ☐ Graceful degradation if no key / API error (feature hidden, never fatal). ☐ Results cached; no per-pageview API calls. ☐ Summary renders above reviews; refreshes on new approved reviews (throttled).
 
 ### 7.12 Widgets+ (carousel, UGC gallery, floating badge, all-reviews page, wall) — *Pro*
@@ -425,7 +425,7 @@ Register with WP Personal Data Exporter/Eraser; consent logging with timestamp/I
 
 ReviewX's flagship failure is unreliable reminders. We must be provably reliable:
 
-1. **Action Scheduler** (bundled with Woo) is the queue — not raw `wp_cron` only. Persist intent in `rosette_reviews_requests` so a missed cron can be recovered.
+1. **Action Scheduler** (bundled with Woo) is the queue — not raw `wp_cron` only. Persist intent in `ndv_reviews_requests` so a missed cron can be recovered.
 2. **Idempotency:** unique guard on `(order_id, product_id, channel, step)` — never double-send.
 3. **Observability:** admin log table with status, timestamps, error, and a **Retry** button. A health check warns if Action Scheduler hasn't run recently (server cron misconfig is the usual root cause — surface it, link a fix).
 4. **Test send** from settings to the admin's email.
@@ -435,23 +435,23 @@ ReviewX's flagship failure is unreliable reminders. We must be provably reliable
 
 ## 9. Shortcodes & Blocks (parity + extensions)
 
-Prefix `rosette-reviews` / short alias `ndvr`. Provide BOTH a shortcode and a Gutenberg block for each.
+Prefix `ndv-reviews` / short alias `ndvr`. Provide BOTH a shortcode and a Gutenberg block for each.
 
 | Purpose | Shortcode | Block | Tier |
 |---|---|---|---|
-| Full review list | `[rosette-reviews product_id=""]` | Rosette Reviews: Reviews | Free |
-| Summary box | `[rosette-reviews-summary product_id=""]` | Rosette Reviews: Summary | Free |
-| Criteria graph | `[rosette-reviews-criteria-graph product_id=""]` | Rosette Reviews: Criteria | Free |
-| Star rating + count | `[rosette-reviews-stars post_id=""]` | Rosette Reviews: Stars | Free |
-| Review/submit form | `[rosette-reviews-form product_id=""]` | Rosette Reviews: Form | Free |
-| Profile photo uploader | `[rosette-reviews-avatar]` | — | Free |
-| Reviews carousel | `[rosette-reviews-carousel]` | Rosette Reviews: Carousel | Pro |
-| UGC photo gallery | `[rosette-reviews-gallery]` | Rosette Reviews: Gallery | Pro |
-| Floating badge | `[rosette-reviews-badge]` | Rosette Reviews: Badge | Pro |
-| All-reviews / wall | `[rosette-reviews-wall]` | Rosette Reviews: Wall | Pro |
-| Q&A | `[rosette-reviews-qa product_id=""]` | Rosette Reviews: Q&A | Pro |
-| Reviews marquee (Magic UI-style) | `[rosette-reviews-marquee]` | Rosette Reviews: Reviews Marquee | Free (basic) / Pro (advanced) |
-| Multi-product review form (token link) | `[rosette-reviews-collect]` (token-driven landing) | — | Free |
+| Full review list | `[ndv-reviews product_id=""]` | NDV Reviews: Reviews | Free |
+| Summary box | `[ndv-reviews-summary product_id=""]` | NDV Reviews: Summary | Free |
+| Criteria graph | `[ndv-reviews-criteria-graph product_id=""]` | NDV Reviews: Criteria | Free |
+| Star rating + count | `[ndv-reviews-stars post_id=""]` | NDV Reviews: Stars | Free |
+| Review/submit form | `[ndv-reviews-form product_id=""]` | NDV Reviews: Form | Free |
+| Profile photo uploader | `[ndv-reviews-avatar]` | — | Free |
+| Reviews carousel | `[ndv-reviews-carousel]` | NDV Reviews: Carousel | Pro |
+| UGC photo gallery | `[ndv-reviews-gallery]` | NDV Reviews: Gallery | Pro |
+| Floating badge | `[ndv-reviews-badge]` | NDV Reviews: Badge | Pro |
+| All-reviews / wall | `[ndv-reviews-wall]` | NDV Reviews: Wall | Pro |
+| Q&A | `[ndv-reviews-qa product_id=""]` | NDV Reviews: Q&A | Pro |
+| Reviews marquee (Magic UI-style) | `[ndv-reviews-marquee]` | NDV Reviews: Reviews Marquee | Free (basic) / Pro (advanced) |
+| Multi-product review form (token link) | `[ndv-reviews-collect]` (token-driven landing) | — | Free |
 
 Each shortcode/block also ships as a **classic `WP_Widget`** (Appearance → Widgets) and, where listed, an **Elementor widget** — all sharing one renderer (see §20, §22).
 
@@ -461,10 +461,10 @@ Builder integrations: **Elementor** native widgets + **dynamic tags** with full 
 
 ## 10. REST API v2, Webhooks, CLI — *Pro (read endpoints partly free)*
 
-- Namespace `rosette-reviews/v2`. Endpoints: list/get/create reviews, criteria, votes, Q&A, summary, analytics.
+- Namespace `ndv-reviews/v2`. Endpoints: list/get/create reviews, criteria, votes, Q&A, summary, analytics.
 - Auth via WP application passwords / nonce; capability-checked.
 - **Webhooks:** `review.created`, `review.approved`, `request.sent`, `request.converted`, `question.created`.
-- **WP-CLI:** `wp rosette-reviews import …`, `wp rosette-reviews recalc`, `wp rosette-reviews ai backfill`, `wp rosette-reviews requests run`.
+- **WP-CLI:** `wp ndv-reviews import …`, `wp ndv-reviews recalc`, `wp ndv-reviews ai backfill`, `wp ndv-reviews requests run`.
 **AC:** ☐ Documented OpenAPI. ☐ Capability + nonce enforced. ☐ Webhooks signed (HMAC).
 
 ---
@@ -477,7 +477,7 @@ Builder integrations: **Elementor** native widgets + **dynamic tags** with full 
 
 **Accessibility:** WCAG 2.1 AA target — labeled star controls (radio semantics), keyboard-operable filters, focus management on modals, `aria-live` on AJAX updates, sufficient contrast.
 
-**i18n/RTL:** all strings via `__()/_e()/esc_html__()` with `rosette-reviews` domain; `.pot` shipped; RTL CSS; tested with WPML/Polylang/TranslatePress (Pro deep integration); Loco-translatable.
+**i18n/RTL:** all strings via `__()/_e()/esc_html__()` with `ndv-reviews` domain; `.pot` shipped; RTL CSS; tested with WPML/Polylang/TranslatePress (Pro deep integration); Loco-translatable.
 
 ---
 
@@ -497,7 +497,7 @@ Authoritative source: `developer.wordpress.org/plugins/wordpress-org/detailed-pl
 7. **No tracking without consent** — **no analytics, telemetry, or "phone home" by default.** Any usage tracking is strictly opt-in via an explicit, unchecked consent control, with disclosure. (Default posture: we collect nothing.)
 8. **No sending executable code via third-party systems** — the free plugin must **never fetch and run remote PHP/JS** (no loading Pro code from our server, no remote "addon installers" that execute code, no CDN-loaded executable logic). Updates come only through the standard WP update API. Pro is installed by the user as a separate plugin.
 9. **Nothing illegal/dishonest/morally offensive** — n/a by design; also see the §19.5 anti-review-gating rule.
-10. **No external links/credits on the public site without explicit opt-in** — **no "Powered by Rosette Reviews" / backlinks injected into the front end** unless the admin explicitly enables it (default off).
+10. **No external links/credits on the public site without explicit opt-in** — **no "Powered by NDV Reviews" / backlinks injected into the front end** unless the admin explicitly enables it (default off).
 11. **Don't hijack the admin dashboard** — upsell/onboarding is **contained to the plugin's own screens**, dismissible, and non-blocking. No site-wide nag banners, no admin-wide redirects, no interstitials on activation beyond a single dismissible welcome.
 12. **Readme must not spam** — `readme.txt` is honest, not keyword-stuffed; tags ≤ 5 relevant terms; no competitor names or affiliate spam in tags/description.
 13. **Use WordPress's default libraries** — use **WP-bundled** jQuery (if needed), Underscore, React/`@wordpress/element`, etc.; **do not re-bundle** your own copy of a library WP already ships. Use Action Scheduler (already bundled by Woo).
@@ -517,9 +517,9 @@ Authoritative source: `developer.wordpress.org/plugins/wordpress-org/detailed-pl
 - **ESLint** (`@wordpress/eslint-plugin`) + **stylelint** for JS/CSS.
 
 ### 12.4 Naming & trademark (specific to this plugin)
-- Display name **"Rosette Reviews"** (renamed from NDV Reviews 2026-10-09). "Reviews" is generic; **"Rosette" still needs a trademark search** (USPTO/EUIPO, software class) before launch. **Do not begin the name with another's trademark.**
-- **Do NOT put "WooCommerce" or "WordPress" in the plugin name or slug** (e.g. not "Rosette Reviews for WooCommerce" as the registered name). Describe WooCommerce/Woo compatibility in the **description** body instead. Never attempt look-alike workarounds ("WooReviews", "WuuCommerce") — the team rejects those.
-- Slug = `rosette-reviews`; text domain must equal the slug (§13).
+- Display name **"NDV Reviews"** (renamed back from "Rosette Reviews" on 2026-11-26 after WordPress.org flagged the Rosette trademark). **"Rosette" was rejected by WordPress.org** (USPTO/EUIPO, software class) before launch. **Do not begin the name with another's trademark.**
+- **Do NOT put "WooCommerce" or "WordPress" in the plugin name or slug** (e.g. not "NDV Reviews for WooCommerce" as the registered name). Describe WooCommerce/Woo compatibility in the **description** body instead. Never attempt look-alike workarounds ("WooReviews", "WuuCommerce") — the team rejects those.
+- Slug = `ndv-reviews`; text domain must equal the slug (§13).
 
 ### 12.5 Security requirements (review-critical, also §11)
 - `defined('ABSPATH') || exit;` at the top of **every** PHP file.
@@ -541,7 +541,7 @@ Authoritative source: `developer.wordpress.org/plugins/wordpress-org/detailed-pl
 
 ### 12.8 readme.txt, i18n, uninstall, compatibility
 - Valid `readme.txt`: accurate `Stable tag`, `Requires at least`, `Tested up to`, `Requires PHP`, `License`, contributors, ≤ 5 honest tags, screenshots, changelog, FAQ. Validate with the readme validator.
-- **i18n:** every user string translatable with text domain `rosette-reviews`; ship `.pot`; English source strings; load text domain correctly (WP 4.6+ auto-loads for .org plugins, but follow current guidance).
+- **i18n:** every user string translatable with text domain `ndv-reviews`; ship `.pot`; English source strings; load text domain correctly (WP 4.6+ auto-loads for .org plugins, but follow current guidance).
 - **uninstall.php**/uninstall hook respects a "remove data on uninstall" setting (default: keep data).
 - Declare **HPOS** and **Cart/Checkout Blocks** compatibility; test on classic + block checkout.
 
@@ -552,27 +552,27 @@ Authoritative source: `developer.wordpress.org/plugins/wordpress-org/detailed-pl
 ## 13. Naming, Prefixing, Renaming
 
 Single source of truth so the brand can change in one pass:
-- Text domain: `rosette-reviews`
-- PHP namespace: `RosetteReviews\` (PSR-4)
-- Function/hook prefix: `rosette_reviews_` / `rosette_reviews_`
-- CSS/JS handle + class prefix: `rosette-reviews-`
-- DB table prefix: `{$wpdb->prefix}rosette_reviews_` (constant `ROSETTE_REVIEWS_TABLE_PREFIX`)
-- Option keys: `rosette_reviews_settings`, `rosette_reviews_pro_settings`
-- Pro add-on: folder `rosette-reviews-pro`, namespace `RosetteReviews\Pro\`, license-gated (see §5.3)
-Define `ROSETTE_REVIEWS_SLUG`, `ROSETTE_REVIEWS_NAME`, `ROSETTE_REVIEWS_TEXTDOMAIN` constants; reference everywhere. Renaming = change constants + slugs + readme + asset folder.
+- Text domain: `ndv-reviews`
+- PHP namespace: `NdvReviews\` (PSR-4)
+- Function/hook prefix: `ndv_reviews_` / `ndv_reviews_`
+- CSS/JS handle + class prefix: `ndv-reviews-`
+- DB table prefix: `{$wpdb->prefix}ndv_reviews_` (constant `NDV_REVIEWS_TABLE_PREFIX`)
+- Option keys: `ndv_reviews_settings`, `ndv_reviews_pro_settings`
+- Pro add-on: folder `ndv-reviews-pro`, namespace `NdvReviews\Pro\`, license-gated (see §5.3)
+Define `NDV_REVIEWS_SLUG`, `NDV_REVIEWS_NAME`, `NDV_REVIEWS_TEXTDOMAIN` constants; reference everywhere. Renaming = change constants + slugs + readme + asset folder.
 
 ---
 
 ## 14. File / Folder Scaffold
 
 ```
-rosette-reviews/
-├── rosette-reviews.php                 # bootstrap, constants, activation/deactivation
+ndv-reviews/
+├── ndv-reviews.php                 # bootstrap, constants, activation/deactivation
 ├── readme.txt                      # WP.org
 ├── composer.json                   # PSR-4 autoload
 ├── package.json                    # wp-scripts build
 ├── uninstall.php
-├── languages/rosette-reviews.pot
+├── languages/ndv-reviews.pot
 ├── includes/
 │   ├── Plugin.php                  # service container, hooks bootstrap
 │   ├── Activator.php / Deactivator.php / Installer.php   # dbDelta schema
@@ -595,8 +595,8 @@ rosette-reviews/
 │   └── build/      (compiled)
 └── templates/      (overridable theme templates: review-list.php, summary.php, form.php …)
 
-rosette-reviews-pro/
-├── rosette-reviews-pro.php             # boots on rosette_reviews_loaded; license gate
+ndv-reviews-pro/
+├── ndv-reviews-pro.php             # boots on ndv_reviews_loaded; license gate
 ├── includes/
 │   ├── License/ (License.php, WplmProvider.php, FeatureFlags.php)
 │   ├── Criteria/ Media/ Incentives/ Automation/ (Email,Sms,Whatsapp,SmartTime)/
@@ -626,7 +626,7 @@ Admin list table (filter/bulk/edit), 2 display templates, summary + criteria gra
 *Done when:* full moderation incl. edit works; product page shows summary, graphs, filterable list; Rich Results validates.
 
 **Phase 3 — Requests email + reliability (free)**
-Action-Scheduler queue, `rosette_reviews_requests`, customizable template, test-send, log + retry, unsubscribe, health check.
+Action-Scheduler queue, `ndv_reviews_requests`, customizable template, test-send, log + retry, unsubscribe, health check.
 *Done when:* reminder reliably sends on order status, visible in log, retryable, unsubscribe works.
 
 **Phase 4 — Integrations + importers + privacy (free) → FREE v1.0 release**
@@ -674,7 +674,7 @@ Analytics dashboard + export; ReviewX/Judge.me/Loox/Yotpo/Stamped/Site Reviews/A
 - No direct file access (`defined('ABSPATH') || exit;` in every PHP file).
 - Feature-flag all Pro gating through `License::can()` — no scattered conditionals.
 - Use Woo CRUD/HPOS APIs for orders; never query `wp_posts` for orders.
-- Templates overridable from theme (`yourtheme/rosette-reviews/...`) via a `View::locate()` resolver.
+- Templates overridable from theme (`yourtheme/ndv-reviews/...`) via a `View::locate()` resolver.
 - All external calls (AI/SMS/WhatsApp) behind interfaces + adapters; user-supplied credentials; never hardcode endpoints/keys; always handle/log failures non-fatally.
 - Conventional commits; one phase = one PR; AC checklist in each PR description.
 - Ship `readme.txt` + `/docs` updates with every feature.
@@ -683,8 +683,8 @@ Analytics dashboard + export; ReviewX/Judge.me/Loox/Yotpo/Stamped/Site Reviews/A
 
 ## 18. Deliverables Checklist
 
-☐ `rosette-reviews` (free) — WP.org-ready, Plugin Check clean, `.pot` included, screenshots + readme.
-☐ `rosette-reviews-pro` (add-on) — license-gated, update channel wired (WPLM).
+☐ `ndv-reviews` (free) — WP.org-ready, Plugin Check clean, `.pot` included, screenshots + readme.
+☐ `ndv-reviews-pro` (add-on) — license-gated, update channel wired (WPLM).
 ☐ DB migration/installer with `dbDelta` + version upgrades.
 ☐ Importers (free: Woo, CSV) + exporter (CSV/JSON).
 ☐ Blocks + shortcodes + Elementor/Divi/Oxygen/Bricks/Breakdance integrations.
@@ -713,7 +713,7 @@ Connect Google Business Profile + Facebook Page (OAuth, user's own app/credentia
 
 ### 19.4 Topic filters + AI highlight + product insights — *Free (manual tags), Pro (AI)*
 Reviews grouped into **topics** shown as storefront **filter pills** ("fit", "battery", "support"). Free = manual admin tags; Pro = AI auto-topics. **AI highlight** colors key phrases inline. **AI product insights** dashboard clusters feedback by topic × sentiment × frequency.
-**AC:** ☐ Topic pills filter the storefront list (AJAX). ☐ AI topics cached in `rosette_reviews_ai_meta`, regen throttled. ☐ Highlight uses admin color settings, escapes safely. ☐ Insights dashboard performant on 100k reviews.
+**AC:** ☐ Topic pills filter the storefront list (AJAX). ☐ AI topics cached in `ndv_reviews_ai_meta`, regen throttled. ☐ Highlight uses admin color settings, escapes safely. ☐ Insights dashboard performant on 100k reviews.
 
 ### 19.5 Public-review CTA / location forms — *Pro — COMPLIANT ONLY*
 A post-review CTA inviting customers to also post on Google/Yelp/Facebook, plus "location" forms for multi-location/local SEO.
@@ -736,7 +736,7 @@ Upload past orders/emails (CSV) or select historical Woo orders → send batched
 
 ```sql
 -- Standalone collection forms (19.1/19.2)
-CREATE TABLE rosette_reviews_forms (
+CREATE TABLE ndv_reviews_forms (
   id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   title       VARCHAR(191) NOT NULL,
   type        ENUM('product','testimonial','location','qr') DEFAULT 'testimonial',
@@ -749,7 +749,7 @@ CREATE TABLE rosette_reviews_forms (
 );
 
 -- External connections: Google/Facebook/social/marketing tools (19.3/19.6/19.8)
-CREATE TABLE rosette_reviews_connections (
+CREATE TABLE ndv_reviews_connections (
   id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   provider    VARCHAR(40) NOT NULL,     -- google_business, facebook, instagram, x, klaviyo, wati, zapier
   account_ref VARCHAR(191) NULL,
@@ -761,7 +761,7 @@ CREATE TABLE rosette_reviews_connections (
 );
 
 -- Outbound social/campaign jobs (19.6/19.7)
-CREATE TABLE rosette_reviews_campaigns (
+CREATE TABLE ndv_reviews_campaigns (
   id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   type        ENUM('bulk_request','social_post') NOT NULL,
   config      LONGTEXT NULL,            -- JSON rules/selection/schedule
@@ -770,7 +770,7 @@ CREATE TABLE rosette_reviews_campaigns (
   created_at  DATETIME NOT NULL
 );
 ```
-> Store all OAuth tokens encrypted at rest (e.g. libsodium / `sodium_crypto_secretbox` with a key in `wp-config.php`), never in plaintext. Mark `_rosette_reviews_source` comment meta for every review (`onsite`, `qr`, `form`, `google`, `facebook`, `import`).
+> Store all OAuth tokens encrypted at rest (e.g. libsodium / `sodium_crypto_secretbox` with a key in `wp-config.php`), never in plaintext. Mark `_ndv_reviews_source` comment meta for every review (`onsite`, `qr`, `form`, `google`, `facebook`, `import`).
 
 ### 19.10 Phase placement (extends §15)
 
@@ -787,10 +787,10 @@ CREATE TABLE rosette_reviews_campaigns (
 First-class Elementor support is a **Phase 4 (free)** requirement — many stores build their PDP and product grids with Elementor Theme Builder + Loop Builder, so review widgets must work there, not just on the default Woo template.
 
 ### 20.1 Native widgets — *Free*
-Register via `elementor/widgets/register` (with back-compat fallback to `widgets_registered`) into a **"Rosette Reviews"** widget category. Each widget exposes Controls-API style controls (star color/size, typography, gap, alignment, layout) and content controls (source: current product / specific ID / category / all; counts; filters).
+Register via `elementor/widgets/register` (with back-compat fallback to `widgets_registered`) into a **"NDV Reviews"** widget category. Each widget exposes Controls-API style controls (star color/size, typography, gap, alignment, layout) and content controls (source: current product / specific ID / category / all; counts; filters).
 
 Widgets: **Star Rating** (aggregate stars + count), **Review Summary** (avg + distribution + criteria bars), **Review List**, **Review Form**, **Review Section** (all-in-one — the analog to ReviewX's "Product Data Tabs" widget, for Theme Builder Single Product templates where native Woo tabs are removed). Pro adds: **Carousel, UGC Gallery, Floating Badge, Wall, Q&A, Avatar/Video carousel, Nudges/Inline snippet**.
-**AC:** ☐ Widgets appear under the Rosette Reviews category. ☐ Style + content controls work and live-update in the editor. ☐ Review Section renders the full review experience inside a Theme Builder Single Product template.
+**AC:** ☐ Widgets appear under the NDV Reviews category. ☐ Style + content controls work and live-update in the editor. ☐ Review Section renders the full review experience inside a Theme Builder Single Product template.
 
 ### 20.2 Dynamic Tags — *Free (this is what powers Loop Items)*
 Register via `elementor/dynamic_tags/register`: **Product Rating Value** (`NUMBER_CATEGORY`), **Product Review Count** (`NUMBER_CATEGORY`), **Star Rating HTML** (`TEXT_CATEGORY` / `POST_META_CATEGORY`). These let a product's rating be bound onto *any* Elementor element inside a Loop Item template — not only our widgets (e.g. bind count into a Heading, or stars into an HTML/Icon element).
@@ -809,7 +809,7 @@ Only the **single-product context** emits `AggregateRating` / `Review` JSON-LD. 
 **AC:** ☐ A page with a 24-product loop grid emits zero extra AggregateRating blocks. ☐ Single PDP still emits exactly one valid AggregateRating. ☐ Validates in Google Rich Results test in both cases.
 
 ### 20.6 Performance & asset loading in Elementor — *Free*
-Loop widgets/tags read the **cached** aggregate (`_rosette_reviews_overall_rating`, synced with `_wc_average_rating`) — never run per-card rating queries (no N+1 in grids). Enqueue assets once via `elementor/frontend/before_render` (and `elementor/preview/enqueue_styles` for the editor); a render flag prevents duplicate enqueues across many widgets on one page.
+Loop widgets/tags read the **cached** aggregate (`_ndv_reviews_overall_rating`, synced with `_wc_average_rating`) — never run per-card rating queries (no N+1 in grids). Enqueue assets once via `elementor/frontend/before_render` (and `elementor/preview/enqueue_styles` for the editor); a render flag prevents duplicate enqueues across many widgets on one page.
 **AC:** ☐ Query Monitor shows no per-card rating queries on a loop grid. ☐ Plugin CSS/JS enqueue once regardless of widget count. ☐ Editor styles load so widgets are styled while designing.
 
 ### 20.7 Dependency notes — *Free*
@@ -834,8 +834,8 @@ The page opens with **each product's details** (image, name, variation, order da
 **AC:** ☐ Renders N product blocks from the token with independent forms. ☐ Submit-all and submit-one both work via AJAX. ☐ Progress persists across visits; completed items hidden/locked. ☐ Reviews enter the normal moderation queue, flagged `source=magic_link`, verified=1. ☐ Honeypot + reCAPTCHA + rate-limit + nonce enforced. ☐ Works for guests and logged-in users.
 
 ### 21.3 WooCommerce-native distribution — *Free*
-On configurable order status (default **completed**) generate the token and either (a) send our own review-request email via Action Scheduler, or (b) inject a `{rosette_reviews_review_link}` placeholder / auto-appended CTA block into WooCommerce's own completed-order email. Reuses the §8 reliability engine (queue, log, retry, test-send, unsubscribe).
-**AC:** ☐ Token link appears in the chosen email and resolves correctly. ☐ `{rosette_reviews_review_link}` placeholder usable in Woo email templates. ☐ Fires reliably via Action Scheduler with log/retry. ☐ One request per order (idempotent).
+On configurable order status (default **completed**) generate the token and either (a) send our own review-request email via Action Scheduler, or (b) inject a `{ndv_reviews_review_link}` placeholder / auto-appended CTA block into WooCommerce's own completed-order email. Reuses the §8 reliability engine (queue, log, retry, test-send, unsubscribe).
+**AC:** ☐ Token link appears in the chosen email and resolves correctly. ☐ `{ndv_reviews_review_link}` placeholder usable in Woo email templates. ☐ Fires reliably via Action Scheduler with log/retry. ☐ One request per order (idempotent).
 
 ### 21.4 Klaviyo integration — *Pro*
 **Mechanism (verified):** on order complete, POST a **custom event** to Klaviyo's **Events API** (store's private key) — metric e.g. `Review Request`, profile = customer email, properties: `review_url` (per-order token link), `order_id`, and an `items` array `[{name, image, product_url}]`. Idempotency via `unique_id = order_id`. The merchant builds a Klaviyo **Flow** triggered by the `Review Request` metric and references **`{{ event.review_url }}`** (and can build a repeating block over **`{{ event.items }}`**). Optionally also settable as a profile property for campaign use.
@@ -855,7 +855,7 @@ On configurable order status (default **completed**) generate the token and eith
 ### 21.7 Universal fallback — any other ESP (ActiveCampaign, Omnisend, MailerLite, GetResponse, HubSpot, Drip, etc.) — *Pro*
 So the link works **everywhere**, provide three generic mechanisms:
 1. **Outbound webhook** — on order complete, POST `{ email, order_id, review_url, customer_magic_link, items[] }` to a user-defined webhook / **Zapier / Make** catch hook → map into any ESP field or trigger.
-2. **Generic field-sync mapping** — "set custom field `X` = review link" via a configurable API connector (base URL + auth header + JSON path), reusing the `rosette_reviews_connections` adapter pattern.
+2. **Generic field-sync mapping** — "set custom field `X` = review link" via a configurable API connector (base URL + auth header + JSON path), reusing the `ndv_reviews_connections` adapter pattern.
 3. **Contact-attribute push** — push the customer magic link into a named contact field the ESP can render with its own email merge tag.
 **AC:** ☐ Webhook fires with full payload + HMAC signature; works end-to-end through Zapier/Make. ☐ Generic field-sync maps the link into at least one non-built-in ESP in testing. ☐ Documented recipe for the top 3 "other" ESPs.
 
@@ -863,7 +863,7 @@ So the link works **everywhere**, provide three generic mechanisms:
 
 | Platform | Trigger | How the link is exposed | Tier |
 |---|---|---|---|
-| WooCommerce email | order completed | `{rosette_reviews_review_link}` placeholder / auto-CTA, or our own email | Free |
+| WooCommerce email | order completed | `{ndv_reviews_review_link}` placeholder / auto-CTA, or our own email | Free |
 | Klaviyo | custom event (Events API) | `{{ event.review_url }}` + `{{ event.items }}` in a Flow | Pro |
 | Mailchimp | merge field upsert (+ optional event) | `*|RVWURL|*` (customer magic link) in campaign/Journey | Pro |
 | Brevo | transactional API or event | `{{ params.REVIEW_URL }}` or `{{ contact.REVIEW_URL }}` | Pro |
@@ -871,10 +871,10 @@ So the link works **everywhere**, provide three generic mechanisms:
 
 ### 21.9 Architecture & DB
 
-New module `Collection/MagicLink` (token sign/verify, landing controller, multi-product form) + module `Esp/` with a base `EspProvider` interface and adapters: `WooNative`, `Klaviyo`, `Mailchimp`, `Brevo`, `Webhook`, `GenericField`. Each implements `connect()`, `ensureFields()`, `pushReviewLink( $order, $links, $items )`. ESP credentials live in `rosette_reviews_connections` (§19.9), encrypted. Scheduling/logging reuse `rosette_reviews_requests` + Action Scheduler. Token state in a new table:
+New module `Collection/MagicLink` (token sign/verify, landing controller, multi-product form) + module `Esp/` with a base `EspProvider` interface and adapters: `WooNative`, `Klaviyo`, `Mailchimp`, `Brevo`, `Webhook`, `GenericField`. Each implements `connect()`, `ensureFields()`, `pushReviewLink( $order, $links, $items )`. ESP credentials live in `ndv_reviews_connections` (§19.9), encrypted. Scheduling/logging reuse `ndv_reviews_requests` + Action Scheduler. Token state in a new table:
 
 ```sql
-CREATE TABLE rosette_reviews_review_tokens (
+CREATE TABLE ndv_reviews_review_tokens (
   id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   type          ENUM('order','customer') NOT NULL,
   order_id      BIGINT UNSIGNED NULL,
@@ -910,7 +910,7 @@ Controls: direction **horizontal/vertical**, **reverse**, **speed** (`--duration
 
 **Accessibility (required):** honor `prefers-reduced-motion` (pause/disable animation, offer a static list); marquee is a labeled list (`aria-label`, e.g. "Customer reviews"); keyboard users can pause; never put critical-only info solely in motion.
 
-**Delivery:** available as **shortcode `[rosette-reviews-marquee]`**, **Gutenberg block** (Rosette Reviews: Reviews Marquee), **Elementor widget** (per §20, with editor preview + conditional asset loading), and **classic widget** (per §22.2). Lazy-load media; assets enqueue once.
+**Delivery:** available as **shortcode `[ndv-reviews-marquee]`**, **Gutenberg block** (NDV Reviews: Reviews Marquee), **Elementor widget** (per §20, with editor preview + conditional asset loading), and **classic widget** (per §22.2). Lazy-load media; assets enqueue once.
 **AC:** ☐ Seamless infinite loop with no visible jump at the wrap point. ☐ Pause-on-hover + `prefers-reduced-motion` both work. ☐ Horizontal + vertical + multi-row render correctly and are responsive. ☐ Gradient edges match background. ☐ Source filters return the right reviews. ☐ Renders as shortcode, block, Elementor widget, and classic widget from one underlying component.
 
 ### 22.2 Traditional (classic) widgets — *Free*
@@ -921,7 +921,7 @@ Beyond blocks/Elementor, register **classic `WP_Widget` widgets** (Appearance �
 - **Phase 4 (free):** basic marquee (single-row) + all classic widgets.
 - **Phase 8 (Pro widgets):** advanced marquee (vertical/multi-row/gradient/video/filters), added to the §7.12 / §19.8 widget catalog.
 
-> Add `[rosette-reviews-marquee]` (shortcode), **Rosette Reviews: Reviews Marquee** (block), an **Elementor** widget, and a **classic widget** to the §9 catalog. The marquee is a flagship social-proof piece — make it the showcase widget on the plugin's demo page.
+> Add `[ndv-reviews-marquee]` (shortcode), **NDV Reviews: Reviews Marquee** (block), an **Elementor** widget, and a **classic widget** to the §9 catalog. The marquee is a flagship social-proof piece — make it the showcase widget on the plugin's demo page.
 
 ---
 

@@ -4,25 +4,25 @@
  *
  *     php boot.php run .agents/qa/rr-14.php 1   (QA site, D:/.devcache/qa-site)
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
 // phpcs:disable WordPress.PHP.DevelopmentFunctions, WordPress.Security.NonceVerification, WordPress.WP.AlternativeFunctions, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- QA script, never shipped.
 
-use RosetteReviews\Reviews\Reports;
-use RosetteReviews\Installer;
+use NdvReviews\Reviews\Reports;
+use NdvReviews\Installer;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Thrown by the die handlers.
  */
-final class ROSETTE_REVIEWS_QA_14_Die extends \Exception {}
+final class NDV_REVIEWS_QA_14_Die extends \Exception {}
 
 /**
  * The harness.
  */
-final class ROSETTE_REVIEWS_QA_RR14 {
+final class NDV_REVIEWS_QA_RR14 {
 
 	/**
 	 * Counts.
@@ -88,7 +88,7 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 	 */
 	public function run() {
 		if ( ! class_exists( Reports::class ) ) {
-			$this->line( 'ABORT: Rosette Reviews with RR-14 must be active.' );
+			$this->line( 'ABORT: NDV Reviews with RR-14 must be active.' );
 			return false;
 		}
 		// Buffered: in CLI any output marks the headers sent and wp_send_json()
@@ -125,7 +125,7 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 	 * @return object
 	 */
 	private function c() {
-		return \RosetteReviews\Plugin::instance()->container();
+		return \NdvReviews\Plugin::instance()->container();
 	}
 
 	/**
@@ -153,8 +153,8 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 	 * @return void
 	 */
 	private function setup() {
-		$this->saved['free']    = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, null );
-		$this->saved['version'] = get_option( ROSETTE_REVIEWS_OPTION_DB_VERSION );
+		$this->saved['free']    = get_option( NDV_REVIEWS_OPTION_SETTINGS, null );
+		$this->saved['version'] = get_option( NDV_REVIEWS_OPTION_DB_VERSION );
 		$this->set(
 			array(
 				'reports_enabled'   => true,
@@ -210,7 +210,7 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 			)
 		);
 		update_comment_meta( $id, 'rating', $rating );
-		update_comment_meta( $id, '_rosette_reviews_overall_rating', $rating );
+		update_comment_meta( $id, '_ndv_reviews_overall_rating', $rating );
 		if ( $approved ) {
 			wp_set_comment_status( $id, 'approve' );
 		}
@@ -278,7 +278,7 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 		$this->status           = 0;
 		$die                    = static function () {
 			return static function () {
-				throw new ROSETTE_REVIEWS_QA_14_Die();
+				throw new NDV_REVIEWS_QA_14_Die();
 			};
 		};
 		$ajax                   = static function () {
@@ -294,7 +294,7 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 		ob_start();
 		try {
 			$this->r()->handle();
-		} catch ( ROSETTE_REVIEWS_QA_14_Die $e ) {
+		} catch ( NDV_REVIEWS_QA_14_Die $e ) {
 			unset( $e );
 		}
 		$out = (string) ob_get_clean();
@@ -318,7 +318,7 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 	 */
 	private function rows( $comment_id, $status = '' ) {
 		global $wpdb;
-		$t = $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'review_reports';
+		$t = $wpdb->prefix . NDV_REVIEWS_TABLE_PREFIX . 'review_reports';
 		if ( '' === $status ) {
 			return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$t}` WHERE comment_id = %d ORDER BY id", $comment_id ) );
 		}
@@ -361,13 +361,13 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 	private function ac1() {
 		global $wpdb;
 		$review = $this->review();
-		update_option( ROSETTE_REVIEWS_OPTION_DB_VERSION, (string) ( Installer::V_REPORTS - 1 ), true );
+		update_option( NDV_REVIEWS_OPTION_DB_VERSION, (string) ( Installer::V_REPORTS - 1 ), true );
 		$res  = $this->report( $review );
 		$code = $this->status;
 		$html = $this->card( $review );
 		$this->ok( 503 === $code && empty( $res['success'] ) && '' === $html, 'AC1: before the upgrade the AJAX answers 503 and no button renders (' . $code . ')' );
 
-		$t = $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'review_reports';
+		$t = $wpdb->prefix . NDV_REVIEWS_TABLE_PREFIX . 'review_reports';
 		$wpdb->query( "DROP TABLE IF EXISTS `{$t}`" );
 		delete_transient( Installer::BACKOFF_TRANSIENT );
 		Installer::maybe_upgrade();
@@ -377,7 +377,7 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 			$cols[ $col->Field ] = array( $col->Null, $col->Default ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 		}
 		// Forward-compatible: later features raise the code version past V_REPORTS.
-		$this->ok( $exists && (int) get_option( ROSETTE_REVIEWS_OPTION_DB_VERSION ) === (int) ROSETTE_REVIEWS_DB_VERSION && 7 === Installer::V_REPORTS && (int) ROSETTE_REVIEWS_DB_VERSION >= Installer::V_REPORTS, 'AC1: the upgrade creates rosette_reviews_review_reports and stamps the current version (V_REPORTS = 7 or later)' );
+		$this->ok( $exists && (int) get_option( NDV_REVIEWS_OPTION_DB_VERSION ) === (int) NDV_REVIEWS_DB_VERSION && 7 === Installer::V_REPORTS && (int) NDV_REVIEWS_DB_VERSION >= Installer::V_REPORTS, 'AC1: the upgrade creates ndv_reviews_review_reports and stamps the current version (V_REPORTS = 7 or later)' );
 		$this->ok( isset( $cols['user_id'], $cols['ip_hash'], $cols['note'], $cols['counts'], $cols['status'] ) && 'NO' === $cols['user_id'][0] && '0' === (string) $cols['user_id'][1] && 'NO' === $cols['ip_hash'][0] && '' === (string) $cols['ip_hash'][1] && 'open' === trim( (string) $cols['status'][1], "'" ), 'AC1: user_id / ip_hash / status are NOT NULL with defaults 0 / \'\' / open (' . wp_json_encode( $cols ) . ')' );
 	}
 
@@ -391,7 +391,7 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 		$this->mails = array();
 		$res         = $this->report( $review, 0, '10.14.1.1', array( 'note' => "Looks copied: 5 > 3 & \"quotes\"\nfrom elsewhere" ) );
 		$rows        = $this->rows( $review );
-		$this->ok( ! empty( $res['success'] ) && 1 === count( $rows ) && 0 === (int) $rows[0]->user_id && wp_hash( '10.14.1.1' ) === $rows[0]->ip_hash && 'spam' === $rows[0]->reason && 1 === (int) get_comment_meta( $review, Reports::META_COUNT, true ), 'AC2: a guest report stores one row (user 0, IP hash) and _rosette_reviews_report_count 1' );
+		$this->ok( ! empty( $res['success'] ) && 1 === count( $rows ) && 0 === (int) $rows[0]->user_id && wp_hash( '10.14.1.1' ) === $rows[0]->ip_hash && 'spam' === $rows[0]->reason && 1 === (int) get_comment_meta( $review, Reports::META_COUNT, true ), 'AC2: a guest report stores one row (user 0, IP hash) and _ndv_reviews_report_count 1' );
 		$mail = $this->mails[0] ?? array();
 		$this->ok( 1 === count( $this->mails ) && false !== strpos( (string) ( $mail['subject'] ?? '' ), 'A review was reported' ) && false !== strpos( (string) ( $mail['message'] ?? '' ), 'Spam or fake' ) && false !== strpos( (string) ( $mail['message'] ?? '' ), '5 &gt; 3 &amp; &quot;quotes&quot;' ) && 'Looks copied: 5 > 3 & "quotes"' . "\nfrom elsewhere" === $rows[0]->note, 'AC2 (gap 4): one admin email with the reason; the note is stored as typed and arrives escaped' );
 
@@ -477,28 +477,28 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 		$review = $this->review();
 		$this->report( $review, 0, '10.14.9.1' );
 		$_GET     = array(
-			'page'        => \RosetteReviews\Moderation\Page::PAGE_SLUG,
-			'rosette_reviews_action' => Reports::ACTION,
+			'page'        => \NdvReviews\Moderation\Page::PAGE_SLUG,
+			'ndv_reviews_action' => Reports::ACTION,
 			'review'      => (string) $review,
 		);
 		$_REQUEST = $_GET;
 		$die      = static function () {
 			return static function () {
-				throw new ROSETTE_REVIEWS_QA_14_Die();
+				throw new NDV_REVIEWS_QA_14_Die();
 			};
 		};
 		add_filter( 'wp_die_handler', $die );
 		$blocked = false;
 		try {
 			$this->c()->get( 'moderation_page' )->handle_actions();
-		} catch ( ROSETTE_REVIEWS_QA_14_Die $e ) {
+		} catch ( NDV_REVIEWS_QA_14_Die $e ) {
 			$blocked = true;
 		}
 		remove_filter( 'wp_die_handler', $die );
 		$_GET     = array();
 		$_REQUEST = array();
 		$still    = count( $this->rows( $review, 'open' ) );
-		do_action( 'rosette_reviews_moderation_handle_action', Reports::ACTION, array( $review ) );
+		do_action( 'ndv_reviews_moderation_handle_action', Reports::ACTION, array( $review ) );
 		$this->ok( $blocked && 1 === $still && ! $this->rows( $review, 'open' ) && 'approved' === $this->state( $review ) && 0 === (int) get_comment_meta( $review, Reports::META_COUNT, true ), 'AC9: without a nonce nothing changes; the dispatched Dismiss reports closes them and keeps the status' );
 	}
 
@@ -524,7 +524,7 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 		$c2 = $this->status;
 		$this->report( $review, 0, '10.14.12.3', array( 'reason' => 'nope' ) );
 		$c3 = $this->status;
-		$this->report( $review, 0, '10.14.12.4', array( \RosetteReviews\Forms\AntiSpam::HONEYPOT => 'http://spam' ) );
+		$this->report( $review, 0, '10.14.12.4', array( \NdvReviews\Forms\AntiSpam::HONEYPOT => 'http://spam' ) );
 		$c4 = $this->status;
 		$this->report( $review, 0, '10.14.12.5', array( 'nonce' => 'bad' ) );
 		$c5 = $this->status;
@@ -553,7 +553,7 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 		$_SERVER['REMOTE_ADDR'] = $ip;
 		$submit                 = $this->c()->get( 'antispam' )->rate_limit( 'submit', 5 );
 		$this->ok( 429 === end( $codes ) && ! in_array( 429, array_slice( $codes, 0, 10 ), true ) && true === $submit, 'AC11: the 11th report from one IP within the hour → 429; a review submission from that IP still passes the submit bucket' );
-		delete_transient( 'rosette_reviews_rl_' . $this->c()->get( 'antispam' )->ip_hash() );
+		delete_transient( 'ndv_reviews_rl_' . $this->c()->get( 'antispam' )->ip_hash() );
 	}
 
 	/**
@@ -568,10 +568,10 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 		wp_delete_comment( $review, true );
 		$this->ok( 1 === $had && ! $this->rows( $review ), 'AC13: deleting the review deletes its report rows' );
 
-		$registry = \RosetteReviews\Uninstall::registry();
-		$log      = implode( "\n", \RosetteReviews\Uninstall::run( true ) );
+		$registry = \NdvReviews\Uninstall::registry();
+		$log      = implode( "\n", \NdvReviews\Uninstall::run( true ) );
 		global $wpdb;
-		$this->ok( in_array( Reports::META_COUNT, $registry['comment_meta'], true ) && in_array( Reports::META_HELD, $registry['comment_meta'], true ) && false !== strpos( $log, Reports::META_COUNT ) && false !== strpos( $log, Reports::META_HELD ) && in_array( $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'review_reports', Installer::table_names(), true ), 'AC13b: the uninstall registry and dry run list both meta keys, and the table is in table_names()' );
+		$this->ok( in_array( Reports::META_COUNT, $registry['comment_meta'], true ) && in_array( Reports::META_HELD, $registry['comment_meta'], true ) && false !== strpos( $log, Reports::META_COUNT ) && false !== strpos( $log, Reports::META_HELD ) && in_array( $wpdb->prefix . NDV_REVIEWS_TABLE_PREFIX . 'review_reports', Installer::table_names(), true ), 'AC13b: the uninstall registry and dry run list both meta keys, and the table is in table_names()' );
 	}
 
 	/**
@@ -618,7 +618,7 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 		$doc->loadHTML( '<?xml encoding="utf-8"?><div>' . $html . '</div>' );
 		libxml_clear_errors();
 		$x       = new \DOMXPath( $doc );
-		$btn     = $x->query( '//button[contains(concat(" ",@class," ")," rosette-reviews-report ")]' )->item( 0 );
+		$btn     = $x->query( '//button[contains(concat(" ",@class," ")," ndv-reviews-report ")]' )->item( 0 );
 		$form    = $btn ? $doc->getElementById( $btn->getAttribute( 'aria-controls' ) ) : null;
 		$labels  = $x->query( '//form//label' );
 		$matched = $labels->length > 0;
@@ -630,23 +630,23 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 		$this->ok( $btn && 'false' === $btn->getAttribute( 'aria-expanded' ) && $form && 'form' === $form->nodeName && $form->hasAttribute( 'hidden' ) && $status && 'status' === $status->getAttribute( 'role' ) && $matched && 5 === $x->query( '//select/option' )->length, 'AC15: the button has aria-expanded=false and aria-controls → a hidden form; a role=status region; every label\'s for matches its control' );
 
 		// Two list instances of the same product on one page.
-		$page = do_shortcode( '[rosette-reviews product_id="' . $this->p . '"]' ) . do_shortcode( '[rosette-reviews product_id="' . $this->p . '"]' );
+		$page = do_shortcode( '[ndv-reviews product_id="' . $this->p . '"]' ) . do_shortcode( '[ndv-reviews product_id="' . $this->p . '"]' );
 		$doc  = new \DOMDocument();
 		libxml_use_internal_errors( true );
 		$doc->loadHTML( '<?xml encoding="utf-8"?><div>' . $page . '</div>' );
 		libxml_clear_errors();
 		$x    = new \DOMXPath( $doc );
 		$ids  = array();
-		foreach ( $x->query( '//*[starts-with(@id,"rosette-reviews-report-")]' ) as $node ) {
+		foreach ( $x->query( '//*[starts-with(@id,"ndv-reviews-report-")]' ) as $node ) {
 			$ids[] = $node->getAttribute( 'id' );
 		}
 		$own     = true;
-		$buttons = $x->query( '//button[contains(concat(" ",@class," ")," rosette-reviews-report ")]' );
+		$buttons = $x->query( '//button[contains(concat(" ",@class," ")," ndv-reviews-report ")]' );
 		foreach ( $buttons as $b ) {
 			$f    = $doc->getElementById( $b->getAttribute( 'aria-controls' ) );
 			$own  = $own && $f && $f->parentNode->isSameNode( $b->parentNode );
 		}
-		$this->ok( $buttons->length >= 2 && count( $ids ) === count( array_unique( $ids ) ) && $own, 'AC16: two lists on one page — no duplicate rosette-reviews-report-* ids, and each button controls the form in its own card (' . $buttons->length . ' buttons)' );
+		$this->ok( $buttons->length >= 2 && count( $ids ) === count( array_unique( $ids ) ) && $own, 'AC16: two lists on one page — no duplicate ndv-reviews-report-* ids, and each button controls the form in its own card (' . $buttons->length . ' buttons)' );
 	}
 
 	/**
@@ -663,11 +663,11 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 		$ex    = $this->r()->export( $email );
 		$item  = $ex['data'][0] ?? array();
 		$vals  = wp_list_pluck( (array) ( $item['data'] ?? array() ), 'value', 'name' );
-		$this->ok( 1 === count( $ex['data'] ) && 'rosette_reviews_review_reports' === ( $item['group_id'] ?? '' ) && 'Off-topic' === ( $vals['Reason'] ?? '' ) && 'Not about this product' === ( $vals['Note'] ?? '' ) && (string) $review === ( $vals['Review ID'] ?? '' ), 'AC17: the export for a signed-in reporter lists their report (reason, note, review id)' );
+		$this->ok( 1 === count( $ex['data'] ) && 'ndv_reviews_review_reports' === ( $item['group_id'] ?? '' ) && 'Off-topic' === ( $vals['Reason'] ?? '' ) && 'Not about this product' === ( $vals['Note'] ?? '' ) && (string) $review === ( $vals['Review ID'] ?? '' ), 'AC17: the export for a signed-in reporter lists their report (reason, note, review id)' );
 		$er = $this->r()->erase( $email );
 		$this->ok( ! empty( $er['items_removed'] ) && 1 === count( $this->rows( $review ) ) && 1 === (int) get_comment_meta( $review, Reports::META_COUNT, true ) && ! $this->r()->export( $email )['data'], 'AC17: erase deletes their report only, and the review\'s count follows (guest report kept)' );
 		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
-		$this->ok( isset( $exporters['rosette-reviews-reports'] ), 'AC17: the exporter is registered' );
+		$this->ok( isset( $exporters['ndv-reviews-reports'] ), 'AC17: the exporter is registered' );
 	}
 
 	/**
@@ -679,20 +679,20 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 		$review = $this->review();
 		$this->report( $review, 0, '10.14.20.1', array( 'note' => str_repeat( 'n', 150 ) ) );
 		$this->report( $review, 0, '10.14.20.2', array( 'reason' => 'off_topic' ) );
-		$views = apply_filters( 'rosette_reviews_moderation_views', array() );
+		$views = apply_filters( 'ndv_reviews_moderation_views', array() );
 		$view  = $views[ Reports::VIEW ] ?? array();
 		// The list table's own base args (ListTable::prepare_items()).
 		$base = array(
 			'fields'    => 'ids',
 			'type__in'  => array( 'review', 'comment' ),
-			'post_type' => \RosetteReviews\Reviews\PostTypes::all(),
+			'post_type' => \NdvReviews\Reviews\PostTypes::all(),
 			'status'    => 'all',
 		);
 		$args = isset( $view['query_args'] ) ? call_user_func( $view['query_args'], $base ) : array();
 		$ids   = array_map( 'intval', (array) get_comments( $args ) );
-		$cols  = apply_filters( 'rosette_reviews_moderation_columns', array( 'cb' => '', 'author' => '', 'date' => '' ) );
-		$cell  = (string) apply_filters( 'rosette_reviews_moderation_column_reports', '', get_comment( $review ) );
-		$acts  = apply_filters( 'rosette_reviews_moderation_row_actions', array(), get_comment( $review ) );
+		$cols  = apply_filters( 'ndv_reviews_moderation_columns', array( 'cb' => '', 'author' => '', 'date' => '' ) );
+		$cell  = (string) apply_filters( 'ndv_reviews_moderation_column_reports', '', get_comment( $review ) );
+		$acts  = apply_filters( 'ndv_reviews_moderation_row_actions', array(), get_comment( $review ) );
 		ob_start();
 		$this->r()->dashboard_chip();
 		$chip = (string) ob_get_clean();
@@ -713,22 +713,22 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 		$review = $this->review();
 		$seed   = new \ReflectionProperty( Reports::class, 'seed' );
 		$seed->setAccessible( true );
-		preg_match( '/aria-controls="(rosette-reviews-report-([a-z0-9]{6})r\d+-\d+)"/', $this->card( $review ), $a );
+		preg_match( '/aria-controls="(ndv-reviews-report-([a-z0-9]{6})r\d+-\d+)"/', $this->card( $review ), $a );
 		$first = $a[2] ?? '';
-		preg_match( '/aria-controls="rosette-reviews-report-([a-z0-9]{6})r/', $this->card( $review ), $same );
+		preg_match( '/aria-controls="ndv-reviews-report-([a-z0-9]{6})r/', $this->card( $review ), $same );
 		$seed->setValue( null, null ); // A new request.
-		preg_match( '/aria-controls="rosette-reviews-report-([a-z0-9]{6})r/', $this->card( $review ), $next );
+		preg_match( '/aria-controls="ndv-reviews-report-([a-z0-9]{6})r/', $this->card( $review ), $next );
 		$this->ok( '' !== $first && $first === ( $same[1] ?? '' ) && $first !== ( $next[1] ?? '' ), 'M1: the id base carries a per-request prefix (stable within a request, new for the next one: ' . $first . ' / ' . ( $next[1] ?? '' ) . ')' );
 
 		// The list AJAX response renders cards with report buttons too.
 		$_POST    = array(
-			'nonce'      => wp_create_nonce( \RosetteReviews\Display\Renderer::NONCE ),
+			'nonce'      => wp_create_nonce( \NdvReviews\Display\Renderer::NONCE ),
 			'product_id' => (string) $this->p,
 		);
 		$_REQUEST = $_POST;
 		$die      = static function () {
 			return static function () {
-				throw new ROSETTE_REVIEWS_QA_14_Die();
+				throw new NDV_REVIEWS_QA_14_Die();
 			};
 		};
 		$ajax     = static function () {
@@ -739,7 +739,7 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 		ob_start();
 		try {
 			$this->c()->get( 'renderer' )->ajax_list();
-		} catch ( ROSETTE_REVIEWS_QA_14_Die $e ) {
+		} catch ( NDV_REVIEWS_QA_14_Die $e ) {
 			unset( $e );
 		}
 		$json = json_decode( (string) ob_get_clean(), true );
@@ -748,7 +748,7 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 		$_POST    = array();
 		$_REQUEST = array();
 		$list     = (string) ( $json['data']['html'] ?? '' );
-		$this->ok( false !== strpos( $list, 'class="rosette-reviews-report"' ) && 1 === preg_match( '/id="rosette-reviews-report-[a-z0-9]{6}r\d+-\d+"/', $list ), 'M1 (gap 1): the list AJAX renders report forms with the per-request id base' );
+		$this->ok( false !== strpos( $list, 'class="ndv-reviews-report"' ) && 1 === preg_match( '/id="ndv-reviews-report-[a-z0-9]{6}r\d+-\d+"/', $list ), 'M1 (gap 1): the list AJAX renders report forms with the per-request id base' );
 
 		// M3 (gap 5): replies, pingbacks and other comment types can't be reported.
 		$reply = (int) wp_insert_comment(
@@ -794,13 +794,13 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 		ob_start();
 		$this->r()->edit_screen_reports( get_comment( $review ) );
 		$box  = (string) ob_get_clean();
-		$cell = (string) apply_filters( 'rosette_reviews_moderation_column_reports', '', get_comment( $review ) );
-		$this->ok( false !== strpos( $box, 'id="rosette-reviews-reports"' ) && false !== strpos( $box, esc_html( mb_substr( trim( $long ), 0, 300 ) ) ) && false !== strpos( $box, 'guest' ) && false !== strpos( $box, 'Contains personal information' ) && false !== strpos( $cell, 'See all reports' ) && false !== strpos( $cell, '#rosette-reviews-reports' ), 'M4: the edit screen lists each report with the full note, who and when; the column links to it' );
+		$cell = (string) apply_filters( 'ndv_reviews_moderation_column_reports', '', get_comment( $review ) );
+		$this->ok( false !== strpos( $box, 'id="ndv-reviews-reports"' ) && false !== strpos( $box, esc_html( mb_substr( trim( $long ), 0, 300 ) ) ) && false !== strpos( $box, 'guest' ) && false !== strpos( $box, 'Contains personal information' ) && false !== strpos( $cell, 'See all reports' ) && false !== strpos( $cell, '#ndv-reviews-reports' ), 'M4: the edit screen lists each report with the full note, who and when; the column links to it' );
 
 		// m1 (gap 9): a database error isn't reported as a duplicate.
 		// The insert fails as it would on a missing table or a read-only replica.
 		$broken   = static function ( $q ) {
-			return false !== strpos( $q, 'INSERT IGNORE INTO' ) && false !== strpos( $q, 'review_reports' ) ? 'INSERT INTO `rosette_reviews_qa_missing_table` (x) VALUES (1)' : $q;
+			return false !== strpos( $q, 'INSERT IGNORE INTO' ) && false !== strpos( $q, 'review_reports' ) ? 'INSERT INTO `ndv_reviews_qa_missing_table` (x) VALUES (1)' : $q;
 		};
 		$target   = $this->review();
 		add_filter( 'query', $broken );
@@ -830,7 +830,7 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 		foreach ( array( $this->user(), $this->user() ) as $i => $u ) {
 			$this->report( $r4, $u, '10.14.34.' . $i );
 		}
-		$cell = (string) apply_filters( 'rosette_reviews_moderation_column_reports', '', get_comment( $r4 ) );
+		$cell = (string) apply_filters( 'ndv_reviews_moderation_column_reports', '', get_comment( $r4 ) );
 		$this->set( array( 'reports_threshold' => 0 ) );
 		$this->ok( 'unapproved' === $this->state( $r4 ) && 2 === (int) get_comment_meta( $r4, Reports::META_HELD_N, true ) && false !== strpos( $cell, 'Held after 2 reports on' ), 'm3: a held review says "Held after 2 reports on …"' );
 
@@ -846,25 +846,25 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 
 		// m7: Dismiss from the Reported view returns to it.
 		$_GET = array( 'status' => Reports::VIEW );
-		$acts = apply_filters( 'rosette_reviews_moderation_row_actions', array(), get_comment( $r5 ) );
+		$acts = apply_filters( 'ndv_reviews_moderation_row_actions', array(), get_comment( $r5 ) );
 		$_GET = array();
 		$this->ok( isset( $acts[ Reports::ACTION ] ) && false !== strpos( $acts[ Reports::ACTION ], 'status=' . Reports::VIEW ), 'm7: the Dismiss reports link carries the current view' );
 
 		// Gap 6: the real page dispatch with a valid nonce (redirect caught).
 		$_GET     = array(
-			'page'        => \RosetteReviews\Moderation\Page::PAGE_SLUG,
-			'rosette_reviews_action' => Reports::ACTION,
+			'page'        => \NdvReviews\Moderation\Page::PAGE_SLUG,
+			'ndv_reviews_action' => Reports::ACTION,
 			'review'      => (string) $r5,
-			'_wpnonce'    => wp_create_nonce( 'rosette_reviews_review_action' ),
+			'_wpnonce'    => wp_create_nonce( 'ndv_reviews_review_action' ),
 		);
 		$_REQUEST = $_GET;
 		$redir    = static function () {
-			throw new ROSETTE_REVIEWS_QA_14_Die( 'redirect' );
+			throw new NDV_REVIEWS_QA_14_Die( 'redirect' );
 		};
 		add_filter( 'wp_redirect', $redir, 1 );
 		try {
 			$this->c()->get( 'moderation_page' )->handle_actions();
-		} catch ( ROSETTE_REVIEWS_QA_14_Die $e ) {
+		} catch ( NDV_REVIEWS_QA_14_Die $e ) {
 			unset( $e );
 		}
 		remove_filter( 'wp_redirect', $redir, 1 );
@@ -925,14 +925,14 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 			wp_delete_user( $id );
 		}
 		if ( null === $this->saved['free'] ) {
-			delete_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
+			delete_option( NDV_REVIEWS_OPTION_SETTINGS );
 		} else {
-			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $this->saved['free'] );
+			update_option( NDV_REVIEWS_OPTION_SETTINGS, $this->saved['free'] );
 		}
-		update_option( ROSETTE_REVIEWS_OPTION_DB_VERSION, (string) max( (int) $this->saved['version'], Installer::V_REPORTS ), true );
+		update_option( NDV_REVIEWS_OPTION_DB_VERSION, (string) max( (int) $this->saved['version'], Installer::V_REPORTS ), true );
 		delete_transient( Reports::MAIL_COUNTER );
 		global $wpdb;
-		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_rosette\\_reviews\\_rl\\_%' OR option_name LIKE '\\_transient\\_timeout\\_rosette\\_reviews\\_rl\\_%'" );
+		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_ndv\\_reviews\\_rl\\_%' OR option_name LIKE '\\_transient\\_timeout\\_ndv\\_reviews\\_rl\\_%'" );
 		$this->line( 'cleanup: fixtures removed, settings restored' );
 	}
 
@@ -959,4 +959,4 @@ final class ROSETTE_REVIEWS_QA_RR14 {
 	}
 }
 
-( new ROSETTE_REVIEWS_QA_RR14() )->run();
+( new NDV_REVIEWS_QA_RR14() )->run();

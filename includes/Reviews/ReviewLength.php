@@ -2,12 +2,12 @@
 /**
  * Minimum review length (RR-12).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Reviews;
+namespace NdvReviews\Reviews;
 
-use RosetteReviews\Support\Registerable;
+use NdvReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  * A floor on the number of characters in a customer-written review.
  *
  * - Setting `min_review_length` (0 = off, up to 500) on the "Reviews and
- *   trust" card; filter `rosette_reviews_min_review_length` ( $min, $data ).
+ *   trust" card; filter `ndv_reviews_min_review_length` ( $min, $data ).
  * - Counted on the cleaned text: tags stripped, entities decoded, invisible
  *   padding (U+200B, U+2060, U+00AD) dropped, runs of whitespace (one explicit
  *   set, `SPACE`) collapsed, Unicode code points (the form scripts count alike).
@@ -40,7 +40,7 @@ class ReviewLength implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'rosette_reviews_settings_fields', array( $this, 'register_fields' ) );
+		add_filter( 'ndv_reviews_settings_fields', array( $this, 'register_fields' ) );
 	}
 
 	/**
@@ -80,10 +80,10 @@ class ReviewLength implements Registerable {
 	 */
 	public function render_setting( $value ) {
 		?>
-		<p class="rosette-reviews-field">
-			<label for="rosette-reviews-min-review-length"><?php esc_html_e( 'Minimum review length (characters)', 'rosette-reviews' ); ?></label><br>
-			<input type="number" id="rosette-reviews-min-review-length" name="<?php echo esc_attr( self::SETTING ); ?>" min="0" max="<?php echo (int) self::MAX; ?>" class="small-text" value="<?php echo esc_attr( (string) self::sanitize( $value ) ); ?>" />
-			<span class="description"><?php esc_html_e( '0 means no minimum. Applies to reviews customers write, not to imports.', 'rosette-reviews' ); ?></span>
+		<p class="ndv-reviews-field">
+			<label for="ndv-reviews-min-review-length"><?php esc_html_e( 'Minimum review length (characters)', 'ndv-reviews' ); ?></label><br>
+			<input type="number" id="ndv-reviews-min-review-length" name="<?php echo esc_attr( self::SETTING ); ?>" min="0" max="<?php echo (int) self::MAX; ?>" class="small-text" value="<?php echo esc_attr( (string) self::sanitize( $value ) ); ?>" />
+			<span class="description"><?php esc_html_e( '0 means no minimum. Applies to reviews customers write, not to imports.', 'ndv-reviews' ); ?></span>
 		</p>
 		<?php
 	}
@@ -103,7 +103,7 @@ class ReviewLength implements Registerable {
 			'product_id' => 0,
 		);
 
-		$min = (int) \RosetteReviews\Plugin::instance()->container()->get( 'settings' )->get( self::SETTING, 0 );
+		$min = (int) \NdvReviews\Plugin::instance()->container()->get( 'settings' )->get( self::SETTING, 0 );
 
 		/**
 		 * Filter the minimum review length for a submission (per product, …).
@@ -111,7 +111,7 @@ class ReviewLength implements Registerable {
 		 * @param int                 $min  Characters (0 = none).
 		 * @param array<string,mixed> $data Submission data.
 		 */
-		return min( self::MAX, max( 0, (int) apply_filters( 'rosette_reviews_min_review_length', $min, $data ) ) );
+		return min( self::MAX, max( 0, (int) apply_filters( 'ndv_reviews_min_review_length', $min, $data ) ) );
 	}
 
 	/**
@@ -147,10 +147,10 @@ class ReviewLength implements Registerable {
 		$count = self::count( $content );
 		if ( $min > 0 && $count < $min ) {
 			return new \WP_Error(
-				'rosette_reviews_too_short',
+				'ndv_reviews_too_short',
 				sprintf(
 					/* translators: 1: minimum number of characters, 2: characters counted (text inside < > is not counted). */
-					_n( 'Please write at least %1$s character (%2$s counted).', 'Please write at least %1$s characters (%2$s counted).', $min, 'rosette-reviews' ),
+					_n( 'Please write at least %1$s character (%2$s counted).', 'Please write at least %1$s characters (%2$s counted).', $min, 'ndv-reviews' ),
 					number_format_i18n( $min ),
 					number_format_i18n( $count )
 				)
@@ -205,12 +205,12 @@ class ReviewLength implements Registerable {
 		}
 		return array(
 			'aria-describedby'                    => $hint_id,
-			'data-rosette-reviews-min-length'     => (string) (int) $min,
+			'data-ndv-reviews-min-length'     => (string) (int) $min,
 			/* translators: 1: characters typed, 2: minimum. Shown under the review box; keep %1$d and %2$d. */
-			'data-rosette-reviews-count-format'   => __( '%1$d / %2$d', 'rosette-reviews' ),
-			'data-rosette-reviews-status-reached' => __( 'Minimum length reached.', 'rosette-reviews' ),
+			'data-ndv-reviews-count-format'   => __( '%1$d / %2$d', 'ndv-reviews' ),
+			'data-ndv-reviews-status-reached' => __( 'Minimum length reached.', 'ndv-reviews' ),
 			/* translators: 1: characters typed, 2: minimum. Read by screen readers; keep %1$d and %2$d. */
-			'data-rosette-reviews-status-format'  => __( '%1$d of %2$d characters.', 'rosette-reviews' ),
+			'data-ndv-reviews-status-format'  => __( '%1$d of %2$d characters.', 'ndv-reviews' ),
 		);
 	}
 
@@ -227,12 +227,12 @@ class ReviewLength implements Registerable {
 		}
 
 		return sprintf(
-			'<span class="rosette-reviews-length-hint" id="%1$s">%2$s</span><span class="rosette-reviews-length-count" id="%1$s-count" aria-hidden="true"></span><span class="rosette-reviews-length-status screen-reader-text" id="%1$s-status" role="status" aria-live="polite"></span>',
+			'<span class="ndv-reviews-length-hint" id="%1$s">%2$s</span><span class="ndv-reviews-length-count" id="%1$s-count" aria-hidden="true"></span><span class="ndv-reviews-length-status screen-reader-text" id="%1$s-status" role="status" aria-live="polite"></span>',
 			esc_attr( $hint_id ),
 			esc_html(
 				sprintf(
 					/* translators: %s: minimum number of characters. */
-					_n( 'At least %s character.', 'At least %s characters.', $min, 'rosette-reviews' ),
+					_n( 'At least %s character.', 'At least %s characters.', $min, 'ndv-reviews' ),
 					number_format_i18n( $min )
 				)
 			)

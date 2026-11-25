@@ -6,26 +6,26 @@
  *
  * Reviews are created through ReviewRepository::create() (as every free
  * form does), with REMOTE_ADDR, users and emails varied per case.
- * `rosette_reviews_should_approve` returning true stands in for Pro auto-approve.
+ * `ndv_reviews_should_approve` returning true stands in for Pro auto-approve.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
 // phpcs:disable WordPress.PHP.DevelopmentFunctions, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.Security.NonceVerification -- QA script, never shipped.
 
-use RosetteReviews\Integrity\Scorer;
+use NdvReviews\Integrity\Scorer;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Stops an AJAX handler.
  */
-final class ROSETTE_REVIEWS_QA_21_Die extends \Exception {}
+final class NDV_REVIEWS_QA_21_Die extends \Exception {}
 
 /**
  * The harness.
  */
-final class ROSETTE_REVIEWS_QA_RR21 {
+final class NDV_REVIEWS_QA_RR21 {
 
 	/**
 	 * Counts.
@@ -69,8 +69,8 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 	 * @return bool
 	 */
 	public function run() {
-		if ( ! class_exists( Scorer::class ) || ! defined( 'ROSETTE_REVIEWS_API' ) || ROSETTE_REVIEWS_API < 12 ) {
-			$this->line( 'ABORT: free with RR-21 (ROSETTE_REVIEWS_API 12) must be active.' );
+		if ( ! class_exists( Scorer::class ) || ! defined( 'NDV_REVIEWS_API' ) || NDV_REVIEWS_API < 12 ) {
+			$this->line( 'ABORT: free with RR-21 (NDV_REVIEWS_API 12) must be active.' );
 			return false;
 		}
 		ob_start();
@@ -116,7 +116,7 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 	 * @return object
 	 */
 	private function c() {
-		return \RosetteReviews\Plugin::instance()->container();
+		return \NdvReviews\Plugin::instance()->container();
 	}
 
 	/**
@@ -128,7 +128,7 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 		// No mail is under test here; the QA machine has no mail server (2 s per send).
 		add_filter( 'pre_wp_mail', '__return_true' );
 		$this->net   = wp_rand( 22, 250 );
-		$this->saved = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, null );
+		$this->saved = get_option( NDV_REVIEWS_OPTION_SETTINGS, null );
 		$this->settings(
 			array(
 				'integrity_enabled'   => true,
@@ -162,9 +162,9 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 			wp_delete_user( $uid );
 		}
 		if ( null === $this->saved ) {
-			delete_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
+			delete_option( NDV_REVIEWS_OPTION_SETTINGS );
 		} else {
-			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $this->saved );
+			update_option( NDV_REVIEWS_OPTION_SETTINGS, $this->saved );
 		}
 		$_POST    = array();
 		$_REQUEST = array();
@@ -181,9 +181,9 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 	 */
 	private function ac1() {
 		$u = $this->buyer( array( $this->fx['p1'] ) );
-		add_filter( 'rosette_reviews_should_approve', '__return_true' );
+		add_filter( 'ndv_reviews_should_approve', '__return_true' );
 		$id = $this->create( $this->fx['p1'], array( 'user_id' => $u ), $this->ip( 1 ), $this->words( 60, 'a' ) );
-		remove_filter( 'rosette_reviews_should_approve', '__return_true' );
+		remove_filter( 'ndv_reviews_should_approve', '__return_true' );
 		$this->ok( $id && (int) get_comment_meta( $id, Scorer::META_SCORE, true ) < 30 && '1' === (string) get_comment( $id )->comment_approved, 'AC1: a signed-in verified buyer\'s normal 60-word review scores Low and is approved under auto-approve (' . get_comment_meta( $id, Scorer::META_SCORE, true ) . ')' );
 	}
 
@@ -272,19 +272,19 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 			$seen = (string) $comment->comment_approved;
 		};
 		add_action( 'wp_insert_comment', $spy, 10, 2 );
-		add_filter( 'rosette_reviews_should_approve', '__return_true' );
+		add_filter( 'ndv_reviews_should_approve', '__return_true' );
 		$id = $this->create( $this->fx['p3'], array(), $ip, $text );
-		remove_filter( 'rosette_reviews_should_approve', '__return_true' );
+		remove_filter( 'ndv_reviews_should_approve', '__return_true' );
 		remove_action( 'wp_insert_comment', $spy, 10 );
 		$r = (array) get_comment_meta( $id, Scorer::META_REASONS, true );
 		$this->ok( (int) get_comment_meta( $id, Scorer::META_SCORE, true ) >= 75 && ( $r['similar'] ?? 0 ) === $orig, 'AC5: an unverified copy of review #' . $orig . ' from an IP with two earlier reviews scores at least 75 (High), naming the copied review' );
-		$this->ok( '0' === (string) get_comment( $id )->comment_approved && '1' === (string) get_comment_meta( $id, Scorer::META_HELD, true ), 'AC5: under auto-approve it is stored pending with _rosette_reviews_risk_held' );
+		$this->ok( '0' === (string) get_comment( $id )->comment_approved && '1' === (string) get_comment_meta( $id, Scorer::META_HELD, true ), 'AC5: under auto-approve it is stored pending with _ndv_reviews_risk_held' );
 		$this->ok( '0' === $seen, 'AC11: the hold reaches storage: the insert itself carries comment_approved = 0' );
 
 		$this->settings( array( 'integrity_hold_high' => false ) );
-		add_filter( 'rosette_reviews_should_approve', '__return_true' );
+		add_filter( 'ndv_reviews_should_approve', '__return_true' );
 		$id2 = $this->create( $this->fx['p3'], array(), $ip, $text );
-		remove_filter( 'rosette_reviews_should_approve', '__return_true' );
+		remove_filter( 'ndv_reviews_should_approve', '__return_true' );
 		$this->settings( array( 'integrity_hold_high' => true ) );
 		$this->ok( '1' === (string) get_comment( $id2 )->comment_approved, 'AC5: with the hold off it is approved' );
 
@@ -306,7 +306,7 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 			$inputs[] = $context;
 			return $score;
 		};
-		add_filter( 'rosette_reviews_risk_score', $spy, 10, 2 );
+		add_filter( 'ndv_reviews_risk_score', $spy, 10, 2 );
 		$scorer = $this->c()->get( 'integrity' );
 		$base   = array(
 			'content'  => 'Bad.',
@@ -316,7 +316,7 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 		);
 		$a = $scorer->score( $base + array( 'rating' => 1, 'criteria' => array( 1 => 1 ) ) );
 		$b = $scorer->score( array( 'content' => 'Great.' ) + $base + array( 'rating' => 5, 'criteria' => array( 1 => 5 ) ) );
-		remove_filter( 'rosette_reviews_risk_score', $spy, 10 );
+		remove_filter( 'ndv_reviews_risk_score', $spy, 10 );
 		$keys = array();
 		foreach ( $inputs as $in ) {
 			$keys = array_merge( $keys, array_keys( $in ) );
@@ -345,7 +345,7 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 		$links = $s->score( array( 'content' => 'See https://a.example and www.b.example for more about this lovely product here' ) + $base );
 		$one   = $s->score( array( 'content' => 'See https://a.example for more about this lovely product here and there' ) + $base );
 		$this->ok( isset( $disp['reasons']['disposable_email'] ) && 2 === ( $links['reasons']['links'] ?? 0 ) && ! isset( $one['reasons']['links'] ), 'AC9: a disposable domain adds disposable_email; two links add links, one doesn\'t' );
-		$this->ok( false !== strpos( (string) $this->product_form(), 'name="' . Scorer::RT_FIELD . '"' ), 'AC8: the product form carries the signed rosette_reviews_rt field' );
+		$this->ok( false !== strpos( (string) $this->product_form(), 'name="' . Scorer::RT_FIELD . '"' ), 'AC8: the product form carries the signed ndv_reviews_rt field' );
 	}
 
 	/**
@@ -376,12 +376,12 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 		$refuse = static function () {
 			return new \WP_Error( 'qa', 'Refused.' );
 		};
-		add_filter( 'rosette_reviews_risk_score', $spy );
-		add_filter( 'rosette_reviews_validate_review', $refuse );
+		add_filter( 'ndv_reviews_risk_score', $spy );
+		add_filter( 'ndv_reviews_validate_review', $refuse );
 		$before = $this->last( $this->fx['p2'] );
 		$res    = $this->c()->get( 'reviews' )->create( $this->data( $this->fx['p2'], array(), $this->words( 30, 'h' ) ) );
-		remove_filter( 'rosette_reviews_validate_review', $refuse );
-		remove_filter( 'rosette_reviews_risk_score', $spy );
+		remove_filter( 'ndv_reviews_validate_review', $refuse );
+		remove_filter( 'ndv_reviews_risk_score', $spy );
 		$this->ok( is_wp_error( $res ) && 0 === $called && $this->last( $this->fx['p2'] ) === $before, 'AC10: a validate_review refusal returns before scoring and stores nothing' );
 	}
 
@@ -395,9 +395,9 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 		$ip = $this->ip( 12 );
 		$this->create( $this->fx['p1'], array(), $ip, $this->words( 30, 'i1' ) );
 		$this->create( $this->fx['p2'], array(), $ip, $this->words( 30, 'i2' ) );
-		add_filter( 'rosette_reviews_should_approve', '__return_true' );
+		add_filter( 'ndv_reviews_should_approve', '__return_true' );
 		$id = $this->create( $this->fx['p3'], array(), $ip, $this->words( 30, 'e' ) );
-		remove_filter( 'rosette_reviews_should_approve', '__return_true' );
+		remove_filter( 'ndv_reviews_should_approve', '__return_true' );
 		$cols = $this->c()->get( 'integrity' )->moderation_column( array( 'date' => 'Date' ) );
 		$this->settings( array( 'integrity_enabled' => true ) );
 		$this->ok( '' === (string) get_comment_meta( $id, Scorer::META_SCORE, true ) && '1' === (string) get_comment( $id )->comment_approved && ! isset( $cols['risk'] ), 'AC12: with checks off there is no risk meta, no Risk column and no hold' );
@@ -418,7 +418,7 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 		$pend_args             = call_user_func( $views[ Scorer::VIEW ]['query_args'], array() );
 		unset( $_GET['risk_pending'] );
 		$this->ok( 'all' === $args['status'] && 'hold' === $pend_args['status'], 'AC14: the High risk view lists every status, and only pending ones from the chip link (risk_pending)' );
-		$q      = get_comments( $args + array( 'count' => true, 'type__in' => array( 'review', 'comment' ), 'post_type' => \RosetteReviews\Reviews\PostTypes::all() ) );
+		$q      = get_comments( $args + array( 'count' => true, 'type__in' => array( 'review', 'comment' ), 'post_type' => \NdvReviews\Reviews\PostTypes::all() ) );
 		$this->ok( $expect > 0 && $expect === $s->high_total() && (int) $q === $expect, 'AC14: the High risk view lists exactly the reviews scored 60 or more (' . $expect . ')' );
 		$high = $this->fx['high'] ?? 0;
 		foreach ( $this->fx['comments'] as $cid ) {
@@ -428,7 +428,7 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 			}
 		}
 		$html = $s->column_html( '', get_comment( $high ) );
-		$this->ok( false !== strpos( $html, 'rosette-reviews-risk-pill is-high' ) && false !== strpos( $html, '<details class="rosette-reviews-risk-reasons">' ) && false !== strpos( $html, 'Text matches review #' ), 'AC14: the column shows the High pill with the score and the reasons (with the review link)' );
+		$this->ok( false !== strpos( $html, 'ndv-reviews-risk-pill is-high' ) && false !== strpos( $html, '<details class="ndv-reviews-risk-reasons">' ) && false !== strpos( $html, 'Text matches review #' ), 'AC14: the column shows the High pill with the score and the reasons (with the review link)' );
 		$cols = $s->moderation_column( array( 'author' => 'Author', 'date' => 'Date' ) );
 		$this->ok( array( 'author', 'risk', 'date' ) === array_keys( $cols ) && false !== strpos( $s->column_html( '', get_comment( $this->fx['direct'] ) ), 'Not checked' ), 'AC14: the Risk column sits before the date; an unchecked review shows "Not checked"' );
 
@@ -437,7 +437,7 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 				'count'      => true,
 				'status'     => 'hold',
 				'type__in'   => array( 'review', 'comment' ),
-				'post_type'  => \RosetteReviews\Reviews\PostTypes::all(),
+				'post_type'  => \NdvReviews\Reviews\PostTypes::all(),
 				'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 					array(
 						'key'     => Scorer::META_SCORE,
@@ -484,13 +484,13 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 			'Short one.'
 		);
 		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
-		$out       = call_user_func( $exporters['rosette-reviews-integrity']['callback'], $email, 1 );
+		$out       = call_user_func( $exporters['ndv-reviews-integrity']['callback'], $email, 1 );
 		$text      = wp_json_encode( $out['data'] );
 		$this->ok( false !== strpos( (string) $text, 'Review check' ) && false !== strpos( (string) $text, 'Very short text' ), 'AC15: the privacy export lists the review check with its reasons' );
 		$erasers = apply_filters( 'wp_privacy_personal_data_erasers', array() );
-		call_user_func( $erasers['rosette-reviews']['callback'], $email, 1 );
+		call_user_func( $erasers['ndv-reviews']['callback'], $email, 1 );
 		$left = array();
-		foreach ( array( '_rosette_reviews_risk', '_rosette_reviews_risk_reasons', '_rosette_reviews_risk_held', '_rosette_reviews_token_id' ) as $k ) {
+		foreach ( array( '_ndv_reviews_risk', '_ndv_reviews_risk_reasons', '_ndv_reviews_risk_held', '_ndv_reviews_token_id' ) as $k ) {
 			if ( metadata_exists( 'comment', $id, $k ) ) {
 				$left[] = $k;
 			}
@@ -527,7 +527,7 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 	 * @return void
 	 */
 	private function t1_settings() {
-		$marker = \RosetteReviews\Admin\SettingsFields::MARKER;
+		$marker = \NdvReviews\Admin\SettingsFields::MARKER;
 		$this->settings(
 			array(
 				'integrity_enabled'   => true,
@@ -535,7 +535,7 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 			)
 		);
 		ob_start();
-		\RosetteReviews\Admin\SettingsFields::render_card_fields( 'settings', 'trust', (array) get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array() ) );
+		\NdvReviews\Admin\SettingsFields::render_card_fields( 'settings', 'trust', (array) get_option( NDV_REVIEWS_OPTION_SETTINGS, array() ) );
 		$html = (string) ob_get_clean();
 		preg_match_all( '#name="' . preg_quote( $marker, '#' ) . '\[\]" value="([a-z0-9_]+)"#', $html, $m );
 		$markers = $m[1];
@@ -543,8 +543,8 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 		$hold    = (bool) preg_match( '#name="integrity_hold_high" value="1"\s+checked#', $html );
 		$this->ok( $on && ! $hold && in_array( 'integrity_enabled', $markers, true ) && in_array( 'integrity_hold_high', $markers, true ), 'T1: the card shows the stored values (checks on, hold off) and marks both fields as on the form' );
 
-		$off  = \RosetteReviews\Admin\SettingsFields::sanitize_page( 'settings', array( $marker => $markers ) );
-		$both = \RosetteReviews\Admin\SettingsFields::sanitize_page(
+		$off  = \NdvReviews\Admin\SettingsFields::sanitize_page( 'settings', array( $marker => $markers ) );
+		$both = \NdvReviews\Admin\SettingsFields::sanitize_page(
 			'settings',
 			array(
 				$marker               => $markers,
@@ -725,7 +725,7 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 			$cb          = static function () use ( $t ) {
 				return $t;
 			};
-			add_filter( 'rosette_reviews_similarity_threshold', $cb );
+			add_filter( 'ndv_reviews_similarity_threshold', $cb );
 			$r           = $s->score(
 				array(
 					'content' => $copy,
@@ -733,7 +733,7 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 				)
 			);
 			$found[ $k ] = $r['reasons']['similar'] ?? 0;
-			remove_filter( 'rosette_reviews_similarity_threshold', $cb );
+			remove_filter( 'ndv_reviews_similarity_threshold', $cb );
 		}
 		$this->ok( $orig && $found['at'] === $orig && 0 === $found['above'], sprintf( 'T6: a copy with similarity %.3f matches at exactly that threshold and not just above it', $jac ) );
 	}
@@ -794,30 +794,30 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 			array( $this->c()->get( 'review_form' ), 'handle_submit' ),
 			$this->fx['p1'],
 			array(
-				'rosette_reviews_nonce' => \RosetteReviews\Forms\ReviewForm::NONCE_ACTION,
+				'ndv_reviews_nonce' => \NdvReviews\Forms\ReviewForm::NONCE_ACTION,
 				'author'     => 'Guest',
 				'email'      => 'rr21-pf-' . wp_generate_password( 5, false, false ) . '@example.invalid',
-				'rosette_reviews_rt'    => $rt,
+				'ndv_reviews_rt'    => $rt,
 			),
 			$this->ip( 80 )
 		);
 		$r   = (array) get_comment_meta( $res['id'], Scorer::META_REASONS, true );
-		$this->ok( $res['id'] && isset( $r['fast'] ), 'T8: the product form handler scores the posted rosette_reviews_rt (fast)' . $this->why( $res ) );
+		$this->ok( $res['id'] && isset( $r['fast'] ), 'T8: the product form handler scores the posted ndv_reviews_rt (fast)' . $this->why( $res ) );
 
 		$res = $this->submit(
 			array( $this->c()->get( 'testimonial_form' ), 'handle_submit' ),
 			$this->fx['p2'],
 			array(
-				'nonce'   => \RosetteReviews\Forms\TestimonialForm::NONCE,
+				'nonce'   => \NdvReviews\Forms\TestimonialForm::NONCE,
 				'author'  => 'Guest',
 				'email'   => 'rr21-tf-' . wp_generate_password( 5, false, false ) . '@example.invalid',
-				'rosette_reviews_rt' => $rt,
+				'ndv_reviews_rt' => $rt,
 			),
 			$this->ip( 81 )
 		);
 		$r    = (array) get_comment_meta( $res['id'], Scorer::META_REASONS, true );
 		$form = (string) $this->c()->get( 'testimonial_form' )->shortcode( array( 'product_id' => $this->fx['p2'] ) );
-		$this->ok( $res['id'] && isset( $r['fast'] ) && false !== strpos( $form, 'name="' . Scorer::RT_FIELD . '"' ), 'T8: the testimonial form carries rosette_reviews_rt and its handler scores it' . $this->why( $res ) );
+		$this->ok( $res['id'] && isset( $r['fast'] ) && false !== strpos( $form, 'name="' . Scorer::RT_FIELD . '"' ), 'T8: the testimonial form carries ndv_reviews_rt and its handler scores it' . $this->why( $res ) );
 
 		$email = 'rr21-lt-' . wp_generate_password( 5, false, false ) . '@example.invalid';
 		$o     = wc_create_order();
@@ -840,7 +840,7 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 				array( $this->c()->get( 'landing' ), 'handle_submit' ),
 				$this->fx[ $p ],
 				array(
-					'nonce'   => \RosetteReviews\Collection\Landing::NONCE,
+					'nonce'   => \NdvReviews\Collection\Landing::NONCE,
 					'token'   => $raw,
 					'comment' => $text,
 				),
@@ -1009,7 +1009,7 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 		}
 		wp_set_current_user( 0 );
 		// The nonce fields carry their actions; nonces are made as the guest.
-		foreach ( array( 'nonce', 'rosette_reviews_nonce' ) as $field ) {
+		foreach ( array( 'nonce', 'ndv_reviews_nonce' ) as $field ) {
 			if ( isset( $post[ $field ] ) ) {
 				$post[ $field ] = wp_create_nonce( $post[ $field ] );
 			}
@@ -1017,8 +1017,8 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 		$_SERVER['REMOTE_ADDR'] = $ip;
 		$_POST                  = $post + array(
 			'product_id'    => (string) $product,
-			'rosette_reviews_consent'  => '1',
-			'rosette_reviews_criteria' => $scores,
+			'ndv_reviews_consent'  => '1',
+			'ndv_reviews_criteria' => $scores,
 			'comment'       => $this->words( 30, 'sub' . wp_rand() ),
 		);
 		$_REQUEST               = $_POST;
@@ -1028,7 +1028,7 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 		};
 		$die                    = static function () {
 			return static function () {
-				throw new ROSETTE_REVIEWS_QA_21_Die();
+				throw new NDV_REVIEWS_QA_21_Die();
 			};
 		};
 		add_filter( 'wp_doing_ajax', $ajax );
@@ -1036,7 +1036,7 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 		ob_start();
 		try {
 			call_user_func( $handler );
-		} catch ( ROSETTE_REVIEWS_QA_21_Die $e ) {
+		} catch ( NDV_REVIEWS_QA_21_Die $e ) {
 			unset( $e );
 		}
 		$out = (string) ob_get_clean();
@@ -1251,4 +1251,4 @@ final class ROSETTE_REVIEWS_QA_RR21 {
 	}
 }
 
-( new ROSETTE_REVIEWS_QA_RR21() )->run();
+( new NDV_REVIEWS_QA_RR21() )->run();

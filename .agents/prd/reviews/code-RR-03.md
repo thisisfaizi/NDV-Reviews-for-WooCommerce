@@ -150,7 +150,7 @@ The spec gives the other three sentences an older-Pro guard (§11) but not this 
 - Add AC16 case: a stub `review_pool_id` listener switches `average`.
 
 ### M5 (Pro, must ship before the notice is used with Pro AI auto-publish). Sentiment auto-publish outside `should_approve`
-`rosette-reviews-pro/includes/AI/Ai.php:137-149` calls `wp_set_comment_status( $comment_id, 'approve' )` for pending reviews with positive sentiment. It doesn't go through `should_approve`.
+`ndv-reviews-pro/includes/AI/Ai.php:137-149` calls `wp_set_comment_status( $comment_id, 'approve' )` for pending reviews with positive sentiment. It doesn't go through `should_approve`.
 
 Free's short `moderation` sentence works today only because `Moderation\Plus` happens to register `should_approve` under the same licence. If `ndv-reviews-pro/can` turns off `moderation_plus` while `ai_auto_publish` stays on, "We check reviews left on this store before they appear" is false.
 
@@ -167,7 +167,7 @@ The free sentence "We don't remove reviews because they are negative" stays lite
 ## MINOR
 
 1. **Reviews published before this version.** With WordPress defaults (moderation off, "previously approved" on), repeat reviewers, staff and post authors were auto-approved. On stores with both options off, everyone was. "We check reviews… before they appear" is present tense over a list that may include those reviews. Spec §7 accepts it, and the exposure is limited.
-   - Fix: in `render_settings`, when `get_option( 'comment_moderation' )` is `'0'`, add a help line under the checkbox: "Reviews published before Rosette Reviews 1.x through the WordPress comment form may not have been checked: review them before switching this on."
+   - Fix: in `render_settings`, when `get_option( 'comment_moderation' )` is `'0'`, add a help line under the checkbox: "Reviews published before NDV Reviews 1.x through the WordPress comment form may not have been checked: review them before switching this on."
 2. **Latent: list links ignore "verified owners only".** Landing.php:304-326: a `list` token (RR-09 `queue_for_email`, public since NDVR_API 3) lets the list address review any listed product. With verification required, `access` "Only customers who bought…" is false as soon as any caller (Pro BulkCampaign, planned) uses it.
    - Fix: in `handle_submit`, for `$is_list` with `woocommerce_review_rating_verification_required = yes` and a product, refuse unless `wc_customer_bought_product( $email, 0, $product_id )`. Or drop such products in `create_list_token()`.
 3. **WP REST bypasses "verified owners only".** WP REST `create_item` doesn't fire `pre_comment_on_post`, so a logged-in non-buyer can create a top-level comment on a product via `/wp/v2/comments`. It is held, so not published unchecked, but it's still a submission the `access` sentence says can't happen.

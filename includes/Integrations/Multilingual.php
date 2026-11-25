@@ -2,13 +2,13 @@
 /**
  * Review emails and pages in the order's language (RR-08).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Integrations;
+namespace NdvReviews\Integrations;
 
-use RosetteReviews\Support\Registerable;
-use RosetteReviews\Support\Settings;
+use NdvReviews\Support\Registerable;
+use NdvReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,19 +20,19 @@ defined( 'ABSPATH' ) || exit;
  * - order_language(): the language the customer ordered in;
  * - with_locale():    build something in that locale, always restored;
  * - translate():      the merchant's own texts through the plugin's string
- *                     translation (hooked on `rosette_reviews_translate_setting`);
+ *                     translation (hooked on `ndv_reviews_translate_setting`);
  * - home_url():       the review link in that language;
- * - string registration (WPML context `rosette-reviews`, Polylang group
- *   `Rosette Reviews`).
+ * - string registration (WPML context `ndv-reviews`, Polylang group
+ *   `NDV Reviews`).
  *
  * Every call checks for the plugin at run time (WPML or Polylang may load
  * after us), so with neither active everything is a no-op.
  */
 class Multilingual implements Registerable {
 
-	const CONTEXT     = 'rosette-reviews';
-	const PLL_GROUP   = 'Rosette Reviews';
-	const HASH_OPTION = 'rosette_reviews_ml_strings_hash';
+	const CONTEXT     = 'ndv-reviews';
+	const PLL_GROUP   = 'NDV Reviews';
+	const HASH_OPTION = 'ndv_reviews_ml_strings_hash';
 
 	/**
 	 * Translatable setting keys => multiline.
@@ -71,10 +71,10 @@ class Multilingual implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'rosette_reviews_translate_setting', array( $this, 'translate_filter' ), 10, 3 );
+		add_filter( 'ndv_reviews_translate_setting', array( $this, 'translate_filter' ), 10, 3 );
 		add_action( 'admin_init', array( $this, 'register_strings' ) );
-		add_action( 'update_option_' . ROSETTE_REVIEWS_OPTION_SETTINGS, array( $this, 'on_settings_updated' ), 10, 2 );
-		add_action( 'rosette_reviews_reminders_settings_after', array( $this, 'render_note' ) );
+		add_action( 'update_option_' . NDV_REVIEWS_OPTION_SETTINGS, array( $this, 'on_settings_updated' ), 10, 2 );
+		add_action( 'ndv_reviews_reminders_settings_after', array( $this, 'render_note' ) );
 
 		// Before WordPress 6.1 a locale switch unloads plugin text domains for
 		// the rest of the request, and before 6.2 a reload in admin or AJAX
@@ -92,20 +92,20 @@ class Multilingual implements Registerable {
 	 */
 	public function reload_textdomain( $locale ) {
 		global $l10n_unloaded;
-		unload_textdomain( ROSETTE_REVIEWS_TEXTDOMAIN );
+		unload_textdomain( NDV_REVIEWS_TEXTDOMAIN );
 		$file = '';
-		foreach ( array( WP_LANG_DIR . '/plugins/', ROSETTE_REVIEWS_DIR . 'languages/' ) as $dir ) {
-			if ( is_readable( $dir . ROSETTE_REVIEWS_TEXTDOMAIN . '-' . $locale . '.mo' ) ) {
-				$file = $dir . ROSETTE_REVIEWS_TEXTDOMAIN . '-' . $locale . '.mo';
+		foreach ( array( WP_LANG_DIR . '/plugins/', NDV_REVIEWS_DIR . 'languages/' ) as $dir ) {
+			if ( is_readable( $dir . NDV_REVIEWS_TEXTDOMAIN . '-' . $locale . '.mo' ) ) {
+				$file = $dir . NDV_REVIEWS_TEXTDOMAIN . '-' . $locale . '.mo';
 				break;
 			}
 		}
 		if ( '' !== $file ) {
-			load_textdomain( ROSETTE_REVIEWS_TEXTDOMAIN, $file );
+			load_textdomain( NDV_REVIEWS_TEXTDOMAIN, $file );
 		}
 		// No file (English): leave nothing that blocks a later load.
 		if ( is_array( $l10n_unloaded ) ) {
-			unset( $l10n_unloaded[ ROSETTE_REVIEWS_TEXTDOMAIN ] );
+			unset( $l10n_unloaded[ NDV_REVIEWS_TEXTDOMAIN ] );
 		}
 	}
 
@@ -165,7 +165,7 @@ class Multilingual implements Registerable {
 		 * @param array{code:string,locale:string} $lang  Language.
 		 * @param \WC_Order                        $order Order.
 		 */
-		$filtered = apply_filters( 'rosette_reviews_order_language', $lang, $order );
+		$filtered = apply_filters( 'ndv_reviews_order_language', $lang, $order );
 		if ( is_array( $filtered ) ) {
 			$lang = array(
 				'code'   => isset( $filtered['code'] ) ? sanitize_key( (string) $filtered['code'] ) : '',
@@ -302,7 +302,7 @@ class Multilingual implements Registerable {
 	}
 
 	/**
-	 * The `rosette_reviews_translate_setting` listener.
+	 * The `ndv_reviews_translate_setting` listener.
 	 *
 	 * @param mixed  $value Value.
 	 * @param string $key   Key.
@@ -334,7 +334,7 @@ class Multilingual implements Registerable {
 		 * @param string $code   Language code.
 		 * @param string $plugin wpml|polylang.
 		 */
-		if ( '' === $code || '' === $plugin || ! apply_filters( 'rosette_reviews_language_review_links', false, $code, $plugin ) ) {
+		if ( '' === $code || '' === $plugin || ! apply_filters( 'ndv_reviews_language_review_links', false, $code, $plugin ) ) {
 			return home_url( '/' );
 		}
 		if ( '' !== $code && 'wpml' === $plugin ) {
@@ -444,12 +444,12 @@ class Multilingual implements Registerable {
 	public function render_note() {
 		$plugin = $this->active();
 		if ( 'wpml' === $plugin ) {
-			$text = __( 'WPML detected. Review emails go out in the language of the order. Translate your own subject and text in WPML → String Translation, domain \'rosette-reviews\'.', 'rosette-reviews' );
+			$text = __( 'WPML detected. Review emails go out in the language of the order. Translate your own subject and text in WPML → String Translation, domain \'ndv-reviews\'.', 'ndv-reviews' );
 		} elseif ( 'polylang' === $plugin ) {
-			$text = __( 'Polylang detected. Review emails go out in the language of the order. Translate your own subject and text in Languages → Translations, group \'Rosette Reviews\'.', 'rosette-reviews' );
+			$text = __( 'Polylang detected. Review emails go out in the language of the order. Translate your own subject and text in Languages → Translations, group \'NDV Reviews\'.', 'ndv-reviews' );
 		} else {
 			return;
 		}
-		echo '<p class="description rosette-reviews-multilingual-note">' . esc_html( $text ) . '</p>';
+		echo '<p class="description ndv-reviews-multilingual-note">' . esc_html( $text ) . '</p>';
 	}
 }

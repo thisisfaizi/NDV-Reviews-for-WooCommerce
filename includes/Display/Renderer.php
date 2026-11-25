@@ -2,17 +2,17 @@
 /**
  * Front-end review display: takes over the WooCommerce reviews tab.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Display;
+namespace NdvReviews\Display;
 
-use RosetteReviews\Support\Registerable;
-use RosetteReviews\Support\Settings;
-use RosetteReviews\Support\View;
-use RosetteReviews\Reviews\ReviewQuery;
-use RosetteReviews\Reviews\Reports;
-use RosetteReviews\Reviews\Votes;
+use NdvReviews\Support\Registerable;
+use NdvReviews\Support\Settings;
+use NdvReviews\Support\View;
+use NdvReviews\Reviews\ReviewQuery;
+use NdvReviews\Reviews\Reports;
+use NdvReviews\Reviews\Votes;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,8 +22,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class Renderer implements Registerable {
 
-	const AJAX_ACTION = 'rosette_reviews_list_reviews';
-	const NONCE       = 'rosette_reviews_list_reviews';
+	const AJAX_ACTION = 'ndv_reviews_list_reviews';
+	const NONCE       = 'ndv_reviews_list_reviews';
 
 	/**
 	 * Hard cap on reviews per page for any list (AJAX input is untrusted).
@@ -88,34 +88,34 @@ class Renderer implements Registerable {
 	}
 
 	/**
-	 * Register every front-end display handle once, localize `rosetteReviewsDisplay` once,
-	 * and attach the Design inline CSS to `rosette-reviews-tokens` so it reaches every
+	 * Register every front-end display handle once, localize `ndvReviewsDisplay` once,
+	 * and attach the Design inline CSS to `ndv-reviews-tokens` so it reaches every
 	 * surface that loads any of our stylesheets (tab, shortcodes, blocks,
 	 * Elementor, the review/testimonial forms). Nothing is enqueued here.
 	 *
 	 * @return void
 	 */
 	public static function register_assets() {
-		if ( wp_style_is( 'rosette-reviews-display', 'registered' ) && wp_script_is( 'rosette-reviews-marquee', 'registered' ) ) {
+		if ( wp_style_is( 'ndv-reviews-display', 'registered' ) && wp_script_is( 'ndv-reviews-marquee', 'registered' ) ) {
 			return;
 		}
 
-		if ( ! wp_style_is( 'rosette-reviews-tokens', 'registered' ) ) {
-			wp_register_style( 'rosette-reviews-tokens', ROSETTE_REVIEWS_URL . 'assets/css/tokens.css', array(), ROSETTE_REVIEWS_VERSION );
+		if ( ! wp_style_is( 'ndv-reviews-tokens', 'registered' ) ) {
+			wp_register_style( 'ndv-reviews-tokens', NDV_REVIEWS_URL . 'assets/css/tokens.css', array(), NDV_REVIEWS_VERSION );
 		}
-		wp_register_style( 'rosette-reviews-display', ROSETTE_REVIEWS_URL . 'assets/css/display.css', array( 'rosette-reviews-tokens' ), ROSETTE_REVIEWS_VERSION );
-		wp_register_style( 'rosette-reviews-marquee', ROSETTE_REVIEWS_URL . 'assets/css/marquee.css', array( 'rosette-reviews-tokens', 'rosette-reviews-display' ), ROSETTE_REVIEWS_VERSION );
-		wp_register_script( 'rosette-reviews-display', ROSETTE_REVIEWS_URL . 'assets/js/display.js', array(), ROSETTE_REVIEWS_VERSION, true );
-		wp_register_script( 'rosette-reviews-marquee', ROSETTE_REVIEWS_URL . 'assets/js/marquee.js', array(), ROSETTE_REVIEWS_VERSION, true );
+		wp_register_style( 'ndv-reviews-display', NDV_REVIEWS_URL . 'assets/css/display.css', array( 'ndv-reviews-tokens' ), NDV_REVIEWS_VERSION );
+		wp_register_style( 'ndv-reviews-marquee', NDV_REVIEWS_URL . 'assets/css/marquee.css', array( 'ndv-reviews-tokens', 'ndv-reviews-display' ), NDV_REVIEWS_VERSION );
+		wp_register_script( 'ndv-reviews-display', NDV_REVIEWS_URL . 'assets/js/display.js', array(), NDV_REVIEWS_VERSION, true );
+		wp_register_script( 'ndv-reviews-marquee', NDV_REVIEWS_URL . 'assets/js/marquee.js', array(), NDV_REVIEWS_VERSION, true );
 
 		$design_css = Design::inline_css( new Settings() );
 		if ( '' !== $design_css ) {
-			wp_add_inline_style( 'rosette-reviews-tokens', $design_css );
+			wp_add_inline_style( 'ndv-reviews-tokens', $design_css );
 		}
 
 		wp_localize_script(
-			'rosette-reviews-display',
-			'rosetteReviewsDisplay',
+			'ndv-reviews-display',
+			'ndvReviewsDisplay',
 			array(
 				'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
 				'action'       => self::AJAX_ACTION,
@@ -124,24 +124,24 @@ class Renderer implements Registerable {
 				'reportAction' => Reports::AJAX_ACTION,
 				'reportNonce'  => wp_create_nonce( Reports::NONCE ),
 				'i18n'         => array(
-					'photo'           => __( 'Customer photo', 'rosette-reviews' ),
-					'close'           => __( 'Close', 'rosette-reviews' ),
-					'prev'            => __( 'Previous photo', 'rosette-reviews' ),
-					'next'            => __( 'Next photo', 'rosette-reviews' ),
-					'reportSent'      => __( 'Thanks. We\'ll take a look.', 'rosette-reviews' ),
-					'reportDuplicate' => __( 'You\'ve already reported this review.', 'rosette-reviews' ),
-					'reportLimited'   => __( 'Too many reports from you. Try again later.', 'rosette-reviews' ),
-					'reportError'     => __( 'Your report could not be sent. Please try again.', 'rosette-reviews' ),
-					'listError'       => __( 'The reviews could not be loaded. Please try again.', 'rosette-reviews' ),
-					'voteError'       => __( 'Your vote could not be saved. Please try again.', 'rosette-reviews' ),
+					'photo'           => __( 'Customer photo', 'ndv-reviews' ),
+					'close'           => __( 'Close', 'ndv-reviews' ),
+					'prev'            => __( 'Previous photo', 'ndv-reviews' ),
+					'next'            => __( 'Next photo', 'ndv-reviews' ),
+					'reportSent'      => __( 'Thanks. We\'ll take a look.', 'ndv-reviews' ),
+					'reportDuplicate' => __( 'You\'ve already reported this review.', 'ndv-reviews' ),
+					'reportLimited'   => __( 'Too many reports from you. Try again later.', 'ndv-reviews' ),
+					'reportError'     => __( 'Your report could not be sent. Please try again.', 'ndv-reviews' ),
+					'listError'       => __( 'The reviews could not be loaded. Please try again.', 'ndv-reviews' ),
+					'voteError'       => __( 'Your vote could not be saved. Please try again.', 'ndv-reviews' ),
 				),
 			)
 		);
 	}
 
 	/**
-	 * The first list instance on a page keeps the historical `#rosette-reviews` /
-	 * `#rosette-reviews-review-list` ids (themes and custom CSS target them); later ones
+	 * The first list instance on a page keeps the historical `#ndv-reviews` /
+	 * `#ndv-reviews-review-list` ids (themes and custom CSS target them); later ones
 	 * are identified by class + data attributes only, so ids stay unique.
 	 *
 	 * @return bool True when the caller may print the ids.
@@ -165,7 +165,7 @@ class Renderer implements Registerable {
 	public static function per_page( $per_page ) {
 		$per_page = (int) $per_page;
 		if ( $per_page < 1 ) {
-			$per_page = (int) apply_filters( 'rosette_reviews_per_page', 10 );
+			$per_page = (int) apply_filters( 'ndv_reviews_per_page', 10 );
 		}
 
 		return max( 1, min( self::MAX_PER_PAGE, $per_page ) );
@@ -221,8 +221,8 @@ class Renderer implements Registerable {
 		}
 
 		self::register_assets();
-		wp_enqueue_style( 'rosette-reviews-display' );
-		wp_enqueue_script( 'rosette-reviews-display' );
+		wp_enqueue_style( 'ndv-reviews-display' );
+		wp_enqueue_script( 'ndv-reviews-display' );
 	}
 
 	/**
@@ -235,18 +235,18 @@ class Renderer implements Registerable {
 		// Product block, Elementor's product tabs), where enqueue_assets() has
 		// loaded nothing: enqueue from the render path (footer script, so late is fine).
 		self::register_assets();
-		wp_enqueue_style( 'rosette-reviews-display' );
-		wp_enqueue_script( 'rosette-reviews-display' );
+		wp_enqueue_style( 'ndv-reviews-display' );
+		wp_enqueue_script( 'ndv-reviews-display' );
 
 		$product_id = get_the_ID();
 		$summary    = $this->summary->for_product( $product_id );
 		$has_form   = comments_open( $product_id );
-		$per_page   = self::per_page( apply_filters( 'rosette_reviews_per_page', 10 ) );
+		$per_page   = self::per_page( apply_filters( 'ndv_reviews_per_page', 10 ) );
 		$use_ids    = self::claim_ids();
 
 		printf(
-			'<div%1$s class="rosette-reviews-reviews-wrap rosette-reviews-reviews-instance %2$s" data-product="%3$d" data-per-page="%4$d" data-orderby="recent" data-count="%5$d">',
-			$use_ids ? ' id="rosette-reviews"' : '',
+			'<div%1$s class="ndv-reviews-reviews-wrap ndv-reviews-reviews-instance %2$s" data-product="%3$d" data-per-page="%4$d" data-orderby="recent" data-count="%5$d">',
+			$use_ids ? ' id="ndv-reviews"' : '',
 			esc_attr( Design::classes( $this->settings ) ),
 			(int) $product_id,
 			(int) $per_page,
@@ -258,21 +258,21 @@ class Renderer implements Registerable {
 			array(
 				'summary'    => $summary,
 				'filterable' => true,
-				'form_id'    => $has_form ? 'rosette-reviews-review-form-wrap' : '',
+				'form_id'    => $has_form ? 'ndv-reviews-review-form-wrap' : '',
 			)
 		);
-		echo wp_kses( $summary_html, \RosetteReviews\Display\Html::allowed_html() );
+		echo wp_kses( $summary_html, \NdvReviews\Display\Html::allowed_html() );
 
 		/**
 		 * Fires right after a rating summary on every summary surface (RR-03):
-		 * the reviews tab, [rosette-reviews-summary], [rosette-reviews-criteria-graph],
-		 * [rosette-reviews show_summary="1"] and the sidebar widget. The
+		 * the reviews tab, [ndv-reviews-summary], [ndv-reviews-criteria-graph],
+		 * [ndv-reviews show_summary="1"] and the sidebar widget. The
 		 * transparency notice prints here at priority 10.
 		 *
 		 * @param int    $product_id Product id.
 		 * @param string $surface    tab|summary|criteria|reviews|widget.
 		 */
-		do_action( 'rosette_reviews_summary_footer', (int) $product_id, 'tab' );
+		do_action( 'ndv_reviews_summary_footer', (int) $product_id, 'tab' );
 
 		/**
 		 * Fires after the summary box, before the review list (add-ons render
@@ -280,10 +280,10 @@ class Renderer implements Registerable {
 		 *
 		 * @param int $product_id Product id.
 		 */
-		do_action( 'rosette_reviews_after_summary', $product_id );
+		do_action( 'ndv_reviews_after_summary', $product_id );
 
 		if ( ! empty( $summary['count'] ) ) {
-			// No-JS search (RR-16): ?rosette_reviews_q= on the product page.
+			// No-JS search (RR-16): ?ndv_reviews_q= on the product page.
 			$raw    = ReviewSearch::available( $product_id ) ? ReviewSearch::get_query() : '';
 			$result = $this->query->paginate(
 				array(
@@ -298,8 +298,8 @@ class Renderer implements Registerable {
 			$this->render_filter_bar( $product_id );
 
 			// display.js writes list load errors here (outside the list it replaces).
-			echo '<div class="rosette-reviews-list-status" role="status"></div>';
-			printf( '<div%s class="rosette-reviews-review-list-wrap" aria-live="polite" aria-busy="false">', $use_ids ? ' id="rosette-reviews-review-list"' : '' );
+			echo '<div class="ndv-reviews-list-status" role="status"></div>';
+			printf( '<div%s class="ndv-reviews-review-list-wrap" aria-live="polite" aria-busy="false">', $use_ids ? ' id="ndv-reviews-review-list"' : '' );
 			$list_html = View::render(
 				'review-list.php',
 				array(
@@ -308,7 +308,7 @@ class Renderer implements Registerable {
 					'filtered'   => '' !== (string) ( $result['search'] ?? '' ),
 				)
 			);
-			echo wp_kses( $list_html, \RosetteReviews\Display\Html::allowed_html() );
+			echo wp_kses( $list_html, \NdvReviews\Display\Html::allowed_html() );
 			echo '</div>';
 		}
 
@@ -324,16 +324,16 @@ class Renderer implements Registerable {
 	 * @return void
 	 */
 	private function render_topic_pills( $product_id ) {
-		$tags = \RosetteReviews\Reviews\ReviewTags::for_post( $product_id );
+		$tags = \NdvReviews\Reviews\ReviewTags::for_post( $product_id );
 		if ( empty( $tags ) ) {
 			return;
 		}
 		?>
-		<div class="rosette-reviews-topic-pills" role="group" aria-label="<?php esc_attr_e( 'Filter by topic', 'rosette-reviews' ); ?>">
-			<button type="button" class="rosette-reviews-topic is-current" data-filter="tag" data-value="" aria-pressed="true"><?php esc_html_e( 'All topics', 'rosette-reviews' ); ?></button>
-			<?php foreach ( $tags as $rosette_reviews_tag => $rosette_reviews_count ) : ?>
-				<button type="button" class="rosette-reviews-topic" data-filter="tag" data-value="<?php echo esc_attr( $rosette_reviews_tag ); ?>" aria-pressed="false">
-					<?php echo esc_html( ucwords( str_replace( '-', ' ', $rosette_reviews_tag ) ) ); ?> <span class="rosette-reviews-topic-count"><?php echo esc_html( number_format_i18n( $rosette_reviews_count ) ); ?></span>
+		<div class="ndv-reviews-topic-pills" role="group" aria-label="<?php esc_attr_e( 'Filter by topic', 'ndv-reviews' ); ?>">
+			<button type="button" class="ndv-reviews-topic is-current" data-filter="tag" data-value="" aria-pressed="true"><?php esc_html_e( 'All topics', 'ndv-reviews' ); ?></button>
+			<?php foreach ( $tags as $ndv_reviews_tag => $ndv_reviews_count ) : ?>
+				<button type="button" class="ndv-reviews-topic" data-filter="tag" data-value="<?php echo esc_attr( $ndv_reviews_tag ); ?>" aria-pressed="false">
+					<?php echo esc_html( ucwords( str_replace( '-', ' ', $ndv_reviews_tag ) ) ); ?> <span class="ndv-reviews-topic-count"><?php echo esc_html( number_format_i18n( $ndv_reviews_count ) ); ?></span>
 				</button>
 			<?php endforeach; ?>
 		</div>
@@ -348,23 +348,23 @@ class Renderer implements Registerable {
 	 */
 	private function render_filter_bar( $product_id ) {
 		?>
-		<div class="rosette-reviews-filter-bar" role="region" aria-label="<?php esc_attr_e( 'Filter reviews', 'rosette-reviews' ); ?>">
-			<div class="rosette-reviews-filter-stars" role="group" aria-label="<?php esc_attr_e( 'Filter by star rating', 'rosette-reviews' ); ?>">
-				<button type="button" class="rosette-reviews-filter is-current" data-filter="star" data-value="0" aria-pressed="true"><?php esc_html_e( 'All', 'rosette-reviews' ); ?></button>
-				<?php for ( $rosette_reviews_s = 5; $rosette_reviews_s >= 1; $rosette_reviews_s-- ) : ?>
+		<div class="ndv-reviews-filter-bar" role="region" aria-label="<?php esc_attr_e( 'Filter reviews', 'ndv-reviews' ); ?>">
+			<div class="ndv-reviews-filter-stars" role="group" aria-label="<?php esc_attr_e( 'Filter by star rating', 'ndv-reviews' ); ?>">
+				<button type="button" class="ndv-reviews-filter is-current" data-filter="star" data-value="0" aria-pressed="true"><?php esc_html_e( 'All', 'ndv-reviews' ); ?></button>
+				<?php for ( $ndv_reviews_s = 5; $ndv_reviews_s >= 1; $ndv_reviews_s-- ) : ?>
 					<?php /* translators: %d: star rating 1-5. */ ?>
-					<button type="button" class="rosette-reviews-filter" data-filter="star" data-value="<?php echo esc_attr( $rosette_reviews_s ); ?>" aria-pressed="false" aria-label="<?php echo esc_attr( sprintf( _n( '%d star', '%d stars', $rosette_reviews_s, 'rosette-reviews' ), $rosette_reviews_s ) ); ?>"><?php echo esc_html( number_format_i18n( $rosette_reviews_s ) ); ?><span class="rosette-reviews-filter-star" aria-hidden="true">&#9733;</span></button>
+					<button type="button" class="ndv-reviews-filter" data-filter="star" data-value="<?php echo esc_attr( $ndv_reviews_s ); ?>" aria-pressed="false" aria-label="<?php echo esc_attr( sprintf( _n( '%d star', '%d stars', $ndv_reviews_s, 'ndv-reviews' ), $ndv_reviews_s ) ); ?>"><?php echo esc_html( number_format_i18n( $ndv_reviews_s ) ); ?><span class="ndv-reviews-filter-star" aria-hidden="true">&#9733;</span></button>
 				<?php endfor; ?>
 			</div>
-			<label class="rosette-reviews-filter-toggle"><input type="checkbox" data-filter="verified" /> <?php esc_html_e( 'Verified only', 'rosette-reviews' ); ?></label>
-			<label class="rosette-reviews-filter-toggle"><input type="checkbox" data-filter="with_media" /> <?php esc_html_e( 'With photos', 'rosette-reviews' ); ?></label>
-			<label class="rosette-reviews-sort">
-				<span class="screen-reader-text"><?php esc_html_e( 'Sort reviews', 'rosette-reviews' ); ?></span>
+			<label class="ndv-reviews-filter-toggle"><input type="checkbox" data-filter="verified" /> <?php esc_html_e( 'Verified only', 'ndv-reviews' ); ?></label>
+			<label class="ndv-reviews-filter-toggle"><input type="checkbox" data-filter="with_media" /> <?php esc_html_e( 'With photos', 'ndv-reviews' ); ?></label>
+			<label class="ndv-reviews-sort">
+				<span class="screen-reader-text"><?php esc_html_e( 'Sort reviews', 'ndv-reviews' ); ?></span>
 				<select data-filter="orderby">
-					<option value="recent"><?php esc_html_e( 'Most recent', 'rosette-reviews' ); ?></option>
-					<option value="helpful"><?php esc_html_e( 'Most helpful', 'rosette-reviews' ); ?></option>
-					<option value="highest"><?php esc_html_e( 'Highest rated', 'rosette-reviews' ); ?></option>
-					<option value="lowest"><?php esc_html_e( 'Lowest rated', 'rosette-reviews' ); ?></option>
+					<option value="recent"><?php esc_html_e( 'Most recent', 'ndv-reviews' ); ?></option>
+					<option value="helpful"><?php esc_html_e( 'Most helpful', 'ndv-reviews' ); ?></option>
+					<option value="highest"><?php esc_html_e( 'Highest rated', 'ndv-reviews' ); ?></option>
+					<option value="lowest"><?php esc_html_e( 'Lowest rated', 'ndv-reviews' ); ?></option>
 				</select>
 			</label>
 			<?php
@@ -373,7 +373,7 @@ class Renderer implements Registerable {
 			 *
 			 * @param int $product_id Product id.
 			 */
-			do_action( 'rosette_reviews_filter_bar_end', (int) $product_id );
+			do_action( 'ndv_reviews_filter_bar_end', (int) $product_id );
 			?>
 		</div>
 		<?php
@@ -383,7 +383,7 @@ class Renderer implements Registerable {
 	 * Render the review form (mirrors WooCommerce's gating, lets our Phase 1
 	 * field-injection filter apply).
 	 *
-	 * The wrapper id `rosette-reviews-review-form-wrap` is the target of the summary's
+	 * The wrapper id `ndv-reviews-review-form-wrap` is the target of the summary's
 	 * "Write a review" control; display.js collapses it behind that control
 	 * once reviews exist (the form stays visible without JS).
 	 *
@@ -399,11 +399,11 @@ class Renderer implements Registerable {
 		$can_review            = ! $verification_required
 			|| ( is_user_logged_in() && wc_customer_bought_product( '', get_current_user_id(), $product_id ) );
 
-		echo '<div id="rosette-reviews-review-form-wrap" class="rosette-reviews-review-form-wrap" tabindex="-1">';
+		echo '<div id="ndv-reviews-review-form-wrap" class="ndv-reviews-review-form-wrap" tabindex="-1">';
 
 		if ( ! $can_review ) {
-			echo '<p class="rosette-reviews-verification-required woocommerce-verification-required">' .
-				esc_html__( 'Only logged in customers who have purchased this product may leave a review.', 'rosette-reviews' ) .
+			echo '<p class="ndv-reviews-verification-required woocommerce-verification-required">' .
+				esc_html__( 'Only logged in customers who have purchased this product may leave a review.', 'ndv-reviews' ) .
 				'</p>';
 			echo '</div>';
 			return;
@@ -411,18 +411,18 @@ class Renderer implements Registerable {
 
 		// Off a product page (shortcode, block, Elementor tab) the form's own
 		// is_product() enqueue doesn't run; without it the form posts natively.
-		$container = \RosetteReviews\Plugin::instance()->container();
+		$container = \NdvReviews\Plugin::instance()->container();
 		if ( $container->has( 'review_form' ) ) {
 			$container->get( 'review_form' )->enqueue_for( $product_id );
 		}
 
 		$commenter    = wp_get_current_commenter();
 		$comment_form = array(
-			'title_reply'         => esc_html__( 'Add a review', 'rosette-reviews' ),
-			'title_reply_before'  => '<span id="reply-title" class="comment-reply-title rosette-reviews-form-title">',
+			'title_reply'         => esc_html__( 'Add a review', 'ndv-reviews' ),
+			'title_reply_before'  => '<span id="reply-title" class="comment-reply-title ndv-reviews-form-title">',
 			'title_reply_after'   => '</span>',
 			'comment_notes_after' => '',
-			'label_submit'        => esc_html__( 'Submit review', 'rosette-reviews' ),
+			'label_submit'        => esc_html__( 'Submit review', 'ndv-reviews' ),
 			'logged_in_as'        => '',
 			'comment_field'       => '',
 		);
@@ -446,7 +446,7 @@ class Renderer implements Registerable {
 	 */
 	public function ajax_list() {
 		if ( ! check_ajax_referer( self::NONCE, 'nonce', false ) ) {
-			wp_send_json_error( array( 'message' => __( 'Session expired.', 'rosette-reviews' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'Session expired.', 'ndv-reviews' ) ), 403 );
 		}
 
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- verified above.
@@ -464,7 +464,7 @@ class Renderer implements Registerable {
 		if ( '' !== $raw ) {
 			// Search is per product, never store-wide.
 			if ( ! $product_id ) {
-				wp_send_json_error( array( 'message' => __( 'Search needs a product.', 'rosette-reviews' ) ), 400 );
+				wp_send_json_error( array( 'message' => __( 'Search needs a product.', 'ndv-reviews' ) ), 400 );
 			}
 			if ( ! ReviewSearch::available( $product_id ) ) {
 				$raw = '';
@@ -480,9 +480,9 @@ class Renderer implements Registerable {
 				 *
 				 * @param int $max Default 60.
 				 */
-				$limit = \RosetteReviews\Plugin::instance()->container()->get( 'antispam' )->rate_limit( 'list', (int) apply_filters( 'rosette_reviews_search_rate_limit_per_hour', 60 ) );
+				$limit = \NdvReviews\Plugin::instance()->container()->get( 'antispam' )->rate_limit( 'list', (int) apply_filters( 'ndv_reviews_search_rate_limit_per_hour', 60 ) );
 				if ( is_wp_error( $limit ) ) {
-					wp_send_json_error( array( 'message' => __( 'Too many searches. Try again in a few minutes.', 'rosette-reviews' ) ), 429 );
+					wp_send_json_error( array( 'message' => __( 'Too many searches. Try again in a few minutes.', 'ndv-reviews' ) ), 429 );
 				}
 			}
 		}
@@ -514,7 +514,7 @@ class Renderer implements Registerable {
 		wp_send_json_success(
 			array(
 				'html'   => $html,
-				// RR-16 (ROSETTE_REVIEWS_API 10): the matching total, the query used, the line to announce.
+				// RR-16 (NDV_REVIEWS_API 10): the matching total, the query used, the line to announce.
 				'total'  => (int) $result['total'],
 				'q'      => $q,
 				'status' => ReviewSearch::status_text( $raw, $q, (int) $result['total'], ! empty( $result['truncated'] ) ),

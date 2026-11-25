@@ -6,10 +6,10 @@
  * control registration) — these widgets extend \Elementor\Widget_Base directly,
  * so a trait is used instead of a shared base class.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Integrations\Elementor\Widgets;
+namespace NdvReviews\Integrations\Elementor\Widgets;
 
 defined( 'ABSPATH' ) || exit;
 

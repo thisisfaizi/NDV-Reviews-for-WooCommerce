@@ -2,12 +2,12 @@
 /**
  * Elementor dynamic tag: product rating value.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Integrations\Elementor\Tags;
+namespace NdvReviews\Integrations\Elementor\Tags;
 
-use RosetteReviews\Integrations\Elementor\Module;
+use NdvReviews\Integrations\Elementor\Module;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class RatingValue extends \Elementor\Core\DynamicTags\Tag {
 	 * @return string
 	 */
 	public function get_name() {
-		return 'rosette-reviews-rating-value';
+		return 'ndv-reviews-rating-value';
 	}
 
 	/**
@@ -32,7 +32,7 @@ class RatingValue extends \Elementor\Core\DynamicTags\Tag {
 	 * @return string
 	 */
 	public function get_title() {
-		return __( 'Product Rating Value', 'rosette-reviews' );
+		return __( 'Product Rating Value', 'ndv-reviews' );
 	}
 
 	/**
@@ -41,7 +41,7 @@ class RatingValue extends \Elementor\Core\DynamicTags\Tag {
 	 * @return string
 	 */
 	public function get_group() {
-		return 'rosette-reviews';
+		return 'ndv-reviews';
 	}
 
 	/**
@@ -60,7 +60,7 @@ class RatingValue extends \Elementor\Core\DynamicTags\Tag {
 	 */
 	public function render() {
 		$product_id = Module::current_product_id();
-		$agg        = \RosetteReviews\Reviews\AggregateStore::get( \RosetteReviews\Reviews\Pool::resolve_id( $product_id ) );
+		$agg        = \NdvReviews\Reviews\AggregateStore::get( \NdvReviews\Reviews\Pool::resolve_id( $product_id ) );
 		$value      = (float) $agg['average'];
 		// A plain number ("4.5"), never a localized one ("4,50"): the tag also
 		// feeds NUMBER controls (Star Rating, Counter), which parse it as a float.

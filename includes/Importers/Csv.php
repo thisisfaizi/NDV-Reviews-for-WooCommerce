@@ -2,15 +2,15 @@
 /**
  * Importer: generic CSV reviews.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Importers;
+namespace NdvReviews\Importers;
 
-use RosetteReviews\Reviews\CriteriaRepository;
-use RosetteReviews\Reviews\Pool;
-use RosetteReviews\Reviews\RatingCache;
-use RosetteReviews\Reviews\ReviewRepository;
+use NdvReviews\Reviews\CriteriaRepository;
+use NdvReviews\Reviews\Pool;
+use NdvReviews\Reviews\RatingCache;
+use NdvReviews\Reviews\ReviewRepository;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,13 +20,13 @@ defined( 'ABSPATH' ) || exit;
  * (plus optional status = approved|pending, as written by the exporter).
  *
  * Re-importing the same file does not duplicate reviews: each imported review
- * stores a hash of product + email + content in `_rosette_reviews_import_hash`, and rows
+ * stores a hash of product + email + content in `_ndv_reviews_import_hash`, and rows
  * matching an existing hash (or, for reviews imported before the hash existed,
  * the same product, email and text) are skipped.
  */
 class Csv {
 
-	const HASH_META = '_rosette_reviews_import_hash';
+	const HASH_META = '_ndv_reviews_import_hash';
 
 	/**
 	 * Review repository.
@@ -70,20 +70,20 @@ class Csv {
 		);
 
 		if ( ! is_readable( $file ) ) {
-			$result['errors'][] = __( 'CSV file could not be read.', 'rosette-reviews' );
+			$result['errors'][] = __( 'CSV file could not be read.', 'ndv-reviews' );
 			return $result;
 		}
 
 		$handle = fopen( $file, 'r' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
 		if ( ! $handle ) {
-			$result['errors'][] = __( 'CSV file could not be opened.', 'rosette-reviews' );
+			$result['errors'][] = __( 'CSV file could not be opened.', 'ndv-reviews' );
 			return $result;
 		}
 
 		$header = fgetcsv( $handle, 0, ',', '"', '\\' );
 		if ( ! $header ) {
 			fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
-			$result['errors'][] = __( 'CSV has no header row.', 'rosette-reviews' );
+			$result['errors'][] = __( 'CSV has no header row.', 'ndv-reviews' );
 			return $result;
 		}
 		// Spreadsheet apps often save a UTF-8 byte-order mark before the first column name.
@@ -94,7 +94,7 @@ class Csv {
 		// an unknown slug creates an inactive Short text question first, so no
 		// answer is lost and nothing new appears on the forms.
 		$question_columns = array();
-		$review_fields    = \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' );
+		$review_fields    = \NdvReviews\Plugin::instance()->container()->get( 'review_fields' );
 		if ( $review_fields->ready() ) {
 			foreach ( $map as $name => $index ) {
 				if ( 0 !== strpos( (string) $name, 'q_' ) ) {
@@ -105,7 +105,7 @@ class Csv {
 					$question_columns[ $field_id ] = (string) $name;
 				} else {
 					/* translators: %s: CSV column name. */
-					$result['errors'][] = sprintf( __( 'Column %s was skipped.', 'rosette-reviews' ), (string) $name );
+					$result['errors'][] = sprintf( __( 'Column %s was skipped.', 'ndv-reviews' ), (string) $name );
 				}
 			}
 		}
@@ -132,22 +132,22 @@ class Csv {
 			$rating_raw = $get( 'rating' );
 
 			if ( ! $product_id || '' === $content ) {
-				$this->skip( $result, __( 'missing product_id or content', 'rosette-reviews' ) );
+				$this->skip( $result, __( 'missing product_id or content', 'ndv-reviews' ) );
 				continue;
 			}
 			if ( ! is_numeric( $rating_raw ) || (float) $rating_raw < 1 || (float) $rating_raw > 5 ) {
-				$this->skip( $result, __( 'rating not between 1 and 5', 'rosette-reviews' ) );
+				$this->skip( $result, __( 'rating not between 1 and 5', 'ndv-reviews' ) );
 				continue;
 			}
 			if ( ! $any_active ) {
-				$this->skip( $result, __( 'no active rating criteria', 'rosette-reviews' ) );
+				$this->skip( $result, __( 'no active rating criteria', 'ndv-reviews' ) );
 				continue;
 			}
 
 			$pool_id = Pool::resolve_id( $product_id );
 			$hash    = $this->hash( $pool_id, $email, $content );
 			if ( $this->exists( $pool_id, $email, $content, $hash ) ) {
-				$this->skip( $result, __( 'already imported', 'rosette-reviews' ) );
+				$this->skip( $result, __( 'already imported', 'ndv-reviews' ) );
 				continue;
 			}
 
@@ -167,7 +167,7 @@ class Csv {
 			$created = $this->reviews->create(
 				array(
 					'product_id'      => $product_id,
-					'author'          => $get( 'author' ) ? $get( 'author' ) : __( 'Anonymous', 'rosette-reviews' ),
+					'author'          => $get( 'author' ) ? $get( 'author' ) : __( 'Anonymous', 'ndv-reviews' ),
 					'email'           => $email,
 					'content'         => $content,
 					'title'           => $get( 'title' ),
@@ -189,10 +189,10 @@ class Csv {
 
 			$verified = strtolower( $get( 'verified' ) );
 			if ( in_array( $verified, array( '1', 'yes', 'true' ), true ) ) {
-				update_comment_meta( $created, '_rosette_reviews_verified', 1 );
+				update_comment_meta( $created, '_ndv_reviews_verified', 1 );
 				update_comment_meta( $created, 'verified', 1 );
 			} elseif ( in_array( $verified, array( '0', 'no', 'false' ), true ) ) {
-				update_comment_meta( $created, '_rosette_reviews_verified', 0 );
+				update_comment_meta( $created, '_ndv_reviews_verified', 0 );
 				delete_comment_meta( $created, 'verified' );
 			}
 
@@ -206,11 +206,11 @@ class Csv {
 		/**
 		 * Fires at the end of a third-party import run (RR-03), so the
 		 * transparency notice's "imported reviews" sentence updates at once.
-		 * Other importers that write `_rosette_reviews_import_hash` fire it with their slug.
+		 * Other importers that write `_ndv_reviews_import_hash` fire it with their slug.
 		 *
 		 * @param string $importer Importer slug.
 		 */
-		do_action( 'rosette_reviews_third_party_import_done', 'csv' );
+		do_action( 'ndv_reviews_third_party_import_done', 'csv' );
 
 		return $result;
 	}

@@ -1,7 +1,7 @@
 # Code review: RR-09 request pipeline v2
 
 Reviewer: independent (read-only; `php -l`, grep and diff only) · Date: 2026-10-10
-Scope: diff of `D:/.devcache/patches/pre-RR-09/` against the current free plugin. I also checked how the Pro APIs are used in `rosette-reviews-pro/includes` and the Pro PRDs that consume RR-09 (RR-06P, RR-10).
+Scope: diff of `D:/.devcache/patches/pre-RR-09/` against the current free plugin. I also checked how the Pro APIs are used in `ndv-reviews-pro/includes` and the Pro PRDs that consume RR-09 (RR-06P, RR-10).
 Spec: `RR-09-request-pipeline-v2.md` (rev 4), PRD-00, RR-00.
 
 **Verdict: CHANGES REQUESTED.** There are no blockers and 3 majors. The minors can be fixed in the same pass or tracked.
@@ -252,7 +252,7 @@ PRD §6.3 says "every status `scheduled`", but `failed` is just as pending, beca
 | 12 Per-order conversion | `stats()` | OK; legacy rows dilute it (m1) |
 | 13 Orphans, recover pending, no storefront check | `recover()`, Activator, `admin_init` | OK; admin-ajax caveat (m3) |
 | 14 Settings save | Tracking fields + markers | OK |
-| 15 `NDVR_API` 3 | rosette-reviews.php:38 | OK |
+| 15 `NDVR_API` 3 | ndv-reviews.php:38 | OK |
 | 16 Core flows | (runtime evidence 49/49) | OK |
 
 ## Required before approval

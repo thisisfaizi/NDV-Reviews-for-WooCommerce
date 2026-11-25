@@ -2,20 +2,20 @@
 /**
  * Review questions on the review card and the admin edit screen (RR-11).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Reviews;
+namespace NdvReviews\Reviews;
 
-use RosetteReviews\Support\Registerable;
+use NdvReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * - The card: `<dl class="rosette-reviews-answers">` after the review text
- *   (`rosette_reviews_review_body_after`), before the criteria pills.
- * - Moderation → Edit: an "Answers" row (`rosette_reviews_moderation_edit_fields`)
- *   saved on `rosette_reviews_moderation_edit_save`; the edit screen already
+ * - The card: `<dl class="ndv-reviews-answers">` after the review text
+ *   (`ndv_reviews_review_body_after`), before the criteria pills.
+ * - Moderation → Edit: an "Answers" row (`ndv_reviews_moderation_edit_fields`)
+ *   saved on `ndv_reviews_moderation_edit_save`; the edit screen already
  *   checked the nonce and `moderate_comments`.
  */
 class ReviewFields implements Registerable {
@@ -42,9 +42,9 @@ class ReviewFields implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_action( 'rosette_reviews_review_body_after', array( $this, 'render_card' ), 10, 1 );
-		add_action( 'rosette_reviews_moderation_edit_fields', array( $this, 'render_edit_row' ), 10, 1 );
-		add_action( 'rosette_reviews_moderation_edit_save', array( $this, 'save_edit' ), 10, 1 );
+		add_action( 'ndv_reviews_review_body_after', array( $this, 'render_card' ), 10, 1 );
+		add_action( 'ndv_reviews_moderation_edit_fields', array( $this, 'render_edit_row' ), 10, 1 );
+		add_action( 'ndv_reviews_moderation_edit_save', array( $this, 'save_edit' ), 10, 1 );
 	}
 
 	/**
@@ -65,7 +65,7 @@ class ReviewFields implements Registerable {
 		 * @param array<int,array{field_id:int,label:string,value:string}> $answers Answers.
 		 * @param array<string,mixed>                                       $review  Review view-model.
 		 */
-		$answers = (array) apply_filters( 'rosette_reviews_review_field_answers', $answers, $review );
+		$answers = (array) apply_filters( 'ndv_reviews_review_field_answers', $answers, $review );
 
 		/**
 		 * Filter whether a review card shows its answers.
@@ -73,10 +73,10 @@ class ReviewFields implements Registerable {
 		 * @param bool                $show   Default: true when there are answers.
 		 * @param array<string,mixed> $review Review view-model.
 		 */
-		if ( ! $answers || ! apply_filters( 'rosette_reviews_show_answers', true, $review ) ) {
+		if ( ! $answers || ! apply_filters( 'ndv_reviews_show_answers', true, $review ) ) {
 			return;
 		}
-		echo '<dl class="rosette-reviews-answers">';
+		echo '<dl class="ndv-reviews-answers">';
 		foreach ( $answers as $answer ) {
 			if ( ! is_array( $answer ) || ! isset( $answer['label'], $answer['value'] ) ) {
 				continue;
@@ -109,22 +109,22 @@ class ReviewFields implements Registerable {
 		}
 		?>
 		<tr>
-			<th><?php esc_html_e( 'Answers', 'rosette-reviews' ); ?></th>
+			<th><?php esc_html_e( 'Answers', 'ndv-reviews' ); ?></th>
 			<td>
-				<input type="hidden" name="rosette_reviews_answers_present" value="1" />
+				<input type="hidden" name="ndv_reviews_answers_present" value="1" />
 				<?php foreach ( $shown as $id => $field ) : ?>
 					<?php $value = isset( $stored[ $id ] ) ? $stored[ $id ] : ''; ?>
 					<p>
 						<label>
 							<span style="display:inline-block;min-width:140px;"><?php echo esc_html( $field['label'] ); ?></span>
 							<?php if ( 'text' === $field['type'] ) : ?>
-								<input type="text" name="rosette_reviews_answers[<?php echo (int) $id; ?>]" maxlength="120" class="regular-text" value="<?php echo esc_attr( $value ); ?>" />
+								<input type="text" name="ndv_reviews_answers[<?php echo (int) $id; ?>]" maxlength="120" class="regular-text" value="<?php echo esc_attr( $value ); ?>" />
 							<?php else : ?>
 								<?php
 								$options = 'yesno' === $field['type']
 									? array(
-										'yes' => __( 'Yes', 'rosette-reviews' ),
-										'no'  => __( 'No', 'rosette-reviews' ),
+										'yes' => __( 'Yes', 'ndv-reviews' ),
+										'no'  => __( 'No', 'ndv-reviews' ),
 									)
 									: array_combine( $field['options'], $field['options'] );
 								// An old answer no longer among the options stays selectable.
@@ -132,8 +132,8 @@ class ReviewFields implements Registerable {
 									$options[ $value ] = $value;
 								}
 								?>
-								<select name="rosette_reviews_answers[<?php echo (int) $id; ?>]">
-									<option value=""><?php esc_html_e( '—', 'rosette-reviews' ); ?></option>
+								<select name="ndv_reviews_answers[<?php echo (int) $id; ?>]">
+									<option value=""><?php esc_html_e( '—', 'ndv-reviews' ); ?></option>
 									<?php foreach ( (array) $options as $opt => $text ) : ?>
 										<option value="<?php echo esc_attr( (string) $opt ); ?>" <?php selected( (string) $opt, $value ); ?>><?php echo esc_html( (string) $text ); ?></option>
 									<?php endforeach; ?>
@@ -154,11 +154,11 @@ class ReviewFields implements Registerable {
 	 * @return void
 	 */
 	public function save_edit( $comment_id ) {
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- the edit screen ran check_admin_referer( 'rosette_reviews_edit_review' ) and the capability check.
-		if ( empty( $_POST['rosette_reviews_answers_present'] ) ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- the edit screen ran check_admin_referer( 'ndv_reviews_edit_review' ) and the capability check.
+		if ( empty( $_POST['ndv_reviews_answers_present'] ) ) {
 			return;
 		}
-		$raw = isset( $_POST['rosette_reviews_answers'] ) && is_array( $_POST['rosette_reviews_answers'] ) ? map_deep( wp_unslash( $_POST['rosette_reviews_answers'] ), 'sanitize_text_field' ) : array();
+		$raw = isset( $_POST['ndv_reviews_answers'] ) && is_array( $_POST['ndv_reviews_answers'] ) ? map_deep( wp_unslash( $_POST['ndv_reviews_answers'] ), 'sanitize_text_field' ) : array();
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		// Only the rendered questions change; answers to deleted questions stay.
 		$answers = $this->fields->stored( (int) $comment_id );

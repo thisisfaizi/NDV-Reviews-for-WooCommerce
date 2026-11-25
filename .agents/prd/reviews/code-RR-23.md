@@ -1,6 +1,6 @@
 # Code review: RR-23 "Reviewed N weeks after purchase" (+ RR-23P-1)
 
-Scope: free `rosette-reviews` commit ce9b883 and Pro `rosette-reviews-pro` commit 70b0f6c, branch rename/rosette-reviews. Spec: `.agents/prd/RR-23-reviewed-after-days.md` (the rev 4 notes plus the body) and the RR-23 entry in `.agents/CONTRACTS.md`. This was a static review only. `php -l` passes on PurchaseDates.php, Ownership.php, ReviewRepository.php, ReviewQuery.php, Privacy.php, Uninstall.php, Plugin.php and Pro DatePart.php. No harness was run, because the QA site is in use. WooCommerce 11.x and its bundled Action Scheduler 4.1.0 were read in the QA site's copy (`D:/.devcache/qa-site/.../plugins/woocommerce`).
+Scope: free `ndv-reviews` commit ce9b883 and Pro `ndv-reviews-pro` commit 70b0f6c, branch rename/ndv-reviews. Spec: `.agents/prd/RR-23-reviewed-after-days.md` (the rev 4 notes plus the body) and the RR-23 entry in `.agents/CONTRACTS.md`. This was a static review only. `php -l` passes on PurchaseDates.php, Ownership.php, ReviewRepository.php, ReviewQuery.php, Privacy.php, Uninstall.php, Plugin.php and Pro DatePart.php. No harness was run, because the QA site is in use. WooCommerce 11.x and its bundled Action Scheduler 4.1.0 were read in the QA site's copy (`D:/.devcache/qa-site/.../plugins/woocommerce`).
 
 Line numbers:
 - The working tree has uncommitted RR-22 changes in Landing.php, TokenRepository.php, Recovery.php and Uninstall.php.
@@ -67,13 +67,13 @@ The core is sound:
   - A batch of fewer than 100 sets the done flag (autoload yes, as rev 4 requires) and deletes the cursor (:319-323).
   - After a crash, the failed action is no longer pending or running (`as_has_scheduled_action` checks exactly those two states, functions.php:404-417). The next `admin_init` queues a new run from the stored cursor.
   - The AS argument is passed positionally to `backfill( $after )`.
-- **Without WooCommerce:** the plugin doesn't boot (rosette-reviews.php:97, `Requires Plugins: woocommerce`). So the backfill can never run without `wc_get_order()` and wrongly mark itself done.
+- **Without WooCommerce:** the plugin doesn't boot (ndv-reviews.php:97, `Requires Plugins: woocommerce`). So the backfill can never run without `wc_get_order()` and wrongly mark itself done.
 - **HPOS:** the order code uses only `wc_get_order()`, `wc_get_orders()` and order getters. The backfill SQL touches comments only.
 - **Deactivate and uninstall:**
   - The hook is in `scheduler_hooks` (Uninstall.php:128 @ce9b883), which `Deactivator` unschedules (Deactivator.php:29-31).
   - Both options (:52-53) and the meta key (:80) are registered.
   - The eraser's fixed list includes `_ndvr_purchased_at` (Privacy.php:477).
-- **`NDVR_API`** is 14 (rosette-reviews.php:38). Pro gates on `free_api( 14 ) && class_exists()` (DatePart.php:127).
+- **`NDVR_API`** is 14 (ndv-reviews.php:38). Pro gates on `free_api( 14 ) && class_exists()` (DatePart.php:127).
 - **PHP 7.4:** there are no arrow functions, typed properties or union types, and `php -l` passes.
 - **Backfill SQL (not measured; no EXPLAIN was run):** the query joins `commentmeta` three times on `comment_id`, which is indexed, with `meta_key` constants, and pages by the `comment_ID` primary key with `LIMIT 100`.
   - The work depends on which table MySQL starts from:

@@ -229,7 +229,7 @@ These are RR-09 follow-ups bundled into this patch. I checked only that the `$or
 
 **Uninstall:** the `Uninstall::registry()` additions are present (`_ndvr_pooled_from`, `_ndvr_incentive_offered`, `ndvr_media_cleanup`), and `Deactivator` unschedules every registry hook.
 
-**Contracts:** CONTRACTS.md (free) and the Pro mirror (`rosette-reviews-pro/.agents/CONTRACTS.md:91-98`) both record level 4. `NDVR_API` is 4 and `NDVR_DB_VERSION` is 5. `NDVR_VERSION` is untouched.
+**Contracts:** CONTRACTS.md (free) and the Pro mirror (`ndv-reviews-pro/.agents/CONTRACTS.md:91-98`) both record level 4. `NDVR_API` is 4 and `NDVR_DB_VERSION` is 5. `NDVR_VERSION` is untouched.
 
 ## AC15: byte-identical output for an unpooled product (reasoned, no snapshot)
 With no add-on and no pool, I expect the reviews tab list, the AJAX list, the summary and the JSON-LD to be byte-identical:

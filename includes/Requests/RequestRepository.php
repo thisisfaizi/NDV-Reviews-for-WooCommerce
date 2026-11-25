@@ -2,18 +2,18 @@
 /**
  * Review-request queue + log persistence.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Requests;
+namespace NdvReviews\Requests;
 
-use RosetteReviews\Installer;
-use RosetteReviews\Support\Db;
+use NdvReviews\Installer;
+use NdvReviews\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * CRUD for the rosette_reviews_requests table: the durable record of intent behind every
+ * CRUD for the ndv_reviews_requests table: the durable record of intent behind every
  * scheduled reminder, so a missed cron can be recovered.
  *
  * Times are stored and compared in UTC ('Y-m-d H:i:s'), always passed as
@@ -26,7 +26,7 @@ class RequestRepository {
 	/**
 	 * Transient prefix for cached stats (cleared on every tracking write).
 	 */
-	const STATS_TRANSIENT = 'rosette_reviews_request_stats_';
+	const STATS_TRANSIENT = 'ndv_reviews_request_stats_';
 
 	/**
 	 * Insert a scheduled request in the original (pre-RR-09) shape. Kept for

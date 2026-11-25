@@ -1,8 +1,8 @@
 # Code review: RR-20 / RR-20P (per-category rating criteria)
 
-Reviewer: independent code review, 2026-10-11. Static review only: no source file was edited, no QA harness or QA site was run, nothing was installed. Builds reviewed, both on `rename/rosette-reviews`:
-- free `rosette-reviews` commit `d899d52` ("RR-20: per-category rating criteria (NDVR_API 11, DB 8)");
-- Pro `rosette-reviews-pro` commit `edbf74e` ("RR-20P: 'Show for' per rating criterion").
+Reviewer: independent code review, 2026-10-11. Static review only: no source file was edited, no QA harness or QA site was run, nothing was installed. Builds reviewed, both on `rename/ndv-reviews`:
+- free `ndv-reviews` commit `d899d52` ("RR-20: per-category rating criteria (NDVR_API 11, DB 8)");
+- Pro `ndv-reviews-pro` commit `edbf74e` ("RR-20P: 'Show for' per rating criterion").
 
 The spec is `.agents/prd/RR-20-category-criteria.md`; its rev 4 and rev 5 notes override the body. Contracts are in `.agents/CONTRACTS.md` of each repo. Line numbers refer to those commits.
 
@@ -10,7 +10,7 @@ The spec is `.agents/prd/RR-20-category-criteria.md`; its rev 4 and rev 5 notes 
 
 **What was read.**
 - Free, whole files: `CriteriaRepository.php`, `Criteria.php`, `Pool.php`, `CriteriaPage.php`, `Summary.php`, `rr-20.php`.
-- Free, the RR-20 hunks with their context: `ReviewRepository.php` (`create()`, `valid_scores()`), `ReviewEditor.php` (`allowed_criteria()`), `ReviewForm.php` (`render_fields()`, `handle_submit()`), `TestimonialForm.php`, `Landing.php` (`maybe_render()`, `handle_submit()`, `criteria_by_product()`), `templates/magic-landing.php`, `Csv.php`, `Installer.php` (`is_current()`, `maybe_upgrade()`, `run_locked()`, `required_columns()`, `missing_columns()`, `schema()`), `rosette-reviews.php`, `Renderer.php` (`render_reviews_tab()`/`render_form()`), `Moderation/Page.php` and `PendingEdits.php` (criteria reads), `ReviewQuery.php` (`criteria_scores*`), `Integrations/Multilingual.php`.
+- Free, the RR-20 hunks with their context: `ReviewRepository.php` (`create()`, `valid_scores()`), `ReviewEditor.php` (`allowed_criteria()`), `ReviewForm.php` (`render_fields()`, `handle_submit()`), `TestimonialForm.php`, `Landing.php` (`maybe_render()`, `handle_submit()`, `criteria_by_product()`), `templates/magic-landing.php`, `Csv.php`, `Installer.php` (`is_current()`, `maybe_upgrade()`, `run_locked()`, `required_columns()`, `missing_columns()`, `schema()`), `ndv-reviews.php`, `Renderer.php` (`render_reviews_tab()`/`render_form()`), `Moderation/Page.php` and `PendingEdits.php` (criteria reads), `ReviewQuery.php` (`criteria_scores*`), `Integrations/Multilingual.php`.
 - Pro: `CategoryScope.php`, `UnlimitedCriteria.php`, `ManualReviews.php` (`handle()`, `save_criteria()`, `render()`), `ProImporter.php` (`prepare_row()`, `map_criteria()`), `Reviews/Pooling.php`, `Multilingual/Wpml.php`, `ProPlugin::free_api()` / `require_free_update()`, `License/FeatureFlags.php`, `rr-20p.php`.
 
 **Callers grepped in both repos:** `get_active(`, `valid_scores(`, `get( 'criteria' )`, `Db::table( 'criteria' )`, `criteria`.

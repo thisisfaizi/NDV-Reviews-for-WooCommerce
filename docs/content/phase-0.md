@@ -6,17 +6,17 @@
 ## What was built
 
 ### Bootstrap & constants
-- `rosette-reviews.php` — plugin header (GPLv2-or-later, `Requires Plugins: woocommerce`, text domain `rosette-reviews`), central `ROSETTE_REVIEWS_*` constants (single source of truth, build-plan §13), autoloader registration, activation/deactivation hooks, WooCommerce feature declarations, and graceful boot.
+- `ndv-reviews.php` — plugin header (GPLv2-or-later, `Requires Plugins: woocommerce`, text domain `ndv-reviews`), central `NDV_REVIEWS_*` constants (single source of truth, build-plan §13), autoloader registration, activation/deactivation hooks, WooCommerce feature declarations, and graceful boot.
 
 ### Autoloading & container
-- `includes/Support/Autoloader.php` — dependency-free PSR-4 autoloader (`RosetteReviews\` → `includes/`). Works without `composer install`; defers to `vendor/autoload.php` if present.
+- `includes/Support/Autoloader.php` — dependency-free PSR-4 autoloader (`NdvReviews\` → `includes/`). Works without `composer install`; defers to `vendor/autoload.php` if present.
 - `includes/Support/Container.php` — lazy-singleton service container.
 - `includes/Support/Registerable.php` — interface for self-registering service modules.
-- `includes/Support/Settings.php` — cached accessor over the single `rosette_reviews_settings` option (avoids option sprawl, build-plan §6.3).
-- `includes/Plugin.php` — orchestrator. Boots i18n, registers services, exposes the `rosette_reviews_loaded` and `rosette_reviews_services` extension points, and renders the WooCommerce-missing notice.
+- `includes/Support/Settings.php` — cached accessor over the single `ndv_reviews_settings` option (avoids option sprawl, build-plan §6.3).
+- `includes/Plugin.php` — orchestrator. Boots i18n, registers services, exposes the `ndv_reviews_loaded` and `ndv_reviews_services` extension points, and renders the WooCommerce-missing notice.
 
 ### Database
-- `includes/Installer.php` — `dbDelta` schema for **all 12 custom tables** (criteria, review_criteria, review_media, review_votes, requests, questions, answers, ai_meta, forms, connections, campaigns, review_tokens). Stores `rosette_reviews_db_version` and upgrades on version bump via `admin_init`.
+- `includes/Installer.php` — `dbDelta` schema for **all 12 custom tables** (criteria, review_criteria, review_media, review_votes, requests, questions, answers, ai_meta, forms, connections, campaigns, review_tokens). Stores `ndv_reviews_db_version` and upgrades on version bump via `admin_init`.
 - `includes/Activator.php` / `includes/Deactivator.php` — create tables + seed defaults on activate; non-destructive deactivate.
 - `uninstall.php` — drops tables and options **only** when the "remove data on uninstall" setting is enabled (default: keep data).
 
@@ -24,7 +24,7 @@
 - `readme.txt` — WordPress.org format; describes WooCommerce compatibility in the body (not the name/slug).
 - `phpcs.xml.dist` — `WordPress` + `WordPress-Extra` + `PHPCompatibilityWP` (7.4+), text-domain and prefix enforcement.
 - `composer.json` (PSR-4 + dev tooling), `package.json` (`@wordpress/scripts` build), `.editorconfig`, `.gitignore`.
-- `languages/rosette-reviews.pot` — i18n template scaffold.
+- `languages/ndv-reviews.pot` — i18n template scaffold.
 
 ## Decisions logged
 
@@ -43,10 +43,10 @@ The first Plugin Check run flagged dev-only files and two real readme issues. Fi
 **Run Plugin Check against the built plugin, not the dev tree:**
 
 ```
-bash bin/build-zip.sh        # produces dist/rosette-reviews-x.y.z.zip
+bash bin/build-zip.sh        # produces dist/ndv-reviews-x.y.z.zip
 ```
 
-The clean build contains only `includes/`, `rosette-reviews.php`, `readme.txt`, `uninstall.php`, `languages/`, and `README.md` — zero hidden files, zero application files, zero unexpected markdown. CI also runs Plugin Check on this clean tree (`.github/workflows/plugin-check.yml`).
+The clean build contains only `includes/`, `ndv-reviews.php`, `readme.txt`, `uninstall.php`, `languages/`, and `README.md` — zero hidden files, zero application files, zero unexpected markdown. CI also runs Plugin Check on this clean tree (`.github/workflows/plugin-check.yml`).
 
 ## Acceptance criteria
 
@@ -54,7 +54,7 @@ The clean build contains only `includes/`, `rosette-reviews.php`, `readme.txt`, 
 - ☑ Plugin boots through the autoloader (WordPress loads it without Composer).
 - ☑ Plugin activates (Plugin Check ran in-site, which requires activation).
 - ☑ Plugin Check on the **distributed build** = 0 errors (dev-tree-only flags excluded by `.distignore`).
-- ☐ `SHOW TABLES LIKE '%rosette_reviews_%'` returns all 12 tables — *confirm in the live DB.*
+- ☐ `SHOW TABLES LIKE '%ndv_reviews_%'` returns all 12 tables — *confirm in the live DB.*
 
 > Table creation is the one item to confirm directly in the database (dbDelta fails silently). The CLI cannot reach Local's MySQL socket; verify via Adminer/phpMyAdmin in Local, or wp-admin Site Health.
 

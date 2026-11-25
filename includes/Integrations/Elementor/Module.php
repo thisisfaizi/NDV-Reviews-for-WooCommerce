@@ -2,17 +2,17 @@
 /**
  * Elementor integration module.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Integrations\Elementor;
+namespace NdvReviews\Integrations\Elementor;
 
-use RosetteReviews\Support\Registerable;
+use NdvReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registers the "Rosette Reviews" Elementor widget category, the widgets, and the
+ * Registers the "NDV Reviews" Elementor widget category, the widgets, and the
  * dynamic tags that power Loop Item bindings. Loads only when Elementor is
  * present; degrades gracefully otherwise (shortcodes/blocks still cover users).
  */
@@ -30,16 +30,16 @@ class Module implements Registerable {
 	}
 
 	/**
-	 * Add the Rosette Reviews widget category.
+	 * Add the NDV Reviews widget category.
 	 *
 	 * @param \Elementor\Elements_Manager $manager Elements manager.
 	 * @return void
 	 */
 	public function add_category( $manager ) {
 		$manager->add_category(
-			'rosette-reviews',
+			'ndv-reviews',
 			array(
-				'title' => __( 'Rosette Reviews', 'rosette-reviews' ),
+				'title' => __( 'NDV Reviews', 'ndv-reviews' ),
 				'icon'  => 'eicon-star',
 			)
 		);
@@ -66,7 +66,7 @@ class Module implements Registerable {
 	 */
 	public function register_tags( $manager ) {
 		if ( method_exists( $manager, 'register_group' ) ) {
-			$manager->register_group( 'rosette-reviews', array( 'title' => __( 'Rosette Reviews', 'rosette-reviews' ) ) );
+			$manager->register_group( 'ndv-reviews', array( 'title' => __( 'NDV Reviews', 'ndv-reviews' ) ) );
 		}
 		$manager->register( new Tags\RatingValue() );
 		$manager->register( new Tags\ReviewCount() );

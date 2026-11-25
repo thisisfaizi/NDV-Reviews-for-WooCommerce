@@ -4,24 +4,24 @@
  *
  *     php boot.php run .agents/qa/rr-12.php 1   (QA site, D:/.devcache/qa-site)
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
 // phpcs:disable WordPress.PHP.DevelopmentFunctions, WordPress.Security.NonceVerification, WordPress.WP.AlternativeFunctions -- QA script, never shipped.
 
-use RosetteReviews\Reviews\ReviewLength;
+use NdvReviews\Reviews\ReviewLength;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Thrown by the die handlers.
  */
-final class ROSETTE_REVIEWS_QA_12_Die extends \Exception {}
+final class NDV_REVIEWS_QA_12_Die extends \Exception {}
 
 /**
  * The harness.
  */
-final class ROSETTE_REVIEWS_QA_RR12 {
+final class NDV_REVIEWS_QA_RR12 {
 
 	/**
 	 * Counts.
@@ -72,7 +72,7 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 	 */
 	public function run() {
 		if ( ! class_exists( ReviewLength::class ) ) {
-			$this->line( 'ABORT: Rosette Reviews with RR-12 must be active.' );
+			$this->line( 'ABORT: NDV Reviews with RR-12 must be active.' );
 			return false;
 		}
 		// Buffer everything: in CLI, any output marks the headers as sent and
@@ -102,7 +102,7 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 	 * @return object
 	 */
 	private function c() {
-		return \RosetteReviews\Plugin::instance()->container();
+		return \NdvReviews\Plugin::instance()->container();
 	}
 
 	/**
@@ -122,7 +122,7 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 	 */
 	private function setup() {
 		$this->saved['verify'] = get_option( 'woocommerce_review_rating_verification_required', null );
-		$this->saved['free']   = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, null );
+		$this->saved['free']   = get_option( NDV_REVIEWS_OPTION_SETTINGS, null );
 		update_option( 'woocommerce_review_rating_verification_required', 'no' );
 		$this->c()->get( 'settings' )->update(
 			array(
@@ -135,7 +135,7 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 		add_filter( 'wp_is_comment_flood', '__return_false', 99 );
 		add_filter( 'pre_wp_mail', '__return_true', 1 );
 		// No review questions get in the way.
-		add_filter( 'rosette_reviews_max_review_fields', '__return_zero' );
+		add_filter( 'ndv_reviews_max_review_fields', '__return_zero' );
 		wp_set_current_user( 1 );
 		for ( $i = 0; $i < 2; $i++ ) {
 			$p = new \WC_Product_Simple();
@@ -199,7 +199,7 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 		$_REQUEST               = $_POST;
 		$die                    = static function () {
 			return static function () {
-				throw new ROSETTE_REVIEWS_QA_12_Die();
+				throw new NDV_REVIEWS_QA_12_Die();
 			};
 		};
 		$ajax                   = static function () {
@@ -216,7 +216,7 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 		ob_start();
 		try {
 			call_user_func( $handler );
-		} catch ( ROSETTE_REVIEWS_QA_12_Die $e ) {
+		} catch ( NDV_REVIEWS_QA_12_Die $e ) {
 			unset( $e );
 		}
 		$out = (string) ob_get_clean();
@@ -280,54 +280,54 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 	private function ac1_ac8() {
 		$this->min( 30 );
 		$r = $this->create( 'Too short.' );
-		$this->ok( is_wp_error( $r ) && 'rosette_reviews_too_short' === $r->get_error_code() && 'Please write at least 30 characters (10 counted).' === $r->get_error_message(), 'AC1: create() (onsite, 10 characters) → rosette_reviews_too_short "Please write at least 30 characters (10 counted)."' );
+		$this->ok( is_wp_error( $r ) && 'ndv_reviews_too_short' === $r->get_error_code() && 'Please write at least 30 characters (10 counted).' === $r->get_error_message(), 'AC1: create() (onsite, 10 characters) → ndv_reviews_too_short "Please write at least 30 characters (10 counted)."' );
 		$r = $this->create( 'Too short.', 'list_link' );
-		$this->ok( is_wp_error( $r ) && 'rosette_reviews_too_short' === $r->get_error_code(), 'AC8: list_link with 10 characters → rosette_reviews_too_short' );
+		$this->ok( is_wp_error( $r ) && 'ndv_reviews_too_short' === $r->get_error_code(), 'AC8: list_link with 10 characters → ndv_reviews_too_short' );
 
 		$n   = $this->reviews();
 		$res = $this->ajax(
 			array( $this->c()->get( 'review_form' ), 'handle_submit' ),
 			array(
 				'product_id'    => (string) $this->p[0],
-				'rosette_reviews_consent'  => '1',
-				'rosette_reviews_criteria' => $this->scores(),
+				'ndv_reviews_consent'  => '1',
+				'ndv_reviews_criteria' => $this->scores(),
 				'comment'       => 'Too short.',
 				'author'        => 'Guest',
 				'email'         => 'rr12-g@example.invalid',
 			),
-			\RosetteReviews\Forms\ReviewForm::NONCE_ACTION,
-			'rosette_reviews_nonce'
+			\NdvReviews\Forms\ReviewForm::NONCE_ACTION,
+			'ndv_reviews_nonce'
 		);
-		$this->ok( empty( $res['success'] ) && 'Please write at least 30 characters (10 counted).' === ( $res['data']['message'] ?? '' ) && $this->reviews() === $n && 400 === $this->status, 'AC1 / R2: rosette_reviews_submit_review returns the message with HTTP 400 and stores nothing' );
+		$this->ok( empty( $res['success'] ) && 'Please write at least 30 characters (10 counted).' === ( $res['data']['message'] ?? '' ) && $this->reviews() === $n && 400 === $this->status, 'AC1 / R2: ndv_reviews_submit_review returns the message with HTTP 400 and stores nothing' );
 
 		$res = $this->ajax(
 			array( $this->c()->get( 'testimonial_form' ), 'handle_submit' ),
 			array(
 				'product_id'    => (string) $this->p[0],
-				'rosette_reviews_consent'  => '1',
-				'rosette_reviews_criteria' => $this->scores(),
+				'ndv_reviews_consent'  => '1',
+				'ndv_reviews_criteria' => $this->scores(),
 				'comment'       => 'Too short.',
 				'author'        => 'Guest',
 				'email'         => 'rr12-t@example.invalid',
 			),
-			\RosetteReviews\Forms\TestimonialForm::NONCE,
+			\NdvReviews\Forms\TestimonialForm::NONCE,
 			'nonce'
 		);
-		$this->ok( empty( $res['success'] ) && 'Please write at least 30 characters (10 counted).' === ( $res['data']['message'] ?? '' ) && $this->reviews() === $n && 400 === $this->status, 'AC1 / R2: rosette_reviews_testimonial_submit returns the message with HTTP 400 and stores nothing' );
+		$this->ok( empty( $res['success'] ) && 'Please write at least 30 characters (10 counted).' === ( $res['data']['message'] ?? '' ) && $this->reviews() === $n && 400 === $this->status, 'AC1 / R2: ndv_reviews_testimonial_submit returns the message with HTTP 400 and stores nothing' );
 
 		$res = $this->ajax(
 			array( $this->c()->get( 'landing' ), 'handle_submit' ),
 			array(
 				'token'         => $this->token(),
 				'product_id'    => (string) $this->p[0],
-				'rosette_reviews_consent'  => '1',
-				'rosette_reviews_criteria' => $this->scores(),
+				'ndv_reviews_consent'  => '1',
+				'ndv_reviews_criteria' => $this->scores(),
 				'comment'       => 'Too short.',
 			),
-			\RosetteReviews\Collection\Landing::NONCE,
+			\NdvReviews\Collection\Landing::NONCE,
 			'nonce'
 		);
-		$this->ok( empty( $res['success'] ) && 'Please write at least 30 characters (10 counted).' === ( $res['data']['message'] ?? '' ) && $this->reviews() === $n && 400 === $this->status, 'AC1 / R2: rosette_reviews_collect_submit returns the message with HTTP 400 and stores nothing (' . wp_json_encode( $res ) . ')' );
+		$this->ok( empty( $res['success'] ) && 'Please write at least 30 characters (10 counted).' === ( $res['data']['message'] ?? '' ) && $this->reviews() === $n && 400 === $this->status, 'AC1 / R2: ndv_reviews_collect_submit returns the message with HTTP 400 and stores nothing (' . wp_json_encode( $res ) . ')' );
 	}
 
 	/**
@@ -366,9 +366,9 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 		$landing = (string) $this->form( 'landing' );
 		$none    = true;
 		foreach ( array( $product, $testi, $landing ) as $html ) {
-			$none = $none && false === strpos( $html, 'data-rosette-reviews-min-length' ) && false === strpos( $html, 'rosette-reviews-length-hint' );
+			$none = $none && false === strpos( $html, 'data-ndv-reviews-min-length' ) && false === strpos( $html, 'ndv-reviews-length-hint' );
 		}
-		$this->ok( $none && '' !== $product && '' !== $testi && '' !== $landing, 'AC6: with minimum 0 no form carries data-rosette-reviews-min-length or a hint' );
+		$this->ok( $none && '' !== $product && '' !== $testi && '' !== $landing, 'AC6: with minimum 0 no form carries data-ndv-reviews-min-length or a hint' );
 		$this->ok( is_int( $this->create( 'K' ) ), 'AC6: with minimum 0 a 1-character review saves' );
 	}
 
@@ -385,10 +385,10 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 			return (string) $m->invoke( $this->c()->get( 'review_form' ) );
 		}
 		if ( 'testimonial' === $which ) {
-			return (string) do_shortcode( '[rosette-reviews-form product_id="' . $this->p[0] . '"]' );
+			return (string) do_shortcode( '[ndv-reviews-form product_id="' . $this->p[0] . '"]' );
 		}
 
-		return \RosetteReviews\Support\View::render(
+		return \NdvReviews\Support\View::render(
 			'magic-landing.php',
 			array(
 				'valid'          => true,
@@ -398,7 +398,7 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 				'settings'       => $this->c()->get( 'settings' ),
 				'nonce'          => 'n',
 				'ajax_url'       => admin_url( 'admin-ajax.php' ),
-				'ajax_action'    => \RosetteReviews\Collection\Landing::AJAX_ACTION,
+				'ajax_action'    => \NdvReviews\Collection\Landing::AJAX_ACTION,
 				'default_author' => '',
 				'is_test'        => false,
 				'review_fields'  => array(),
@@ -418,16 +418,16 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 			$areas = preg_match_all( '/<textarea[^>]*name="comment"[^>]*>/', $html, $m );
 			$ok    = $areas > 0;
 			foreach ( $m[0] as $tag ) {
-				$ok = $ok && false !== strpos( $tag, 'data-rosette-reviews-min-length="30"' ) && false !== strpos( $tag, 'data-rosette-reviews-status-reached="Minimum length reached."' ) && false !== strpos( $tag, 'data-rosette-reviews-status-format="%1$d of %2$d characters."' )
-					&& preg_match( '/aria-describedby="([^"]+)"/', $tag, $d ) && 1 === substr_count( $html, 'id="' . $d[1] . '"' ) && preg_match( '/<span class="rosette-reviews-length-hint" id="' . preg_quote( $d[1], '/' ) . '">At least 30 characters\.<\/span>/', $html );
+				$ok = $ok && false !== strpos( $tag, 'data-ndv-reviews-min-length="30"' ) && false !== strpos( $tag, 'data-ndv-reviews-status-reached="Minimum length reached."' ) && false !== strpos( $tag, 'data-ndv-reviews-status-format="%1$d of %2$d characters."' )
+					&& preg_match( '/aria-describedby="([^"]+)"/', $tag, $d ) && 1 === substr_count( $html, 'id="' . $d[1] . '"' ) && preg_match( '/<span class="ndv-reviews-length-hint" id="' . preg_quote( $d[1], '/' ) . '">At least 30 characters\.<\/span>/', $html );
 			}
-			$counts  = preg_match_all( '/<span class="rosette-reviews-length-count"([^>]*)>/', $html, $cm );
+			$counts  = preg_match_all( '/<span class="ndv-reviews-length-count"([^>]*)>/', $html, $cm );
 			$no_live = $counts === $areas && false === strpos( implode( '', $cm[1] ), 'aria-live' );
-			$status  = preg_match_all( '/<span class="rosette-reviews-length-status screen-reader-text" id="([^"]+)-status" role="status" aria-live="polite"><\/span>/', $html, $sm );
+			$status  = preg_match_all( '/<span class="ndv-reviews-length-status screen-reader-text" id="([^"]+)-status" role="status" aria-live="polite"><\/span>/', $html, $sm );
 			preg_match_all( '/aria-describedby="([^"]+)"/', implode( '', $m[0] ), $dm );
-			$paired = $dm[1] === $sm[1] && $counts === preg_match_all( '/<span class="rosette-reviews-length-count" id="(?:' . implode( '|', array_map( 'preg_quote', $dm[1] ) ) . ')-count"/', $html );
+			$paired = $dm[1] === $sm[1] && $counts === preg_match_all( '/<span class="ndv-reviews-length-count" id="(?:' . implode( '|', array_map( 'preg_quote', $dm[1] ) ) . ')-count"/', $html );
 			$this->ok( $ok && $no_live && $status === $areas && $paired, "AC7 ({$which}): data attributes, hint id = aria-describedby, counter without aria-live, one empty polite status per textarea, count/status ids = hint id + -count/-status ({$areas})" );
-			$in_label = preg_match( '/<label\b(?:(?!<\/label>).)*rosette-reviews-length-(?:hint|count|status)/s', $html );
+			$in_label = preg_match( '/<label\b(?:(?!<\/label>).)*ndv-reviews-length-(?:hint|count|status)/s', $html );
 			$labelled = 'product' === $which || preg_match_all( '/<label for="([^"]+)">[^<]*Your review/', $html, $lm ) === $areas && ! array_diff( $lm[1], array_map( static function ( $t ) { return preg_match( '/ id="([^"]+)"/', $t, $x ) ? $x[1] : ''; }, $m[0] ) );
 			$this->ok( ! $in_label && $labelled, "M3 ({$which}): hint, counter and status are outside every <label>; the review label points at the textarea by id" );
 		}
@@ -443,9 +443,9 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 		$fifty = static function () {
 			return 50;
 		};
-		add_filter( 'rosette_reviews_min_review_length', $fifty );
+		add_filter( 'ndv_reviews_min_review_length', $fifty );
 		$r = $this->create( str_repeat( 'x', 40 ) );
-		remove_filter( 'rosette_reviews_min_review_length', $fifty );
+		remove_filter( 'ndv_reviews_min_review_length', $fifty );
 		$this->ok( is_wp_error( $r ) && false !== strpos( $r->get_error_message(), '50' ) && is_int( $this->create( str_repeat( 'x', 40 ) ) ), 'AC9: the filter returning 50 raises the floor for that request only' );
 	}
 
@@ -470,7 +470,7 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 		$this->fx['files'][] = $img;
 		$stage               = static function () use ( $img ) {
 			$_FILES = array(
-				'rosette_reviews_photos' => array(
+				'ndv_reviews_photos' => array(
 					'name'     => array( 'a.png' ),
 					'type'     => array( 'image/png' ),
 					'tmp_name' => array( $img ),
@@ -481,17 +481,17 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 		};
 		$base     = array(
 			'product_id'    => (string) $this->p[0],
-			'rosette_reviews_consent'  => '1',
-			'rosette_reviews_criteria' => $this->scores(),
+			'ndv_reviews_consent'  => '1',
+			'ndv_reviews_criteria' => $this->scores(),
 			'comment'       => 'Too short.',
 		);
 		$messages = array();
 		$stage();
-		$messages[] = $this->ajax( array( $this->c()->get( 'review_form' ), 'handle_submit' ), $base + array( 'author' => 'G', 'email' => 'rr12-u1@example.invalid' ), \RosetteReviews\Forms\ReviewForm::NONCE_ACTION, 'rosette_reviews_nonce' );
+		$messages[] = $this->ajax( array( $this->c()->get( 'review_form' ), 'handle_submit' ), $base + array( 'author' => 'G', 'email' => 'rr12-u1@example.invalid' ), \NdvReviews\Forms\ReviewForm::NONCE_ACTION, 'ndv_reviews_nonce' );
 		$stage();
-		$messages[] = $this->ajax( array( $this->c()->get( 'testimonial_form' ), 'handle_submit' ), $base + array( 'author' => 'G', 'email' => 'rr12-u2@example.invalid' ), \RosetteReviews\Forms\TestimonialForm::NONCE, 'nonce' );
+		$messages[] = $this->ajax( array( $this->c()->get( 'testimonial_form' ), 'handle_submit' ), $base + array( 'author' => 'G', 'email' => 'rr12-u2@example.invalid' ), \NdvReviews\Forms\TestimonialForm::NONCE, 'nonce' );
 		$stage();
-		$messages[] = $this->ajax( array( $this->c()->get( 'landing' ), 'handle_submit' ), $base + array( 'token' => $this->token() ), \RosetteReviews\Collection\Landing::NONCE, 'nonce' );
+		$messages[] = $this->ajax( array( $this->c()->get( 'landing' ), 'handle_submit' ), $base + array( 'token' => $this->token() ), \NdvReviews\Collection\Landing::NONCE, 'nonce' );
 		$_FILES = array();
 		$this->c()->get( 'settings' )->update( array( 'photo_uploads' => false ) );
 		remove_filter( 'wp_handle_upload_prefilter', $count );
@@ -507,57 +507,57 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 			$seen[] = $data;
 			return 'list_link' === $data['source'] ? 45 : $min;
 		};
-		add_filter( 'rosette_reviews_min_review_length', $record, 10, 2 );
+		add_filter( 'ndv_reviews_min_review_length', $record, 10, 2 );
 		$list = $this->token( true );
-		$res  = $this->ajax( array( $this->c()->get( 'landing' ), 'handle_submit' ), array_merge( $base, array( 'comment' => str_repeat( 'x', 40 ), 'token' => $list ) ), \RosetteReviews\Collection\Landing::NONCE, 'nonce' );
+		$res  = $this->ajax( array( $this->c()->get( 'landing' ), 'handle_submit' ), array_merge( $base, array( 'comment' => str_repeat( 'x', 40 ), 'token' => $list ) ), \NdvReviews\Collection\Landing::NONCE, 'nonce' );
 		$this->ok( empty( $res['success'] ) && false !== strpos( (string) ( $res['data']['message'] ?? '' ), '45' ) && 'list_link' === ( $seen[0]['source'] ?? '' ) && (int) $this->p[0] === (int) ( $seen[0]['product_id'] ?? 0 ), 'R3: a list token\'s submission reaches the filter as list_link with the product id (45 enforced)' );
-		$html = \RosetteReviews\Support\View::render( 'magic-landing.php', $this->landing_vars( 'list_link' ) );
-		$this->ok( 1 <= substr_count( $html, 'data-rosette-reviews-min-length="45"' ) && false === strpos( $html, 'data-rosette-reviews-min-length="30"' ), 'R3: the landing template renders list_link\'s minimum (45) when given review_source list_link' );
-		$_GET['rosette_reviews_k'] = $list;
+		$html = \NdvReviews\Support\View::render( 'magic-landing.php', $this->landing_vars( 'list_link' ) );
+		$this->ok( 1 <= substr_count( $html, 'data-ndv-reviews-min-length="45"' ) && false === strpos( $html, 'data-ndv-reviews-min-length="30"' ), 'R3: the landing template renders list_link\'s minimum (45) when given review_source list_link' );
+		$_GET['ndv_reviews_k'] = $list;
 		$seen           = array();
 		$escape         = static function ( $min, $data ) {
 			if ( 'list_link' === $data['source'] ) {
-				throw new ROSETTE_REVIEWS_QA_12_Die( 'rendered' );
+				throw new NDV_REVIEWS_QA_12_Die( 'rendered' );
 			}
 			return $min;
 		};
-		add_filter( 'rosette_reviews_min_review_length', $escape, 20, 2 );
+		add_filter( 'ndv_reviews_min_review_length', $escape, 20, 2 );
 		$rendered = false;
 		ob_start();
 		try {
 			$this->c()->get( 'landing' )->maybe_render();
-		} catch ( ROSETTE_REVIEWS_QA_12_Die $e ) {
+		} catch ( NDV_REVIEWS_QA_12_Die $e ) {
 			$rendered = 'rendered' === $e->getMessage();
 		}
 		ob_end_clean();
-		unset( $_GET['rosette_reviews_k'] );
-		remove_filter( 'rosette_reviews_min_review_length', $escape, 20 );
-		remove_filter( 'rosette_reviews_min_review_length', $record, 10 );
+		unset( $_GET['ndv_reviews_k'] );
+		remove_filter( 'ndv_reviews_min_review_length', $escape, 20 );
+		remove_filter( 'ndv_reviews_min_review_length', $record, 10 );
 		$this->ok( $rendered, 'R3: Landing::maybe_render() passes review_source list_link for a list token' );
 
 		// 4: the setting saves through the settings page (marker + clamp).
-		$saved = \RosetteReviews\Admin\SettingsFields::sanitize_page(
+		$saved = \NdvReviews\Admin\SettingsFields::sanitize_page(
 			'settings',
 			array(
-				\RosetteReviews\Admin\SettingsFields::MARKER => array( ReviewLength::SETTING ),
+				\NdvReviews\Admin\SettingsFields::MARKER => array( ReviewLength::SETTING ),
 				ReviewLength::SETTING                   => '-5',
 			)
 		);
-		$high  = \RosetteReviews\Admin\SettingsFields::sanitize_page(
+		$high  = \NdvReviews\Admin\SettingsFields::sanitize_page(
 			'settings',
 			array(
-				\RosetteReviews\Admin\SettingsFields::MARKER => array( ReviewLength::SETTING ),
+				\NdvReviews\Admin\SettingsFields::MARKER => array( ReviewLength::SETTING ),
 				ReviewLength::SETTING                   => '900',
 			)
 		);
-		$none  = \RosetteReviews\Admin\SettingsFields::sanitize_page( 'settings', array( ReviewLength::SETTING => '40' ) );
+		$none  = \NdvReviews\Admin\SettingsFields::sanitize_page( 'settings', array( ReviewLength::SETTING => '40' ) );
 		$this->ok( array( ReviewLength::SETTING => 0 ) === $saved && 500 === ( $high[ ReviewLength::SETTING ] ?? null ) && ! array_key_exists( ReviewLength::SETTING, $none ), 'R4: settings save: -5 → 0, 900 → 500, and the key is untouched when the page didn\'t render it' );
 
 		// 5: per-product filter — the product form shows what the server enforces.
 		$per = function ( $min, $data ) {
 			return (int) $this->p[1] === (int) $data['product_id'] ? 60 : $min;
 		};
-		add_filter( 'rosette_reviews_min_review_length', $per, 10, 2 );
+		add_filter( 'ndv_reviews_min_review_length', $per, 10, 2 );
 		$GLOBALS['post'] = get_post( $this->p[1] ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- render context.
 		setup_postdata( $GLOBALS['post'] );
 		$html = $this->form( 'product' );
@@ -566,19 +566,19 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 			array( $this->c()->get( 'review_form' ), 'handle_submit' ),
 			array(
 				'product_id'    => (string) $this->p[1],
-				'rosette_reviews_consent'  => '1',
-				'rosette_reviews_criteria' => $this->scores(),
+				'ndv_reviews_consent'  => '1',
+				'ndv_reviews_criteria' => $this->scores(),
 				'comment'       => str_repeat( 'y', 50 ),
 				'author'        => 'G',
 				'email'         => 'rr12-pp@example.invalid',
 			),
-			\RosetteReviews\Forms\ReviewForm::NONCE_ACTION,
-			'rosette_reviews_nonce'
+			\NdvReviews\Forms\ReviewForm::NONCE_ACTION,
+			'ndv_reviews_nonce'
 		);
 		$short = $this->create( str_repeat( 'y', 50 ) );
-		remove_filter( 'rosette_reviews_min_review_length', $per, 10 );
-		$this->ok( false !== strpos( $html, 'data-rosette-reviews-min-length="60"' ) && false !== strpos( (string) ( $res['data']['message'] ?? '' ), '60' ) && is_int( $short ), 'R5: a per-product filter (60 on one product) is the minimum the product form shows and the server enforces; the other product keeps 30' );
-		$this->ok( 1 === preg_match( '/aria-describedby="(rosette-reviews-length-[^"]+)"/', $html ) && false === strpos( $html, 'id="rosette-reviews-length-hint"' ), 'm6: the product form\'s hint id is unique (wp_unique_id)' );
+		remove_filter( 'ndv_reviews_min_review_length', $per, 10 );
+		$this->ok( false !== strpos( $html, 'data-ndv-reviews-min-length="60"' ) && false !== strpos( (string) ( $res['data']['message'] ?? '' ), '60' ) && is_int( $short ), 'R5: a per-product filter (60 on one product) is the minimum the product form shows and the server enforces; the other product keeps 30' );
+		$this->ok( 1 === preg_match( '/aria-describedby="(ndv-reviews-length-[^"]+)"/', $html ) && false === strpos( $html, 'id="ndv-reviews-length-hint"' ), 'm6: the product form\'s hint id is unique (wp_unique_id)' );
 
 		// 6: "<" — a lone one is text (core's wp_pre_kses_less_than escapes it);
 		// a "<…>" span is removed; the forms' scripts count alike.
@@ -605,7 +605,7 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 			$server[] = ReviewLength::count( wp_kses_post( trim( $c ) ) );
 		}
 		foreach ( array( 'reviews.js', 'collect.js' ) as $js ) {
-			$src = (string) file_get_contents( plugin_dir_path( ROSETTE_REVIEWS_FILE ) . 'assets/js/' . $js );
+			$src = (string) file_get_contents( plugin_dir_path( NDV_REVIEWS_FILE ) . 'assets/js/' . $js );
 			if ( ! preg_match( '/\n(\t*)(\/\/ Count the way the server does.*?\n\1function length\(\) \{\n.*?\n\1\}\n)/s', $src, $m ) ) {
 				$this->ok( false, "R6 ({$js}): length() not found" );
 				continue;
@@ -656,7 +656,7 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 			'settings'       => $this->c()->get( 'settings' ),
 			'nonce'          => 'n',
 			'ajax_url'       => admin_url( 'admin-ajax.php' ),
-			'ajax_action'    => \RosetteReviews\Collection\Landing::AJAX_ACTION,
+			'ajax_action'    => \NdvReviews\Collection\Landing::AJAX_ACTION,
 			'default_author' => '',
 			'is_test'        => false,
 			'review_fields'  => array(),
@@ -697,9 +697,9 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 			update_option( 'woocommerce_review_rating_verification_required', $this->saved['verify'] );
 		}
 		if ( null === $this->saved['free'] ) {
-			delete_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
+			delete_option( NDV_REVIEWS_OPTION_SETTINGS );
 		} else {
-			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $this->saved['free'] );
+			update_option( NDV_REVIEWS_OPTION_SETTINGS, $this->saved['free'] );
 		}
 	}
 
@@ -726,4 +726,4 @@ final class ROSETTE_REVIEWS_QA_RR12 {
 	}
 }
 
-( new ROSETTE_REVIEWS_QA_RR12() )->run();
+( new NDV_REVIEWS_QA_RR12() )->run();

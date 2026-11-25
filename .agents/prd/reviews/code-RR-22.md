@@ -1,6 +1,6 @@
 # Code review: RR-22 service recovery (+ RR-22P-1)
 
-Scope: free `rosette-reviews` commit 5c7df7f and Pro `rosette-reviews-pro` commit 3916376, branch rename/rosette-reviews. Spec: `.agents/prd/RR-22-service-recovery.md` (rev 6 / rev 5 as-built notes plus the body) and `.agents/CONTRACTS.md:377-387`. This was a static review only. `php -l` passes on Recovery.php, Landing.php, TokenRepository.php, Sources.php, ReviewForm.php, TestimonialForm.php, Privacy.php, Uninstall.php and Pro Plus.php. No harness was run. Core behaviour of `esc_url()` was read in the QA site's `wp-includes/formatting.php:4551-4582`.
+Scope: free `ndv-reviews` commit 5c7df7f and Pro `ndv-reviews-pro` commit 3916376, branch rename/ndv-reviews. Spec: `.agents/prd/RR-22-service-recovery.md` (rev 6 / rev 5 as-built notes plus the body) and `.agents/CONTRACTS.md:377-387`. This was a static review only. `php -l` passes on Recovery.php, Landing.php, TokenRepository.php, Sources.php, ReviewForm.php, TestimonialForm.php, Privacy.php, Uninstall.php and Pro Plus.php. No harness was run. Core behaviour of `esc_url()` was read in the QA site's `wp-includes/formatting.php:4551-4582`.
 
 The working tree has uncommitted RR-23 changes in Plugin.php, Privacy.php, ReviewQuery.php, ReviewRepository.php and Uninstall.php. Line numbers for those files are taken from `git show 5c7df7f:<file>`. All other line numbers match both the commit and the working tree.
 
@@ -67,7 +67,7 @@ The Majors:
   - The eraser deletes the four keys (Privacy.php@5c7df7f:470), and edit tokens go with `delete_for_email()` (:492).
   - Uninstall sweeps the four meta keys, the `ndv_reviews_invite_lock_` option prefix and the `ndvr_edit_saved_` transient prefix (Uninstall.php@5c7df7f:54, :67, :74-77). `run()` processes option prefixes with `LIKE` (Uninstall.php@5c7df7f:180-185).
 - **i18n:**
-  - Every string uses `rosette-reviews`.
+  - Every string uses `ndv-reviews`.
   - Each `sprintf`/`_n` placeholder has a translator comment on the line directly above the gettext call (:250, :347, :358, :364, :372, :541, :550, :647, :727, :729).
 - **Legal copy (task item 3):**
   - The invitation text (Recovery.php:542, :547) matches PRD §3 word for word. It mentions no problem, fix, refund, coupon or incentive. The subject is "Your review of {product}" (:551).

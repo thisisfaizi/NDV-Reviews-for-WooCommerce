@@ -2,13 +2,13 @@
 /**
  * Elementor widget: review summary.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Integrations\Elementor\Widgets;
+namespace NdvReviews\Integrations\Elementor\Widgets;
 
-use RosetteReviews\Plugin;
-use RosetteReviews\Integrations\Elementor\Module;
+use NdvReviews\Plugin;
+use NdvReviews\Integrations\Elementor\Module;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,7 +25,7 @@ class SummaryWidget extends \Elementor\Widget_Base {
 	 * @return string
 	 */
 	public function get_name() {
-		return 'rosette-reviews-summary';
+		return 'ndv-reviews-summary';
 	}
 
 	/**
@@ -34,7 +34,7 @@ class SummaryWidget extends \Elementor\Widget_Base {
 	 * @return string
 	 */
 	public function get_title() {
-		return __( 'Review Summary', 'rosette-reviews' );
+		return __( 'Review Summary', 'ndv-reviews' );
 	}
 
 	/**
@@ -52,7 +52,7 @@ class SummaryWidget extends \Elementor\Widget_Base {
 	 * @return string[]
 	 */
 	public function get_categories() {
-		return array( 'rosette-reviews' );
+		return array( 'ndv-reviews' );
 	}
 
 	/**
@@ -62,7 +62,7 @@ class SummaryWidget extends \Elementor\Widget_Base {
 	 * @return string[]
 	 */
 	public function get_style_depends() {
-		return array( 'rosette-reviews-display' );
+		return array( 'ndv-reviews-display' );
 	}
 
 	/**
@@ -90,11 +90,11 @@ class SummaryWidget extends \Elementor\Widget_Base {
 	 * @return void
 	 */
 	protected function register_controls() {
-		$this->start_controls_section( 'content', array( 'label' => __( 'Content', 'rosette-reviews' ) ) );
+		$this->start_controls_section( 'content', array( 'label' => __( 'Content', 'ndv-reviews' ) ) );
 		$this->add_control(
 			'product_id',
 			array(
-				'label'   => __( 'Product ID (0 = current)', 'rosette-reviews' ),
+				'label'   => __( 'Product ID (0 = current)', 'ndv-reviews' ),
 				'type'    => \Elementor\Controls_Manager::NUMBER,
 				'default' => 0,
 			)
@@ -104,54 +104,54 @@ class SummaryWidget extends \Elementor\Widget_Base {
 		$this->start_controls_section(
 			'style',
 			array(
-				'label' => __( 'Style', 'rosette-reviews' ),
+				'label' => __( 'Style', 'ndv-reviews' ),
 				'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
 			)
 		);
-		$this->add_color_control( 'average_color', __( 'Overall number color', 'rosette-reviews' ), '.rosette-reviews-summary-average' );
-		$this->add_typography_control( 'average_typography', '.rosette-reviews-summary-average' );
-		$this->add_color_control( 'bar_fill_color', __( 'Bar fill color', 'rosette-reviews' ), '.rosette-reviews-bar-fill' );
-		$this->add_color_control( 'bar_track_color', __( 'Bar track color', 'rosette-reviews' ), '.rosette-reviews-bar-track', 'background' );
-		$this->add_color_control( 'criterion_label_color', __( 'Criteria label color', 'rosette-reviews' ), '.rosette-reviews-criterion-name' );
+		$this->add_color_control( 'average_color', __( 'Overall number color', 'ndv-reviews' ), '.ndv-reviews-summary-average' );
+		$this->add_typography_control( 'average_typography', '.ndv-reviews-summary-average' );
+		$this->add_color_control( 'bar_fill_color', __( 'Bar fill color', 'ndv-reviews' ), '.ndv-reviews-bar-fill' );
+		$this->add_color_control( 'bar_track_color', __( 'Bar track color', 'ndv-reviews' ), '.ndv-reviews-bar-track', 'background' );
+		$this->add_color_control( 'criterion_label_color', __( 'Criteria label color', 'ndv-reviews' ), '.ndv-reviews-criterion-name' );
 		$this->add_group_control(
 			\Elementor\Group_Control_Background::get_type(),
 			array(
 				'name'     => 'box_background',
 				'types'    => array( 'classic', 'gradient' ),
-				'selector' => '{{WRAPPER}} .rosette-reviews-summary',
+				'selector' => '{{WRAPPER}} .ndv-reviews-summary',
 			)
 		);
 		$this->add_group_control(
 			\Elementor\Group_Control_Border::get_type(),
 			array(
 				'name'     => 'box_border',
-				'selector' => '{{WRAPPER}} .rosette-reviews-summary',
+				'selector' => '{{WRAPPER}} .ndv-reviews-summary',
 			)
 		);
 		$this->add_control(
 			'box_radius',
 			array(
-				'label'      => __( 'Border radius', 'rosette-reviews' ),
+				'label'      => __( 'Border radius', 'ndv-reviews' ),
 				'type'       => \Elementor\Controls_Manager::SLIDER,
 				'size_units' => array( 'px' ),
 				'range'      => array( 'px' => array( 'min' => 0, 'max' => 40 ) ),
-				'selectors'  => array( '{{WRAPPER}} .rosette-reviews-summary' => 'border-radius: {{SIZE}}{{UNIT}}; overflow: hidden;' ),
+				'selectors'  => array( '{{WRAPPER}} .ndv-reviews-summary' => 'border-radius: {{SIZE}}{{UNIT}}; overflow: hidden;' ),
 			)
 		);
 		$this->add_responsive_control(
 			'box_padding',
 			array(
-				'label'      => __( 'Padding', 'rosette-reviews' ),
+				'label'      => __( 'Padding', 'ndv-reviews' ),
 				'type'       => \Elementor\Controls_Manager::DIMENSIONS,
 				'size_units' => array( 'px', 'em', '%' ),
-				'selectors'  => array( '{{WRAPPER}} .rosette-reviews-summary' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ),
+				'selectors'  => array( '{{WRAPPER}} .ndv-reviews-summary' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ),
 			)
 		);
 		$this->add_group_control(
 			\Elementor\Group_Control_Box_Shadow::get_type(),
 			array(
 				'name'     => 'box_shadow',
-				'selector' => '{{WRAPPER}} .rosette-reviews-summary',
+				'selector' => '{{WRAPPER}} .ndv-reviews-summary',
 			)
 		);
 		$this->end_controls_section();
@@ -165,6 +165,6 @@ class SummaryWidget extends \Elementor\Widget_Base {
 	protected function render() {
 		$settings = $this->get_settings_for_display();
 		$product  = ! empty( $settings['product_id'] ) ? (int) $settings['product_id'] : Module::current_product_id();
-		echo wp_kses( Plugin::instance()->container()->get( 'widgets' )->summary( $product ), \RosetteReviews\Display\Html::allowed_html() );
+		echo wp_kses( Plugin::instance()->container()->get( 'widgets' )->summary( $product ), \NdvReviews\Display\Html::allowed_html() );
 	}
 }

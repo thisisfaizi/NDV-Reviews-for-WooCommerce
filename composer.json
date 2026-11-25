@@ -1,5 +1,5 @@
 {
-	"name": "nowdigiverse/rosette-reviews",
+	"name": "nowdigiverse/ndv-reviews",
 	"description": "Reliable, self-hosted reviews for WooCommerce.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
@@ -14,7 +14,7 @@
 	},
 	"autoload": {
 		"psr-4": {
-			"RosetteReviews\\": "includes/"
+			"NdvReviews\\": "includes/"
 		}
 	},
 	"config": {

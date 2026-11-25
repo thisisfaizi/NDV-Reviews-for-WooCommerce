@@ -7,7 +7,7 @@
 When a review is **approved**, Pro issues a WooCommerce coupon:
 - single-use (`usage_limit = 1`), auto-expiring, **restricted to the reviewer's email**;
 - percentage or fixed amount, configurable expiry;
-- **fraud guard**: only on approval, **once per review** (`_rosette_reviews_rewarded` meta), and the code is emailed to the reviewer.
+- **fraud guard**: only on approval, **once per review** (`_ndv_reviews_rewarded` meta), and the code is emailed to the reviewer.
 
 ## ESP connectors (`Esp/`)
 
@@ -22,7 +22,7 @@ On **order completed**, Pro builds the tokenized links with the **free plugin's 
 
 > Mailchimp uses the **customer magic link** (not a per-order link) because merge fields are per-contact and overwritten on each order — so it stays correct across repeat purchases (build-plan §21.5 caveat).
 
-All connectors are configured under **Rosette Reviews → Pro Settings**, which **surfaces the exact merge tag to paste** for each platform.
+All connectors are configured under **NDV Reviews → Pro Settings**, which **surfaces the exact merge tag to paste** for each platform.
 
 ## Acceptance criteria (§7.8, §21.4–21.7)
 

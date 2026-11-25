@@ -1,18 +1,18 @@
 <?php
 /**
- * Admin assets: load the Rosette Reviews admin skin only on our screens.
+ * Admin assets: load the NDV Reviews admin skin only on our screens.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Admin;
+namespace NdvReviews\Admin;
 
-use RosetteReviews\Support\Registerable;
+use NdvReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Enqueues the admin stylesheet and adds a body class on Rosette Reviews screens so
+ * Enqueues the admin stylesheet and adds a body class on NDV Reviews screens so
  * the modern skin applies there and nowhere else in wp-admin.
  */
 class Assets implements Registerable {
@@ -40,10 +40,10 @@ class Assets implements Registerable {
 	public function menu_badge() {
 		$item = '#adminmenu #toplevel_page_' . DashboardPage::MENU_SLUG;
 
-		wp_register_style( 'rosette-reviews-admin-menu', false, array(), ROSETTE_REVIEWS_VERSION );
-		wp_enqueue_style( 'rosette-reviews-admin-menu' );
+		wp_register_style( 'ndv-reviews-admin-menu', false, array(), NDV_REVIEWS_VERSION );
+		wp_enqueue_style( 'ndv-reviews-admin-menu' );
 		wp_add_inline_style(
-			'rosette-reviews-admin-menu',
+			'ndv-reviews-admin-menu',
 			$item . ' .awaiting-mod{position:absolute;top:3px;left:20px;z-index:2;min-width:16px;height:16px;margin:0;padding:0 4px;'
 			. 'border-radius:8px;background:#d63638;color:#fff;font-size:10px;font-weight:600;line-height:16px;box-sizing:border-box}'
 			. $item . ':hover .awaiting-mod,' . $item . '.current .awaiting-mod,' . $item . '.wp-has-current-submenu .awaiting-mod{background:#d63638;color:#fff}'
@@ -59,7 +59,7 @@ class Assets implements Registerable {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
 
-		return 0 === strpos( $page, 'rosette-reviews' );
+		return 0 === strpos( $page, 'ndv-reviews' );
 	}
 
 	/**
@@ -72,13 +72,13 @@ class Assets implements Registerable {
 			return;
 		}
 
-		wp_enqueue_style( 'rosette-reviews-admin', ROSETTE_REVIEWS_URL . 'assets/css/admin.css', array(), ROSETTE_REVIEWS_VERSION );
+		wp_enqueue_style( 'ndv-reviews-admin', NDV_REVIEWS_URL . 'assets/css/admin.css', array(), NDV_REVIEWS_VERSION );
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-		if ( 'rosette-reviews-design' === $page ) {
-			wp_enqueue_style( 'rosette-reviews-design-admin', ROSETTE_REVIEWS_URL . 'assets/css/design-admin.css', array( 'rosette-reviews-admin' ), ROSETTE_REVIEWS_VERSION );
-			wp_enqueue_script( 'rosette-reviews-design-admin', ROSETTE_REVIEWS_URL . 'assets/js/design-admin.js', array(), ROSETTE_REVIEWS_VERSION, true );
+		if ( 'ndv-reviews-design' === $page ) {
+			wp_enqueue_style( 'ndv-reviews-design-admin', NDV_REVIEWS_URL . 'assets/css/design-admin.css', array( 'ndv-reviews-admin' ), NDV_REVIEWS_VERSION );
+			wp_enqueue_script( 'ndv-reviews-design-admin', NDV_REVIEWS_URL . 'assets/js/design-admin.js', array(), NDV_REVIEWS_VERSION, true );
 		}
 	}
 
@@ -90,7 +90,7 @@ class Assets implements Registerable {
 	 */
 	public function body_class( $classes ) {
 		if ( $this->is_our_screen() ) {
-			$classes .= ' rosette-reviews-admin';
+			$classes .= ' ndv-reviews-admin';
 		}
 
 		return $classes;

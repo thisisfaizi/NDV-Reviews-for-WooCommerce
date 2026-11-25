@@ -2,12 +2,12 @@
 /**
  * Rating aggregation + caching.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Reviews;
+namespace NdvReviews\Reviews;
 
-use RosetteReviews\Support\Db;
+use NdvReviews\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,7 +20,7 @@ class RatingCache {
 	/**
 	 * Recompute and cache a single review's overall rating from its criteria.
 	 *
-	 * Stores the precise decimal in `_rosette_reviews_overall_rating` and a WooCommerce-
+	 * Stores the precise decimal in `_ndv_reviews_overall_rating` and a WooCommerce-
 	 * compatible integer in the native `rating` comment meta.
 	 *
 	 * @param int $comment_id Review comment id.
@@ -41,14 +41,14 @@ class RatingCache {
 			// still rounds to that rating. A rating changed on its own (a native
 			// Woo edit) no longer matches, so the integer wins.
 			$rating  = (int) get_comment_meta( $comment_id, 'rating', true );
-			$overall = (float) get_comment_meta( $comment_id, '_rosette_reviews_overall_rating', true );
+			$overall = (float) get_comment_meta( $comment_id, '_ndv_reviews_overall_rating', true );
 			$avg     = ( $overall >= 1 && $overall <= 5 && (int) max( 1, min( 5, round( $overall ) ) ) === $rating ) ? $overall : (float) $rating;
 		}
 
 		$decimal = round( (float) $avg, 2 );
 		$integer = (int) max( 1, min( 5, round( $decimal ) ) );
 
-		update_comment_meta( $comment_id, '_rosette_reviews_overall_rating', $decimal );
+		update_comment_meta( $comment_id, '_ndv_reviews_overall_rating', $decimal );
 		if ( $decimal > 0 ) {
 			update_comment_meta( $comment_id, 'rating', $integer );
 		} else {
@@ -117,7 +117,7 @@ class RatingCache {
 		$average = $total > 0 ? round( $sum / $total, 2 ) : 0;
 
 		// Write through the aggregate store: products keep the native `_wc_*`
-		// meta (byte-identical); other post types use `_rosette_reviews_*` meta.
+		// meta (byte-identical); other post types use `_ndv_reviews_*` meta.
 		AggregateStore::set(
 			$product_id,
 			array(

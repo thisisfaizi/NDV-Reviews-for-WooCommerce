@@ -1,10 +1,10 @@
-=== Rosette Reviews ===
+=== NDV Reviews for WooCommerce ===
 Contributors: nowdigiverse
 Tags: woocommerce reviews, product reviews, photo reviews, review reminder, rich snippets
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Self-hosted WooCommerce product reviews with multi-criteria ratings, photo revie
 
 == Description ==
 
-Rosette Reviews replaces the default WooCommerce reviews tab with a review section built for collecting and showing more reviews. It runs entirely on your own server: there is no account to create, no sending quota, and no review data leaves your site.
+NDV Reviews replaces the default WooCommerce reviews tab with a review section built for collecting and showing more reviews. It runs entirely on your own server: there is no account to create, no sending quota, and no review data leaves your site.
 
 = Collect reviews =
 
@@ -40,7 +40,7 @@ Rosette Reviews replaces the default WooCommerce reviews tab with a review secti
 * Product, AggregateRating and Review structured data added to WooCommerce's own product markup, so search engines see one consistent product.
 * WooCommerce High-Performance Order Storage (HPOS) and Cart/Checkout blocks compatible.
 * Assets load only on pages that show reviews.
-* Theme-overridable templates (`yourtheme/rosette-reviews/`).
+* Theme-overridable templates (`yourtheme/ndv-reviews/`).
 
 = Moderation and data =
 
@@ -51,7 +51,7 @@ Rosette Reviews replaces the default WooCommerce reviews tab with a review secti
 * GDPR: consent checkbox, and WordPress personal data export and erasure.
 * Review questions: answers to the questions you add are stored with the review, included in personal data exports and removed by erasure.
 * Reminder results: the request log records when a customer opened the review link and when they left a review, so the dashboard can show how many orders that got a request led to a review. Two optional extras are off by default: UTM tags on the review link, and a 1×1 image that counts email opens. The image is a form of tracking that some privacy laws require consent for; mention it in your privacy policy if you turn it on. Erasing a customer's personal data cancels any review request still waiting to be sent to them.
-* Checkout consent: if you turn it on, Rosette Reviews saves the customer's answer, the time and the checkbox wording on the order. They are included in WordPress personal data exports and erasures.
+* Checkout consent: if you turn it on, NDV Reviews saves the customer's answer, the time and the checkbox wording on the order. They are included in WordPress personal data exports and erasures.
 * Review reports: a report stores the reason, the optional note and, for a signed-in shopper, their account id. Their reports are included in personal data exports and removed by erasure. Reports from guests are stored with a one-way hash of their IP address and are deleted with the review, or when the plugin's data is removed on uninstall.
 * Review edits: edits a customer makes to a review are kept until a moderator applies or discards them. The proposed edit and the date an edit was applied are included in personal data exports; erasure removes the proposed edit, while the "Edited" date stays with the review so a changed review still says so.
 * Review checks: each new customer review gets a risk score with the plain-language reasons, worked out on your server (nothing is sent to another service). The score and reasons are included in personal data exports and removed by erasure.
@@ -60,14 +60,14 @@ Rosette Reviews replaces the default WooCommerce reviews tab with a review secti
 
 = Shortcodes =
 
-* `[rosette-reviews product_id="" per_page="10"]` – review list
-* `[rosette-reviews-summary product_id=""]` – rating summary
-* `[rosette-reviews-criteria-graph product_id=""]` – criteria bars
-* `[rosette-reviews-stars product_id=""]` – star rating
-* `[rosette-reviews-marquee limit="20" direction="left" rows="1"]` – reviews marquee
-* `[rosette-reviews-form product_id=""]` – review form
+* `[ndv-reviews product_id="" per_page="10"]` – review list
+* `[ndv-reviews-summary product_id=""]` – rating summary
+* `[ndv-reviews-criteria-graph product_id=""]` – criteria bars
+* `[ndv-reviews-stars product_id=""]` – star rating
+* `[ndv-reviews-marquee limit="20" direction="left" rows="1"]` – reviews marquee
+* `[ndv-reviews-form product_id=""]` – review form
 
-= Rosette Reviews Pro =
+= NDV Reviews Pro =
 
 An optional paid add-on adds video reviews, admin replies, review-for-coupon rewards, product Q&A, AI review summaries (with your own API key), Google and Facebook review import, more display widgets and analytics. The free plugin is complete on its own and does not require it.
 
@@ -75,20 +75,20 @@ An optional paid add-on adds video reviews, admin replies, review-for-coupon rew
 
 This plugin connects to an external service only if you choose a captcha, and then only to the one you choose. The captcha script runs in the visitor's browser and connects to the provider directly, so the provider receives the visitor's IP address and browser data under its own privacy policy. It loads only on pages where that visitor can submit a review.
 
-**Google reCAPTCHA v3** (off by default). When enabled under Rosette Reviews → Settings with your own site and secret keys, the review forms load Google's reCAPTCHA script (`https://www.google.com/recaptcha/api.js`) in the visitor's browser on pages that show a review form; that script sends browser and interaction data to Google. On submit, your server sends the resulting reCAPTCHA token and your secret key to `https://www.google.com/recaptcha/api/siteverify` to check whether the submission is automated. Google's [Terms of Service](https://policies.google.com/terms) and [Privacy Policy](https://policies.google.com/privacy) apply.
+**Google reCAPTCHA v3** (off by default). When enabled under NDV Reviews → Settings with your own site and secret keys, the review forms load Google's reCAPTCHA script (`https://www.google.com/recaptcha/api.js`) in the visitor's browser on pages that show a review form; that script sends browser and interaction data to Google. On submit, your server sends the resulting reCAPTCHA token and your secret key to `https://www.google.com/recaptcha/api/siteverify` to check whether the submission is automated. Google's [Terms of Service](https://policies.google.com/terms) and [Privacy Policy](https://policies.google.com/privacy) apply.
 
-**Cloudflare Turnstile** (off by default). When chosen under Rosette Reviews → Settings → Spam Protection with your own site and secret keys, the review forms load Cloudflare's Turnstile script (`https://challenges.cloudflare.com/turnstile/v0/api.js`) in the visitor's browser on pages that show a review form; the widget sends browser signals to Cloudflare. On submit, your server sends the resulting token and your secret key to `https://challenges.cloudflare.com/turnstile/v0/siteverify`. The plugin's server request does not include the visitor's IP address. Cloudflare's [Website Terms](https://www.cloudflare.com/website-terms/), [Privacy Policy](https://www.cloudflare.com/privacypolicy/) and [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/) apply.
+**Cloudflare Turnstile** (off by default). When chosen under NDV Reviews → Settings → Spam Protection with your own site and secret keys, the review forms load Cloudflare's Turnstile script (`https://challenges.cloudflare.com/turnstile/v0/api.js`) in the visitor's browser on pages that show a review form; the widget sends browser signals to Cloudflare. On submit, your server sends the resulting token and your secret key to `https://challenges.cloudflare.com/turnstile/v0/siteverify`. The plugin's server request does not include the visitor's IP address. Cloudflare's [Website Terms](https://www.cloudflare.com/website-terms/), [Privacy Policy](https://www.cloudflare.com/privacypolicy/) and [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/) apply.
 
-**hCaptcha** (off by default). When chosen under Rosette Reviews → Settings → Spam Protection with your own site and secret keys, the review forms load the hCaptcha script (`https://js.hcaptcha.com/1/api.js`) in the visitor's browser on pages that show a review form; the widget sends browser and interaction data to hCaptcha (Intuition Machines, Inc.). On submit, your server sends the resulting token and your secret key to `https://api.hcaptcha.com/siteverify`. The plugin's server request does not include the visitor's IP address. hCaptcha's [Terms of Service](https://www.hcaptcha.com/terms) and [Privacy Policy](https://www.hcaptcha.com/privacy) apply.
+**hCaptcha** (off by default). When chosen under NDV Reviews → Settings → Spam Protection with your own site and secret keys, the review forms load the hCaptcha script (`https://js.hcaptcha.com/1/api.js`) in the visitor's browser on pages that show a review form; the widget sends browser and interaction data to hCaptcha (Intuition Machines, Inc.). On submit, your server sends the resulting token and your secret key to `https://api.hcaptcha.com/siteverify`. The plugin's server request does not include the visitor's IP address. hCaptcha's [Terms of Service](https://www.hcaptcha.com/terms) and [Privacy Policy](https://www.hcaptcha.com/privacy) apply.
 
 No other data is sent anywhere. Avatars on review cards are generated locally from the reviewer's initials.
 
 == Installation ==
 
 1. Install and activate WooCommerce.
-2. Install Rosette Reviews from Plugins → Add New, or upload the `rosette-reviews` folder to `/wp-content/plugins/`.
+2. Install NDV Reviews from Plugins → Add New, or upload the `ndv-reviews` folder to `/wp-content/plugins/`.
 3. Activate it. Reviews appear in the product Reviews tab straight away.
-4. Open **Rosette Reviews → Overview** and follow the setup checklist: turn on reminder emails, set your design and import existing reviews.
+4. Open **NDV Reviews → Overview** and follow the setup checklist: turn on reminder emails, set your design and import existing reviews.
 
 == Frequently Asked Questions ==
 
@@ -102,7 +102,7 @@ No. The plugin does not count or cap reviews, reminder emails or photos. Emails 
 
 = What happens to my existing WooCommerce reviews? =
 
-They stay where they are and keep showing. Use Rosette Reviews → Import / Export to bring their ratings into the plugin's summary and filters. Deactivating or deleting Rosette Reviews leaves WooCommerce reviews untouched.
+They stay where they are and keep showing. Use NDV Reviews → Import / Export to bring their ratings into the plugin's summary and filters. Deactivating or deleting NDV Reviews leaves WooCommerce reviews untouched.
 
 = Can customers review without an account? =
 
@@ -110,7 +110,7 @@ Yes, if guest reviews are allowed in Settings. Customers who follow a reminder e
 
 = Where do customers see and edit their reviews? =
 
-In My Account → Reviews (the address ends in /my-account/reviews/). If your site already has a page named "reviews" under another page, change the address with the `rosette_reviews_myaccount_endpoint` filter, then save Settings → Permalinks once.
+In My Account → Reviews (the address ends in /my-account/reviews/). If your site already has a page named "reviews" under another page, change the address with the `ndv_reviews_myaccount_endpoint` filter, then save Settings → Permalinks once.
 
 = Why are reminder emails not sending? =
 
@@ -118,11 +118,11 @@ Reminders run on Action Scheduler, which relies on WP-Cron. If your site has lit
 
 = Will it conflict with my SEO plugin's schema? =
 
-Rosette Reviews adds its rating and review data to WooCommerce's product schema instead of printing a second product, which avoids duplicate rating markup.
+NDV Reviews adds its rating and review data to WooCommerce's product schema instead of printing a second product, which avoids duplicate rating markup.
 
 = Can I change how reviews look? =
 
-Use Rosette Reviews → Design for colors and layout, or copy a file from the plugin's `templates/` folder into `yourtheme/rosette-reviews/` and edit it. Keep the `do_action()` lines listed at the top of each template (for example `rosette_reviews_review_author_badges` and `rosette_reviews_marquee_author_badges`): labels such as the incentive disclosure are printed there.
+Use NDV Reviews → Design for colors and layout, or copy a file from the plugin's `templates/` folder into `yourtheme/ndv-reviews/` and edit it. Keep the `do_action()` lines listed at the top of each template (for example `ndv_reviews_review_author_badges` and `ndv_reviews_marquee_author_badges`): labels such as the incentive disclosure are printed there.
 
 = The consent checkbox doesn't show on my classic checkout =
 
@@ -130,11 +130,11 @@ It is printed after the order notes (WooCommerce's `woocommerce_after_order_note
 
 = Which language are review emails sent in? =
 
-The language of the order with WPML (and WooCommerce Multilingual), or Polylang when it records a language on the order; otherwise your site language. A developer can set it with the `rosette_reviews_order_language` filter. Built-in texts come from the WordPress.org translations for your language. The review link points to your main home page, and the review page switches to the order's language by itself.
+The language of the order with WPML (and WooCommerce Multilingual), or Polylang when it records a language on the order; otherwise your site language. A developer can set it with the `ndv_reviews_order_language` filter. Built-in texts come from the WordPress.org translations for your language. The review link points to your main home page, and the review page switches to the order's language by itself.
 
 = Is my data removed if I delete the plugin? =
 
-Only if you turn on "Delete all Rosette Reviews data when the plugin is uninstalled" under Rosette Reviews → Settings → SEO & Advanced. Reviews created by Rosette Reviews are deleted then; native WooCommerce reviews are always kept.
+Only if you turn on "Delete all NDV Reviews data when the plugin is uninstalled" under NDV Reviews → Settings → SEO & Advanced. Reviews created by NDV Reviews are deleted then; native WooCommerce reviews are always kept.
 
 == Screenshots ==
 
@@ -149,20 +149,23 @@ Only if you turn on "Delete all Rosette Reviews data when the plugin is uninstal
 
 == Changelog ==
 
+= 1.0.2 =
+* Renamed to NDV Reviews for WooCommerce (slug, text domain, options, tables and hooks use the ndv-reviews / ndv_reviews names).
+
 = 1.0.1 =
 * No limit on the number of rating criteria or review questions.
 * Everything the plugin prints is escaped at output, and input is sanitized as it arrives.
 * Styles for the unsubscribe page, the email preview and the Design preview are loaded as stylesheets.
 * Review schema is printed with WordPress's script-tag function.
 * Tables, privacy tools and menu entries for add-on features now belong to the add-on. Uninstall (when you opt in to data removal) still removes every table the plugin created.
-* Every active rating criterion applies to every product. Developers: the `rosette_reviews_criterion_applies` and `rosette_reviews_criterion_covers_all` filters let code narrow them; at least one criterion always applies to every product.
+* Every active rating criterion applies to every product. Developers: the `ndv_reviews_criterion_applies` and `ndv_reviews_criterion_covers_all` filters let code narrow them; at least one criterion always applies to every product.
 
 = 1.0.0 =
-* The [rosette-reviews] shortcode can show the rating summary above the list: show_summary="1".
-* Product identifiers in structured data: GTIN and MPN from a custom field you choose, and the brand from an attribute or taxonomy, added to the product's schema only when WooCommerce or your SEO plugin hasn't set them (nothing is overwritten). GTINs are checked, including the check digit. Rosette Reviews → Settings → SEO & Advanced.
+* The [ndv-reviews] shortcode can show the rating summary above the list: show_summary="1".
+* Product identifiers in structured data: GTIN and MPN from a custom field you choose, and the brand from an attribute or taxonomy, added to the product's schema only when WooCommerce or your SEO plugin hasn't set them (nothing is overwritten). GTINs are checked, including the check digit. NDV Reviews → Settings → SEO & Advanced.
 * Review health on the Overview: the share of products with reviews (and a list of those without), products that sold in the last 90 days but have no review in the last 12 months, how many recent low reviews you replied to, and the recent average rating against all time. Worked out in the background at most once an hour, so the Overview stays fast. All Reviews can now filter 1 to 3 star reviews together.
-* Verified reviews can show how long after purchase they were written, for example "Reviewed 3 weeks after purchase" (on by default; Rosette Reviews → Settings → Reviews and trust). The date comes from the reviewer's own paid order, never from an email typed into the form. Existing verified reviews from review links are filled in once in the background. Privacy: for verified reviews, the date of the matching order is stored with the review; it is part of the reviewer's personal data export and is erased with it.
-* Low-rating follow-up: you get an email when a customer review of 2 stars or lower arrives (choose 1 to 3 stars, another address, or Off under Rosette Reviews → Settings → Low ratings). After a low rating, the customer sees your support contact (an email address, a page address or a phone number) with the thank-you message. You can open a private case on any review, whatever its rating, keep a note and mark it resolved; the Open cases view lists them. None of this changes whether or when a review is published. Privacy: the case status, dates and your note are part of the reviewer's personal data export and are erased with it.
+* Verified reviews can show how long after purchase they were written, for example "Reviewed 3 weeks after purchase" (on by default; NDV Reviews → Settings → Reviews and trust). The date comes from the reviewer's own paid order, never from an email typed into the form. Existing verified reviews from review links are filled in once in the background. Privacy: for verified reviews, the date of the matching order is stored with the review; it is part of the reviewer's personal data export and is erased with it.
+* Low-rating follow-up: you get an email when a customer review of 2 stars or lower arrives (choose 1 to 3 stars, another address, or Off under NDV Reviews → Settings → Low ratings). After a low rating, the customer sees your support contact (an email address, a page address or a phone number) with the thank-you message. You can open a private case on any review, whatever its rating, keep a note and mark it resolved; the Open cases view lists them. None of this changes whether or when a review is published. Privacy: the case status, dates and your note are part of the reviewer's personal data export and are erased with it.
 * Review integrity checks (privacy: new reviews are checked on your server for signs of fake reviews; nothing is sent to another service; edited reviews keep the score of their first submission; behind a proxy or CDN, make sure WordPress sees each visitor's own IP address). Each new customer review gets a risk score from plain signals (many reviews from one connection or email in a day, copied text, sent seconds after the form opened, very short text, a brand-new account, a throwaway email address, several links, not a verified buyer). The star rating is never part of the check, and nothing is sent to another service. Reviews show a Risk column with the reasons, there is a High risk view, and high-risk reviews are held for checking even when a rule would publish them.
 * A link to one review (for example from a store reply email) now opens the Reviews tab and scrolls to the review.
 * When code removes the rating and the reviews from a product's structured data, no empty product node is printed.
@@ -180,7 +183,7 @@ Only if you turn on "Delete all Rosette Reviews data when the plugin is uninstal
 * Photos of reviews marked as spam or moved to the trash are deleted after 7 days.
 * Reviews that were rewarded (for example with a coupon) carry a disclosure label, and it stays even if the add-on that rewarded them is removed.
 * Uploads that are too large now get a clear message instead of a generic error.
-* New, off by default: a "How reviews work" note under your ratings, built from your settings (how you collect reviews, what the verified label means, how you moderate), as EU and UK consumer law expect from stores that show reviews. Switch it on under Settings → Reviews and trust after reading it. Also available as the `[rosette-reviews-transparency]` shortcode and block for a policy page.
+* New, off by default: a "How reviews work" note under your ratings, built from your settings (how you collect reviews, what the verified label means, how you moderate), as EU and UK consumer law expect from stores that show reviews. Switch it on under Settings → Reviews and trust after reading it. Also available as the `[ndv-reviews-transparency]` shortcode and block for a policy page.
 * Reviews posted through WordPress's own comment form, WooCommerce's review-request form or other plugins now always wait for moderation, even when comment moderation is off. A reply that carries a star rating waits too.
 * The standalone review form now follows WooCommerce's "verified owners only" setting for products.
 * Send a review request by hand: "Send review request" in an order's Order actions, or as a bulk action on the orders list (up to 200 at a time). It works with automatic reminders off, uses your saved email, and never emails a customer twice within 20 hours.
@@ -190,7 +193,7 @@ Only if you turn on "Delete all Rosette Reviews data when the plugin is uninstal
 * Multilingual stores (WPML with WooCommerce Multilingual, or Polylang): review emails and the review page use the language of the order, and your own subject and text can be translated in the plugin's string translation.
 * Captcha choice: Google reCAPTCHA v3, Cloudflare Turnstile or hCaptcha (one, with your own keys; off by default). Stores that used reCAPTCHA keep it.
 * Minimum review length: ask for at least a set number of characters (off by default). Customers see a hint and a counter; imports are not affected.
-* Review questions: ask your own questions on every review form (a choice such as "How does it fit?", short text, or yes/no), optional or required. Answers show on the review, can be edited by you, and are exported and imported with your reviews. Rosette Reviews → Review Questions.
+* Review questions: ask your own questions on every review form (a choice such as "How does it fit?", short text, or yes/no), optional or required. Answers show on the review, can be edited by you, and are exported and imported with your reviews. NDV Reviews → Review Questions.
 * Report a review: shoppers can flag a review as spam, offensive, off-topic or containing personal information, with an optional note. You get an email when a review is first reported (at most 20 an hour), and a "Reported" view in All Reviews with the reasons and notes; every report and its full note is on the review's edit screen, and you can dismiss reports. Off by default: hold a review for checking after a set number of reports from signed-in shoppers (or shoppers who bought the product); a held review goes back to Pending, nothing is deleted, and the rating never matters.
 * Review search: on products with at least 10 reviews, shoppers can search the review text and titles from the reviews tab (never names or emails; accents count, so "cafe" and "café" differ). Matches are highlighted, the number of results is announced, the search works with the star, photo and topic filters and the sort, and also without JavaScript.
 * My Account → Reviews: signed-in customers see the products from their completed orders that they haven't reviewed yet, with a link to the review form, and their own reviews with their status. They can edit a review for 30 days (you choose the number, or 0 for no editing). A published review stays as it is until you apply the change from the review's edit screen ("Edits waiting" in All Reviews), and a changed review is marked "Edited". You can discard an edit for a reason that has nothing to do with the rating.
@@ -198,6 +201,9 @@ Only if you turn on "Delete all Rosette Reviews data when the plugin is uninstal
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+The plugin is now called NDV Reviews for WooCommerce.
 
 = 1.0.1 =
 No limit on rating criteria or review questions, and output escaping throughout.

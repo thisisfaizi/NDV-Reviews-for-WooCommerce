@@ -8,7 +8,7 @@ PASS: RR-04, RR-15, RR-20, RR-23, RR-25. RR-09 rev 3 already absorbed batch-A it
 - S3 **F6 settings registry:** every entry carries its `page` (settings | reminders | design); each handler processes only its own page's keys. Add an AC.
 - S4 **F5:** add the filters `review_body_html` / `review_title_html` (RR-16) to the list of hooks overrides must keep.
 - S5 **F2:** uninstall deletes order meta without WooCommerce loaded, using a prepared DELETE on `{prefix}wc_orders_meta` (if the table exists) and on postmeta.
-- S6 **Old free + new Pro:** free defines `NDVR_API` (int). Pro features needing new free API register only when `defined('NDVR_API') && NDVR_API >= N`; otherwise the feature stays off and Pro shows one notice ("Update Rosette Reviews to use …"). This replaces scattered `method_exists` guards (RR-01, 02, 06P, 10, 17, 18).
+- S6 **Old free + new Pro:** free defines `NDVR_API` (int). Pro features needing new free API register only when `defined('NDVR_API') && NDVR_API >= N`; otherwise the feature stays off and Pro shows one notice ("Update NDV Reviews to use …"). This replaces scattered `method_exists` guards (RR-01, 02, 06P, 10, 17, 18).
 - S7 **RR-00b:** move the `list_link` assignment to RR-09 (done); E12 lists `check_eligibility` and `is_current`; RR-00 text already includes list_link.
 - S8 **The `has_reviewed` definition (one):** `post__in [id, pool]`, matching email OR user_id.
 

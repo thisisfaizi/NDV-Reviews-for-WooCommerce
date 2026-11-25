@@ -91,8 +91,8 @@ Not yet: RR-14 (1 MAJOR, small), RR-15 (3 MAJOR), RR-21 (1 MAJOR), RR-22 (4 MAJO
   - `spam_filter` is not in the free list either.
   - If Pro instead adds `spam_filter` through `ndv-reviews/non_rating_reasons`, it appears in RR-15's "Discard edit" select, where it is meaningless.
 - **Evidence:**
-  - `rosette-reviews/.agents/prd/RR-15-my-account-reviews.md:138`;
-  - `rosette-reviews-pro/.agents/prd/RR-01-incentive-disclosure.md:90, 95`;
+  - `ndv-reviews/.agents/prd/RR-15-my-account-reviews.md:138`;
+  - `ndv-reviews-pro/.agents/prd/RR-01-incentive-disclosure.md:90, 95`;
   - `PRD-00-conventions.md` §6.
 - **Fix, RR-15 §6 (line 138):** replace the slug list with: "`spam`, `offensive`, `personal_info`, `off_topic`, `policy`" (labels unchanged: "Offensive or abusive" keeps slug `offensive`). Also add: "These five slugs are frozen; Pro RR-01 copies them verbatim."
 - **Fix, Pro RR-01 §6 "Rejection reasons":** add "At `NDVR_API >= 8` the select options and the check in `check_due()` use `array_keys( non_rating_reasons() )` plus the Pro-local `spam_filter`. `spam_filter` is never added through `ndv-reviews/non_rating_reasons`. Below 8, the constant is used, with slugs identical to RR-15."
@@ -162,7 +162,7 @@ Not yet: RR-14 (1 MAJOR, small), RR-15 (3 MAJOR), RR-21 (1 MAJOR), RR-22 (4 MAJO
 - **Evidence:** RR-15 lines 130, 132-136, 177.
 - **Fix, RR-15 §6:**
   - Change the signature to `apply_pending_edit( int $id, string $expected_submitted_at ): true|WP_Error` and `discard_pending_edit( int $id, string $reason, string $expected_submitted_at )`.
-  - Add: "Both refuse with `WP_Error( 'ndvr_edit_changed', __( 'The customer changed this edit again. Check the new version.', 'rosette-reviews' ) )` when `_ndvr_pending_edit['submitted_at']` differs from the value rendered in the box (hidden field `ndvr_pending_submitted_at`)."
+  - Add: "Both refuse with `WP_Error( 'ndvr_edit_changed', __( 'The customer changed this edit again. Check the new version.', 'ndv-reviews' ) )` when `_ndvr_pending_edit['submitted_at']` differs from the value rendered in the box (hidden field `ndvr_pending_submitted_at`)."
 - **Fix, §8 admin bullet:** add "the form carries `ndvr_pending_submitted_at`."
 - **Fix, new AC:** "Render the box for edit A, store edit B, then POST Apply with A's `submitted_at`: `ndvr_edit_changed`, `comment_content` unchanged, B still pending."
 - **Fix, RR-22 §4:** `apply_pending_edit()` callers pass the value too.

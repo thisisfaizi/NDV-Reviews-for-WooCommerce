@@ -2,17 +2,17 @@
 /**
  * Registers classic WP_Widget widgets for non-block themes.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Integrations;
+namespace NdvReviews\Integrations;
 
-use RosetteReviews\Support\Registerable;
-use RosetteReviews\Integrations\Widgets\SummaryWidget;
-use RosetteReviews\Integrations\Widgets\MarqueeWidget;
-use RosetteReviews\Integrations\Widgets\RecentReviewsWidget;
-use RosetteReviews\Integrations\Widgets\RatingBadgeWidget;
-use RosetteReviews\Integrations\Widgets\TopRatedWidget;
+use NdvReviews\Support\Registerable;
+use NdvReviews\Integrations\Widgets\SummaryWidget;
+use NdvReviews\Integrations\Widgets\MarqueeWidget;
+use NdvReviews\Integrations\Widgets\RecentReviewsWidget;
+use NdvReviews\Integrations\Widgets\RatingBadgeWidget;
+use NdvReviews\Integrations\Widgets\TopRatedWidget;
 
 defined( 'ABSPATH' ) || exit;
 

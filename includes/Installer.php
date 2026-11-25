@@ -5,12 +5,12 @@
  * Loaded by uninstall.php without the rest of the plugin, so it must stay
  * dependency-free at load time: other classes are only used inside methods.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews;
+namespace NdvReviews;
 
-use RosetteReviews\Reviews\CriteriaRepository;
+use NdvReviews\Reviews\CriteriaRepository;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -32,7 +32,7 @@ class Installer {
 	const V_FOUNDATIONS = 3;
 
 	/**
-	 * RR-09 request pipeline: rosette_reviews_requests source, origin, dedupe_key,
+	 * RR-09 request pipeline: ndv_reviews_requests source, origin, dedupe_key,
 	 * token_id, claimed_at, opened_at, reviewed_at, meta (no data step).
 	 */
 	const V_PIPELINE = 4;
@@ -43,12 +43,12 @@ class Installer {
 	const V_QA_EMAIL = 5;
 
 	/**
-	 * RR-11 custom review questions: rosette_reviews_review_fields table (no data step).
+	 * RR-11 custom review questions: ndv_reviews_review_fields table (no data step).
 	 */
 	const V_FIELDS = 6;
 
 	/**
-	 * RR-14 report a review: rosette_reviews_review_reports table (no data step).
+	 * RR-14 report a review: ndv_reviews_review_reports table (no data step).
 	 */
 	const V_REPORTS = 7;
 
@@ -60,7 +60,7 @@ class Installer {
 	/**
 	 * Lock option (written by raw SQL only, never through add_option()).
 	 */
-	const LOCK_OPTION = 'rosette_reviews_upgrade_lock';
+	const LOCK_OPTION = 'ndv_reviews_upgrade_lock';
 
 	/**
 	 * Seconds after which a held lock counts as stale.
@@ -70,12 +70,12 @@ class Installer {
 	/**
 	 * Last upgrade failure message (not autoloaded).
 	 */
-	const ERROR_OPTION = 'rosette_reviews_upgrade_error';
+	const ERROR_OPTION = 'ndv_reviews_upgrade_error';
 
 	/**
 	 * Transient set for an hour after a failed upgrade.
 	 */
-	const BACKOFF_TRANSIENT = 'rosette_reviews_upgrade_backoff';
+	const BACKOFF_TRANSIENT = 'ndv_reviews_upgrade_backoff';
 
 	/**
 	 * Whether the stored schema version has reached a feature's version.
@@ -87,7 +87,7 @@ class Installer {
 	 * @return bool
 	 */
 	public static function is_current( $version ) {
-		return (int) get_option( ROSETTE_REVIEWS_OPTION_DB_VERSION, 0 ) >= (int) $version;
+		return (int) get_option( NDV_REVIEWS_OPTION_DB_VERSION, 0 ) >= (int) $version;
 	}
 
 	/**
@@ -103,8 +103,8 @@ class Installer {
 
 		// Test seam only: the QA harness injects failing or extra steps. Never
 		// available on a normal site, so add-ons can't stamp free's version.
-		if ( defined( 'ROSETTE_REVIEWS_QA' ) && ROSETTE_REVIEWS_QA ) {
-			$steps = (array) apply_filters( 'rosette_reviews_qa_upgrade_steps', $steps );
+		if ( defined( 'NDV_REVIEWS_QA' ) && NDV_REVIEWS_QA ) {
+			$steps = (array) apply_filters( 'ndv_reviews_qa_upgrade_steps', $steps );
 		}
 
 		return $steps;
@@ -123,8 +123,8 @@ class Installer {
 	 */
 	public static function maybe_upgrade( $from_activation = false ) {
 		$from_activation = ( true === $from_activation );
-		$code            = (int) ROSETTE_REVIEWS_DB_VERSION;
-		$stored          = get_option( ROSETTE_REVIEWS_OPTION_DB_VERSION, false );
+		$code            = (int) NDV_REVIEWS_DB_VERSION;
+		$stored          = get_option( NDV_REVIEWS_OPTION_DB_VERSION, false );
 
 		if ( false !== $stored && '' !== $stored ) {
 			$stored = (int) $stored;
@@ -148,7 +148,7 @@ class Installer {
 		try {
 			$result = self::run_locked( $code, $from_activation );
 		} catch ( \Throwable $e ) {
-			$result = new \WP_Error( 'rosette_reviews_upgrade_exception', $e->getMessage() );
+			$result = new \WP_Error( 'ndv_reviews_upgrade_exception', $e->getMessage() );
 		} finally {
 			self::release_lock( $token );
 		}
@@ -189,18 +189,18 @@ class Installer {
 		$missing = self::missing_tables();
 		if ( $missing ) {
 			return new \WP_Error(
-				'rosette_reviews_upgrade_tables',
+				'ndv_reviews_upgrade_tables',
 				/* translators: %s: comma-separated database table names. */
-				sprintf( __( 'These tables could not be created: %s', 'rosette-reviews' ), implode( ', ', $missing ) )
+				sprintf( __( 'These tables could not be created: %s', 'ndv-reviews' ), implode( ', ', $missing ) )
 			);
 		}
 
 		$missing = self::missing_columns( $code );
 		if ( $missing ) {
 			return new \WP_Error(
-				'rosette_reviews_upgrade_columns',
+				'ndv_reviews_upgrade_columns',
 				/* translators: %s: comma-separated table.column names. */
-				sprintf( __( 'These columns could not be added: %s', 'rosette-reviews' ), implode( ', ', $missing ) )
+				sprintf( __( 'These columns could not be added: %s', 'ndv-reviews' ), implode( ', ', $missing ) )
 			);
 		}
 
@@ -221,7 +221,7 @@ class Installer {
 			try {
 				$done = call_user_func( $step );
 			} catch ( \Throwable $e ) {
-				$done = new \WP_Error( 'rosette_reviews_upgrade_step', $e->getMessage() );
+				$done = new \WP_Error( 'ndv_reviews_upgrade_step', $e->getMessage() );
 			}
 
 			if ( is_wp_error( $done ) ) {
@@ -229,7 +229,7 @@ class Installer {
 			}
 			if ( true !== $done ) {
 				/* translators: %d: database version number. */
-				return new \WP_Error( 'rosette_reviews_upgrade_step', sprintf( __( 'Update step %d did not finish.', 'rosette-reviews' ), $version ) );
+				return new \WP_Error( 'ndv_reviews_upgrade_step', sprintf( __( 'Update step %d did not finish.', 'ndv-reviews' ), $version ) );
 			}
 
 			// A finished step never reruns, even if a later one fails.
@@ -251,11 +251,11 @@ class Installer {
 	 * @return true
 	 */
 	public static function step_foundations() {
-		$raw = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, false );
+		$raw = get_option( NDV_REVIEWS_OPTION_SETTINGS, false );
 
 		if ( is_array( $raw ) && ! array_key_exists( 'captcha_provider', $raw ) && ! empty( $raw['recaptcha_enabled'] ) ) {
 			$raw['captcha_provider'] = 'recaptcha';
-			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $raw );
+			update_option( NDV_REVIEWS_OPTION_SETTINGS, $raw );
 		}
 
 		return true;
@@ -346,7 +346,7 @@ class Installer {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$value = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", ROSETTE_REVIEWS_OPTION_DB_VERSION ) );
+		$value = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", NDV_REVIEWS_OPTION_DB_VERSION ) );
 
 		return ( null === $value || '' === $value ) ? null : (int) $value;
 	}
@@ -358,7 +358,7 @@ class Installer {
 	 * @return void
 	 */
 	private static function set_version( $version ) {
-		update_option( ROSETTE_REVIEWS_OPTION_DB_VERSION, (string) (int) $version, true );
+		update_option( NDV_REVIEWS_OPTION_DB_VERSION, (string) (int) $version, true );
 	}
 
 	/**
@@ -416,7 +416,7 @@ class Installer {
 				continue;
 			}
 			foreach ( $tables as $suffix => $columns ) {
-				$table = esc_sql( $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . $suffix );
+				$table = esc_sql( $wpdb->prefix . NDV_REVIEWS_TABLE_PREFIX . $suffix );
 				foreach ( $columns as $column ) {
 					// Names are hardcoded literals; not user input.
 					$col = esc_sql( $column );
@@ -442,7 +442,7 @@ class Installer {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 		$charset_collate = $wpdb->get_charset_collate();
-		$prefix          = $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX;
+		$prefix          = $wpdb->prefix . NDV_REVIEWS_TABLE_PREFIX;
 
 		foreach ( self::schema( $prefix, $charset_collate ) as $sql ) {
 			dbDelta( $sql );
@@ -452,7 +452,7 @@ class Installer {
 	/**
 	 * The full schema as an array of CREATE TABLE statements.
 	 *
-	 * @param string $prefix          Fully-qualified table prefix ({$wpdb->prefix}rosette_reviews_).
+	 * @param string $prefix          Fully-qualified table prefix ({$wpdb->prefix}ndv_reviews_).
 	 * @param string $charset_collate Charset/collate clause.
 	 * @return string[]
 	 */
@@ -600,7 +600,7 @@ class Installer {
 	public static function table_names() {
 		global $wpdb;
 
-		$prefix = $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX;
+		$prefix = $wpdb->prefix . NDV_REVIEWS_TABLE_PREFIX;
 
 		return array(
 			$prefix . 'criteria',

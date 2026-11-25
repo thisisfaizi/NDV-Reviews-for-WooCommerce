@@ -2,19 +2,19 @@
 /**
  * Criteria repository (CRUD + seeding).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Reviews;
+namespace NdvReviews\Reviews;
 
-use RosetteReviews\Support\Db;
+use NdvReviews\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Reads and writes rating criteria. No limit by default; a site can set one
- * with the `rosette_reviews_max_criteria` filter. Which criteria apply to a
- * product can be narrowed with `rosette_reviews_criterion_applies`.
+ * with the `ndv_reviews_max_criteria` filter. Which criteria apply to a
+ * product can be narrowed with `ndv_reviews_criterion_applies`.
  */
 class CriteriaRepository {
 
@@ -75,15 +75,15 @@ class CriteriaRepository {
 		 *
 		 * @param int $max Maximum active criteria (default PHP_INT_MAX).
 		 */
-		return max( 0, (int) apply_filters( 'rosette_reviews_max_criteria', PHP_INT_MAX ) );
+		return max( 0, (int) apply_filters( 'ndv_reviews_max_criteria', PHP_INT_MAX ) );
 	}
 
 	/**
 	 * Get active criteria, by position.
 	 *
 	 * With no product (null or 0): every active criterion. With a product:
-	 * those that apply to its review pool (`rosette_reviews_criterion_applies`),
-	 * then the `rosette_reviews_active_criteria` filter, capped at the limit.
+	 * those that apply to its review pool (`ndv_reviews_criterion_applies`),
+	 * then the `ndv_reviews_active_criteria` filter, capped at the limit.
 	 *
 	 * @param int|null $product_id Product id (resolved to its review pool).
 	 * @return Criteria[]
@@ -111,7 +111,7 @@ class CriteriaRepository {
 		 * @param Criteria[] $criteria   The active criteria that apply, by position.
 		 * @param int        $product_id The review pool id.
 		 */
-		$criteria = apply_filters( 'rosette_reviews_active_criteria', $applies, $pool );
+		$criteria = apply_filters( 'ndv_reviews_active_criteria', $applies, $pool );
 		$criteria = is_array( $criteria ) ? array_values( array_filter( $criteria, array( __CLASS__, 'is_criteria' ) ) ) : $applies;
 
 		return array_slice( $criteria, 0, $this->max_active() );
@@ -119,7 +119,7 @@ class CriteriaRepository {
 
 	/**
 	 * Whether a criterion applies to a product's reviews (every one does,
-	 * unless a filter narrows it). ROSETTE_REVIEWS_API 17.
+	 * unless a filter narrows it). NDV_REVIEWS_API 17.
 	 *
 	 * @param Criteria $criterion  Criterion.
 	 * @param int      $product_id Product or review pool id.
@@ -133,12 +133,12 @@ class CriteriaRepository {
 		 * @param Criteria $criterion  Criterion.
 		 * @param int      $product_id Product or review pool id.
 		 */
-		return (bool) apply_filters( 'rosette_reviews_criterion_applies', true, $criterion, absint( $product_id ) );
+		return (bool) apply_filters( 'ndv_reviews_criterion_applies', true, $criterion, absint( $product_id ) );
 	}
 
 	/**
 	 * Whether a criterion applies to every product. At least one active
-	 * criterion must, so every product has a star rating. ROSETTE_REVIEWS_API 17.
+	 * criterion must, so every product has a star rating. NDV_REVIEWS_API 17.
 	 *
 	 * @param Criteria $criterion Criterion.
 	 * @return bool
@@ -150,7 +150,7 @@ class CriteriaRepository {
 		 * @param bool     $covers_all Default true.
 		 * @param Criteria $criterion  Criterion.
 		 */
-		return (bool) apply_filters( 'rosette_reviews_criterion_covers_all', true, $criterion );
+		return (bool) apply_filters( 'ndv_reviews_criterion_covers_all', true, $criterion );
 	}
 
 	/**
@@ -211,7 +211,7 @@ class CriteriaRepository {
 		 * @param int    $id     Criterion id.
 		 * @param string $change added|toggled|deleted, or an add-on's word.
 		 */
-		do_action( 'rosette_reviews_criteria_saved', absint( $id ), (string) $change );
+		do_action( 'ndv_reviews_criteria_saved', absint( $id ), (string) $change );
 	}
 
 	/**
@@ -277,16 +277,16 @@ class CriteriaRepository {
 
 		$name = isset( $data['name'] ) ? sanitize_text_field( $data['name'] ) : '';
 		if ( '' === $name ) {
-			return new \WP_Error( 'rosette_reviews_criteria_name', __( 'Criterion name is required.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_criteria_name', __( 'Criterion name is required.', 'ndv-reviews' ) );
 		}
 
 		$status = ( isset( $data['status'] ) && 'inactive' === $data['status'] ) ? 'inactive' : 'active';
 
 		if ( 'active' === $status && $this->count_active() >= $this->max_active() ) {
 			return new \WP_Error(
-				'rosette_reviews_criteria_cap',
+				'ndv_reviews_criteria_cap',
 				/* translators: %d: maximum number of active criteria. */
-				sprintf( __( 'This site allows up to %d active criteria.', 'rosette-reviews' ), $this->max_active() )
+				sprintf( __( 'This site allows up to %d active criteria.', 'ndv-reviews' ), $this->max_active() )
 			);
 		}
 
@@ -303,7 +303,7 @@ class CriteriaRepository {
 
 		self::flush();
 		if ( ! $inserted ) {
-			return new \WP_Error( 'rosette_reviews_criteria_db', __( 'Could not save the criterion.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_criteria_db', __( 'Could not save the criterion.', 'ndv-reviews' ) );
 		}
 		$new_id = (int) $wpdb->insert_id;
 		self::saved( $new_id, 'added' );
@@ -323,7 +323,7 @@ class CriteriaRepository {
 
 		$existing = $this->find( $id );
 		if ( ! $existing ) {
-			return new \WP_Error( 'rosette_reviews_criteria_missing', __( 'Criterion not found.', 'rosette-reviews' ) );
+			return new \WP_Error( 'ndv_reviews_criteria_missing', __( 'Criterion not found.', 'ndv-reviews' ) );
 		}
 
 		$fields = array();
@@ -332,7 +332,7 @@ class CriteriaRepository {
 		if ( isset( $data['name'] ) ) {
 			$name = sanitize_text_field( $data['name'] );
 			if ( '' === $name ) {
-				return new \WP_Error( 'rosette_reviews_criteria_name', __( 'Criterion name is required.', 'rosette-reviews' ) );
+				return new \WP_Error( 'ndv_reviews_criteria_name', __( 'Criterion name is required.', 'ndv-reviews' ) );
 			}
 			$fields['name'] = $name;
 			$format[]       = '%s';
@@ -346,9 +346,9 @@ class CriteriaRepository {
 			// Re-activating must respect a site-set limit.
 			if ( 'active' === $status && 'active' !== $existing->status && $this->count_active() >= $this->max_active() ) {
 				return new \WP_Error(
-					'rosette_reviews_criteria_cap',
+					'ndv_reviews_criteria_cap',
 					/* translators: %d: maximum number of active criteria. */
-					sprintf( __( 'This site allows up to %d active criteria.', 'rosette-reviews' ), $this->max_active() )
+					sprintf( __( 'This site allows up to %d active criteria.', 'ndv-reviews' ), $this->max_active() )
 				);
 			}
 			$fields['status'] = $status;
@@ -475,8 +475,8 @@ class CriteriaRepository {
 	 */
 	private function last_active_error() {
 		return new \WP_Error(
-			'rosette_reviews_criteria_last_active',
-			__( 'At least one criterion must stay active: reviews need a star rating. Add or activate another criterion first.', 'rosette-reviews' )
+			'ndv_reviews_criteria_last_active',
+			__( 'At least one criterion must stay active: reviews need a star rating. Add or activate another criterion first.', 'ndv-reviews' )
 		);
 	}
 
@@ -491,9 +491,9 @@ class CriteriaRepository {
 		}
 
 		$defaults = array(
-			__( 'Quality', 'rosette-reviews' ),
-			__( 'Value', 'rosette-reviews' ),
-			__( 'Service', 'rosette-reviews' ),
+			__( 'Quality', 'ndv-reviews' ),
+			__( 'Value', 'ndv-reviews' ),
+			__( 'Service', 'ndv-reviews' ),
 		);
 
 		$position = 0;

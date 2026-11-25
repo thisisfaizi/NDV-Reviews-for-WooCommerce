@@ -2,13 +2,13 @@
 /**
  * "Send review request" from the order screen and the orders list (RR-04).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Requests;
+namespace NdvReviews\Requests;
 
-use RosetteReviews\Support\Caps;
-use RosetteReviews\Support\Registerable;
+use NdvReviews\Support\Caps;
+use NdvReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,8 +25,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class OrderActions implements Registerable {
 
-	const ACTION        = 'rosette_reviews_send_review_request';
-	const NOTICE_PREFIX = 'rosette_reviews_order_action_notice_';
+	const ACTION        = 'ndv_reviews_send_review_request';
+	const NOTICE_PREFIX = 'ndv_reviews_order_action_notice_';
 
 	/**
 	 * Scheduler.
@@ -92,7 +92,7 @@ class OrderActions implements Registerable {
 		if ( ! $order instanceof \WC_Order || ! $this->can() || ! is_email( (string) $order->get_billing_email() ) ) {
 			return $actions;
 		}
-		$actions[ self::ACTION ] = __( 'Send review request', 'rosette-reviews' );
+		$actions[ self::ACTION ] = __( 'Send review request', 'ndv-reviews' );
 
 		return $actions;
 	}
@@ -106,7 +106,7 @@ class OrderActions implements Registerable {
 	public function add_bulk_action( $actions ) {
 		$actions = is_array( $actions ) ? $actions : array();
 		if ( $this->can() ) {
-			$actions[ self::ACTION ] = __( 'Send review request', 'rosette-reviews' );
+			$actions[ self::ACTION ] = __( 'Send review request', 'ndv-reviews' );
 		}
 
 		return $actions;
@@ -154,7 +154,7 @@ class OrderActions implements Registerable {
 				'warning',
 				sprintf(
 					/* translators: 1: order number, 2: reason, such as "unsubscribed". */
-					__( 'No review request for order #%1$s: %2$s.', 'rosette-reviews' ),
+					__( 'No review request for order #%1$s: %2$s.', 'ndv-reviews' ),
 					$number,
 					$this->reason( $result )
 				)
@@ -162,12 +162,12 @@ class OrderActions implements Registerable {
 			return;
 		}
 
-		$order->add_order_note( __( 'Review request queued from the order screen.', 'rosette-reviews' ), 0, true );
+		$order->add_order_note( __( 'Review request queued from the order screen.', 'ndv-reviews' ), 0, true );
 
 		/* translators: %s: order number. */
-		$text = sprintf( __( 'Review request queued for order #%s. It goes out within a few minutes.', 'rosette-reviews' ), $number );
+		$text = sprintf( __( 'Review request queued for order #%s. It goes out within a few minutes.', 'ndv-reviews' ), $number );
 		if ( $this->scheduler->order_already_requested( $order ) ) {
-			$text .= ' ' . __( 'This order already had a review request from another sender.', 'rosette-reviews' );
+			$text .= ' ' . __( 'This order already had a review request from another sender.', 'ndv-reviews' );
 		}
 		$this->store_notice( 'success', $text );
 	}
@@ -190,7 +190,7 @@ class OrderActions implements Registerable {
 		 *
 		 * @param int $limit Default 200.
 		 */
-		$limit = max( 1, (int) apply_filters( 'rosette_reviews_manual_bulk_limit', 200 ) );
+		$limit = max( 1, (int) apply_filters( 'ndv_reviews_manual_bulk_limit', 200 ) );
 		$ids   = array_values( array_unique( array_filter( array_map( 'absint', (array) $ids ) ) ) );
 		$over  = count( $ids ) > $limit;
 		$ids   = array_slice( $ids, 0, $limit );
@@ -201,9 +201,9 @@ class OrderActions implements Registerable {
 		foreach ( $ids as $id ) {
 			$order = wc_get_order( $id );
 			if ( ! $order instanceof \WC_Order ) {
-				$reason = __( 'order not found', 'rosette-reviews' );
+				$reason = __( 'order not found', 'ndv-reviews' );
 			} elseif ( $this->requests->exists_for_order( $id ) || $this->scheduler->order_already_requested( $order ) ) {
-				$reason = $this->label( 'rosette_reviews_already_requested' );
+				$reason = $this->label( 'ndv_reviews_already_requested' );
 			} else {
 				$result = $this->queue( $order, 2 * $i );
 				++$i;
@@ -218,26 +218,26 @@ class OrderActions implements Registerable {
 
 		$text = sprintf(
 			/* translators: %s: number of review requests. */
-			_n( 'Queued %s review request.', 'Queued %s review requests.', $queued, 'rosette-reviews' ),
+			_n( 'Queued %s review request.', 'Queued %s review requests.', $queued, 'ndv-reviews' ),
 			number_format_i18n( $queued )
 		);
 		if ( $skipped ) {
 			$parts = array();
 			foreach ( $skipped as $reason => $n ) {
 				/* translators: 1: number of orders, 2: reason, such as "unsubscribed". */
-				$parts[] = sprintf( _x( '%1$s %2$s', 'skipped count and reason', 'rosette-reviews' ), number_format_i18n( $n ), $reason );
+				$parts[] = sprintf( _x( '%1$s %2$s', 'skipped count and reason', 'ndv-reviews' ), number_format_i18n( $n ), $reason );
 			}
 			$total = array_sum( $skipped );
 			$text .= ' ' . sprintf(
 				/* translators: 1: number of skipped orders, 2: list of reasons with counts. */
-				_n( 'Skipped %1$s: %2$s.', 'Skipped %1$s: %2$s.', $total, 'rosette-reviews' ),
+				_n( 'Skipped %1$s: %2$s.', 'Skipped %1$s: %2$s.', $total, 'ndv-reviews' ),
 				number_format_i18n( $total ),
-				implode( _x( ', ', 'list separator', 'rosette-reviews' ), $parts )
+				implode( _x( ', ', 'list separator', 'ndv-reviews' ), $parts )
 			);
 		}
 		if ( $over ) {
 			/* translators: %1$s: the bulk limit, such as 200. */
-			$text .= ' ' . sprintf( _n( 'Only the first %1$s order was processed. Select up to %1$s at a time.', 'Only the first %1$s orders were processed. Select up to %1$s at a time.', $limit, 'rosette-reviews' ), number_format_i18n( $limit ) );
+			$text .= ' ' . sprintf( _n( 'Only the first %1$s order was processed. Select up to %1$s at a time.', 'Only the first %1$s orders were processed. Select up to %1$s at a time.', $limit, 'ndv-reviews' ), number_format_i18n( $limit ) );
 		}
 		$this->store_notice( $queued ? 'success' : 'warning', $text );
 
@@ -265,21 +265,21 @@ class OrderActions implements Registerable {
 	 */
 	private function label( $code ) {
 		switch ( $code ) {
-			case 'rosette_reviews_unsubscribed':
-				return __( 'unsubscribed', 'rosette-reviews' );
-			case 'rosette_reviews_nothing_to_review':
-				return __( 'already reviewed everything', 'rosette-reviews' );
-			case 'rosette_reviews_order_ineligible':
-				return __( 'order status not eligible', 'rosette-reviews' );
-			case 'rosette_reviews_no_email':
-				return __( 'no valid email', 'rosette-reviews' );
-			case 'rosette_reviews_no_consent':
-				return __( 'didn\'t agree to review emails', 'rosette-reviews' );
-			case 'rosette_reviews_customer_excluded':
-				return __( 'customer role excluded', 'rosette-reviews' );
-			case 'rosette_reviews_already_requested':
-				return __( 'already asked', 'rosette-reviews' );
-			case 'rosette_reviews_cooldown':
+			case 'ndv_reviews_unsubscribed':
+				return __( 'unsubscribed', 'ndv-reviews' );
+			case 'ndv_reviews_nothing_to_review':
+				return __( 'already reviewed everything', 'ndv-reviews' );
+			case 'ndv_reviews_order_ineligible':
+				return __( 'order status not eligible', 'ndv-reviews' );
+			case 'ndv_reviews_no_email':
+				return __( 'no valid email', 'ndv-reviews' );
+			case 'ndv_reviews_no_consent':
+				return __( 'didn\'t agree to review emails', 'ndv-reviews' );
+			case 'ndv_reviews_customer_excluded':
+				return __( 'customer role excluded', 'ndv-reviews' );
+			case 'ndv_reviews_already_requested':
+				return __( 'already asked', 'ndv-reviews' );
+			case 'ndv_reviews_cooldown':
 				$context = array(
 					'stage'  => 'queue',
 					'source' => 'manual',
@@ -287,10 +287,10 @@ class OrderActions implements Registerable {
 					'step'   => 1,
 				);
 				/** This filter is documented in includes/Requests/Mailer.php */
-				$seconds = max( 0, (int) apply_filters( 'rosette_reviews_request_cooldown', 20 * HOUR_IN_SECONDS, $context ) );
+				$seconds = max( 0, (int) apply_filters( 'ndv_reviews_request_cooldown', 20 * HOUR_IN_SECONDS, $context ) );
 				$hours   = max( 1, (int) ceil( $seconds / HOUR_IN_SECONDS ) );
 				/* translators: %d: hours. */
-				return sprintf( _n( 'asked in the last %d hour', 'asked in the last %d hours', $hours, 'rosette-reviews' ), $hours );
+				return sprintf( _n( 'asked in the last %d hour', 'asked in the last %d hours', $hours, 'ndv-reviews' ), $hours );
 		}
 
 		return '';

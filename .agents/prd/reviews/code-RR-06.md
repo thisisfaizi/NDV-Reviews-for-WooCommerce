@@ -8,7 +8,7 @@ Scope:
 - `templates/email-request.php`
 - `includes/Admin/RequestsPage.php`
 - `includes/Plugin.php`
-- `rosette-reviews.php`
+- `ndv-reviews.php`
 - harness `.agents/qa/rr-06.php`
 - the RR-06 hunks of `D:/.devcache/patches/RR-04-05-06.patch`
 
@@ -77,15 +77,15 @@ The core is sound. These hold on every path I traced:
   - Subject: plain text with line breaks removed (Mailer.php:642-647).
   - Preview: subject shown with `esc_html` (RequestsPage.php:245). Body in `<iframe sandbox="" srcdoc>` with double-encoding (:256). `variant` goes through `sanitize_key` and is compared strictly (:218-219). Overrides are sanitized as at save (:221-226). Nonce and capability are checked first (:205-208).
 - **Theme overrides.**
-  - The template prints `$intro_html` whenever it is non-empty. The 1.0.0 committed template (`D:/.devcache/baseline-2026-10-10/rosette-reviews.tar`) already had that branch, so overrides copied from any released version show the follow-up copy.
+  - The template prints `$intro_html` whenever it is non-empty. The 1.0.0 committed template (`D:/.devcache/baseline-2026-10-10/ndv-reviews.tar`) already had that branch, so overrides copied from any released version show the follow-up copy.
   - `$is_followup` is passed (Mailer.php:702) and documented (email-request.php:18-19).
   - Overrides from 1.0.0 still use the old `ndv-reviews` text domain, which is a separate, pre-existing concern.
 - **i18n.**
-  - Every string uses `rosette-reviews`.
+  - Every string uses `ndv-reviews`.
   - Each `sprintf` string with `%s` carries a `translators:` comment (Followups.php:73, :75; Mailer.php:650, :734, :736).
   - The two default strings have the same msgids in Followups and Mailer, so there is one translation each.
   - The settings placeholders use `sprintf( default, '{store_name}' )`.
-- **API level.** `NDVR_API` is 6 (rosette-reviews.php:38). The service `followups` is constructed with `settings` + `scheduler` (Plugin.php:318) and registered in boot (:517). `default_texts()` returns `{subject, body}`.
+- **API level.** `NDVR_API` is 6 (ndv-reviews.php:38). The service `followups` is constructed with `settings` + `scheduler` (Plugin.php:318) and registered in boot (:517). `default_texts()` returns `{subject, body}`.
 
 ## Acceptance criteria
 

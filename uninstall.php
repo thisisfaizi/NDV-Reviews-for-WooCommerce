@@ -7,27 +7,27 @@
  * autoloader are not available, and WooCommerce may or may not be active. The
  * two classes used here are dependency-free at load time (RR-00 F2).
  *
- * QA: define ROSETTE_REVIEWS_UNINSTALL_DRY_RUN to true before including this file to get
+ * QA: define NDV_REVIEWS_UNINSTALL_DRY_RUN to true before including this file to get
  * the list of what would be removed (returned from the include) without
  * changing anything, whatever the setting.
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-$rosette_reviews_dry_run  = defined( 'ROSETTE_REVIEWS_UNINSTALL_DRY_RUN' ) && ROSETTE_REVIEWS_UNINSTALL_DRY_RUN;
-$rosette_reviews_settings = get_option( 'rosette_reviews_settings', array() );
+$ndv_reviews_dry_run  = defined( 'NDV_REVIEWS_UNINSTALL_DRY_RUN' ) && NDV_REVIEWS_UNINSTALL_DRY_RUN;
+$ndv_reviews_settings = get_option( 'ndv_reviews_settings', array() );
 
-if ( ! $rosette_reviews_dry_run && empty( $rosette_reviews_settings['remove_data_on_uninstall'] ) ) {
+if ( ! $ndv_reviews_dry_run && empty( $ndv_reviews_settings['remove_data_on_uninstall'] ) ) {
 	return array();
 }
 
-if ( ! defined( 'ROSETTE_REVIEWS_TABLE_PREFIX' ) ) {
-	define( 'ROSETTE_REVIEWS_TABLE_PREFIX', 'rosette_reviews_' );
+if ( ! defined( 'NDV_REVIEWS_TABLE_PREFIX' ) ) {
+	define( 'NDV_REVIEWS_TABLE_PREFIX', 'ndv_reviews_' );
 }
 
 require_once __DIR__ . '/includes/Installer.php';
 require_once __DIR__ . '/includes/Uninstall.php';
 
-return \RosetteReviews\Uninstall::run( $rosette_reviews_dry_run );
+return \NdvReviews\Uninstall::run( $ndv_reviews_dry_run );

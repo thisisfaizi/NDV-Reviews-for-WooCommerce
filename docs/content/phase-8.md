@@ -8,20 +8,20 @@ Built on the **free plugin's `ReviewQuery`**, each a shortcode with conditional 
 
 | Shortcode | Widget |
 |---|---|
-| `[rosette-reviews-carousel]` | Horizontal scroll-snap carousel of review cards |
-| `[rosette-reviews-gallery]` | Clickable **UGC photo grid** (customer photos → review) |
-| `[rosette-reviews-wall]` | **Wall of love** (masonry testimonial grid) |
-| `[rosette-reviews-badge]` | Floating site-wide **★ aggregate badge** (or per-product) |
+| `[ndv-reviews-carousel]` | Horizontal scroll-snap carousel of review cards |
+| `[ndv-reviews-gallery]` | Clickable **UGC photo grid** (customer photos → review) |
+| `[ndv-reviews-wall]` | **Wall of love** (masonry testimonial grid) |
+| `[ndv-reviews-badge]` | Floating site-wide **★ aggregate badge** (or per-product) |
 
 All accept `product_id`, `limit`, `min_rating`, `with_media`, `verified`.
 
 ## Social share (`Social/ShareButtons.php`)
 
-Share links (X / Facebook / WhatsApp) under each review, injected via the free `rosette_reviews_review_item_after` hook.
+Share links (X / Facebook / WhatsApp) under each review, injected via the free `ndv_reviews_review_item_after` hook.
 
 ## Google Shopping feed (`Feeds/GoogleShopping.php`)
 
-A Merchant Center **product-review XML feed** at `?rosette_reviews_feed=google` (cached 6h) so ratings can appear in Google Shopping / PLAs — beyond on-page schema.
+A Merchant Center **product-review XML feed** at `?ndv_reviews_feed=google` (cached 6h) so ratings can appear in Google Shopping / PLAs — beyond on-page schema.
 
 ## Reputation (`Reputation/TopReviewer.php`)
 

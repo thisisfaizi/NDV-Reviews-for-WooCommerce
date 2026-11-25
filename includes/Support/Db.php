@@ -2,10 +2,10 @@
 /**
  * Database helpers (table-name resolution).
  *
- * @package RosetteReviews
+ * @package NdvReviews
  */
 
-namespace RosetteReviews\Support;
+namespace NdvReviews\Support;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,6 +23,6 @@ class Db {
 	public static function table( $suffix ) {
 		global $wpdb;
 
-		return $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . $suffix;
+		return $wpdb->prefix . NDV_REVIEWS_TABLE_PREFIX . $suffix;
 	}
 }
