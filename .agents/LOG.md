@@ -1037,3 +1037,93 @@ EVIDENCE: rr-03 62/62 (adds the shortcode check).
 - `JsonLd::maybe_output()` prints nothing when the `ndv-reviews/json_ld` filter leaves neither `aggregateRating` nor
   `review` (Pro's `groups_schema_mode = main_only` does that on member listings); a bare Product node is invalid.
 EVIDENCE: rr-25 adds the check (filter strips both → no script printed).
+
+## 2026-10-16 — Overnight test run on Local test-env: Plugin Check, security review, bug hunt, fixes (uncommitted)
+Full record, decisions and per-finding table: `../TEST-RUN-2026-10-16.md`. Changes are uncommitted working-tree edits.
+- Plugin Check 2.1.0 (all categories): errors 6 → 3; the 3 left are the opt-in captcha `OffloadedContent` hits (disclosed
+  in `== External services ==`). Fixed `RequestRepository` NotPrepared (table name via variable) and removed
+  `suppress_filters` from `Admin\Health::catalog_ids()`. Hook-prefix / DirectDB warnings left by design (frozen names,
+  `Db::table()` names, WP 6.0 floor rules out `%i`).
+- Security (no critical/high/medium): signed-in reviewers can no longer post another person's email (ReviewForm,
+  TestimonialForm; the testimonial email field is hidden when logged in); privacy export/erase also match the account's
+  `user_id`; token landing/edit pages send `Referrer-Policy: no-referrer`.
+- Uninstall registry completed: `widget_ndvr_*` options, `ndvr_report_mails`, `ndvr_captcha_unreachable`, prefixes
+  `ndvr_edit_mail_`, `ndvr_edit_draft_`, `ndvr_sq_` (left behind before; a second uninstall left zero free rows).
+- Bug hunt (verified by independent skeptics): closes RR-16-f1 (`paginate()` `parent => 0` — WooCommerce admin replies were
+  listed as 0-star reviews and counted in totals/JSON-LD); decimal plain ratings no longer rounded on status change;
+  WooCommerce Rating box / WC REST rating edits resync `_ndvr_overall_rating` (`Moderation\Actions` edit_comment +
+  `woocommerce_rest_insert_product_review`, read-only rating box on criteria reviews); disabling reminders stops already
+  queued sends (`ndvr_reminders_disabled`, "Not sent"); a product already reviewed elsewhere isn't offered again on a
+  landing link; fully refunded lines are left out of requests; request log in store timezone, export times labelled UTC;
+  backslashes survive every write path (create, editor, pending edits, moderation edit, answers); erasure keeps media
+  still used elsewhere and recounts helpful votes; DB-failed votes answer 500, not "already voted"; reviews tab rendered
+  off a product page (`[product_page]`, block, Elementor) now loads display + form assets (`ReviewForm::enqueue_for()`);
+  list AJAX failures are announced; pager focus kept for keyboard users; JS strings translatable (`ndvrReviews.i18n`
+  `photoOne`/`photoMany`, `data-msg-*` on `.ndvr-collect`); Elementor number tags return raw numbers.
+- Not changed: Exporter author/anonymous round-trip (needs a format change on both export and import; see record).
+EVIDENCE: every `.agents/qa` harness run with `wp eval-file --user=test` on original HEAD and on the fixed build and diffed
+per suite — all identical or better (pre-existing failures in rr-00b/12/14/16/20/22 are the same on HEAD: HTTP status
+capture / NDVR_QA_BOOT-only checks outside boot.php); rr-13/14/16 JS harnesses pass on the rebuilt .min; live checks on
+test-env for each headline fix; no PHP notices from the plugin across all runs. `.pot` not regenerated (OC-6).
+
+## 2026-10-16 (afternoon) — Full ndv → rosette rebrand + Plugin Check 280 → 0 (uncommitted)
+Owner decision: full rebrand, prefix `rosette_reviews`, no aliases. Record: `../TEST-RUN-2026-10-16.md` (Part 2).
+- Every internal name renamed in free and Pro by one ordered rule script (hooks `rosette_reviews_*`/`rosette_reviews_pro_*`;
+  options/tables/meta/AJAX/nonces/AS hooks `rosette_reviews_*`; namespace `RosetteReviews\`; constants `ROSETTE_REVIEWS_*`;
+  CSS/handles/shortcodes/widgets `rosette-reviews-*` with the main list `rosette-reviews`; blocks/REST/theme dir
+  `rosette-reviews/…`; AS group and admin slugs `rosette-reviews`). CONTRACTS.md, CLAUDE.md, AGENTS.md, CONTEXT.md and the
+  QA harnesses updated; this LOG and `.agents/prd/` keep their historical names.
+- `Support\LegacyMigration` (plugins_loaded 1 + activation, locked, idempotent, flag `rosette_reviews_legacy_migrated`)
+  moves tables, options, widgets, all meta incl. HPOS order meta, Action Scheduler hooks/groups and the Pro role/cap.
+  Not migrated: old shortcodes/blocks/Elementor widgets in saved content, links in already-sent emails.
+- Plugin Check cleanup: `esc_sql()` on every table identifier (DirectDB), precise `phpcs:ignore <codes> -- reason` for what
+  sniffs can't verify (escaped identifiers in prepare(), IN() lists, opt-in captcha endpoints, `$_FILES` tmp path, core/Woo
+  hooks the plugin fires, post__not_in on a comment query). `TokenRepository::mark_product()` split into two prepared
+  branches (same SQL). `phpcs.xml.dist` prefixes now rosette_reviews / ROSETTE_REVIEWS / RosetteReviews.
+EVIDENCE: Plugin Check 0 issues (installed build); migration census on test-env's real pre-rename data (15 tables/368 rows,
+87 comment meta, 4,497 AS actions, role, settings all moved; idempotent; empty-new-table case); all QA suites identical
+or better vs the original (baseline transformed with the same rules); 30-page browser crawl clean; .pot regenerated.
+
+## 2026-10-20 — 1.0.1: WordPress.org review response (uncommitted) — @claude
+CHANGED: version 1.0.1 (header, ROSETTE_REVIEWS_VERSION, Stable tag, changelog), ROSETTE_REVIEWS_API 17.
+- Guideline 5: no cap on criteria/questions by default (`max_criteria`/`max_review_fields` default PHP_INT_MAX, no
+  "upgrade" wording); Q&A/AI/connections/campaigns/forms tables removed from `Installer::schema()`/`table_names()`
+  (Pro owns them now), Q&A privacy export/erase removed from `Privacy\Privacy`, `[rosette-reviews-qa]` placeholder and
+  `qa_shortcode_output` removed, Pro slugs removed from `admin_menu_order`, Pro-only CSS (Q&A moderation, analytics bars,
+  AI summary, video field, badge/share positioning) moved to Pro, "Pro" comments reworded to "add-ons".
+  Uninstall (opt-in) also drops every other `{prefix}rosette_reviews_%` table (1.0.0 leftovers).
+- Enqueue: unsubscribe page, email preview and Design preview use registered stylesheets (`unsubscribe.css`,
+  `email-preview.css`, `design-preview.css`); the Design preview is an admin-post document (`DesignPage::PREVIEW_ACTION`,
+  nonce + cap) with `wp_add_inline_style()` vars (never empty) that design-admin.js rewrites.
+- Escaping: `Display\Html::allowed_html()` (post + SVG + form controls + ARIA/data-*, filter `rosette_reviews_allowed_html`)
+  applied with `wp_kses()` at every HTML echo and every shortcode/block/widget return; widget `$args` through
+  `wp_kses_post()`; `ReviewLength::print_textarea_attrs()` replaces the unescaped attribute string; JSON-LD via
+  `wp_print_inline_script_tag()` with HEX flags; export JSON without UNESCAPED flags. Only 2 OutputNotEscaped ignores left
+  (JSON download, tracking GIF bytes).
+- Sanitizing: form intakes `map_deep( wp_unslash( $_POST ), 'sanitize_textarea_field' )` with the review text through
+  `wp_kses_data()` (comment markup kept); REMOTE_ADDR via `sanitize_text_field` + FILTER_VALIDATE_IP; the
+  `review_fields_saved` action gets sanitized input; search terms `filter_var( FILTER_FLAG_STRIP_LOW )` + `ReviewSearch::clean()`
+  (literal text, tags and % kept on purpose).
+- Fixed on the way: since the rebrand the bare `rosette-reviews` handle (reviews.css/js) was never swapped to .min.
+OBSERVED: kses byte-diff of every surface (shortcodes, blocks, widgets, reviews tab, forms, landing, edit form, QR, design
+preview) = identical after normalising quote style/entities/whitespace; Plugin Check on the built zip, all severities +
+experimental: no errors or warnings; phpcs sniff totals identical to 1.0.0; QA from one DB snapshot, 1.0.0 vs 1.0.1:
+every suite identical or better (rr-11 52/52 with the new no-cap assertion, rr-13/14/16 now 0 failed with JS); the 4
+remaining failures (rr-00b AC12, rr-20, rr-01, Pro rr-18 AC7) fail identically on 1.0.0. Fresh install (temp prefix):
+free creates 8 tables, Pro 6; HTTP: product JSON-LD parses, unsubscribe/email preview/design preview load registered CSS.
+Harnesses updated: rr-00b AC13 (free owns no Q&A), rr-11 (site cap 2 + default-unlimited assertion).
+OPEN: category-scoped criteria and filterable-answer meta still live in free but only Pro can switch them on (owner decision).
+RESULT: pass
+FOLLOW-UP (same day): `ReviewLength::textarea_attrs()` kept as `@deprecated 1.0.1` wrapper (theme copies of 1.0.0 templates
+call it; byte-identical output, verified against the 1.0.0 class). Zip rebuilt: Plugin Check all severities clean, phpcs = 1.0.0.
+
+## 2026-10-20 (later) — 1.0.1: category scope to Pro, question filters removed (owner decisions)
+CHANGED: CriteriaRepository (generic `applies()`/`covers_all()` hooks; scope methods, term cache, canonical_terms removed;
+`is_last_active()`/`active_global_count()` public and filter-based), Criteria (no scope props), Summary, Landing,
+CriteriaPage, Installer (no scope/filterable columns on fresh installs; no scope_ids requirement), Multilingual (term
+mapping removed), ReviewFieldRepository/ReviewFields/ReviewQuery/Renderer/QuestionsPage/display.js (filterable answers
+removed), readme, CONTRACTS. QA: rr-20 rewritten as a free contract suite, rr-11 filterable assertions replaced (teardown
+fixed), scope suites moved to Pro (rr-20s).
+OBSERVED: behaviour baseline identical with Pro; QA vs 1.0.0 identical or better on every suite; Plugin Check clean at all
+severities; phpcs ≤ 1.0.0. Zip SHA-256 1b12124b…fc68.
+RESULT: pass

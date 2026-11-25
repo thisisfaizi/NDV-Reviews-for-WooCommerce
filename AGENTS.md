@@ -8,7 +8,7 @@ This file defines **how the team works**: roles, wiring, and the execution loop.
 **Read `CLAUDE.md` first. Always. It is the constraint set, not background reading.**
 
 **Sibling repo:** `../rosette-reviews-pro/` — the paid add-on. It is a **separate git repo and a separate
-plugin** (private). It consumes this plugin's hooks and boots on `ndv-reviews/loaded`. It has its own
+plugin** (private). It consumes this plugin's hooks and boots on `rosette_reviews_loaded`. It has its own
 `AGENTS.md`. Read §3.9 before you touch anything it depends on.
 
 ---
@@ -25,14 +25,15 @@ of done.
 > install is someone else's shop with real orders, real customer-submitted reviews and photos, and settings
 > saved by a previous version. That produces a hard rule set:
 >
-> - **Option keys, meta keys, hooks, table names are a public contract.** `ndv_reviews_settings`,
->   `ndv_reviews_db_version`, the `ndvr_*` tables, the `_ndvr_*` comment meta, the Woo-compat meta
+> - **Option keys, meta keys, hooks, table names are a public contract.** `rosette_reviews_settings`,
+>   `rosette_reviews_db_version`, the `rosette_reviews_*` tables, the `_rosette_reviews_*` comment meta, the Woo-compat meta
 >   `rating`/`verified`, and every name in `/.agents/CONTRACTS.md` are **read by live sites and by the Pro
 >   add-on**. Renaming one silently wipes a shop's reviews/config or orphans its data.
-> - **The `ndvr_`/`ndv_reviews_`/`ndv-reviews/` prefixes STAY.** Options are `ndv_reviews_*`; tables, meta,
->   nonces and transients are `ndvr_`/`_ndvr_`; hooks are `ndv-reviews/`. Do **not** "finish a rebrand" by
->   renaming any of these — it is a data-loss change, not a cleanup, and it breaks the Pro add-on.
-> - **If a stored shape must change, ship an upgrade routine** keyed off `NDVR_DB_VERSION` that reads the
+> - **The `rosette_reviews` prefix STAYS.** The old `ndv`/`ndvr` names were renamed once, on 2026-10-16 (owner decision, before
+>   the first release), with a one-time data migration (`Support\LegacyMigration`). Hooks are `rosette_reviews_*`; options,
+>   tables, meta, nonces and transients `rosette_reviews_*`/`_rosette_reviews_*`. Renaming again is a data-loss change that
+>   breaks the Pro add-on.
+> - **If a stored shape must change, ship an upgrade routine** keyed off `ROSETTE_REVIEWS_DB_VERSION` that reads the
 >   old shape and writes the new one — and leaves old data readable if it half-runs. A schema change with
 >   no upgrade path is rejected.
 > - **Reviews and uploads outlive the plugin.** Deactivation must delete nothing. Only `uninstall.php`, and
@@ -56,7 +57,7 @@ of done.
 > - **WordPress.org guideline compliance** (§3.8) — this plugin is destined for the directory.
 > - **Floor versions**: PHP 7.4, WordPress 6.0, WooCommerce per header. `Requires at least` / `Requires
 >   PHP` / `WC requires at least` / `WC tested up to` stay truthful and in sync with `readme.txt`.
-> - **Version is one value in two places**: the plugin-header `Version:` and `NDVR_VERSION` must match. A
+> - **Version is one value in two places**: the plugin-header `Version:` and `ROSETTE_REVIEWS_VERSION` must match. A
 >   mismatch ships broken cache-busting (this bit Pro — header 1.7.4 vs constant 1.9.0, C5).
 > - **Assets load conditionally.** Register handles on load if needed, but only `wp_enqueue_*` inside a
 >   render path (shortcode/block/widget/Elementor) or behind a feature-context guard (`is_product()`, an
@@ -85,7 +86,7 @@ Hard rules:
 | Analyst / Spec | `@spec` | Vague request → precise, testable spec; edge cases; hook contracts | Implement |
 | PHP / WP Dev | `@be` | `includes/` classes, hooks, AJAX handlers, WooCommerce/comment integration, aggregates | Touch CSS / write UI markup unilaterally |
 | Frontend Dev | `@fe` | Admin screens, `assets/js/*`, `assets/css/*`, templates, form UX, Elementor widget controls | Change AJAX request/response shapes unilaterally |
-| Data / Storage | `@data` (alias `@db`) | Option keys, comment meta, `ndvr_` tables, cron/Action Scheduler, `uninstall.php`, upgrade routines | Write feature logic |
+| Data / Storage | `@data` (alias `@db`) | Option keys, comment meta, `rosette_reviews_` tables, cron/Action Scheduler, `uninstall.php`, upgrade routines | Write feature logic |
 | Security | `@sec` | Nonces, capabilities, sanitize/escape, upload validation, anti-spam, tokenized endpoints, `$wpdb` prepare | Own feature scope (it gates, it doesn't build) |
 | Compliance | `@compliance` | WordPress.org guidelines, GPL, i18n/text domain, `readme.txt`, Plugin Check, free↔Pro boundary | Approve functional correctness |
 | Reviewer | `@review` | Correctness, contract adherence, reuse-vs-duplication, readability | Rewrite the feature (it requests changes) |
@@ -164,7 +165,7 @@ Task row format:
    `Reviews\ReviewQuery` owns fetch/pagination; `Reviews\RatingCache`+`AggregateStore` own aggregates;
    `Forms\AntiSpam` owns nonce/honeypot/rate-limit/reCAPTCHA; `Support\Db`/`View` own tables/templates;
    `Display\Widgets`/`Html` own shared render. Duplicating one is an automatic `CHANGES REQUESTED`.
-2. **Read the neighbours.** Match the surrounding patterns — the `ndvr_` prefix, the DI container
+2. **Read the neighbours.** Match the surrounding patterns — the `rosette_reviews_` prefix, the DI container
    (`Plugin::instance()->container()->get(...)`), `Registerable`/`Module` interfaces, `phpcs:ignore` lines
    *with a stated reason*. New code that doesn't look like its neighbours is a defect even if it works.
 3. **Declare the blast radius in `PLAN`** — list every module (including the **Pro add-on**) that consumes
@@ -173,7 +174,7 @@ Task row format:
    keep the old one working (default params/adapter) unless `@manager` approves a break.
 5. **No silent deletion or refactor.** Removing/renaming/"cleaning up" existing code (including a
    `phpcs:ignore`) is a separate, approved task — never bundled into a feature.
-6. **Stored-data changes are not free.** `@data` owes: the upgrade routine, the `NDVR_DB_VERSION` gate that
+6. **Stored-data changes are not free.** `@data` owes: the upgrade routine, the `ROSETTE_REVIEWS_DB_VERSION` gate that
    runs it once, a statement of what happens to an old-shape site, and a manual verification on old data.
 7. **If code contradicts `CLAUDE.md`, the code wins** — fix `CLAUDE.md` in the same pass, flag `@manager`.
 8. **Any task touching the shared layer escalates automatically.** `@manager` notifies every consuming role
@@ -187,7 +188,7 @@ Task row format:
   Licensing lives in the Pro add-on — never here. (Opt-in Google reCAPTCHA is the one external call, and it
   must be **disclosed in `readme.txt`**.)
 - **Text domain is the literal string `'rosette-reviews'`** in every i18n call — never a variable/constant.
-  (Renamed from `'ndv-reviews'` on 2026-10-09 to match the WordPress.org slug; every OTHER `ndv-reviews` identifier stays.)
+  (Renamed from `'rosette-reviews'` on 2026-10-09 to match the WordPress.org slug; every OTHER `rosette-reviews` identifier stays.)
   `Domain Path: /languages`.
 - **No translations bundled** beyond the `.pot`.
 - **GPLv2-or-later** headers intact; every bundled asset GPL-compatible (the in-repo `Vendor\QrEncoder` is
@@ -199,7 +200,7 @@ Task row format:
   `file_get_contents` on URLs).
 
 ### 3.9 The free ↔ Pro boundary
-- **This repo must not know Pro exists**, beyond neutral extension hooks. No `class_exists('NdvReviews\Pro\
+- **This repo must not know Pro exists**, beyond neutral extension hooks. No `class_exists('RosetteReviews\Pro\
   ...')`, no upsell UI, no license gating.
 - **Extension happens only through documented hooks.** If Pro needs something new, the answer is a **new
   hook added here**, specced by `@spec`, recorded in `CONTRACTS.md`, released — not a special case in free.
@@ -254,7 +255,7 @@ REPEAT  → max 5 iterations, then escalate
    console errors.
 5. **Helpful vote**: dedup holds (one vote per user/IP); count updates.
 6. **Reminder flow**: order reaches trigger status → request scheduled (Action Scheduler group
-   `ndv-reviews`) → tokenized collection link opens a prefilled form.
+   `rosette-reviews`) → tokenized collection link opens a prefilled form.
 7. **Moderation**: approve/spam/trash keeps aggregates in sync.
 8. **Deactivate → reactivate**: no data loss, no duplicate options.
 9. **Uninstall (opt-in)**: removes tables + options + meta + attachments + transients + AS jobs; opt-out
@@ -285,7 +286,7 @@ REUSED: Display\Widgets::marquee() + the existing marquee.css track — no new a
 DONE: seamless loop (per-group animation) + left/right direction control.
 CHANGED: templates/marquee.php, assets/css/marquee.css, Integrations/Elementor/Widgets/MarqueeWidget.php,
          Integrations/Shortcodes.php
-BLAST RADIUS: shortcode, block, Elementor widget; Pro reuses .ndvr-marquee-* class names (verified intact).
+BLAST RADIUS: shortcode, block, Elementor widget; Pro reuses .rosette-reviews-marquee-* class names (verified intact).
 CONTRACT DELTA: marquee shortcode gains direction=left|right|up|down; `reverse` kept as alias. CONTRACTS.md updated.
 EVIDENCE: core flows 1–11 green (screenshots), Plugin Check clean, debug.log empty.
 RISKS: few-review products still need enough duplicated groups to fill the row — fallback verified.
@@ -326,7 +327,7 @@ A task closes only when all are true:
 | `/.agents/CONTRACTS.md` | only if a hook/option/meta/table/handle/shortcode/widget/endpoint changed |
 | `CLAUDE.md` | only if a module/convention/landmine changed |
 | `readme.txt` | `Stable tag`, `Tested up to`, and a **changelog entry** |
-| Plugin header + `NDVR_VERSION` | **both**, same number — a mismatch ships broken cache-busting |
+| Plugin header + `ROSETTE_REVIEWS_VERSION` | **both**, same number — a mismatch ships broken cache-busting |
 
 Update at every transition: `todo → in_progress` when picked up, `→ in_review` at handoff, `→ done` **when
 it merges**. Ticking a box you didn't do is worse than leaving it blank. **If the board and the code
@@ -336,7 +337,7 @@ disagree, the board is a lie — fix it the moment you notice.**
 
 ## 9. Failure Modes to Actively Avoid
 - Rebuilding what `ReviewRepository`/`ReviewQuery`/`RatingCache`/`AntiSpam`/`Display\Widgets` already does.
-- "Finishing the rebrand" by renaming `ndvr_*`/`ndv_reviews_*`/`ndv-reviews/*` — data loss + breaks Pro.
+- Renaming the `rosette_reviews` prefix again, or adding code that reads the pre-2026-10-16 `ndv`/`ndvr` names — data loss + breaks Pro.
 - Fixing the admin/Elementor side in a way that quietly breaks the storefront or aggregate sync.
 - Removing a validation layer or a `phpcs:ignore` because it "looked redundant".
 - Escaping late — building an HTML blob then escaping the whole thing.

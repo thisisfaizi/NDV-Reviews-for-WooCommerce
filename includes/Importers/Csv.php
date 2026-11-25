@@ -2,15 +2,15 @@
 /**
  * Importer: generic CSV reviews.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Importers;
+namespace RosetteReviews\Importers;
 
-use NdvReviews\Reviews\CriteriaRepository;
-use NdvReviews\Reviews\Pool;
-use NdvReviews\Reviews\RatingCache;
-use NdvReviews\Reviews\ReviewRepository;
+use RosetteReviews\Reviews\CriteriaRepository;
+use RosetteReviews\Reviews\Pool;
+use RosetteReviews\Reviews\RatingCache;
+use RosetteReviews\Reviews\ReviewRepository;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,13 +20,13 @@ defined( 'ABSPATH' ) || exit;
  * (plus optional status = approved|pending, as written by the exporter).
  *
  * Re-importing the same file does not duplicate reviews: each imported review
- * stores a hash of product + email + content in `_ndvr_import_hash`, and rows
+ * stores a hash of product + email + content in `_rosette_reviews_import_hash`, and rows
  * matching an existing hash (or, for reviews imported before the hash existed,
  * the same product, email and text) are skipped.
  */
 class Csv {
 
-	const HASH_META = '_ndvr_import_hash';
+	const HASH_META = '_rosette_reviews_import_hash';
 
 	/**
 	 * Review repository.
@@ -94,7 +94,7 @@ class Csv {
 		// an unknown slug creates an inactive Short text question first, so no
 		// answer is lost and nothing new appears on the forms.
 		$question_columns = array();
-		$review_fields    = \NdvReviews\Plugin::instance()->container()->get( 'review_fields' );
+		$review_fields    = \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' );
 		if ( $review_fields->ready() ) {
 			foreach ( $map as $name => $index ) {
 				if ( 0 !== strpos( (string) $name, 'q_' ) ) {
@@ -189,10 +189,10 @@ class Csv {
 
 			$verified = strtolower( $get( 'verified' ) );
 			if ( in_array( $verified, array( '1', 'yes', 'true' ), true ) ) {
-				update_comment_meta( $created, '_ndvr_verified', 1 );
+				update_comment_meta( $created, '_rosette_reviews_verified', 1 );
 				update_comment_meta( $created, 'verified', 1 );
 			} elseif ( in_array( $verified, array( '0', 'no', 'false' ), true ) ) {
-				update_comment_meta( $created, '_ndvr_verified', 0 );
+				update_comment_meta( $created, '_rosette_reviews_verified', 0 );
 				delete_comment_meta( $created, 'verified' );
 			}
 
@@ -206,11 +206,11 @@ class Csv {
 		/**
 		 * Fires at the end of a third-party import run (RR-03), so the
 		 * transparency notice's "imported reviews" sentence updates at once.
-		 * Other importers that write `_ndvr_import_hash` fire it with their slug.
+		 * Other importers that write `_rosette_reviews_import_hash` fire it with their slug.
 		 *
 		 * @param string $importer Importer slug.
 		 */
-		do_action( 'ndv-reviews/third_party_import_done', 'csv' );
+		do_action( 'rosette_reviews_third_party_import_done', 'csv' );
 
 		return $result;
 	}
@@ -269,8 +269,8 @@ class Csv {
 				'post_id'    => $pool_id,
 				'status'     => 'all',
 				'count'      => true,
-				'meta_key'   => self::HASH_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key
-				'meta_value' => $hash, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_value
+				'meta_key'   => self::HASH_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- admin-only import de-dup lookup, scoped to one post.
+				'meta_value' => $hash, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- admin-only import de-dup lookup, scoped to one post.
 			)
 		);
 		if ( (int) $by_hash > 0 ) {

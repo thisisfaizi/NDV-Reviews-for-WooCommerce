@@ -46,6 +46,6 @@ A separate, license-gated add-on. Adds:
 
 ## The boundary
 
-The free plugin exposes a stable internal API (actions, filters, service container). Pro hooks into `ndv-reviews/loaded`, checks its license, and registers modules. **Removing Pro leaves free fully working.** The free zip contains no premium/locked/encrypted code.
+The free plugin exposes a stable internal API (actions, filters, service container). Pro hooks into `rosette_reviews_loaded`, checks its license, and registers modules. **Removing Pro leaves free fully working.** The free zip contains no premium/locked/encrypted code.
 
 > During development, Pro licensing is intentionally deferred — features are testable with the gate open until the build is complete.

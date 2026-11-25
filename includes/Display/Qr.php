@@ -2,12 +2,12 @@
 /**
  * QR code rendering (SVG) for review-collection links.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Display;
+namespace RosetteReviews\Display;
 
-use NdvReviews\Vendor\QrEncoder;
+use RosetteReviews\Vendor\QrEncoder;
 
 defined( 'ABSPATH' ) || exit;
 

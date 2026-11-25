@@ -2,10 +2,10 @@
 /**
  * Lightweight PSR-4 autoloader (no Composer required at runtime).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Support;
+namespace RosetteReviews\Support;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,7 +24,7 @@ class Autoloader {
 	/**
 	 * Register the autoloader for a namespace prefix.
 	 *
-	 * @param string $prefix   Namespace prefix, e.g. "NdvReviews\\".
+	 * @param string $prefix   Namespace prefix, e.g. "RosetteReviews\\".
 	 * @param string $base_dir Absolute base directory for that prefix.
 	 * @return void
 	 */
@@ -56,9 +56,9 @@ class Autoloader {
 			}
 
 			// The name matched this prefix but the file is not here — keep trying
-			// other (e.g. more specific) prefixes such as the Pro add-on's
-			// "NdvReviews\Pro\" before giving up. A bare prefix like "NdvReviews\"
-			// would otherwise swallow "NdvReviews\Pro\..." classes.
+			// other (e.g. more specific) prefixes such as an add-on's
+			// "RosetteReviews\Addon\" before giving up. A bare prefix like "RosetteReviews\"
+			// would otherwise swallow "RosetteReviews\Addon\..." classes.
 		}
 	}
 }

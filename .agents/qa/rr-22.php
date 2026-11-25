@@ -5,31 +5,31 @@
  *     php -d memory_limit=512M boot.php run <free>/.agents/qa/rr-22.php 1   (QA site, D:/.devcache/qa-site)
  *
  * Invitations ship off behind the legal release gate; the harness opens it
- * with `ndv-reviews/recovery_invites_available` except where AC20 tests the
+ * with `rosette_reviews_recovery_invites_available` except where AC20 tests the
  * gate itself. Mail is captured with pre_wp_mail.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
 // phpcs:disable WordPress.PHP.DevelopmentFunctions, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.Security.NonceVerification -- QA script, never shipped.
 
-use NdvReviews\Reviews\Recovery;
+use RosetteReviews\Reviews\Recovery;
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! defined( 'NDVR_QA_BOOT' ) && file_exists( dirname( ABSPATH ) . '/boot.php' ) ) {
-	define( 'NDVR_QA_BOOT', dirname( ABSPATH ) . '/boot.php' );
+if ( ! defined( 'ROSETTE_REVIEWS_QA_BOOT' ) && file_exists( dirname( ABSPATH ) . '/boot.php' ) ) {
+	define( 'ROSETTE_REVIEWS_QA_BOOT', dirname( ABSPATH ) . '/boot.php' );
 }
 
 /**
  * wp_die() / redirects in handlers.
  */
-class NDVR_QA_22_Stop extends \Exception {}
+class ROSETTE_REVIEWS_QA_22_Stop extends \Exception {}
 
 /**
  * The harness.
  */
-final class NDVR_QA_RR22 {
+final class ROSETTE_REVIEWS_QA_RR22 {
 
 	/**
 	 * Counts.
@@ -80,14 +80,14 @@ final class NDVR_QA_RR22 {
 	 * @return bool
 	 */
 	public function run() {
-		if ( defined( 'NDVR_QA_22_LANDING' ) ) {
-			add_filter( 'ndv-reviews/recovery_invites_available', '__return_true' );
-			$_GET = array( 'ndvr_k' => NDVR_QA_22_LANDING );
-			\NdvReviews\Plugin::instance()->container()->get( 'landing' )->maybe_render();
+		if ( defined( 'ROSETTE_REVIEWS_QA_22_LANDING' ) ) {
+			add_filter( 'rosette_reviews_recovery_invites_available', '__return_true' );
+			$_GET = array( 'rosette_reviews_k' => ROSETTE_REVIEWS_QA_22_LANDING );
+			\RosetteReviews\Plugin::instance()->container()->get( 'landing' )->maybe_render();
 			return true;
 		}
-		if ( ! class_exists( Recovery::class ) || ! defined( 'NDVR_API' ) || NDVR_API < 13 ) {
-			$this->line( 'ABORT: free with RR-22 (NDVR_API 13) must be active.' );
+		if ( ! class_exists( Recovery::class ) || ! defined( 'ROSETTE_REVIEWS_API' ) || ROSETTE_REVIEWS_API < 13 ) {
+			$this->line( 'ABORT: free with RR-22 (ROSETTE_REVIEWS_API 13) must be active.' );
 			return false;
 		}
 		ob_start();
@@ -148,7 +148,7 @@ final class NDVR_QA_RR22 {
 		$spy   = static function ( $cid, $resolved ) use ( &$fired ) {
 			$fired[] = (bool) $resolved;
 		};
-		add_action( 'ndv-reviews/recovery_resolved', $spy, 10, 2 );
+		add_action( 'rosette_reviews_recovery_resolved', $spy, 10, 2 );
 		ob_start();
 		$this->r()->edit_box( get_comment( $id ) );
 		$box    = (string) ob_get_clean();
@@ -157,23 +157,23 @@ final class NDVR_QA_RR22 {
 		$this->r()->edit_box( get_comment( $import ) );
 		$none  = (string) ob_get_clean();
 		$_POST = array(
-			'ndvr_recovery_status' => 'resolved',
-			'ndvr_recovery_note'   => str_repeat( 'n', 2500 ),
+			'rosette_reviews_recovery_status' => 'resolved',
+			'rosette_reviews_recovery_note'   => str_repeat( 'n', 2500 ),
 		);
 		$this->r()->edit_save( $id );
 		$long  = (string) get_comment_meta( $id, Recovery::NOTE_META, true );
 		$_POST = array(
-			'ndvr_recovery_status' => '',
-			'ndvr_recovery_note'   => 'Kept note about the parcel.',
+			'rosette_reviews_recovery_status' => '',
+			'rosette_reviews_recovery_note'   => 'Kept note about the parcel.',
 		);
 		$this->r()->edit_save( $id );
 		wp_set_current_user( 0 );
-		$_POST = array( 'ndvr_recovery_status' => 'open' );
+		$_POST = array( 'rosette_reviews_recovery_status' => 'open' );
 		$this->r()->edit_save( $id );
 		wp_set_current_user( 1 );
 		$_POST = array();
-		remove_action( 'ndv-reviews/recovery_resolved', $spy, 10 );
-		$this->ok( false !== strpos( $box, 'ndvr_recovery_status' ) && '' === trim( $none ) && 2000 === mb_strlen( $long ) && '' === Recovery::status( $id ) && array( true, false ) === $fired, 'T3: the edit box shows on an editable review only; resolved then "No case" fire recovery_resolved true/false; a 2,500-character note is cut to 2,000; a save without moderate_comments changes nothing' );
+		remove_action( 'rosette_reviews_recovery_resolved', $spy, 10 );
+		$this->ok( false !== strpos( $box, 'rosette_reviews_recovery_status' ) && '' === trim( $none ) && 2000 === mb_strlen( $long ) && '' === Recovery::status( $id ) && array( true, false ) === $fired, 'T3: the edit box shows on an editable review only; resolved then "No case" fire recovery_resolved true/false; a 2,500-character note is cut to 2,000; a save without moderate_comments changes nothing' );
 		$export = (string) wp_json_encode( $this->r()->export( (string) get_comment( $id )->comment_author_email, 1 )['data'] );
 		$this->ok( false !== strpos( $export, 'Kept note about the parcel.' ) && false !== strpos( $export, 'No case' ) && false === strpos( $export, '"resolved"' ), 'M1: after "No case" the export still has the note and the resolved date, with readable values' );
 
@@ -192,7 +192,7 @@ final class NDVR_QA_RR22 {
 		$this->r()->handle_action( 'recovery_invite', array( $id4 ) );
 		$notice2 = get_transient( Recovery::NOTICE_PREFIX . '1' );
 		ob_start();
-		$_GET = array( 'page' => \NdvReviews\Moderation\Page::PAGE_SLUG );
+		$_GET = array( 'page' => \RosetteReviews\Moderation\Page::PAGE_SLUG );
 		$this->r()->show_notice();
 		$_GET  = array();
 		$shown = (string) ob_get_clean();
@@ -215,7 +215,7 @@ final class NDVR_QA_RR22 {
 		$n = count( $this->mails );
 		$this->r()->handle_action( 'recovery_invite', array( $id5 ) );
 		$live = $this->raw( array_slice( $this->mails, $n ) );
-		$wpdb->update( $wpdb->prefix . NDVR_TABLE_PREFIX . 'review_tokens', array( 'expires_at' => gmdate( 'Y-m-d H:i:s', time() - 60 ) ), array( 'id' => (int) $this->token( $live )->id ) );
+		$wpdb->update( $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'review_tokens', array( 'expires_at' => gmdate( 'Y-m-d H:i:s', time() - 60 ) ), array( 'id' => (int) $this->token( $live )->id ) );
 		$expired = $this->page( $live );
 		$id6     = $this->review( array( 'user' => true, 'approved' => 1 ) );
 		$this->r()->set_status( $id6, 'resolved' );
@@ -237,10 +237,10 @@ final class NDVR_QA_RR22 {
 		$this->r()->handle_action( 'recovery_invite', array( $plain ) );
 		$raw7 = $this->raw( array_slice( $this->mails, $n ) );
 		$last = array( 'html' => '' );
-		for ( $i = 0; $i <= \NdvReviews\Account\MyAccountReviews::RATE_MAX; $i++ ) {
-			$last = $this->post_edit( $raw7, $plain, 'Trying again with a bad rating.', array( 'ndvr_rating' => '7' ) );
+		for ( $i = 0; $i <= \RosetteReviews\Account\MyAccountReviews::RATE_MAX; $i++ ) {
+			$last = $this->post_edit( $raw7, $plain, 'Trying again with a bad rating.', array( 'rosette_reviews_rating' => '7' ) );
 		}
-		$this->ok( false === stripos( $last['html'], 'star rating' ) && false !== strpos( $last['html'], 'is-error' ) && 'active' === $this->token( $raw7 )->status, 'm4: after ' . \NdvReviews\Account\MyAccountReviews::RATE_MAX . ' failing saves the next is refused by the rate limit, and the link stays usable' );
+		$this->ok( false === stripos( $last['html'], 'star rating' ) && false !== strpos( $last['html'], 'is-error' ) && 'active' === $this->token( $raw7 )->status, 'm4: after ' . \RosetteReviews\Account\MyAccountReviews::RATE_MAX . ' failing saves the next is refused by the rate limit, and the link stays usable' );
 
 		// T8: the alert escapes what the customer wrote, links the order, and finds its address.
 		$order = wc_create_order();
@@ -294,18 +294,18 @@ final class NDVR_QA_RR22 {
 		$ispy    = static function ( $cid ) use ( &$invited ) {
 			$invited[] = (int) $cid;
 		};
-		add_action( 'ndv-reviews/recovery_invited', $ispy );
+		add_action( 'rosette_reviews_recovery_invited', $ispy );
 		$this->r()->set_status( $res, 'resolved' );
 		$this->r()->handle_action( 'recovery_invite', array( $res ) );
-		remove_action( 'ndv-reviews/recovery_invited', $ispy );
+		remove_action( 'rosette_reviews_recovery_invited', $ispy );
 		$up = static function () {
 			return 5.0;
 		};
-		add_filter( 'ndv-reviews/recovery_rating', $up );
+		add_filter( 'rosette_reviews_recovery_rating', $up );
 		$n = count( $this->mails );
 		$this->review( array( 'stars' => 1 ) );
 		$quiet = count( array_filter( array_slice( $this->mails, $n ), array( $this, 'is_alert' ) ) );
-		remove_filter( 'ndv-reviews/recovery_rating', $up );
+		remove_filter( 'rosette_reviews_recovery_rating', $up );
 		$this->ok( count( $this->open_ids() ) === $this->r()->open_total() && in_array( $open, $this->open_ids(), true ) && array( $res ) === $invited && 0 === $quiet, 'T10: the Open cases count matches its list; reopen reopens; recovery_invited fires once; a filtered rating of 5 sends no alert' );
 
 		// T11: the sanitizers at their edges.
@@ -322,7 +322,7 @@ final class NDVR_QA_RR22 {
 
 		// T12: a review with no overall rating is never "low".
 		$unrated = $this->review( array( 'stars' => 1 ) );
-		delete_comment_meta( $unrated, '_ndvr_overall_rating' );
+		delete_comment_meta( $unrated, '_rosette_reviews_overall_rating' );
 		$this->set( array( 'recovery_threshold' => 3 ) );
 		$n = count( $this->mails );
 		$this->r()->alert( $unrated );
@@ -337,7 +337,7 @@ final class NDVR_QA_RR22 {
 		$this->r()->handle_action( 'recovery_invite', array( $race_id ) );
 		$race_raw = $this->raw( array_slice( $this->mails, $n ) );
 		$race_tid = (int) $this->token( $race_raw )->id;
-		$table    = $wpdb->prefix . NDVR_TABLE_PREFIX . 'review_tokens';
+		$table    = $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'review_tokens';
 		$done     = false;
 		$race     = static function ( $q ) use ( $wpdb, $table, $race_tid, &$done ) {
 			if ( ! $done && false !== strpos( (string) $q, "SET status = 'used'" ) ) {
@@ -349,7 +349,7 @@ final class NDVR_QA_RR22 {
 		add_filter( 'query', $race );
 		$lost = $this->post_edit( $race_raw, $race_id, 'Saved at the same moment in another tab.' );
 		remove_filter( 'query', $race );
-		$this->ok( $done && false === $lost['redirect'] && false !== strpos( $lost['html'], 'This link has already been used.' ) && false === strpos( $lost['html'], 'name="review_id"' ) && ! is_array( get_comment_meta( $race_id, '_ndvr_pending_edit', true ) ), 'm3: when another save claims the link first, the page shows "already used" (no form) and stores nothing' );
+		$this->ok( $done && false === $lost['redirect'] && false !== strpos( $lost['html'], 'This link has already been used.' ) && false === strpos( $lost['html'], 'name="review_id"' ) && ! is_array( get_comment_meta( $race_id, '_rosette_reviews_pending_edit', true ) ), 'm3: when another save claims the link first, the page shows "already used" (no form) and stores nothing' );
 
 		// A review shared into another product's pool names the listing it was written for.
 		$p1   = $this->fx['p1'];
@@ -357,7 +357,7 @@ final class NDVR_QA_RR22 {
 		$pool = static function ( $pool_id, $post_id ) use ( $p1, $p2 ) {
 			return (int) $post_id === $p2 ? $p1 : $pool_id;
 		};
-		add_filter( 'ndv-reviews/review_pool_id', $pool, 10, 2 );
+		add_filter( 'rosette_reviews_review_pool_id', $pool, 10, 2 );
 		$n      = count( $this->mails );
 		$shared = $this->c()->get( 'reviews' )->create(
 			array(
@@ -370,7 +370,7 @@ final class NDVR_QA_RR22 {
 				'approved'   => 0,
 			)
 		);
-		remove_filter( 'ndv-reviews/review_pool_id', $pool, 10 );
+		remove_filter( 'rosette_reviews_review_pool_id', $pool, 10 );
 		$this->fx['comments'][] = (int) $shared;
 		$alerts                 = array_values( array_filter( array_slice( $this->mails, $n ), array( $this, 'is_alert' ) ) );
 		$this->ok( $p1 === (int) get_comment( $shared )->comment_post_ID && 1 === count( $alerts ) && false !== strpos( (string) $alerts[0]['subject'], 'RR22 Toaster' ), 'Pools: a review stored on another product\'s pool is alerted under the listing it was written for' );
@@ -441,8 +441,8 @@ final class NDVR_QA_RR22 {
 
 		// Nonce and honeypot: nothing is saved and the link stays usable.
 		$bad_nonce = $this->post_edit( $raw, $id, 'Changed text with a bad nonce here.', array( '_wpnonce' => 'nope' ) );
-		$honeypot  = $this->post_edit( $raw, $id, 'Changed text from a bot filling the trap.', array( \NdvReviews\Forms\AntiSpam::HONEYPOT => 'x' ) );
-		$this->ok( '' === (string) get_comment_meta( $id, '_ndvr_pending_edit', true ) && false === $bad_nonce['redirect'] && false === $honeypot['redirect'] && false !== strpos( $bad_nonce['html'], 'Your session expired' ) && false !== strpos( $honeypot['html'], 'could not be saved' ) && 'active' === $this->token( $raw )->status, 'Guards: a bad nonce or a filled honeypot saves nothing and leaves the link unused' );
+		$honeypot  = $this->post_edit( $raw, $id, 'Changed text from a bot filling the trap.', array( \RosetteReviews\Forms\AntiSpam::HONEYPOT => 'x' ) );
+		$this->ok( '' === (string) get_comment_meta( $id, '_rosette_reviews_pending_edit', true ) && false === $bad_nonce['redirect'] && false === $honeypot['redirect'] && false !== strpos( $bad_nonce['html'], 'Your session expired' ) && false !== strpos( $honeypot['html'], 'could not be saved' ) && 'active' === $this->token( $raw )->status, 'Guards: a bad nonce or a filled honeypot saves nothing and leaves the link unused' );
 
 		// The action handler re-checks the capability and the review's source.
 		$plain = $this->review( array( 'user' => true, 'approved' => 1 ) );
@@ -460,8 +460,8 @@ final class NDVR_QA_RR22 {
 	 * @return void
 	 */
 	private function settings_card() {
-		$marker = \NdvReviews\Admin\SettingsFields::MARKER;
-		add_filter( 'ndv-reviews/recovery_invites_available', '__return_true' );
+		$marker = \RosetteReviews\Admin\SettingsFields::MARKER;
+		add_filter( 'rosette_reviews_recovery_invites_available', '__return_true' );
 		$this->set(
 			array(
 				'recovery_threshold' => 1,
@@ -470,12 +470,12 @@ final class NDVR_QA_RR22 {
 			)
 		);
 		ob_start();
-		\NdvReviews\Admin\SettingsFields::render_card_fields( 'settings', 'trust', (array) get_option( NDVR_OPTION_SETTINGS, array() ) );
+		\RosetteReviews\Admin\SettingsFields::render_card_fields( 'settings', 'trust', (array) get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array() ) );
 		$html = (string) ob_get_clean();
 		preg_match_all( '#name="' . preg_quote( $marker, '#' ) . '\[\]" value="([a-z0-9_]+)"#', $html, $m );
 		$missing = array_diff( array( 'recovery_threshold', 'recovery_alert_email', 'recovery_support', 'recovery_message', 'recovery_invites' ), $m[1] );
 		$shown   = (bool) preg_match( '#name="recovery_threshold">\s*<option value="0"\s*>[^<]*</option>\s*<option value="1"\s+selected#', $html ) && false !== strpos( $html, 'value="help@rosette-qa.dev"' ) && (bool) preg_match( '#name="recovery_invites" value="1"\s+checked#', $html );
-		$saved   = \NdvReviews\Admin\SettingsFields::sanitize_page(
+		$saved   = \RosetteReviews\Admin\SettingsFields::sanitize_page(
 			'settings',
 			array(
 				$marker              => $m[1],
@@ -483,7 +483,7 @@ final class NDVR_QA_RR22 {
 				'recovery_support'   => 'https://example.com/help',
 			)
 		);
-		remove_filter( 'ndv-reviews/recovery_invites_available', '__return_true' );
+		remove_filter( 'rosette_reviews_recovery_invites_available', '__return_true' );
 		$this->set(
 			array(
 				'recovery_threshold' => 2,
@@ -499,7 +499,7 @@ final class NDVR_QA_RR22 {
 	 * @return object
 	 */
 	private function c() {
-		return \NdvReviews\Plugin::instance()->container();
+		return \RosetteReviews\Plugin::instance()->container();
 	}
 
 	/**
@@ -518,7 +518,7 @@ final class NDVR_QA_RR22 {
 	 */
 	private function setup() {
 		$this->net   = wp_rand( 23, 250 );
-		$this->saved = get_option( NDVR_OPTION_SETTINGS, null );
+		$this->saved = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, null );
 		$this->set(
 			array(
 				'recovery_threshold'   => 2,
@@ -533,7 +533,7 @@ final class NDVR_QA_RR22 {
 				'admin_notify'         => 'off',
 			)
 		);
-		add_filter( 'ndv-reviews/recovery_invites_available', '__return_true' );
+		add_filter( 'rosette_reviews_recovery_invites_available', '__return_true' );
 		add_filter(
 			'pre_wp_mail',
 			function ( $pre, $atts ) {
@@ -570,12 +570,12 @@ final class NDVR_QA_RR22 {
 		foreach ( $this->fx['users'] as $uid ) {
 			wp_delete_user( $uid );
 		}
-		$wpdb->query( "DELETE FROM {$wpdb->prefix}ndvr_review_tokens WHERE type = 'edit' AND created_at > '" . gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS ) . "'" );
-		remove_all_filters( 'ndv-reviews/recovery_invites_available' );
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}rosette_reviews_review_tokens WHERE type = 'edit' AND created_at > '" . gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS ) . "'" );
+		remove_all_filters( 'rosette_reviews_recovery_invites_available' );
 		if ( null === $this->saved ) {
-			delete_option( NDVR_OPTION_SETTINGS );
+			delete_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
 		} else {
-			update_option( NDVR_OPTION_SETTINGS, $this->saved );
+			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $this->saved );
 		}
 		$_GET     = array();
 		$_POST    = array();
@@ -598,7 +598,7 @@ final class NDVR_QA_RR22 {
 		$to   = array_map( array( $this, 'to' ), $new );
 		$m    = $new ? $new[0] : array( 'subject' => '', 'message' => '' );
 		$this->ok( (string) get_comment( $low )->comment_approved === (string) get_comment( $high )->comment_approved && '0' === (string) get_comment( $low )->comment_approved, 'AC1: a 2★ and a 5★ review get the same status (pending)' );
-		$this->ok( array( 'alerts@rosette-qa.dev' ) === $to && false !== strpos( $m['subject'], '2-star review of RR22 Kettle' ) && false !== strpos( $m['message'], 'ndvr_action=edit' ), 'AC1: the 2★ review sends exactly one alert, to the alert address, with the product, rating and a moderation link' );
+		$this->ok( array( 'alerts@rosette-qa.dev' ) === $to && false !== strpos( $m['subject'], '2-star review of RR22 Kettle' ) && false !== strpos( $m['message'], 'rosette_reviews_action=edit' ), 'AC1: the 2★ review sends exactly one alert, to the alert address, with the product, rating and a moderation link' );
 
 		$handled = static function () {
 			return true;
@@ -606,12 +606,12 @@ final class NDVR_QA_RR22 {
 		$pro     = static function () {
 			wp_mail( 'pro-alert@rosette-qa.dev', 'Pro alert', 'Pro alert' );
 		};
-		add_filter( 'ndv-reviews/recovery_alert_handled', $handled );
-		add_action( 'ndv-reviews/low_rating_received', $pro );
+		add_filter( 'rosette_reviews_recovery_alert_handled', $handled );
+		add_action( 'rosette_reviews_low_rating_received', $pro );
 		$n = count( $this->mails );
 		$this->review( array( 'stars' => 2 ) );
-		remove_action( 'ndv-reviews/low_rating_received', $pro );
-		remove_filter( 'ndv-reviews/recovery_alert_handled', $handled );
+		remove_action( 'rosette_reviews_low_rating_received', $pro );
+		remove_filter( 'rosette_reviews_recovery_alert_handled', $handled );
 		$this->ok( 1 === count( $this->mails ) - $n, 'AC2: with Pro\'s alert on (stubs), a 2★ review sends exactly one email in total' );
 	}
 
@@ -663,7 +663,7 @@ final class NDVR_QA_RR22 {
 		$this->r()->handle_action( 'recovery_invite', array( $id ) );
 		$new = array_slice( $this->mails, $n );
 		$m   = $new ? $new[0] : array( 'message' => '' );
-		$this->ok( 1 === count( $new ) && '' !== (string) get_comment_meta( $id, Recovery::INVITED_META, true ) && preg_match( '/ndvr_k=([A-Za-z0-9]+)/', $m['message'] ), 'AC6: an invitation is one email with a link; a second dispatch sends nothing' );
+		$this->ok( 1 === count( $new ) && '' !== (string) get_comment_meta( $id, Recovery::INVITED_META, true ) && preg_match( '/rosette_reviews_k=([A-Za-z0-9]+)/', $m['message'] ), 'AC6: an invitation is one email with a link; a second dispatch sends nothing' );
 		$bad = array();
 		foreach ( array( 'put things right', 'refund', 'coupon', 'resolved' ) as $word ) {
 			if ( false !== stripos( wp_strip_all_tags( $m['message'] ), $word ) ) {
@@ -714,7 +714,7 @@ final class NDVR_QA_RR22 {
 		$this->r()->handle_action( 'recovery_invite', array( $list ) );
 		$raw = $this->raw( array_slice( $this->mails, $n ) );
 		$this->post_edit( $raw, $list, 'Updated by the list customer after the case.' );
-		$this->ok( '' !== $raw && is_array( get_comment_meta( $list, '_ndvr_pending_edit', true ) ), 'AC7: the list_link invite link saves a pending edit' );
+		$this->ok( '' !== $raw && is_array( get_comment_meta( $list, '_rosette_reviews_pending_edit', true ) ), 'AC7: the list_link invite link saves a pending edit' );
 	}
 
 	/**
@@ -732,7 +732,7 @@ final class NDVR_QA_RR22 {
 		// AC9: another review's id is refused.
 		$other = $this->review( array( 'user' => true, 'approved' => 1 ) );
 		$res   = $this->post_edit( $raw, $other, 'Hijack attempt text that is long enough.' );
-		$this->ok( '' === (string) get_comment_meta( $other, '_ndvr_pending_edit', true ) && false === $res['redirect'], 'AC9: a POST with this token and another review\'s id is refused' );
+		$this->ok( '' === (string) get_comment_meta( $other, '_rosette_reviews_pending_edit', true ) && false === $res['redirect'], 'AC9: a POST with this token and another review\'s id is refused' );
 
 		// RR-22P-3: Pro coupons run on review_created and transition_comment_status;
 		// an invited update and its approval must fire neither.
@@ -740,32 +740,32 @@ final class NDVR_QA_RR22 {
 		$coupon_spy   = static function () use ( &$coupon_hooks ) {
 			++$coupon_hooks;
 		};
-		add_action( 'ndv-reviews/review_created', $coupon_spy );
+		add_action( 'rosette_reviews_review_created', $coupon_spy );
 		add_action( 'transition_comment_status', $coupon_spy );
 		$res = $this->post_edit( $raw, $id, 'The updated text after talking to the store.' );
 		$row = $this->token( $raw );
-		$this->ok( false !== $res['redirect'] && false !== strpos( (string) $res['redirect'], 'ndvr_edit_saved=1' ) && is_array( get_comment_meta( $id, '_ndvr_pending_edit', true ) ) && get_comment( $id )->comment_content === $live && 'used' === $row->status, 'AC8: saving stores _ndvr_pending_edit, the live review is unchanged and the token is used' );
+		$this->ok( false !== $res['redirect'] && false !== strpos( (string) $res['redirect'], 'rosette_reviews_edit_saved=1' ) && is_array( get_comment_meta( $id, '_rosette_reviews_pending_edit', true ) ) && get_comment( $id )->comment_content === $live && 'used' === $row->status, 'AC8: saving stores _rosette_reviews_pending_edit, the live review is unchanged and the token is used' );
 		$again = $this->post_edit( $raw, $id, 'A second POST with the used link.' );
 		$this->ok( false === $again['redirect'] && false !== strpos( $again['html'], 'This link has already been used.' ), 'AC8: a second POST stores nothing and says the link was used' );
 		$thanks = $this->page( $raw, true );
 		$later  = $this->page( $raw, true );
 		$this->ok( false !== strpos( $thanks, 'Thanks. Your changes will show after the store checks them.' ) && false !== strpos( $later, 'This link has already been used.' ), 'AC8: the redirect target thanks once, then says the link was used' );
-		$pending = get_comment_meta( $id, '_ndvr_pending_edit', true );
+		$pending = get_comment_meta( $id, '_rosette_reviews_pending_edit', true );
 		$this->c()->get( 'reviews' )->apply_pending_edit( $id, $pending['submitted_at'] );
-		remove_action( 'ndv-reviews/review_created', $coupon_spy );
+		remove_action( 'rosette_reviews_review_created', $coupon_spy );
 		remove_action( 'transition_comment_status', $coupon_spy );
-		$this->ok( false !== strpos( get_comment( $id )->comment_content, 'The updated text' ) && '' !== (string) get_comment_meta( $id, '_ndvr_edited_at', true ), 'AC8: after the moderator applies it, the review is updated and marked edited' );
+		$this->ok( false !== strpos( get_comment( $id )->comment_content, 'The updated text' ) && '' !== (string) get_comment_meta( $id, '_rosette_reviews_edited_at', true ), 'AC8: after the moderator applies it, the review is updated and marked edited' );
 		$this->ok( 0 === $coupon_hooks, 'RR-22P-3: the invited update and its approval fire neither review_created nor a status change (what Pro coupons run on)' );
 
 		// AC9: an edit token can't write a new review on the landing form
 		// (a fresh, unused one: the one above is used and would get 410).
 		$fresh    = $this->c()->get( 'token_repository' )->create_edit_token( $id, (string) get_comment( $id )->comment_author_email )['raw'];
 		$_POST    = array(
-			'nonce'         => wp_create_nonce( \NdvReviews\Collection\Landing::NONCE ),
+			'nonce'         => wp_create_nonce( \RosetteReviews\Collection\Landing::NONCE ),
 			'token'         => $fresh,
 			'product_id'    => (string) $this->fx['p1'],
-			'ndvr_consent'  => '1',
-			'ndvr_criteria' => $this->scores( 5 ),
+			'rosette_reviews_consent'  => '1',
+			'rosette_reviews_criteria' => $this->scores( 5 ),
 			'comment'       => 'Trying to post a new review with an edit link.',
 		);
 		$_REQUEST = $_POST;
@@ -784,7 +784,7 @@ final class NDVR_QA_RR22 {
 		$this->r()->set_status( $fresh, 'resolved' );
 		$n = count( $this->mails );
 		$this->r()->handle_action( 'recovery_invite', array( $fresh ) );
-		$out = $this->child( "define( 'NDVR_QA_22_LANDING', " . var_export( $this->raw( array_slice( $this->mails, $n ) ), true ) . " );\n" );
+		$out = $this->child( "define( 'ROSETTE_REVIEWS_QA_22_LANDING', " . var_export( $this->raw( array_slice( $this->mails, $n ) ), true ) . " );\n" );
 		$this->ok( null === $out || false !== strpos( $out, 'Update your review' ), 'Landing: the review link with an edit token opens the update page' );
 	}
 
@@ -823,7 +823,7 @@ final class NDVR_QA_RR22 {
 		$this->r()->handle_action( 'recovery_resolve', array( $five ) );
 		$after = $this->open_ids();
 		$this->ok( in_array( $five, $in, true ) && in_array( $two, $in, true ) && ! in_array( $alert, $in, true ) && ! in_array( $five, $after, true ) && '' === (string) get_comment_meta( $alert, Recovery::STATUS_META, true ), 'AC12: Open cases lists opened 5★ and 2★ reviews, drops a resolved one, and never an alert-only review' );
-		$edit = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}ndvr_review_tokens WHERE type = 'edit' AND order_id IS NOT NULL" );
+		$edit = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}rosette_reviews_review_tokens WHERE type = 'edit' AND order_id IS NOT NULL" );
 		$this->ok( 0 === $edit, 'AC13: edit tokens have no order id (order-based counts never see them)' );
 	}
 
@@ -840,13 +840,13 @@ final class NDVR_QA_RR22 {
 		update_comment_meta( $id, Recovery::NOTE_META, 'Customer called about a cracked lid.' );
 		$this->r()->handle_action( 'recovery_invite', array( $id ) );
 		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
-		$out       = call_user_func( $exporters['ndv-reviews-recovery']['callback'], $email, 1 );
+		$out       = call_user_func( $exporters['rosette-reviews-recovery']['callback'], $email, 1 );
 		$text      = (string) wp_json_encode( $out['data'] );
 		$this->ok( false !== strpos( $text, 'cracked lid' ) && false !== strpos( $text, '"Resolved"' ) && false !== strpos( $text, 'Invited to update' ), 'AC14: the export includes the case status (as a label), dates and the store\'s note' );
 		$hash   = hash_hmac( 'sha256', strtolower( trim( $email ) ), wp_salt( 'auth' ) );
 		$erasers = apply_filters( 'wp_privacy_personal_data_erasers', array() );
 		for ( $page = 1; $page < 20; $page++ ) {
-			$r = call_user_func( $erasers['ndv-reviews']['callback'], $email, $page );
+			$r = call_user_func( $erasers['rosette-reviews']['callback'], $email, $page );
 			if ( ! empty( $r['done'] ) ) {
 				break;
 			}
@@ -857,7 +857,7 @@ final class NDVR_QA_RR22 {
 				$left[] = $k;
 			}
 		}
-		$tokens = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}ndvr_review_tokens WHERE type = 'edit' AND products = %s", wp_json_encode( array( 'comment_id' => $id ) ) ) );
+		$tokens = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}rosette_reviews_review_tokens WHERE type = 'edit' AND products = %s", wp_json_encode( array( 'comment_id' => $id ) ) ) );
 		unset( $hash );
 		$this->ok( ! $left && 0 === $tokens, 'AC14: erasure removes the four keys and the edit token' . ( $left ? ' (left: ' . implode( ', ', $left ) . ')' : '' ) . ( $tokens ? ' (tokens left)' : '' ) );
 	}
@@ -876,7 +876,7 @@ final class NDVR_QA_RR22 {
 		$this->set( array( 'recovery_invites' => true ) );
 		$this->ok( isset( $s['recovery'] ) && ! isset( $s_off['recovery'] ) && true === $f['edit_invites'] && false !== strpos( (string) ( $edits['edits'] ?? '' ), 'invite' ), 'AC15: the recovery sentence shows only with invites on; edit_invites is true and the edits sentence names the invitation' );
 		ob_start();
-		$this->r()->render_settings( get_option( NDVR_OPTION_SETTINGS, array() ) );
+		$this->r()->render_settings( get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array() ) );
 		$html = (string) ob_get_clean();
 		$this->ok( false !== strpos( $html, 'Get legal advice before you use invitations.' ) && false === stripos( $html, 'lawful' ) && false === stripos( $html, 'compliant' ), 'AC16: the settings carry the legal-advice sentence and no claim of compliance' );
 	}
@@ -925,20 +925,20 @@ final class NDVR_QA_RR22 {
 		$raw = $this->raw( array_slice( $this->mails, $n ) );
 		$this->post_edit( $raw, $id, 'Updated sixty days later through the invitation.' );
 		$account = $this->c()->get( 'reviews' )->update( $id, array( 'content' => 'Through My Account, sixty days later.', 'criteria' => $this->scores( 4 ) ), array( 'user_id' => (int) get_comment( $id )->user_id ) );
-		$this->ok( is_array( get_comment_meta( $id, '_ndvr_pending_edit', true ) ) && is_wp_error( $account ) && 'ndvr_edit_closed' === $account->get_error_code(), 'AC18: past the 30-day window the invitation can still update; My Account is refused (ndvr_edit_closed)' );
+		$this->ok( is_array( get_comment_meta( $id, '_rosette_reviews_pending_edit', true ) ) && is_wp_error( $account ) && 'rosette_reviews_edit_closed' === $account->get_error_code(), 'AC18: past the 30-day window the invitation can still update; My Account is refused (rosette_reviews_edit_closed)' );
 
 		// AC19: prefill shows the pending text; a plain rating.
 		$plain = $this->review( array( 'user' => true, 'approved' => 1, 'plain' => 3 ) );
-		update_comment_meta( $plain, '_ndvr_pending_edit', array( 'content' => 'The pending text, waiting.', 'submitted_at' => current_time( 'mysql', true ) ) );
+		update_comment_meta( $plain, '_rosette_reviews_pending_edit', array( 'content' => 'The pending text, waiting.', 'submitted_at' => current_time( 'mysql', true ) ) );
 		$this->r()->set_status( $plain, 'resolved' );
 		$n = count( $this->mails );
 		$this->r()->handle_action( 'recovery_invite', array( $plain ) );
 		$raw  = $this->raw( array_slice( $this->mails, $n ) );
 		$page = $this->page( $raw );
-		$bad  = $this->post_edit( $raw, $plain, 'A plain-rating review, updated.', array( 'ndvr_rating' => '7' ) );
+		$bad  = $this->post_edit( $raw, $plain, 'A plain-rating review, updated.', array( 'rosette_reviews_rating' => '7' ) );
 		$row  = $this->token( $raw );
-		$good = $this->post_edit( $raw, $plain, 'A plain-rating review, updated.', array( 'ndvr_rating' => '4' ) );
-		$pend = get_comment_meta( $plain, '_ndvr_pending_edit', true );
+		$good = $this->post_edit( $raw, $plain, 'A plain-rating review, updated.', array( 'rosette_reviews_rating' => '4' ) );
+		$pend = get_comment_meta( $plain, '_rosette_reviews_pending_edit', true );
 		$this->ok( false !== strpos( $page, 'The pending text, waiting.' ), 'AC19: the update page is prefilled with the pending revision' );
 		$this->ok( false === $bad['redirect'] && false !== stripos( $bad['html'], 'star rating' ) && 'active' === $row->status && false !== strpos( $bad['html'], 'A plain-rating review, updated.' ), 'AC19: rating 7 shows the star-rating error, gives the link back and keeps what was typed' );
 		$this->ok( false !== $good['redirect'] && is_array( $pend ) && 4 === (int) ( $pend['rating'] ?? 0 ), 'AC19: rating 4 is stored in the pending edit' );
@@ -950,16 +950,16 @@ final class NDVR_QA_RR22 {
 	 * @return void
 	 */
 	private function ac20() {
-		remove_all_filters( 'ndv-reviews/recovery_invites_available' );
+		remove_all_filters( 'rosette_reviews_recovery_invites_available' );
 		$id = $this->review( array( 'user' => true, 'approved' => 1 ) );
 		$this->r()->set_status( $id, 'resolved' );
 		ob_start();
-		$this->r()->render_settings( get_option( NDVR_OPTION_SETTINGS, array() ) );
+		$this->r()->render_settings( get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array() ) );
 		$html = (string) ob_get_clean();
 		$n    = count( $this->mails );
 		$this->r()->handle_action( 'recovery_invite', array( $id ) );
 		$this->ok( false === Recovery::INVITES_SIGNED_OFF && false === strpos( $html, 'name="recovery_invites"' ) && ! isset( $this->actions( $id )['recovery_invite'] ) && count( $this->mails ) === $n && ! isset( $this->r()->transparency( array() )['recovery'] ), 'AC20: by default (no legal sign-off) there is no invite checkbox, no invite action, a forged dispatch sends nothing, and no recovery sentence' );
-		add_filter( 'ndv-reviews/recovery_invites_available', '__return_true' );
+		add_filter( 'rosette_reviews_recovery_invites_available', '__return_true' );
 	}
 
 	// --------------------------------------------------------------- helpers
@@ -1078,7 +1078,7 @@ final class NDVR_QA_RR22 {
 		$views = $this->r()->moderation_view( array() );
 		$args  = call_user_func( $views[ Recovery::VIEW ]['query_args'], array() );
 
-		return array_map( 'intval', get_comments( $args + array( 'fields' => 'ids', 'type__in' => array( 'review', 'comment' ), 'post_type' => \NdvReviews\Reviews\PostTypes::all() ) ) );
+		return array_map( 'intval', get_comments( $args + array( 'fields' => 'ids', 'type__in' => array( 'review', 'comment' ), 'post_type' => \RosetteReviews\Reviews\PostTypes::all() ) ) );
 	}
 
 	/**
@@ -1089,7 +1089,7 @@ final class NDVR_QA_RR22 {
 	 */
 	private function raw( array $mails ) {
 		foreach ( $mails as $m ) {
-			if ( preg_match( '/ndvr_k=([A-Za-z0-9]+)/', (string) $m['message'], $mm ) ) {
+			if ( preg_match( '/rosette_reviews_k=([A-Za-z0-9]+)/', (string) $m['message'], $mm ) ) {
 				return $mm[1];
 			}
 		}
@@ -1111,11 +1111,11 @@ final class NDVR_QA_RR22 {
 	 * The update page for a token.
 	 *
 	 * @param string $raw   Raw token.
-	 * @param bool   $saved The redirect target (ndvr_edit_saved=1).
+	 * @param bool   $saved The redirect target (rosette_reviews_edit_saved=1).
 	 * @return string
 	 */
 	private function page( $raw, $saved = false ) {
-		$_GET  = $saved ? array( 'ndvr_edit_saved' => '1' ) : array();
+		$_GET  = $saved ? array( 'rosette_reviews_edit_saved' => '1' ) : array();
 		$_POST = array();
 		$html  = $this->r()->edit_page( $this->token( $raw ), $raw );
 		$_GET  = array();
@@ -1137,24 +1137,24 @@ final class NDVR_QA_RR22 {
 		$prev     = get_current_user_id();
 		wp_set_current_user( 0 );
 		$_POST    = $extra + array(
-			\NdvReviews\Account\MyAccountReviews::SAVE_FIELD => '1',
+			\RosetteReviews\Account\MyAccountReviews::SAVE_FIELD => '1',
 			'review_id'     => (string) $id,
-			'_wpnonce'      => wp_create_nonce( 'ndvr_edit_review_' . $id ),
-			'ndvr_content'  => $content,
-			'ndvr_criteria' => $this->c()->get( 'reviews' )->editor()->score_rows( $id ) ? array_map( 'strval', array_map( 'intval', $this->c()->get( 'reviews' )->editor()->score_rows( $id ) ) ) : array(),
+			'_wpnonce'      => wp_create_nonce( 'rosette_reviews_edit_review_' . $id ),
+			'rosette_reviews_content'  => $content,
+			'rosette_reviews_criteria' => $this->c()->get( 'reviews' )->editor()->score_rows( $id ) ? array_map( 'strval', array_map( 'intval', $this->c()->get( 'reviews' )->editor()->score_rows( $id ) ) ) : array(),
 		);
 		$_REQUEST = $_POST;
 		unset( $comment );
 		$redirect = false;
 		$throw    = static function ( $location ) {
-			throw new NDVR_QA_22_Stop( (string) $location );
+			throw new ROSETTE_REVIEWS_QA_22_Stop( (string) $location );
 		};
 		add_filter( 'wp_redirect', $throw, 1 );
 		$html = '';
 		try {
 			$row  = $this->token( $raw );
 			$html = $row ? $this->r()->edit_page( $row, $raw ) : '';
-		} catch ( NDVR_QA_22_Stop $e ) {
+		} catch ( ROSETTE_REVIEWS_QA_22_Stop $e ) {
 			$redirect = $e->getMessage();
 		}
 		remove_filter( 'wp_redirect', $throw, 1 );
@@ -1180,7 +1180,7 @@ final class NDVR_QA_RR22 {
 		};
 		$die  = static function () {
 			return static function () {
-				throw new NDVR_QA_22_Stop( 'die' );
+				throw new ROSETTE_REVIEWS_QA_22_Stop( 'die' );
 			};
 		};
 		add_filter( 'wp_doing_ajax', $ajax );
@@ -1188,7 +1188,7 @@ final class NDVR_QA_RR22 {
 		ob_start();
 		try {
 			call_user_func( $handler );
-		} catch ( NDVR_QA_22_Stop $e ) {
+		} catch ( ROSETTE_REVIEWS_QA_22_Stop $e ) {
 			unset( $e );
 		}
 		$out = (string) ob_get_clean();
@@ -1211,10 +1211,10 @@ final class NDVR_QA_RR22 {
 		wp_set_current_user( 0 );
 		$_SERVER['REMOTE_ADDR'] = '10.' . $this->net . '.' . wp_rand( 1, 250 ) . '.' . wp_rand( 1, 250 );
 		$_POST                  = array(
-			'ndvr_nonce'    => wp_create_nonce( \NdvReviews\Forms\ReviewForm::NONCE_ACTION ),
+			'rosette_reviews_nonce'    => wp_create_nonce( \RosetteReviews\Forms\ReviewForm::NONCE_ACTION ),
 			'product_id'    => (string) $this->fx['p2'],
-			'ndvr_consent'  => '1',
-			'ndvr_criteria' => $this->scores( $stars ),
+			'rosette_reviews_consent'  => '1',
+			'rosette_reviews_criteria' => $this->scores( $stars ),
 			'comment'       => 'A product form review for the recovery tests.',
 			'author'        => 'Guest',
 			'email'         => 'rr22g-' . wp_generate_password( 5, false, false ) . '@rosette-qa.dev',
@@ -1237,10 +1237,10 @@ final class NDVR_QA_RR22 {
 		wp_set_current_user( 0 );
 		$_SERVER['REMOTE_ADDR'] = '10.' . $this->net . '.' . wp_rand( 1, 250 ) . '.' . wp_rand( 1, 250 );
 		$_POST                  = array(
-			'nonce'         => wp_create_nonce( \NdvReviews\Forms\TestimonialForm::NONCE ),
+			'nonce'         => wp_create_nonce( \RosetteReviews\Forms\TestimonialForm::NONCE ),
 			'product_id'    => (string) $this->fx['p2'],
-			'ndvr_consent'  => '1',
-			'ndvr_criteria' => $this->scores( $stars ),
+			'rosette_reviews_consent'  => '1',
+			'rosette_reviews_criteria' => $this->scores( $stars ),
 			'comment'       => 'A testimonial for the recovery tests here.',
 			'author'        => 'Guest',
 			'email'         => 'rr22t-' . wp_generate_password( 5, false, false ) . '@rosette-qa.dev',
@@ -1269,11 +1269,11 @@ final class NDVR_QA_RR22 {
 		$raw                  = $this->c()->get( 'token_repository' )->create_order_token( (int) $order->get_id(), $email, array( $this->fx['p2'] ) );
 		wp_set_current_user( 0 );
 		$_POST    = array(
-			'nonce'         => wp_create_nonce( \NdvReviews\Collection\Landing::NONCE ),
+			'nonce'         => wp_create_nonce( \RosetteReviews\Collection\Landing::NONCE ),
 			'token'         => $raw,
 			'product_id'    => (string) $this->fx['p2'],
-			'ndvr_consent'  => '1',
-			'ndvr_criteria' => $this->scores( $stars ),
+			'rosette_reviews_consent'  => '1',
+			'rosette_reviews_criteria' => $this->scores( $stars ),
 			'comment'       => 'A landing review for the recovery tests here.',
 		);
 		$_REQUEST = $_POST;
@@ -1305,12 +1305,12 @@ final class NDVR_QA_RR22 {
 	 * @return string|null
 	 */
 	private function child( $code ) {
-		if ( ! defined( 'NDVR_QA_BOOT' ) || ! function_exists( 'shell_exec' ) ) {
+		if ( ! defined( 'ROSETTE_REVIEWS_QA_BOOT' ) || ! function_exists( 'shell_exec' ) ) {
 			return null;
 		}
-		$prepend = dirname( NDVR_QA_BOOT ) . '/rr22-child.php';
+		$prepend = dirname( ROSETTE_REVIEWS_QA_BOOT ) . '/rr22-child.php';
 		file_put_contents( $prepend, "<?php\n" . $code ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-		$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' -d memory_limit=512M -d ' . escapeshellarg( 'auto_prepend_file=' . $prepend ) . ' ' . escapeshellarg( NDVR_QA_BOOT ) . ' run ' . escapeshellarg( __FILE__ ) . ' 1 2>&1' );
+		$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' -d memory_limit=512M -d ' . escapeshellarg( 'auto_prepend_file=' . $prepend ) . ' ' . escapeshellarg( ROSETTE_REVIEWS_QA_BOOT ) . ' run ' . escapeshellarg( __FILE__ ) . ' 1 2>&1' );
 		wp_delete_file( $prepend );
 
 		return $out;
@@ -1349,4 +1349,4 @@ final class NDVR_QA_RR22 {
 	}
 }
 
-( new NDVR_QA_RR22() )->run();
+( new ROSETTE_REVIEWS_QA_RR22() )->run();

@@ -7,7 +7,7 @@
 When a review is **approved**, Pro issues a WooCommerce coupon:
 - single-use (`usage_limit = 1`), auto-expiring, **restricted to the reviewer's email**;
 - percentage or fixed amount, configurable expiry;
-- **fraud guard**: only on approval, **once per review** (`_ndvr_rewarded` meta), and the code is emailed to the reviewer.
+- **fraud guard**: only on approval, **once per review** (`_rosette_reviews_rewarded` meta), and the code is emailed to the reviewer.
 
 ## ESP connectors (`Esp/`)
 

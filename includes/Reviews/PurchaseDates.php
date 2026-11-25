@@ -2,27 +2,27 @@
 /**
  * The purchase date behind a verified review (RR-23).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Reviews;
+namespace RosetteReviews\Reviews;
 
-use NdvReviews\Support\Registerable;
+use RosetteReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Stores, once, the date of the most recent paid order containing the
- * product placed before the review (`_ndvr_purchased_at`, GMT), so the card
+ * product placed before the review (`_rosette_reviews_purchased_at`, GMT), so the card
  * can say "Reviewed 3 weeks after purchase". Typed emails are never used to
  * find orders (VerifiedBuyer explains why).
  */
 class PurchaseDates implements Registerable {
 
-	const META          = '_ndvr_purchased_at';
-	const HOOK          = 'ndvr_backfill_purchase_dates';
-	const DONE_OPTION   = 'ndv_reviews_backfill_purchase_done';
-	const CURSOR_OPTION = 'ndv_reviews_backfill_purchase_cursor';
+	const META          = '_rosette_reviews_purchased_at';
+	const HOOK          = 'rosette_reviews_backfill_purchase_dates';
+	const DONE_OPTION   = 'rosette_reviews_backfill_purchase_done';
+	const CURSOR_OPTION = 'rosette_reviews_backfill_purchase_cursor';
 	const BATCH         = 100;
 
 	/**
@@ -31,11 +31,11 @@ class PurchaseDates implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'ndv-reviews/settings_fields', array( $this, 'register_fields' ) );
+		add_filter( 'rosette_reviews_settings_fields', array( $this, 'register_fields' ) );
 		add_action( self::HOOK, array( $this, 'backfill' ) );
 		add_action( 'admin_init', array( $this, 'maybe_schedule' ) );
 		// Before "Edited" (ReviewEdits, default priority).
-		add_action( 'ndv-reviews/review_meta_after', array( \NdvReviews\Display\Ownership::class, 'render' ), 5 );
+		add_action( 'rosette_reviews_review_meta_after', array( \RosetteReviews\Display\Ownership::class, 'render' ), 5 );
 	}
 
 	/**
@@ -170,7 +170,7 @@ class PurchaseDates implements Registerable {
 		 *
 		 * @param int $limit Default 20.
 		 */
-		$limit  = max( 1, min( 100, (int) apply_filters( 'ndv-reviews/purchase_date_order_limit', 20 ) ) );
+		$limit  = max( 1, min( 100, (int) apply_filters( 'rosette_reviews_purchase_date_order_limit', 20 ) ) );
 		$orders = wc_get_orders(
 			$who + array(
 				'type'         => 'shop_order',
@@ -262,7 +262,7 @@ class PurchaseDates implements Registerable {
 		if ( as_has_scheduled_action( self::HOOK ) ) {
 			return;
 		}
-		as_enqueue_async_action( self::HOOK, array( (int) get_option( self::CURSOR_OPTION, 0 ) ), 'ndv-reviews', true );
+		as_enqueue_async_action( self::HOOK, array( (int) get_option( self::CURSOR_OPTION, 0 ) ), 'rosette-reviews', true );
 	}
 
 	/**
@@ -280,8 +280,8 @@ class PurchaseDates implements Registerable {
 			$wpdb->prepare(
 				"SELECT c.comment_ID, c.comment_post_ID, c.comment_date_gmt, o.meta_value AS order_id
 				FROM {$wpdb->comments} c
-				INNER JOIN {$wpdb->commentmeta} o ON o.comment_id = c.comment_ID AND o.meta_key = '_ndvr_order_id'
-				INNER JOIN {$wpdb->commentmeta} v ON v.comment_id = c.comment_ID AND v.meta_key = '_ndvr_verified' AND v.meta_value = '1'
+				INNER JOIN {$wpdb->commentmeta} o ON o.comment_id = c.comment_ID AND o.meta_key = '_rosette_reviews_order_id'
+				INNER JOIN {$wpdb->commentmeta} v ON v.comment_id = c.comment_ID AND v.meta_key = '_rosette_reviews_verified' AND v.meta_value = '1'
 				LEFT JOIN {$wpdb->commentmeta} p ON p.comment_id = c.comment_ID AND p.meta_key = %s
 				WHERE p.meta_id IS NULL AND c.comment_ID > %d
 				ORDER BY c.comment_ID ASC
@@ -316,7 +316,7 @@ class PurchaseDates implements Registerable {
 		// The cursor survives a crash; the queued argument carries it normally.
 		update_option( self::CURSOR_OPTION, $last, false );
 		if ( function_exists( 'as_enqueue_async_action' ) ) {
-			as_enqueue_async_action( self::HOOK, array( $last ), 'ndv-reviews', true );
+			as_enqueue_async_action( self::HOOK, array( $last ), 'rosette-reviews', true );
 		}
 	}
 }

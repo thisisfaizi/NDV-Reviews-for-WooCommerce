@@ -2,13 +2,13 @@
 /**
  * Gutenberg blocks (server-rendered).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Integrations;
+namespace RosetteReviews\Integrations;
 
-use NdvReviews\Support\Registerable;
-use NdvReviews\Display\Widgets;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Display\Widgets;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -51,16 +51,16 @@ class Blocks implements Registerable {
 	 */
 	public function register_blocks() {
 		// The editor previews (ServerSideRender) need the storefront styles.
-		\NdvReviews\Display\Renderer::register_assets();
+		\RosetteReviews\Display\Renderer::register_assets();
 
 		wp_register_script(
-			'ndvr-blocks',
-			NDVR_URL . 'assets/js/blocks.js',
+			'rosette-reviews-blocks',
+			ROSETTE_REVIEWS_URL . 'assets/js/blocks.js',
 			array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-server-side-render', 'wp-i18n' ),
-			NDVR_VERSION,
+			ROSETTE_REVIEWS_VERSION,
 			true
 		);
-		wp_set_script_translations( 'ndvr-blocks', 'rosette-reviews', NDVR_DIR . 'languages' );
+		wp_set_script_translations( 'rosette-reviews-blocks', 'rosette-reviews', ROSETTE_REVIEWS_DIR . 'languages' );
 
 		$common = array(
 			'product_id' => array(
@@ -70,44 +70,44 @@ class Blocks implements Registerable {
 		);
 
 		register_block_type(
-			'ndv-reviews/summary',
+			'rosette-reviews/summary',
 			array(
 				'api_version'     => 2,
-				'editor_script'   => 'ndvr-blocks',
-				'editor_style'    => 'ndvr-display',
+				'editor_script'   => 'rosette-reviews-blocks',
+				'editor_style'    => 'rosette-reviews-display',
 				'attributes'      => $common,
 				'render_callback' => array( $this, 'render_summary' ),
 			)
 		);
 
 		register_block_type(
-			'ndv-reviews/transparency',
+			'rosette-reviews/transparency',
 			array(
 				'api_version'     => 2,
-				'editor_script'   => 'ndvr-blocks',
-				'editor_style'    => 'ndvr-display',
+				'editor_script'   => 'rosette-reviews-blocks',
+				'editor_style'    => 'rosette-reviews-display',
 				'attributes'      => $common,
 				'render_callback' => array( $this, 'render_transparency' ),
 			)
 		);
 
 		register_block_type(
-			'ndv-reviews/stars',
+			'rosette-reviews/stars',
 			array(
 				'api_version'     => 2,
-				'editor_script'   => 'ndvr-blocks',
-				'editor_style'    => 'ndvr-display',
+				'editor_script'   => 'rosette-reviews-blocks',
+				'editor_style'    => 'rosette-reviews-display',
 				'attributes'      => $common,
 				'render_callback' => array( $this, 'render_stars' ),
 			)
 		);
 
 		register_block_type(
-			'ndv-reviews/reviews',
+			'rosette-reviews/reviews',
 			array(
 				'api_version'     => 2,
-				'editor_script'   => 'ndvr-blocks',
-				'editor_style'    => 'ndvr-display',
+				'editor_script'   => 'rosette-reviews-blocks',
+				'editor_style'    => 'rosette-reviews-display',
 				'attributes'      => array_merge(
 					$common,
 					array(
@@ -126,22 +126,22 @@ class Blocks implements Registerable {
 		);
 
 		register_block_type(
-			'ndv-reviews/form',
+			'rosette-reviews/form',
 			array(
 				'api_version'     => 2,
-				'editor_script'   => 'ndvr-blocks',
-				'editor_style'    => 'ndvr-display',
+				'editor_script'   => 'rosette-reviews-blocks',
+				'editor_style'    => 'rosette-reviews-display',
 				'attributes'      => $common,
 				'render_callback' => array( $this, 'render_form' ),
 			)
 		);
 
 		register_block_type(
-			'ndv-reviews/marquee',
+			'rosette-reviews/marquee',
 			array(
 				'api_version'     => 2,
-				'editor_script'   => 'ndvr-blocks',
-				'editor_style'    => 'ndvr-marquee',
+				'editor_script'   => 'rosette-reviews-blocks',
+				'editor_style'    => 'rosette-reviews-marquee',
 				'attributes'      => array(
 					'source'     => array(
 						'type'    => 'string',
@@ -209,13 +209,13 @@ class Blocks implements Registerable {
 
 	/**
 	 * Render the "How reviews work" block (RR-03): the same sentences as
-	 * [ndvr-transparency], for a policy page.
+	 * [rosette-reviews-transparency], for a policy page.
 	 *
 	 * @param array<string,mixed> $attr Attributes.
 	 * @return string
 	 */
 	public function render_transparency( $attr ) {
-		return $this->wrap( \NdvReviews\Plugin::instance()->container()->get( 'transparency' )->shortcode( array( 'product_id' => isset( $attr['product_id'] ) ? (int) $attr['product_id'] : 0 ) ) );
+		return $this->wrap( \RosetteReviews\Plugin::instance()->container()->get( 'transparency' )->shortcode( array( 'product_id' => isset( $attr['product_id'] ) ? (int) $attr['product_id'] : 0 ) ) );
 	}
 
 	/**
@@ -247,7 +247,7 @@ class Blocks implements Registerable {
 	}
 
 	/**
-	 * Render the review form block (delegates to the [ndvr-form] shortcode).
+	 * Render the review form block (delegates to the [rosette-reviews-form] shortcode).
 	 *
 	 * @param array<string,mixed> $attr Attributes.
 	 * @return string
@@ -255,7 +255,7 @@ class Blocks implements Registerable {
 	public function render_form( $attr ) {
 		$product_id = isset( $attr['product_id'] ) ? (int) $attr['product_id'] : 0;
 
-		return $this->wrap( do_shortcode( '[ndvr-form product_id="' . $product_id . '"]' ) );
+		return $this->wrap( do_shortcode( '[rosette-reviews-form product_id="' . $product_id . '"]' ) );
 	}
 
 	/**
@@ -301,6 +301,6 @@ class Blocks implements Registerable {
 			return '';
 		}
 
-		return '<div ' . get_block_wrapper_attributes() . '>' . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-escaped attributes + pre-escaped body.
+		return '<div ' . get_block_wrapper_attributes() . '>' . wp_kses( $html, \RosetteReviews\Display\Html::allowed_html() ) . '</div>';
 	}
 }

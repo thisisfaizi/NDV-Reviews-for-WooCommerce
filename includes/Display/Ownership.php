@@ -2,16 +2,16 @@
 /**
  * "Reviewed 3 weeks after purchase" (RR-23).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Display;
+namespace RosetteReviews\Display;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Turns a verified review's purchase date into a short, factual label.
- * Pro's Elementor date part calls text() at NDVR_API 14.
+ * Add-ons call text() at ROSETTE_REVIEWS_API 14.
  */
 final class Ownership {
 
@@ -80,7 +80,7 @@ final class Ownership {
 		if ( empty( $review['verified'] ) || '' === $purchased || '' === $reviewed ) {
 			return '';
 		}
-		$on = (bool) \NdvReviews\Plugin::instance()->container()->get( 'settings' )->get( 'ownership_time', true );
+		$on = (bool) \RosetteReviews\Plugin::instance()->container()->get( 'settings' )->get( 'ownership_time', true );
 
 		/**
 		 * Filter whether a review shows how long after purchase it was written.
@@ -88,7 +88,7 @@ final class Ownership {
 		 * @param bool                $show   Default: the "ownership_time" setting.
 		 * @param array<string,mixed> $review View-model.
 		 */
-		if ( ! apply_filters( 'ndv-reviews/show_ownership_time', $on, $review ) ) {
+		if ( ! apply_filters( 'rosette_reviews_show_ownership_time', $on, $review ) ) {
 			return '';
 		}
 		$days = self::days_between( $purchased, $reviewed );
@@ -104,7 +104,7 @@ final class Ownership {
 		 * @param array<string,mixed> $review  View-model.
 		 * @param int                 $seconds Seconds between purchase and review.
 		 */
-		return (string) apply_filters( 'ndv-reviews/ownership_time_text', $text, $review, (int) ( strtotime( $reviewed . ' UTC' ) - strtotime( $purchased . ' UTC' ) ) );
+		return (string) apply_filters( 'rosette_reviews_ownership_time_text', $text, $review, (int) ( strtotime( $reviewed . ' UTC' ) - strtotime( $purchased . ' UTC' ) ) );
 	}
 
 	/**
@@ -118,6 +118,6 @@ final class Ownership {
 		if ( '' === $text ) {
 			return;
 		}
-		printf( '<span class="ndvr-ownership">%s</span>', esc_html( $text ) );
+		printf( '<span class="rosette-reviews-ownership">%s</span>', esc_html( $text ) );
 	}
 }

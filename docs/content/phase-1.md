@@ -7,10 +7,10 @@
 
 ### Reviews domain (`includes/Reviews/`)
 - **Criteria.php** — immutable criterion value object.
-- **CriteriaRepository.php** — CRUD for `ndvr_criteria`, default seeding (Quality / Value / Service), and the **free cap of 3 active criteria** enforced on insert/activate. The cap is filterable via `ndv-reviews/max_criteria` so Pro raises it without touching free code.
-- **RatingCache.php** — computes a review's overall rating as the **mean of its criteria**, caches it in `_ndvr_overall_rating` (decimal) and the WooCommerce-native `rating` meta (integer 1–5). Recomputes a product's aggregate (`_wc_average_rating`, `_wc_rating_count`, `_wc_review_count`) and clears Woo transients — so native UI and schema stay correct.
-- **VerifiedBuyer.php** — verified-buyer detection via WooCommerce's own `wc_customer_bought_product()` (HPOS-safe), filterable through `ndv-reviews/is_verified_buyer`.
-- **ReviewRepository.php** — creates a review as a comment (`comment_type = 'review'`, pending by default) plus criteria scores, media rows, and meta (`_ndvr_recommend`, `_ndvr_title`, `_ndvr_source`, `_ndvr_verified`, `_ndvr_order_id`). Fires `ndv-reviews/review_created`.
+- **CriteriaRepository.php** — CRUD for `rosette_reviews_criteria`, default seeding (Quality / Value / Service), and the **free cap of 3 active criteria** enforced on insert/activate. The cap is filterable via `rosette_reviews_max_criteria` so Pro raises it without touching free code.
+- **RatingCache.php** — computes a review's overall rating as the **mean of its criteria**, caches it in `_rosette_reviews_overall_rating` (decimal) and the WooCommerce-native `rating` meta (integer 1–5). Recomputes a product's aggregate (`_wc_average_rating`, `_wc_rating_count`, `_wc_review_count`) and clears Woo transients — so native UI and schema stay correct.
+- **VerifiedBuyer.php** — verified-buyer detection via WooCommerce's own `wc_customer_bought_product()` (HPOS-safe), filterable through `rosette_reviews_is_verified_buyer`.
+- **ReviewRepository.php** — creates a review as a comment (`comment_type = 'review'`, pending by default) plus criteria scores, media rows, and meta (`_rosette_reviews_recommend`, `_rosette_reviews_title`, `_rosette_reviews_source`, `_rosette_reviews_verified`, `_rosette_reviews_order_id`). Fires `rosette_reviews_review_created`.
 
 ### Forms (`includes/Forms/`)
 - **AntiSpam.php** — honeypot, per-IP (hashed) rate limit, and optional reCAPTCHA v3 (site owner's keys). IP is never stored raw. Thresholds filterable.
@@ -31,7 +31,7 @@ Status: **verified at runtime** (a multi-criteria review submitted, moderated, a
 - ☑ Criteria render on the form; overall computed & cached on save (cached 4★ shown on the product).
 - ☑ Free hard-caps at 3 active criteria with an upsell notice.
 - ☑ AJAX submit, no full reload; client + server validation ("awaiting moderation" inline message).
-- ☑ Images validated (mime/size/count) and stored via WP media + `ndvr_review_media` (after the upload fix below — pending one re-test).
+- ☑ Images validated (mime/size/count) and stored via WP media + `rosette_reviews_review_media` (after the upload fix below — pending one re-test).
 - ☑ Honeypot + nonce + rate-limit enforced; reCAPTCHA optional.
 - ☑ Verified flag set on submit (review showed *verified owner*).
 - ☑ Pending reviews stay out of the front end; approved review renders in the WooCommerce reviews tab.

@@ -2,10 +2,10 @@
 /**
  * Determines which products a customer can still review.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Collection;
+namespace RosetteReviews\Collection;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,7 +45,7 @@ class Reviewable {
 		if ( null !== self::$rules ) {
 			return self::$rules;
 		}
-		$settings = \NdvReviews\Plugin::instance()->container()->get( 'settings' );
+		$settings = \RosetteReviews\Plugin::instance()->container()->get( 'settings' );
 		$cats     = array_values( array_filter( array_map( 'absint', (array) $settings->get( 'reminder_exclude_cats', array() ) ) ) );
 		$all      = $cats;
 		foreach ( $cats as $term_id ) {
@@ -95,7 +95,7 @@ class Reviewable {
 		 * @param bool $excluded   Excluded by the settings.
 		 * @param int  $product_id Product id.
 		 */
-		return (bool) apply_filters( 'ndv-reviews/request_excluded_product', $excluded, $product_id );
+		return (bool) apply_filters( 'rosette_reviews_request_excluded_product', $excluded, $product_id );
 	}
 
 	/**
@@ -167,7 +167,7 @@ class Reviewable {
 		 * @param bool      $excluded Excluded by the role settings.
 		 * @param \WC_Order $order    Order.
 		 */
-		return (bool) apply_filters( 'ndv-reviews/request_excluded_customer', (bool) $excluded, $order );
+		return (bool) apply_filters( 'rosette_reviews_request_excluded_customer', (bool) $excluded, $order );
 	}
 
 	/**
@@ -195,6 +195,12 @@ class Reviewable {
 				continue;
 			}
 
+			// A line refunded in full (returned) while the order stays
+			// completed isn't asked about, and never claims its pool.
+			if ( self::fully_refunded( $order, $item ) ) {
+				continue;
+			}
+
 			// An excluded product never claims its pool: another product that
 			// shares the reviews can still be asked about (RR-05).
 			if ( $this->is_excluded_product( $product_id ) ) {
@@ -203,7 +209,7 @@ class Reviewable {
 
 			// Two products that share reviews (one pool) get one form: keyed by
 			// pool, keeping the first ordered product (RR-00b E4).
-			$pool_id = \NdvReviews\Reviews\Pool::resolve_id( $product_id );
+			$pool_id = \RosetteReviews\Reviews\Pool::resolve_id( $product_id );
 			if ( isset( $ids[ $pool_id ] ) || isset( $seen[ $pool_id ] ) ) {
 				continue;
 			}
@@ -223,7 +229,7 @@ class Reviewable {
 		 * @param int[]     $product_ids Product ids.
 		 * @param \WC_Order $order       Order.
 		 */
-		$filtered = apply_filters( 'ndv-reviews/reviewable_order_products', $ids, $order );
+		$filtered = apply_filters( 'rosette_reviews_reviewable_order_products', $ids, $order );
 
 		return is_array( $filtered ) ? array_values( array_filter( array_map( 'absint', $filtered ) ) ) : $ids;
 	}
@@ -264,7 +270,7 @@ class Reviewable {
 	 * Products are collected across up to 50 orders and de-duplicated (with
 	 * their pools) first, so has_reviewed() runs once per distinct product.
 	 * Excluded customers and products (RR-05) and the
-	 * `ndv-reviews/reviewable_order_products` filter apply as for emails.
+	 * `rosette_reviews_reviewable_order_products` filter apply as for emails.
 	 *
 	 * @param int $user_id Customer user id.
 	 * @return array<int,int>
@@ -281,7 +287,7 @@ class Reviewable {
 		 *
 		 * @param string[] $statuses Default completed only.
 		 */
-		$statuses = array_values( array_filter( array_map( 'sanitize_key', (array) apply_filters( 'ndv-reviews/myaccount_order_statuses', array( 'wc-completed' ) ) ) ) );
+		$statuses = array_values( array_filter( array_map( 'sanitize_key', (array) apply_filters( 'rosette_reviews_myaccount_order_statuses', array( 'wc-completed' ) ) ) ) );
 		if ( ! $statuses ) {
 			// An empty status list would mean "any status" to wc_get_orders().
 			$statuses = array( 'wc-completed' );
@@ -309,13 +315,13 @@ class Reviewable {
 					continue;
 				}
 				$product_id = (int) $item->get_product_id();
-				if ( $product_id && 'product' === get_post_type( $product_id ) && ! $this->is_excluded_product( $product_id ) ) {
+				if ( $product_id && 'product' === get_post_type( $product_id ) && ! self::fully_refunded( $order, $item ) && ! $this->is_excluded_product( $product_id ) ) {
 					$ids[ $product_id ] = $product_id;
 				}
 			}
 
 			/** This filter is documented in for_order(). */
-			$filtered = apply_filters( 'ndv-reviews/reviewable_order_products', array_values( $ids ), $order );
+			$filtered = apply_filters( 'rosette_reviews_reviewable_order_products', array_values( $ids ), $order );
 			foreach ( is_array( $filtered ) ? array_map( 'absint', $filtered ) : array() as $product_id ) {
 				// Orders come newest first: the first date seen is the newest.
 				if ( $product_id && ! isset( $candidates[ $product_id ] ) ) {
@@ -327,7 +333,7 @@ class Reviewable {
 		$out   = array();
 		$pools = array();
 		foreach ( $candidates as $product_id => $timestamp ) {
-			$pool = \NdvReviews\Reviews\Pool::resolve_id( $product_id );
+			$pool = \RosetteReviews\Reviews\Pool::resolve_id( $product_id );
 			if ( isset( $pools[ $pool ] ) ) {
 				continue;
 			}
@@ -342,6 +348,20 @@ class Reviewable {
 		}
 
 		return $out;
+	}
+
+	/**
+	 * Whether an order line was refunded in full. WooCommerce keeps a
+	 * partially refunded order completed, so the order status alone can't
+	 * tell a returned item apart.
+	 *
+	 * @param \WC_Order              $order Order.
+	 * @param \WC_Order_Item_Product $item  Line item.
+	 * @return bool
+	 */
+	private static function fully_refunded( $order, $item ) {
+		// get_qty_refunded_for_item() returns a negative quantity.
+		return abs( (float) $order->get_qty_refunded_for_item( $item->get_id() ) ) >= (float) $item->get_quantity();
 	}
 
 	/**
@@ -362,7 +382,7 @@ class Reviewable {
 			return false;
 		}
 
-		$posts = array_values( array_unique( array( $product_id, \NdvReviews\Reviews\Pool::resolve_id( $product_id ) ) ) );
+		$posts = array_values( array_unique( array( $product_id, \RosetteReviews\Reviews\Pool::resolve_id( $product_id ) ) ) );
 		$base  = array(
 			'post__in' => $posts,
 			'type__in' => array( 'review', 'comment' ),

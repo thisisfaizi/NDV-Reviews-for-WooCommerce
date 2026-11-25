@@ -2,20 +2,20 @@
 /**
  * Review-request scheduling on Action Scheduler.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Requests;
+namespace RosetteReviews\Requests;
 
-use NdvReviews\Installer;
-use NdvReviews\Support\Registerable;
-use NdvReviews\Support\Settings;
+use RosetteReviews\Installer;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Schedules and sends review reminders via Action Scheduler (the queue
- * WooCommerce already bundles), persisting intent in ndvr_requests so a missed
+ * WooCommerce already bundles), persisting intent in rosette_reviews_requests so a missed
  * cron can be recovered.
  *
  * RR-09: queue_for_order()/queue_for_email() are the only creators of request
@@ -25,28 +25,29 @@ defined( 'ABSPATH' ) || exit;
  */
 class Scheduler implements Registerable {
 
-	const SEND_HOOK    = 'ndvr_send_request';
-	const RECOVER_HOOK = 'ndvr_requests_recover';
-	const GROUP        = 'ndv-reviews';
+	const SEND_HOOK    = 'rosette_reviews_send_request';
+	const RECOVER_HOOK = 'rosette_reviews_requests_recover';
+	const GROUP        = 'rosette-reviews';
 
 	/**
 	 * Error codes that mean "deliberately not sent": the row ends `cancelled`.
 	 * Every other error ends `failed` (retryable).
 	 */
 	const SKIP_CODES = array(
-		'ndvr_no_order',
-		'ndvr_order_ineligible',
-		'ndvr_no_email',
-		'ndvr_unsubscribed',
-		'ndvr_no_consent',
-		'ndvr_customer_excluded',
-		'ndvr_nothing_to_review',
-		'ndvr_cooldown',
-		'ndvr_followup_disabled',
-		'ndvr_followup_filtered',
-		'ndvr_already_requested',
-		'ndvr_erased',
-		'ndvr_expired',
+		'rosette_reviews_no_order',
+		'rosette_reviews_order_ineligible',
+		'rosette_reviews_no_email',
+		'rosette_reviews_unsubscribed',
+		'rosette_reviews_no_consent',
+		'rosette_reviews_customer_excluded',
+		'rosette_reviews_nothing_to_review',
+		'rosette_reviews_cooldown',
+		'rosette_reviews_followup_disabled',
+		'rosette_reviews_reminders_disabled',
+		'rosette_reviews_followup_filtered',
+		'rosette_reviews_already_requested',
+		'rosette_reviews_erased',
+		'rosette_reviews_expired',
 	);
 
 	/**
@@ -113,7 +114,7 @@ class Scheduler implements Registerable {
 		 *
 		 * @param string[] $codes Codes.
 		 */
-		$codes = (array) apply_filters( 'ndv-reviews/request_skip_codes', self::SKIP_CODES );
+		$codes = (array) apply_filters( 'rosette_reviews_request_skip_codes', self::SKIP_CODES );
 
 		return in_array( (string) $code, $codes, true );
 	}
@@ -139,7 +140,7 @@ class Scheduler implements Registerable {
 		 * @param bool      $requested Default false.
 		 * @param \WC_Order $order     Order.
 		 */
-		return (bool) apply_filters( 'ndv-reviews/order_already_requested', false, $order );
+		return (bool) apply_filters( 'rosette_reviews_order_already_requested', false, $order );
 	}
 
 	/**
@@ -165,21 +166,21 @@ class Scheduler implements Registerable {
 		$args = $this->normalize_args( $args, 'auto' );
 
 		if ( ! Installer::is_current( Installer::V_PIPELINE ) ) {
-			return new \WP_Error( 'ndvr_not_ready', __( 'The review-request database update has not finished yet.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_not_ready', __( 'The review-request database update has not finished yet.', 'rosette-reviews' ) );
 		}
 		if ( ! in_array( $args['source'], array( 'auto', 'manual', 'followup', 'campaign' ), true ) ) {
-			return new \WP_Error( 'ndvr_bad_source', __( 'Unknown review-request source.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_bad_source', __( 'Unknown review-request source.', 'rosette-reviews' ) );
 		}
 
 		$campaign = isset( $args['meta']['campaign_id'] ) ? absint( $args['meta']['campaign_id'] ) : 0;
 		if ( 'campaign' === $args['source'] && ! $campaign ) {
-			return new \WP_Error( 'ndvr_no_campaign', __( 'A campaign request needs a campaign id.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_no_campaign', __( 'A campaign request needs a campaign id.', 'rosette-reviews' ) );
 		}
 
 		$order_id = absint( $order_id );
 
 		// An order already asked before this version (legacy row, including
-		// Pro BulkCampaign's direct inserts) keeps that one request: the first
+		// an add-on's direct inserts) keeps that one request: the first
 		// automatic request is never queued twice.
 		if ( 'free' === $args['origin'] && 'auto' === $args['source'] && 1 === $args['step'] ) {
 			$legacy = $this->requests->first_id_for_order( $order_id, array( 'legacy' ) );
@@ -205,7 +206,7 @@ class Scheduler implements Registerable {
 			}
 		}
 		if ( ! $order ) {
-			return new \WP_Error( 'ndvr_no_order', __( 'Order not found.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_no_order', __( 'Order not found.', 'rosette-reviews' ) );
 		}
 
 		$followup = 'free' === $args['origin'] && in_array( $args['source'], array( 'auto', 'manual' ), true )
@@ -252,12 +253,12 @@ class Scheduler implements Registerable {
 		$args = $this->normalize_args( $args, 'campaign' );
 
 		if ( ! Installer::is_current( Installer::V_PIPELINE ) ) {
-			return new \WP_Error( 'ndvr_not_ready', __( 'The review-request database update has not finished yet.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_not_ready', __( 'The review-request database update has not finished yet.', 'rosette-reviews' ) );
 		}
 
 		$campaign = isset( $args['meta']['campaign_id'] ) ? absint( $args['meta']['campaign_id'] ) : 0;
 		if ( ! $campaign ) {
-			return new \WP_Error( 'ndvr_no_campaign', __( 'A list request needs a campaign id.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_no_campaign', __( 'A list request needs a campaign id.', 'rosette-reviews' ) );
 		}
 
 		$email    = strtolower( sanitize_email( (string) $email ) );
@@ -280,7 +281,7 @@ class Scheduler implements Registerable {
 				return $eligible;
 			}
 		} elseif ( ! is_email( $email ) ) {
-			return new \WP_Error( 'ndvr_no_email', __( 'No valid email address.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_no_email', __( 'No valid email address.', 'rosette-reviews' ) );
 		}
 
 		return $this->insert_and_schedule(
@@ -351,7 +352,7 @@ class Scheduler implements Registerable {
 
 		$result = $this->requests->insert_unique( $row );
 		if ( ! $result['id'] ) {
-			return new \WP_Error( 'ndvr_insert_failed', __( 'The review request could not be saved.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_insert_failed', __( 'The review request could not be saved.', 'rosette-reviews' ) );
 		}
 
 		if ( $result['inserted'] ) {
@@ -395,13 +396,13 @@ class Scheduler implements Registerable {
 
 		/**
 		 * Allow another module to suppress the built-in review reminder for an
-		 * order (for example Pro when its own automation or ESP already sends a
+		 * order (for example an add-on whose own automation or ESP already sends a
 		 * request), so a customer isn't messaged twice.
 		 *
 		 * @param bool $send     Whether to schedule the free reminder. Default true.
 		 * @param int  $order_id Order id.
 		 */
-		if ( ! $order_id || ! apply_filters( 'ndv-reviews/should_send_reminder', true, $order_id ) ) {
+		if ( ! $order_id || ! apply_filters( 'rosette_reviews_should_send_reminder', true, $order_id ) ) {
 			return;
 		}
 
@@ -525,13 +526,13 @@ class Scheduler implements Registerable {
 		$this->requests->set_status( $request_id, 'sent' );
 
 		/**
-		 * Fires after a review request was sent. Follow-ups (RR-06) and Pro
+		 * Fires after a review request was sent. Follow-ups (RR-06) and add-ons
 		 * step chaining listen here; process() calls neither directly.
 		 *
 		 * @param int    $request_id Request id.
 		 * @param object $row        The request row, as now stored.
 		 */
-		do_action( 'ndv-reviews/request_sent', $request_id, $this->requests->find( $request_id ) );
+		do_action( 'rosette_reviews_request_sent', $request_id, $this->requests->find( $request_id ) );
 	}
 
 	/**
@@ -605,7 +606,7 @@ class Scheduler implements Registerable {
 		$this->requests->recover_stuck( gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS ), __( 'Interrupted while sending; retry.', 'rosette-reviews' ) );
 
 		// Held-media cleanups the deactivation removed (RR-00b E3).
-		\NdvReviews\Moderation\Actions::resweep_held_media( 200 );
+		\RosetteReviews\Moderation\Actions::resweep_held_media( 200 );
 
 		if ( ! function_exists( 'as_has_scheduled_action' ) || ! function_exists( 'as_schedule_single_action' ) ) {
 			return;
@@ -617,7 +618,7 @@ class Scheduler implements Registerable {
 		 *
 		 * @param int $days Default 14.
 		 */
-		$max_days = max( 1, (int) apply_filters( 'ndv-reviews/request_max_overdue_days', 14 ) );
+		$max_days = max( 1, (int) apply_filters( 'rosette_reviews_request_max_overdue_days', 14 ) );
 		$cutoff   = time() - $max_days * DAY_IN_SECONDS;
 		$position = 0;
 
@@ -649,13 +650,13 @@ class Scheduler implements Registerable {
 		if ( ! function_exists( 'as_has_scheduled_action' ) || ! function_exists( 'as_schedule_recurring_action' ) ) {
 			return;
 		}
-		if ( true !== $force && ( wp_doing_ajax() || false !== get_transient( 'ndvr_recover_checked' ) ) ) {
+		if ( true !== $force && ( wp_doing_ajax() || false !== get_transient( 'rosette_reviews_recover_checked' ) ) ) {
 			return;
 		}
 
 		if ( ! as_has_scheduled_action( self::RECOVER_HOOK ) ) {
 			as_schedule_recurring_action( time() + MINUTE_IN_SECONDS, HOUR_IN_SECONDS, self::RECOVER_HOOK, array(), self::GROUP );
 		}
-		set_transient( 'ndvr_recover_checked', 1, HOUR_IN_SECONDS );
+		set_transient( 'rosette_reviews_recover_checked', 1, HOUR_IN_SECONDS );
 	}
 }

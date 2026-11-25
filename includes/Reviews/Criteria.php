@@ -2,10 +2,10 @@
 /**
  * Criterion value object.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Reviews;
+namespace RosetteReviews\Reviews;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -36,27 +36,6 @@ class Criteria {
 	public $slug;
 
 	/**
-	 * Scope: global|category|product.
-	 *
-	 * @var string
-	 */
-	public $scope;
-
-	/**
-	 * Scope id (term/product) or null for global.
-	 *
-	 * @var int|null
-	 */
-	public $scope_id;
-
-	/**
-	 * Product category ids a scoped criterion shows for (RR-20); empty for global.
-	 *
-	 * @var int[]
-	 */
-	public $scope_ids = array();
-
-	/**
 	 * Sort position.
 	 *
 	 * @var int
@@ -81,20 +60,14 @@ class Criteria {
 		$c                = new self();
 		$c->id            = isset( $row['id'] ) ? (int) $row['id'] : 0;
 		/**
-		 * Filter a criterion's display name (Pro multilingual translates it).
+		 * Filter a criterion's display name (multilingual plugins translate it).
 		 *
 		 * @param string $name Criterion name.
 		 */
-		$c->name          = isset( $row['name'] ) ? (string) apply_filters( 'ndv-reviews/criteria_name', (string) $row['name'] ) : '';
+		$c->name          = isset( $row['name'] ) ? (string) apply_filters( 'rosette_reviews_criteria_name', (string) $row['name'] ) : '';
 		$c->slug          = isset( $row['slug'] ) ? (string) $row['slug'] : '';
-		$c->scope         = isset( $row['scope'] ) ? (string) $row['scope'] : 'global';
-		$c->scope_id      = isset( $row['scope_id'] ) && null !== $row['scope_id'] ? (int) $row['scope_id'] : null;
 		$c->position      = isset( $row['position'] ) ? (int) $row['position'] : 0;
 		$c->status        = isset( $row['status'] ) ? (string) $row['status'] : 'active';
-
-		// RR-20: comma-separated product_cat ids (NULL or '' = global).
-		$raw          = isset( $row['scope_ids'] ) ? (string) $row['scope_ids'] : '';
-		$c->scope_ids = '' !== $raw ? array_values( array_filter( array_map( 'absint', explode( ',', $raw ) ) ) ) : array();
 
 		return $c;
 	}

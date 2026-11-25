@@ -2,12 +2,12 @@
 /**
  * Elementor integration module.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Integrations\Elementor;
+namespace RosetteReviews\Integrations\Elementor;
 
-use NdvReviews\Support\Registerable;
+use RosetteReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -37,7 +37,7 @@ class Module implements Registerable {
 	 */
 	public function add_category( $manager ) {
 		$manager->add_category(
-			'ndv-reviews',
+			'rosette-reviews',
 			array(
 				'title' => __( 'Rosette Reviews', 'rosette-reviews' ),
 				'icon'  => 'eicon-star',
@@ -66,7 +66,7 @@ class Module implements Registerable {
 	 */
 	public function register_tags( $manager ) {
 		if ( method_exists( $manager, 'register_group' ) ) {
-			$manager->register_group( 'ndv-reviews', array( 'title' => __( 'Rosette Reviews', 'rosette-reviews' ) ) );
+			$manager->register_group( 'rosette-reviews', array( 'title' => __( 'Rosette Reviews', 'rosette-reviews' ) ) );
 		}
 		$manager->register( new Tags\RatingValue() );
 		$manager->register( new Tags\ReviewCount() );

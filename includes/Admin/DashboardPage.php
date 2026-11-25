@@ -2,15 +2,15 @@
 /**
  * Admin screen: Overview dashboard (the Rosette Reviews landing page).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Admin;
+namespace RosetteReviews\Admin;
 
-use NdvReviews\Support\Caps;
-use NdvReviews\Support\Db;
-use NdvReviews\Support\Registerable;
-use NdvReviews\Support\Settings;
+use RosetteReviews\Support\Caps;
+use RosetteReviews\Support\Db;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,8 +23,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class DashboardPage implements Registerable {
 
-	const MENU_SLUG  = 'ndv-reviews';
-	const NONCE      = 'ndvr_dashboard_action';
+	const MENU_SLUG  = 'rosette-reviews';
+	const NONCE      = 'rosette_reviews_dashboard_action';
 
 	/**
 	 * Admin menu icon: the Rosette mark's small-size cut as a single-fill SVG, so WordPress's
@@ -91,7 +91,7 @@ class DashboardPage implements Registerable {
 
 	/**
 	 * Sort the Rosette Reviews submenu into a task-ordered hierarchy. Unknown items
-	 * (third-party, Freemius account/pricing) keep their relative order at the end.
+	 * (from add-ons) keep their relative order at the end.
 	 *
 	 * @return void
 	 */
@@ -108,29 +108,20 @@ class DashboardPage implements Registerable {
 		 * @param string[] $order Page slugs.
 		 */
 		$order = (array) apply_filters(
-			'ndv-reviews/admin_menu_order',
+			'rosette_reviews_admin_menu_order',
 			array(
 				// Reviews.
-				'ndv-reviews',
-				'ndv-reviews-moderation',
-				'ndv-reviews-add',
-				'ndv-reviews-qa',
+				'rosette-reviews',
+				'rosette-reviews-moderation',
 				// Collection.
-				'ndv-reviews-reminders',
-				'ndv-reviews-campaigns',
-				'ndv-reviews-external',
-				// Insight.
-				'ndv-reviews-analytics',
+				'rosette-reviews-reminders',
 				// Display + configuration.
-				'ndv-reviews-design',
-				'ndv-reviews-criteria',
-				'ndv-reviews-questions',
-				'ndv-reviews-settings',
-				'ndv-reviews-pro',
+				'rosette-reviews-design',
+				'rosette-reviews-criteria',
+				'rosette-reviews-questions',
+				'rosette-reviews-settings',
 				// Data.
-				'ndv-reviews-tools',
-				'ndv-reviews-import-pro',
-				// Freemius account/pricing pages follow.
+				'rosette-reviews-tools',
 			)
 		);
 		$rank  = array_flip( array_values( $order ) );
@@ -161,7 +152,7 @@ class DashboardPage implements Registerable {
 	 * @return void
 	 */
 	public function handle_actions() {
-		if ( ! isset( $_POST['ndvr_dashboard_do'] ) ) {
+		if ( ! isset( $_POST['rosette_reviews_dashboard_do'] ) ) {
 			return;
 		}
 		if ( ! current_user_can( Caps::manage( 'overview' ) ) ) {
@@ -169,8 +160,8 @@ class DashboardPage implements Registerable {
 		}
 		check_admin_referer( self::NONCE );
 
-		if ( 'dismiss_setup' === sanitize_key( wp_unslash( $_POST['ndvr_dashboard_do'] ) ) ) {
-			update_user_meta( get_current_user_id(), 'ndvr_setup_dismissed', 1 );
+		if ( 'dismiss_setup' === sanitize_key( wp_unslash( $_POST['rosette_reviews_dashboard_do'] ) ) ) {
+			update_user_meta( get_current_user_id(), 'rosette_reviews_setup_dismissed', 1 );
 		}
 
 		wp_safe_redirect( admin_url( 'admin.php?page=' . self::MENU_SLUG ) );
@@ -242,7 +233,7 @@ class DashboardPage implements Registerable {
 			WHERE c.comment_type = 'review' AND c.comment_approved = '1'"
 		);
 
-		$media = Db::table( 'review_media' );
+		$media = esc_sql( Db::table( 'review_media' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from Db::table(), no input.
 		$photos = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT comment_id) FROM `{$media}` WHERE status = 'approved' AND type = 'image'" );
 
@@ -263,7 +254,7 @@ class DashboardPage implements Registerable {
 	private function reminder_stats() {
 		global $wpdb;
 
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		$since = gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from Db::table(), value placeholdered.
 		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT status, COUNT(*) AS n FROM `{$table}` WHERE scheduled_at >= %s OR status = 'scheduled' GROUP BY status", $since ) );
@@ -348,29 +339,29 @@ class DashboardPage implements Registerable {
 				'done'  => (bool) $s->get( 'reminder_enabled' ),
 				'label' => __( 'Turn on review reminder emails', 'rosette-reviews' ),
 				'hint'  => __( 'Email customers a review link a few days after their order is completed.', 'rosette-reviews' ),
-				'url'   => admin_url( 'admin.php?page=ndv-reviews-reminders' ),
+				'url'   => admin_url( 'admin.php?page=rosette-reviews-reminders' ),
 				'cta'   => __( 'Set up reminders', 'rosette-reviews' ),
 			),
 			array(
 				'done'  => '#181a1f' !== (string) $s->get( 'design_accent' ) || 'list' !== (string) $s->get( 'design_template' ) || '' !== (string) $s->get( 'design_rating_color' ),
 				'label' => __( 'Match the review widget to your brand', 'rosette-reviews' ),
 				'hint'  => __( 'Set the accent color, layout and rating icon.', 'rosette-reviews' ),
-				'url'   => admin_url( 'admin.php?page=ndv-reviews-design' ),
+				'url'   => admin_url( 'admin.php?page=rosette-reviews-design' ),
 				'cta'   => __( 'Open Design', 'rosette-reviews' ),
 			),
 			array(
 				'done'  => $total > 0,
 				'label' => __( 'Bring in your existing reviews', 'rosette-reviews' ),
 				'hint'  => __( 'Import existing WooCommerce reviews or a CSV file.', 'rosette-reviews' ),
-				'url'   => admin_url( 'admin.php?page=ndv-reviews-tools' ),
+				'url'   => admin_url( 'admin.php?page=rosette-reviews-tools' ),
 				'cta'   => __( 'Import reviews', 'rosette-reviews' ),
 			),
 			array(
 				// Done only when the chosen captcha has both keys (it renders and verifies).
-				'done'  => \NdvReviews\Forms\AntiSpam::configured( \NdvReviews\Forms\AntiSpam::provider() ) || ! (bool) $s->get( 'allow_guest_reviews' ),
+				'done'  => \RosetteReviews\Forms\AntiSpam::configured( \RosetteReviews\Forms\AntiSpam::provider() ) || ! (bool) $s->get( 'allow_guest_reviews' ),
 				'label' => __( 'Harden the form against spam', 'rosette-reviews' ),
 				'hint'  => __( 'A honeypot and rate limit are always on. A captcha (reCAPTCHA, Turnstile or hCaptcha) is optional.', 'rosette-reviews' ),
-				'url'   => admin_url( 'admin.php?page=ndv-reviews-settings' ),
+				'url'   => admin_url( 'admin.php?page=rosette-reviews-settings' ),
 				'cta'   => __( 'Review settings', 'rosette-reviews' ),
 			),
 		);
@@ -392,14 +383,14 @@ class DashboardPage implements Registerable {
 		$last30    = $this->count_reviews( 'approve', gmdate( 'Y-m-d H:i:s', $now - 30 * DAY_IN_SECONDS ) );
 		$prev30    = $this->count_reviews( 'approve', gmdate( 'Y-m-d H:i:s', $now - 60 * DAY_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', $now - 30 * DAY_IN_SECONDS ) );
 		$reminders = $this->reminder_stats();
-		$tracking  = ( new \NdvReviews\Requests\RequestRepository() )->stats( 90 );
+		$tracking  = ( new \RosetteReviews\Requests\RequestRepository() )->stats( 90 );
 		$lists     = $this->product_lists();
 		$checklist = $this->checklist( $stats['total'] );
 		$todo      = count( array_filter( wp_list_pluck( $checklist, 'done' ), static function ( $d ) {
 			return ! $d;
 		} ) );
-		$show_setup = $todo > 0 && ! get_user_meta( get_current_user_id(), 'ndvr_setup_dismissed', true );
-		$mod_url    = admin_url( 'admin.php?page=ndv-reviews-moderation' );
+		$show_setup = $todo > 0 && ! get_user_meta( get_current_user_id(), 'rosette_reviews_setup_dismissed', true );
+		$mod_url    = admin_url( 'admin.php?page=rosette-reviews-moderation' );
 
 		$queue = get_comments(
 			array(
@@ -409,18 +400,18 @@ class DashboardPage implements Registerable {
 			)
 		);
 		?>
-		<div class="wrap ndvr-dashboard">
+		<div class="wrap rosette-reviews-dashboard">
 			<h1><?php esc_html_e( 'Overview', 'rosette-reviews' ); ?></h1>
-			<div class="ndvr-dash-actions">
+			<div class="rosette-reviews-dash-actions">
 				<a class="button button-primary" href="<?php echo esc_url( $mod_url ); ?>"><?php esc_html_e( 'Manage reviews', 'rosette-reviews' ); ?></a>
-				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=ndv-reviews-reminders' ) ); ?>"><?php esc_html_e( 'Review reminders', 'rosette-reviews' ); ?></a>
-				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=ndv-reviews-design' ) ); ?>"><?php esc_html_e( 'Customize design', 'rosette-reviews' ); ?></a>
+				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=rosette-reviews-reminders' ) ); ?>"><?php esc_html_e( 'Review reminders', 'rosette-reviews' ); ?></a>
+				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=rosette-reviews-design' ) ); ?>"><?php esc_html_e( 'Customize design', 'rosette-reviews' ); ?></a>
 			</div>
 
 			<?php if ( $show_setup ) : ?>
-				<section class="ndvr-card ndvr-setup" aria-labelledby="ndvr-setup-title">
-					<div class="ndvr-card-header">
-						<h2 id="ndvr-setup-title">
+				<section class="rosette-reviews-card rosette-reviews-setup" aria-labelledby="rosette-reviews-setup-title">
+					<div class="rosette-reviews-card-header">
+						<h2 id="rosette-reviews-setup-title">
 							<?php
 							/* translators: 1: completed steps, 2: total steps */
 							echo esc_html( sprintf( __( 'Setup: %1$d of %2$d done', 'rosette-reviews' ), count( $checklist ) - $todo, count( $checklist ) ) );
@@ -428,16 +419,16 @@ class DashboardPage implements Registerable {
 						</h2>
 						<form method="post">
 							<?php wp_nonce_field( self::NONCE ); ?>
-							<button type="submit" name="ndvr_dashboard_do" value="dismiss_setup" class="button-link"><?php esc_html_e( 'Dismiss', 'rosette-reviews' ); ?></button>
+							<button type="submit" name="rosette_reviews_dashboard_do" value="dismiss_setup" class="button-link"><?php esc_html_e( 'Dismiss', 'rosette-reviews' ); ?></button>
 						</form>
 					</div>
-					<div class="ndvr-setup-progress" role="progressbar" aria-valuemin="0" aria-valuemax="<?php echo esc_attr( count( $checklist ) ); ?>" aria-valuenow="<?php echo esc_attr( count( $checklist ) - $todo ); ?>">
+					<div class="rosette-reviews-setup-progress" role="progressbar" aria-valuemin="0" aria-valuemax="<?php echo esc_attr( count( $checklist ) ); ?>" aria-valuenow="<?php echo esc_attr( count( $checklist ) - $todo ); ?>">
 						<span style="width:<?php echo esc_attr( (string) round( ( count( $checklist ) - $todo ) / count( $checklist ) * 100 ) ); ?>%"></span>
 					</div>
-					<ol class="ndvr-setup-list">
+					<ol class="rosette-reviews-setup-list">
 						<?php foreach ( $checklist as $item ) : ?>
 							<li class="<?php echo $item['done'] ? 'is-done' : ''; ?>">
-								<span class="ndvr-setup-check" aria-hidden="true"></span>
+								<span class="rosette-reviews-setup-check" aria-hidden="true"></span>
 								<div>
 									<strong><?php echo esc_html( $item['label'] ); ?></strong>
 									<span><?php echo esc_html( $item['hint'] ); ?></span>
@@ -453,35 +444,35 @@ class DashboardPage implements Registerable {
 				</section>
 			<?php endif; ?>
 
-			<div class="ndvr-kpis">
-				<div class="ndvr-kpi">
-					<span class="ndvr-kpi-label"><?php esc_html_e( 'Average rating', 'rosette-reviews' ); ?></span>
-					<span class="ndvr-kpi-value"><?php echo esc_html( $stats['total'] ? number_format_i18n( $stats['avg'], 2 ) : '—' ); ?><small>/5</small></span>
-					<span class="ndvr-kpi-meta"><?php echo esc_html( sprintf( /* translators: %s: review count */ _n( 'across %s review', 'across %s reviews', $stats['total'], 'rosette-reviews' ), number_format_i18n( $stats['total'] ) ) ); ?></span>
+			<div class="rosette-reviews-kpis">
+				<div class="rosette-reviews-kpi">
+					<span class="rosette-reviews-kpi-label"><?php esc_html_e( 'Average rating', 'rosette-reviews' ); ?></span>
+					<span class="rosette-reviews-kpi-value"><?php echo esc_html( $stats['total'] ? number_format_i18n( $stats['avg'], 2 ) : '—' ); ?><small>/5</small></span>
+					<span class="rosette-reviews-kpi-meta"><?php echo esc_html( sprintf( /* translators: %s: review count */ _n( 'across %s review', 'across %s reviews', $stats['total'], 'rosette-reviews' ), number_format_i18n( $stats['total'] ) ) ); ?></span>
 				</div>
-				<div class="ndvr-kpi">
-					<span class="ndvr-kpi-label"><?php esc_html_e( 'New reviews · 30 days', 'rosette-reviews' ); ?></span>
-					<span class="ndvr-kpi-value"><?php echo esc_html( number_format_i18n( $last30 ) ); ?></span>
+				<div class="rosette-reviews-kpi">
+					<span class="rosette-reviews-kpi-label"><?php esc_html_e( 'New reviews · 30 days', 'rosette-reviews' ); ?></span>
+					<span class="rosette-reviews-kpi-value"><?php echo esc_html( number_format_i18n( $last30 ) ); ?></span>
 					<?php
 					$delta = $last30 - $prev30;
 					$cls   = $delta > 0 ? 'is-up' : ( $delta < 0 ? 'is-down' : '' );
 					?>
-					<span class="ndvr-kpi-meta <?php echo esc_attr( $cls ); ?>">
+					<span class="rosette-reviews-kpi-meta <?php echo esc_attr( $cls ); ?>">
 						<?php
 						/* translators: %s: signed change vs previous 30 days */
 						echo esc_html( sprintf( __( '%s vs previous 30 days', 'rosette-reviews' ), ( $delta > 0 ? '+' : '' ) . number_format_i18n( $delta ) ) );
 						?>
 					</span>
 				</div>
-				<a class="ndvr-kpi <?php echo $pending ? 'is-alert' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'status', 'moderated', $mod_url ) ); ?>">
-					<span class="ndvr-kpi-label"><?php esc_html_e( 'Awaiting moderation', 'rosette-reviews' ); ?></span>
-					<span class="ndvr-kpi-value"><?php echo esc_html( number_format_i18n( $pending ) ); ?></span>
-					<span class="ndvr-kpi-meta"><?php echo $pending ? esc_html__( 'Open queue', 'rosette-reviews' ) : esc_html__( 'All caught up', 'rosette-reviews' ); ?></span>
+				<a class="rosette-reviews-kpi <?php echo $pending ? 'is-alert' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'status', 'moderated', $mod_url ) ); ?>">
+					<span class="rosette-reviews-kpi-label"><?php esc_html_e( 'Awaiting moderation', 'rosette-reviews' ); ?></span>
+					<span class="rosette-reviews-kpi-value"><?php echo esc_html( number_format_i18n( $pending ) ); ?></span>
+					<span class="rosette-reviews-kpi-meta"><?php echo $pending ? esc_html__( 'Open queue', 'rosette-reviews' ) : esc_html__( 'All caught up', 'rosette-reviews' ); ?></span>
 				</a>
-				<div class="ndvr-kpi">
-					<span class="ndvr-kpi-label"><?php esc_html_e( 'Verified buyers', 'rosette-reviews' ); ?></span>
-					<span class="ndvr-kpi-value"><?php echo esc_html( $stats['total'] ? round( $stats['verified'] / $stats['total'] * 100 ) . '%' : '—' ); ?></span>
-					<span class="ndvr-kpi-meta">
+				<div class="rosette-reviews-kpi">
+					<span class="rosette-reviews-kpi-label"><?php esc_html_e( 'Verified buyers', 'rosette-reviews' ); ?></span>
+					<span class="rosette-reviews-kpi-value"><?php echo esc_html( $stats['total'] ? round( $stats['verified'] / $stats['total'] * 100 ) . '%' : '—' ); ?></span>
+					<span class="rosette-reviews-kpi-meta">
 						<?php
 						/* translators: %s: number of reviews with photos */
 						echo esc_html( sprintf( _n( '%s review with photos', '%s reviews with photos', $stats['photos'], 'rosette-reviews' ), number_format_i18n( $stats['photos'] ) ) );
@@ -492,27 +483,27 @@ class DashboardPage implements Registerable {
 
 			<?php
 			/**
-			 * Fires after the Overview KPI row (Pro adds insight panels here).
+			 * Fires after the Overview KPI row (add-ons add panels here).
 			 *
 			 * @param array $stats Store-wide rating stats.
 			 */
-			do_action( 'ndv-reviews/dashboard/after_kpis', $stats );
+			do_action( 'rosette_reviews_dashboard/after_kpis', $stats );
 			?>
 
-			<div class="ndvr-dash-grid">
-				<section class="ndvr-card">
-					<div class="ndvr-card-header">
+			<div class="rosette-reviews-dash-grid">
+				<section class="rosette-reviews-card">
+					<div class="rosette-reviews-card-header">
 						<h2><?php esc_html_e( 'Moderation queue', 'rosette-reviews' ); ?></h2>
 						<a href="<?php echo esc_url( add_query_arg( 'status', 'moderated', $mod_url ) ); ?>"><?php esc_html_e( 'View all', 'rosette-reviews' ); ?></a>
 					</div>
 					<?php if ( empty( $queue ) ) : ?>
-						<p class="ndvr-empty"><?php esc_html_e( 'No reviews are waiting for approval.', 'rosette-reviews' ); ?></p>
+						<p class="rosette-reviews-empty"><?php esc_html_e( 'No reviews are waiting for approval.', 'rosette-reviews' ); ?></p>
 					<?php else : ?>
-						<ul class="ndvr-queue">
+						<ul class="rosette-reviews-queue">
 							<?php foreach ( $queue as $c ) : ?>
 								<?php $r = (int) get_comment_meta( (int) $c->comment_ID, 'rating', true ); ?>
 								<li>
-									<span class="ndvr-queue-stars" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: star rating */ __( '%d out of 5 stars', 'rosette-reviews' ), $r ) ); ?>"><?php echo esc_html( str_repeat( '★', $r ) . str_repeat( '☆', 5 - $r ) ); ?></span>
+									<span class="rosette-reviews-queue-stars" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: star rating */ __( '%d out of 5 stars', 'rosette-reviews' ), $r ) ); ?>"><?php echo esc_html( str_repeat( '★', $r ) . str_repeat( '☆', 5 - $r ) ); ?></span>
 									<div>
 										<strong><?php echo esc_html( $c->comment_author ); ?></strong>
 										<span><?php echo esc_html( get_the_title( (int) $c->comment_post_ID ) ); ?></span>
@@ -525,37 +516,37 @@ class DashboardPage implements Registerable {
 					<?php endif; ?>
 				</section>
 
-				<section class="ndvr-card">
-					<div class="ndvr-card-header"><h2><?php esc_html_e( 'Rating distribution', 'rosette-reviews' ); ?></h2></div>
+				<section class="rosette-reviews-card">
+					<div class="rosette-reviews-card-header"><h2><?php esc_html_e( 'Rating distribution', 'rosette-reviews' ); ?></h2></div>
 					<?php if ( ! $stats['total'] ) : ?>
-						<p class="ndvr-empty"><?php esc_html_e( 'No approved reviews yet.', 'rosette-reviews' ); ?></p>
+						<p class="rosette-reviews-empty"><?php esc_html_e( 'No approved reviews yet.', 'rosette-reviews' ); ?></p>
 					<?php else : ?>
-						<ul class="ndvr-dist">
+						<ul class="rosette-reviews-dist">
 							<?php for ( $star = 5; $star >= 1; $star-- ) : ?>
 								<?php $pct = round( $stats['dist'][ $star ] / $stats['total'] * 100 ); ?>
 								<li>
 									<span><?php echo esc_html( $star ); ?>★</span>
-									<span class="ndvr-dist-track"><span style="width:<?php echo esc_attr( (string) $pct ); ?>%"></span></span>
-									<span class="ndvr-dist-n"><?php echo esc_html( number_format_i18n( $stats['dist'][ $star ] ) ); ?></span>
+									<span class="rosette-reviews-dist-track"><span style="width:<?php echo esc_attr( (string) $pct ); ?>%"></span></span>
+									<span class="rosette-reviews-dist-n"><?php echo esc_html( number_format_i18n( $stats['dist'][ $star ] ) ); ?></span>
 								</li>
 							<?php endfor; ?>
 						</ul>
 					<?php endif; ?>
 				</section>
 
-				<section class="ndvr-card">
-					<div class="ndvr-card-header">
+				<section class="rosette-reviews-card">
+					<div class="rosette-reviews-card-header">
 						<h2><?php esc_html_e( 'Review reminders · 30 days', 'rosette-reviews' ); ?></h2>
-						<span class="ndvr-card-status <?php echo $this->settings->get( 'reminder_enabled' ) ? 'connected' : 'disconnected'; ?>"><?php echo $this->settings->get( 'reminder_enabled' ) ? esc_html__( 'On', 'rosette-reviews' ) : esc_html__( 'Off', 'rosette-reviews' ); ?></span>
+						<span class="rosette-reviews-card-status <?php echo $this->settings->get( 'reminder_enabled' ) ? 'connected' : 'disconnected'; ?>"><?php echo $this->settings->get( 'reminder_enabled' ) ? esc_html__( 'On', 'rosette-reviews' ) : esc_html__( 'Off', 'rosette-reviews' ); ?></span>
 					</div>
-					<div class="ndvr-mini-stats">
+					<div class="rosette-reviews-mini-stats">
 						<div><strong><?php echo esc_html( number_format_i18n( $reminders['sent'] + $reminders['converted'] ) ); ?></strong><span><?php esc_html_e( 'Sent', 'rosette-reviews' ); ?></span></div>
 						<div><strong><?php echo esc_html( number_format_i18n( $reminders['scheduled'] ) ); ?></strong><span><?php esc_html_e( 'Scheduled', 'rosette-reviews' ); ?></span></div>
 						<div class="<?php echo $reminders['failed'] ? 'is-alert' : ''; ?>"><strong><?php echo esc_html( number_format_i18n( $reminders['failed'] ) ); ?></strong><span><?php esc_html_e( 'Failed', 'rosette-reviews' ); ?></span></div>
 					</div>
 					<?php if ( $tracking['sent'] > 0 ) : ?>
-						<h3 class="ndvr-subhead"><?php esc_html_e( 'Results · 90 days', 'rosette-reviews' ); ?></h3>
-						<div class="ndvr-mini-stats">
+						<h3 class="rosette-reviews-subhead"><?php esc_html_e( 'Results · 90 days', 'rosette-reviews' ); ?></h3>
+						<div class="rosette-reviews-mini-stats">
 							<div><strong><?php echo esc_html( number_format_i18n( $tracking['sent'] ) ); ?></strong><span><?php esc_html_e( 'Sent', 'rosette-reviews' ); ?></span></div>
 							<div><strong><?php echo esc_html( number_format_i18n( $tracking['opened'] ) ); ?></strong><span><?php esc_html_e( 'Link opened', 'rosette-reviews' ); ?></span></div>
 							<div><strong><?php echo esc_html( number_format_i18n( $tracking['reviewed'] ) ); ?></strong><span><?php esc_html_e( 'Reviewed', 'rosette-reviews' ); ?></span></div>
@@ -571,22 +562,22 @@ class DashboardPage implements Registerable {
 							?>
 						</p>
 					<?php endif; ?>
-					<p class="ndvr-card-foot"><a href="<?php echo esc_url( admin_url( 'admin.php?page=ndv-reviews-reminders' ) ); ?>"><?php esc_html_e( 'Open reminder log', 'rosette-reviews' ); ?></a></p>
+					<p class="rosette-reviews-card-foot"><a href="<?php echo esc_url( admin_url( 'admin.php?page=rosette-reviews-reminders' ) ); ?>"><?php esc_html_e( 'Open reminder log', 'rosette-reviews' ); ?></a></p>
 				</section>
 
-				<section class="ndvr-card">
-					<div class="ndvr-card-header"><h2><?php esc_html_e( 'Products', 'rosette-reviews' ); ?></h2></div>
+				<section class="rosette-reviews-card">
+					<div class="rosette-reviews-card-header"><h2><?php esc_html_e( 'Products', 'rosette-reviews' ); ?></h2></div>
 					<?php if ( empty( $lists['top'] ) ) : ?>
-						<p class="ndvr-empty"><?php esc_html_e( 'No product has a review yet.', 'rosette-reviews' ); ?></p>
+						<p class="rosette-reviews-empty"><?php esc_html_e( 'No product has a review yet.', 'rosette-reviews' ); ?></p>
 					<?php else : ?>
-						<h3 class="ndvr-subhead"><?php esc_html_e( 'Most reviewed', 'rosette-reviews' ); ?></h3>
-						<ul class="ndvr-plist">
+						<h3 class="rosette-reviews-subhead"><?php esc_html_e( 'Most reviewed', 'rosette-reviews' ); ?></h3>
+						<ul class="rosette-reviews-plist">
 							<?php foreach ( $lists['top'] as $p ) : ?>
 								<li><a href="<?php echo esc_url( get_edit_post_link( $p->get_id() ) ); ?>"><?php echo esc_html( $p->get_name() ); ?></a><span><?php echo esc_html( number_format_i18n( (float) $p->get_average_rating(), 1 ) ); ?>★ · <?php echo esc_html( number_format_i18n( $p->get_review_count() ) ); ?></span></li>
 							<?php endforeach; ?>
 						</ul>
-						<h3 class="ndvr-subhead"><?php esc_html_e( 'Lowest rated', 'rosette-reviews' ); ?></h3>
-						<ul class="ndvr-plist">
+						<h3 class="rosette-reviews-subhead"><?php esc_html_e( 'Lowest rated', 'rosette-reviews' ); ?></h3>
+						<ul class="rosette-reviews-plist">
 							<?php foreach ( array_slice( $lists['low'], 0, 3 ) as $p ) : ?>
 								<li><a href="<?php echo esc_url( get_edit_post_link( $p->get_id() ) ); ?>"><?php echo esc_html( $p->get_name() ); ?></a><span><?php echo esc_html( number_format_i18n( (float) $p->get_average_rating(), 1 ) ); ?>★ · <?php echo esc_html( number_format_i18n( $p->get_review_count() ) ); ?></span></li>
 							<?php endforeach; ?>
@@ -597,10 +588,10 @@ class DashboardPage implements Registerable {
 
 			<?php
 			/**
-			 * Fires at the end of the Overview (Pro adds analytics/AI panels; free
+			 * Fires at the end of the Overview (add-ons add panels; free
 			 * shows nothing here).
 			 */
-			do_action( 'ndv-reviews/dashboard/end' );
+			do_action( 'rosette_reviews_dashboard/end' );
 			?>
 		</div>
 		<?php

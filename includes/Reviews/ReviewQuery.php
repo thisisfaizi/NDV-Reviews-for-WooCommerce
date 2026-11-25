@@ -2,12 +2,12 @@
 /**
  * Read-side review querying (filters, sorting, pagination, enrichment).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Reviews;
+namespace RosetteReviews\Reviews;
 
-use NdvReviews\Support\Db;
+use RosetteReviews\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -59,7 +59,6 @@ class ReviewQuery {
 				'min_rating' => 0,
 				'verified'   => false,
 				'with_media' => false,
-				'answers'    => array(),
 				'search'     => '',
 				'orderby'    => 'recent',
 				'page'       => 1,
@@ -86,6 +85,7 @@ class ReviewQuery {
 			'post_type' => PostTypes::all(), // Restrict to reviewable post types (excludes blog comments store-wide).
 			'type__in'  => array( 'review', 'comment' ),
 			'status'    => 'approve',
+			'parent'    => 0, // Top-level only: an approved reply is not a review (matches RatingCache and _wc_review_count).
 			'number'    => $per_page,
 			'offset'    => ( $page - 1 ) * $per_page,
 			'meta_query' => array(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
@@ -105,6 +105,7 @@ class ReviewQuery {
 			$query_args['post_status'] = 'publish';
 			$protected                 = $this->password_protected_ids();
 			if ( ! empty( $protected ) ) {
+				// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- a comment query; the short list of password-protected posts is the only way WP_Comment_Query can keep their reviews private.
 				$query_args['post__not_in'] = $protected;
 			}
 		}
@@ -162,7 +163,7 @@ class ReviewQuery {
 		$min_rating = (float) $args['min_rating'];
 		if ( $min_rating > 0 ) {
 			$query_args['meta_query'][] = array(
-				'key'     => '_ndvr_overall_rating',
+				'key'     => '_rosette_reviews_overall_rating',
 				'value'   => $min_rating,
 				'compare' => '>=',
 				'type'    => 'DECIMAL(3,2)',
@@ -171,25 +172,10 @@ class ReviewQuery {
 
 		if ( ! empty( $args['verified'] ) ) {
 			$query_args['meta_query'][] = array(
-				'key'     => '_ndvr_verified',
+				'key'     => '_rosette_reviews_verified',
 				'value'   => '1',
 				'compare' => '=',
 			);
-		}
-
-		// Answers (RR-11): filterable questions only, on their own meta key.
-		if ( ! empty( $args['answers'] ) && is_array( $args['answers'] ) ) {
-			$defs = \NdvReviews\Plugin::instance()->container()->get( 'review_fields' )->get_all();
-			foreach ( $args['answers'] as $field_id => $value ) {
-				$field_id = absint( $field_id );
-				if ( isset( $defs[ $field_id ] ) && $defs[ $field_id ]['filterable'] && is_scalar( $value ) && '' !== (string) $value ) {
-					$query_args['meta_query'][] = array(
-						'key'     => ReviewFieldRepository::ANSWER_PREFIX . $field_id,
-						'value'   => sanitize_text_field( (string) $value ),
-						'compare' => '=',
-					);
-				}
-			}
 		}
 
 		if ( ! empty( $args['with_media'] ) ) {
@@ -209,17 +195,17 @@ class ReviewQuery {
 		// subquery instead of `meta_key`, whose INNER JOIN dropped every review
 		// lacking that meta from both the page and the total.
 		$sorts = array(
-			'helpful' => array( '_ndvr_helpful_up', 'DESC' ),
+			'helpful' => array( '_rosette_reviews_helpful_up', 'DESC' ),
 			'highest' => array( 'rating', 'DESC' ),
 			'lowest'  => array( 'rating', 'ASC' ),
 		);
 		$sort  = isset( $sorts[ $args['orderby'] ] ) ? $args['orderby'] : '';
 
-		// The unknown 'ndvr_sort_*' key is ignored by WP_Comment_Query's own ORDER
+		// The unknown 'rosette_reviews_sort_*' key is ignored by WP_Comment_Query's own ORDER
 		// BY but is part of its results cache key, so each sort caches separately.
 		$query_args['orderby'] = $sort
 			? array(
-				'ndvr_sort_' . $sort => $sorts[ $sort ][1],
+				'rosette_reviews_sort_' . $sort => $sorts[ $sort ][1],
 				'comment_date_gmt'   => 'DESC',
 			)
 			: 'comment_date_gmt';
@@ -231,7 +217,7 @@ class ReviewQuery {
 		 * @param array<string,mixed> $query_args WP_Comment_Query args.
 		 * @param array<string,mixed> $args       The normalized request args.
 		 */
-		$query_args = (array) apply_filters( 'ndv-reviews/review_query_args', $query_args, $args );
+		$query_args = (array) apply_filters( 'rosette_reviews_review_query_args', $query_args, $args );
 
 		$sort_filter = null;
 		if ( $sort ) {
@@ -271,12 +257,12 @@ class ReviewQuery {
 		}
 
 		/**
-		 * Filter the page of review view-models (Pro pins highlighted reviews).
+		 * Filter the page of review view-models (add-ons can pin highlighted reviews).
 		 *
 		 * @param array<int,array<string,mixed>> $items Review view-models.
 		 * @param array<string,mixed>            $args  Query args.
 		 */
-		$items = apply_filters( 'ndv-reviews/review_items', $items, $args );
+		$items = apply_filters( 'rosette_reviews_review_items', $items, $args );
 
 		return array(
 			'items'     => $items,
@@ -312,11 +298,11 @@ class ReviewQuery {
 	/**
 	 * Ids of a product's published, top-level reviews whose text or title
 	 * contains the query (case-insensitive, as written: accents count;
-	 * NDVR_API 10). Only the review text and the title are searched, never the
+	 * ROSETTE_REVIEWS_API 10). Only the review text and the title are searched, never the
 	 * author, email, URL or IP.
 	 *
 	 * Rows are fetched in batches and confirmed on the visible text, so
-	 * rejected candidates don't use up `ndv-reviews/search_max_ids` (1000).
+	 * rejected candidates don't use up `rosette_reviews_search_max_ids` (1000).
 	 * When more confirmed matches exist, `search_truncated` is set. Results
 	 * are cached for 5 minutes per product and query.
 	 *
@@ -340,7 +326,7 @@ class ReviewQuery {
 		 *
 		 * @param int $max Default 1000.
 		 */
-		$max = max( 1, (int) apply_filters( 'ndv-reviews/search_max_ids', 1000 ) );
+		$max = max( 1, (int) apply_filters( 'rosette_reviews_search_max_ids', 1000 ) );
 		$key = self::search_key( $product_id, $q );
 		$hit = get_transient( $key );
 		if ( is_array( $hit ) && isset( $hit['ids'] ) ) {
@@ -365,7 +351,7 @@ class ReviewQuery {
 			// A review with two titles comes back twice; the keyed $ids de-duplicates.
 			$sql = "SELECT c.comment_ID, c.comment_content, t.meta_value AS title
 				FROM {$wpdb->comments} c
-				LEFT JOIN {$wpdb->commentmeta} t ON t.comment_id = c.comment_ID AND t.meta_key = '_ndvr_title'
+				LEFT JOIN {$wpdb->commentmeta} t ON t.comment_id = c.comment_ID AND t.meta_key = '_rosette_reviews_title'
 				WHERE c.comment_post_ID IN ({$in}) AND c.comment_approved = '1' AND c.comment_parent = 0 AND c.comment_type IN ('review','comment')
 					AND ( c.comment_content LIKE %s OR c.comment_content LIKE %s OR t.meta_value LIKE %s OR t.meta_value LIKE %s )
 				ORDER BY c.comment_date_gmt DESC, c.comment_ID DESC
@@ -426,9 +412,9 @@ class ReviewQuery {
 	private static function search_key( $product_id, $q ) {
 		$posts = array_values( array_unique( array( $product_id, Pool::resolve_id( $product_id ) ) ) );
 		/** This filter is documented in search_ids(). */
-		$max = max( 1, (int) apply_filters( 'ndv-reviews/search_max_ids', 1000 ) );
+		$max = max( 1, (int) apply_filters( 'rosette_reviews_search_max_ids', 1000 ) );
 
-		return 'ndvr_sq_' . md5( implode( ',', $posts ) . '|' . $max . '|' . mb_strtolower( $q, 'UTF-8' ) );
+		return 'rosette_reviews_sq_' . md5( implode( ',', $posts ) . '|' . $max . '|' . mb_strtolower( $q, 'UTF-8' ) );
 	}
 
 	/**
@@ -439,7 +425,7 @@ class ReviewQuery {
 	 * @return string GMT `Y-m-d H:i:s` or ''.
 	 */
 	private function purchased_at( $id ) {
-		if ( ! get_comment_meta( $id, '_ndvr_verified', true ) || ! \NdvReviews\Plugin::instance()->container()->get( 'settings' )->get( 'ownership_time', true ) ) {
+		if ( ! get_comment_meta( $id, '_rosette_reviews_verified', true ) || ! \RosetteReviews\Plugin::instance()->container()->get( 'settings' )->get( 'ownership_time', true ) ) {
 			return '';
 		}
 
@@ -461,35 +447,35 @@ class ReviewQuery {
 		$id = (int) $comment->comment_ID;
 
 		/**
-		 * Filter a review's displayed author name (Pro anonymous reviews).
+		 * Filter a review's displayed author name (add-on anonymous reviews).
 		 *
 		 * @param string      $author  Author display name.
 		 * @param \WP_Comment $comment The review comment.
 		 */
-		$author    = (string) apply_filters( 'ndv-reviews/review_author', $comment->comment_author, $comment );
+		$author    = (string) apply_filters( 'rosette_reviews_review_author', $comment->comment_author, $comment );
 		$incentive = self::incentive( $id );
 
 		return array(
 			'id'               => $id,
 			'author'           => $author,
 			'date'             => $comment->comment_date,
-			// RR-23 (NDVR_API 14).
+			// RR-23 (ROSETTE_REVIEWS_API 14).
 			'date_gmt'         => $comment->comment_date_gmt,
 			// '' unless verified and the label is on: the exact time is personal data.
 			'purchased_at'     => $this->purchased_at( $id ),
 			'content'          => $comment->comment_content,
-			'title'            => (string) get_comment_meta( $id, '_ndvr_title', true ),
-			'overall'          => (float) get_comment_meta( $id, '_ndvr_overall_rating', true ),
+			'title'            => (string) get_comment_meta( $id, '_rosette_reviews_title', true ),
+			'overall'          => (float) get_comment_meta( $id, '_rosette_reviews_overall_rating', true ),
 			'rating'           => (int) get_comment_meta( $id, 'rating', true ),
-			'recommend'        => (string) get_comment_meta( $id, '_ndvr_recommend', true ),
-			'verified'         => (bool) get_comment_meta( $id, '_ndvr_verified', true ),
-			'helpful_up'       => (int) get_comment_meta( $id, '_ndvr_helpful_up', true ),
+			'recommend'        => (string) get_comment_meta( $id, '_rosette_reviews_recommend', true ),
+			'verified'         => (bool) get_comment_meta( $id, '_rosette_reviews_verified', true ),
+			'helpful_up'       => (int) get_comment_meta( $id, '_rosette_reviews_helpful_up', true ),
 			'criteria'         => null !== $criteria_map ? ( $criteria_map[ $id ] ?? array() ) : $this->criteria_scores( $id ),
 			'media'            => null !== $media_map ? ( $media_map[ $id ] ?? array() ) : $this->media( $id ),
 			'incentive'        => $incentive,
 			'incentivized'     => '' !== $incentive,
-			'answers'          => \NdvReviews\Plugin::instance()->container()->get( 'review_fields' )->answers_for_view( $id ),
-			// RR-15 (NDVR_API 9). `content` is always the live text: a pending
+			'answers'          => \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' )->answers_for_view( $id ),
+			// RR-15 (ROSETTE_REVIEWS_API 9). `content` is always the live text: a pending
 			// revision never reaches the view model.
 			'edited_at'        => (string) get_comment_meta( $id, ReviewEditor::EDITED_META, true ),
 			'has_pending_edit' => is_array( get_comment_meta( $id, ReviewEditor::PENDING_META, true ) ),
@@ -498,14 +484,14 @@ class ReviewQuery {
 
 	/**
 	 * A review's incentive disclosure (RR-00b E9): '' (none), 'offered' or
-	 * 'received'. Any other truthy value of `_ndvr_incentive_offered` (for
+	 * 'received'. Any other truthy value of `_rosette_reviews_incentive_offered` (for
 	 * example 1 set by store code) reads as 'offered'.
 	 *
 	 * @param int $comment_id Comment id.
 	 * @return string
 	 */
 	public static function incentive( $comment_id ) {
-		$value = get_comment_meta( absint( $comment_id ), '_ndvr_incentive_offered', true );
+		$value = get_comment_meta( absint( $comment_id ), '_rosette_reviews_incentive_offered', true );
 		if ( empty( $value ) ) {
 			return '';
 		}
@@ -522,10 +508,10 @@ class ReviewQuery {
 	public function criteria_scores( $comment_id ) {
 		global $wpdb;
 
-		$rc       = Db::table( 'review_criteria' );
-		$criteria = Db::table( 'criteria' );
+		$rc       = esc_sql( Db::table( 'review_criteria' ) );
+		$criteria = esc_sql( Db::table( 'criteria' ) );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from Db::table(), passed through esc_sql(); the value is a %d placeholder.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT cr.name AS name, rc.rating AS rating
@@ -536,6 +522,7 @@ class ReviewQuery {
 				$comment_id
 			)
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		$out = array();
 		foreach ( (array) $rows as $row ) {
@@ -558,10 +545,10 @@ class ReviewQuery {
 	public function media( $comment_id, $type = 'image' ) {
 		global $wpdb;
 
-		$table = Db::table( 'review_media' );
+		$table = esc_sql( Db::table( 'review_media' ) );
 		$type  = sanitize_key( (string) $type );
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from Db::table(), passed through esc_sql(); values are placeholders.
 		$rows = 'any' === $type
 			? $wpdb->get_results( $wpdb->prepare( "SELECT attachment_id, url, type FROM `{$table}` WHERE comment_id = %d AND status = 'approved' ORDER BY position ASC", $comment_id ) )
 			: $wpdb->get_results( $wpdb->prepare( "SELECT attachment_id, url, type FROM `{$table}` WHERE comment_id = %d AND status = 'approved' AND type = %s ORDER BY position ASC", $comment_id, $type ) );
@@ -621,11 +608,11 @@ class ReviewQuery {
 		}
 
 		global $wpdb;
-		$rc       = Db::table( 'review_criteria' );
-		$criteria = Db::table( 'criteria' );
+		$rc       = esc_sql( Db::table( 'review_criteria' ) );
+		$criteria = esc_sql( Db::table( 'criteria' ) );
 
 		$placeholders = implode( ',', array_fill( 0, count( $comment_ids ), '%d' ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table names from Db::table(), passed through esc_sql(); $placeholders is one %d per id (array_fill).
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT rc.comment_id AS comment_id, cr.name AS name, rc.rating AS rating
@@ -636,6 +623,7 @@ class ReviewQuery {
 				$comment_ids
 			)
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 
 		$out = array();
 		foreach ( (array) $rows as $row ) {
@@ -662,14 +650,14 @@ class ReviewQuery {
 		}
 
 		global $wpdb;
-		$table = Db::table( 'review_media' );
+		$table = esc_sql( Db::table( 'review_media' ) );
 		$type  = sanitize_key( (string) $type );
 
 		$placeholders = implode( ',', array_fill( 0, count( $comment_ids ), '%d' ) );
 		$type_sql     = 'any' === $type ? '' : ' AND type = %s';
 		$params       = 'any' === $type ? $comment_ids : array_merge( $comment_ids, array( $type ) );
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table from Db::table(); placeholders built from counts; $type_sql is a literal.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table from Db::table() via esc_sql(); placeholders built from counts (array_fill); $type_sql is one of two string literals.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT comment_id, attachment_id, url, type FROM `{$table}`
@@ -678,7 +666,7 @@ class ReviewQuery {
 				$params
 			)
 		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
 		$out = array();
 		foreach ( (array) $rows as $row ) {
@@ -730,7 +718,7 @@ class ReviewQuery {
 	private function comment_ids_with_media( $product_id, array $post_ids = array() ) {
 		global $wpdb;
 
-		$media    = Db::table( 'review_media' );
+		$media    = esc_sql( Db::table( 'review_media' ) );
 		$post_ids = array_values( array_filter( array_map( 'absint', $post_ids ) ) );
 
 		if ( $product_id ) {
@@ -749,14 +737,14 @@ class ReviewQuery {
 		 *
 		 * @param string[] $types Default image only.
 		 */
-		$types = array_values( array_filter( array_map( 'sanitize_key', (array) apply_filters( 'ndv-reviews/with_media_types', array( 'image' ) ) ) ) );
+		$types = array_values( array_filter( array_map( 'sanitize_key', (array) apply_filters( 'rosette_reviews_with_media_types', array( 'image' ) ) ) ) );
 		if ( empty( $types ) ) {
 			return array();
 		}
 		$type_in = implode( ',', array_fill( 0, count( $types ), '%s' ) );
 		$params  = array_merge( $params, $types );
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table from Db::table(); $where and $type_in hold placeholders only.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table from Db::table() via esc_sql(); $where (literal SQL or a %d list from array_fill) and $type_in hold placeholders only.
 		$ids = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT DISTINCT m.comment_id
@@ -766,7 +754,7 @@ class ReviewQuery {
 				$params
 			)
 		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
 		return array_map( 'absint', (array) $ids );
 	}
@@ -819,7 +807,7 @@ class ReviewQuery {
 		}
 
 		$placeholders = implode( ',', array_fill( 0, count( $types ), '%s' ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $placeholders is one %s per post type (array_fill).
 		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_password <> '' AND post_status = 'publish' AND post_type IN ({$placeholders})", $types ) );
 
 		return array_map( 'absint', (array) $ids );
@@ -838,7 +826,7 @@ class ReviewQuery {
 		global $wpdb;
 
 		$value = $wpdb->prepare(
-			"(SELECT MAX(CAST(ndvr_sm.meta_value AS DECIMAL(10,2))) FROM {$wpdb->commentmeta} ndvr_sm WHERE ndvr_sm.comment_id = {$wpdb->comments}.comment_ID AND ndvr_sm.meta_key = %s)",
+			"(SELECT MAX(CAST(rosette_reviews_sm.meta_value AS DECIMAL(10,2))) FROM {$wpdb->commentmeta} rosette_reviews_sm WHERE rosette_reviews_sm.comment_id = {$wpdb->comments}.comment_ID AND rosette_reviews_sm.meta_key = %s)",
 			$meta_key
 		);
 		$order = 'ASC' === $order ? 'ASC' : 'DESC';

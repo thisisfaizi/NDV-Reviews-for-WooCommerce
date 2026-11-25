@@ -2,26 +2,32 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Rosette Reviews – Product Reviews for WooCommerce 1.0.0\n"
+"Project-Id-Version: Rosette Reviews 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rosette-reviews\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-08T05:23:36+00:00\n"
+"POT-Creation-Date: 2026-10-16T11:32:55+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: rosette-reviews\n"
 
 #. Plugin Name of the plugin
 #: rosette-reviews.php
-msgid "Rosette Reviews – Product Reviews for WooCommerce"
+#: includes/Admin/DashboardPage.php:73
+#: includes/Admin/DashboardPage.php:74
+#: includes/Integrations/Elementor/Module.php:42
+#: includes/Integrations/Elementor/Module.php:69
+#: includes/Privacy/Privacy.php:87
+#: includes/Privacy/Privacy.php:102
+msgid "Rosette Reviews"
 msgstr ""
 
 #. Plugin URI of the plugin
 #: rosette-reviews.php
-msgid "https://nowdigiverse.com/rosette-reviews"
+msgid "https://rosettereviews.com"
 msgstr ""
 
 #. Description of the plugin
@@ -39,9 +45,55 @@ msgstr ""
 msgid "https://nowdigiverse.com"
 msgstr ""
 
+#: includes/Account/MyAccountReviews.php:183
+#: includes/Account/MyAccountReviews.php:210
+#: includes/Admin/SettingsPage.php:194
+#: includes/Moderation/Page.php:514
+#: assets/js/blocks.js:89
+msgid "Reviews"
+msgstr ""
+
+#: includes/Account/MyAccountReviews.php:327
+#: includes/Reviews/ReviewEditor.php:97
+msgid "This review can't be edited."
+msgstr ""
+
+#: includes/Account/MyAccountReviews.php:329
+msgid "Back to your reviews"
+msgstr ""
+
+#. translators: %s: product name.
+#: includes/Account/MyAccountReviews.php:340
+#, php-format
+msgid "Edit your review of %s"
+msgstr ""
+
+#: includes/Account/MyAccountReviews.php:405
+#: includes/Reviews/Recovery.php:965
+#: includes/Reviews/Reports.php:326
+msgid "Your session expired. Reload the page and try again."
+msgstr ""
+
+#: includes/Account/MyAccountReviews.php:409
+msgid "Please log in to edit your review."
+msgstr ""
+
+#: includes/Account/MyAccountReviews.php:421
+#: includes/Reviews/Recovery.php:968
+msgid "Your changes could not be saved."
+msgstr ""
+
+#: includes/Account/MyAccountReviews.php:462
+msgid "Thanks. Your changes will show after we check them. Until then your review shows as it was."
+msgstr ""
+
+#: includes/Account/MyAccountReviews.php:463
+msgid "Thanks. Your review is updated and still waiting for approval."
+msgstr ""
+
 #: includes/Admin/CriteriaPage.php:66
 #: includes/Admin/CriteriaPage.php:67
-#: includes/Admin/CriteriaPage.php:148
+#: includes/Admin/CriteriaPage.php:166
 msgid "Rating Criteria"
 msgstr ""
 
@@ -62,308 +114,342 @@ msgid "Criterion deleted."
 msgstr ""
 
 #: includes/Admin/CriteriaPage.php:107
+#: includes/Admin/CriteriaPage.php:121
 msgid "Criterion updated."
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:157
+#: includes/Admin/CriteriaPage.php:124
+msgid "That change could not be saved."
+msgstr ""
+
+#: includes/Admin/CriteriaPage.php:175
 msgid "Active criteria"
 msgstr ""
 
 #. translators: 1: active count, 2: max allowed.
-#: includes/Admin/CriteriaPage.php:162
+#: includes/Admin/CriteriaPage.php:180
 #, php-format
 msgid "Customers rate each active criterion when leaving a review. Active: %1$d of %2$d."
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:172
+#: includes/Admin/CriteriaPage.php:190
 msgid "Name"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:173
-#: includes/Admin/RequestsPage.php:402
-#: includes/Privacy/Privacy.php:216
+#: includes/Admin/CriteriaPage.php:191
+#: includes/Admin/RequestsPage.php:476
+#: includes/Privacy/Privacy.php:280
+#: includes/Privacy/Privacy.php:380
 msgid "Status"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:174
-#: includes/Admin/RequestsPage.php:406
+#: includes/Admin/CriteriaPage.php:192
+#: includes/Admin/QuestionsPage.php:218
+#: includes/Admin/RequestsPage.php:482
 msgid "Actions"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:179
+#: includes/Admin/CriteriaPage.php:197
 msgid "No criteria yet."
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:184
+#: includes/Admin/CriteriaPage.php:207
+#: includes/Admin/QuestionsPage.php:216
 msgid "Active"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:184
+#: includes/Admin/CriteriaPage.php:207
 msgid "Inactive"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:191
+#: includes/Admin/CriteriaPage.php:214
+#: includes/Admin/QuestionsPage.php:267
 msgid "Deactivate"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:191
+#: includes/Admin/CriteriaPage.php:214
+#: includes/Admin/QuestionsPage.php:267
 msgid "Activate"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:194
+#: includes/Admin/CriteriaPage.php:217
 msgid "Delete this criterion and its scores?"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:198
+#: includes/Admin/CriteriaPage.php:221
+#: includes/Admin/QuestionsPage.php:272
 msgid "Delete"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:209
+#: includes/Admin/CriteriaPage.php:240
 msgid "Add a criterion"
 msgstr ""
 
 #. translators: %d: max criteria.
-#: includes/Admin/CriteriaPage.php:217
+#: includes/Admin/CriteriaPage.php:248
 #, php-format
 msgid "The free version supports up to %d active criteria. Rosette Reviews Pro removes this limit."
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:226
+#: includes/Admin/CriteriaPage.php:257
 msgid "e.g. Comfort"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:228
+#: includes/Admin/CriteriaPage.php:259
 msgid "Add criterion"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:66
-#: includes/Admin/DashboardPage.php:67
-#: includes/Integrations/Elementor/Module.php:42
-#: includes/Integrations/Elementor/Module.php:69
-#: includes/Privacy/Privacy.php:84
-#: includes/Privacy/Privacy.php:99
-msgid "Rosette Reviews"
-msgstr ""
-
-#: includes/Admin/DashboardPage.php:77
-#: includes/Admin/DashboardPage.php:78
-#: includes/Admin/DashboardPage.php:403
+#: includes/Admin/DashboardPage.php:84
+#: includes/Admin/DashboardPage.php:85
+#: includes/Admin/DashboardPage.php:413
 msgid "Overview"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:160
+#: includes/Admin/DashboardPage.php:168
 msgid "You are not allowed to do that."
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:341
+#: includes/Admin/DashboardPage.php:349
 msgid "Turn on review reminder emails"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:342
+#: includes/Admin/DashboardPage.php:350
 msgid "Email customers a review link a few days after their order is completed."
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:344
+#: includes/Admin/DashboardPage.php:352
 msgid "Set up reminders"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:348
+#: includes/Admin/DashboardPage.php:356
 msgid "Match the review widget to your brand"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:349
+#: includes/Admin/DashboardPage.php:357
 msgid "Set the accent color, layout and rating icon."
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:351
+#: includes/Admin/DashboardPage.php:359
 msgid "Open Design"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:355
+#: includes/Admin/DashboardPage.php:363
 msgid "Bring in your existing reviews"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:356
+#: includes/Admin/DashboardPage.php:364
 msgid "Import existing WooCommerce reviews or a CSV file."
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:358
+#: includes/Admin/DashboardPage.php:366
 msgid "Import reviews"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:362
+#: includes/Admin/DashboardPage.php:371
 msgid "Harden the form against spam"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:363
-msgid "A honeypot and rate limit are always on. reCAPTCHA is optional."
+#: includes/Admin/DashboardPage.php:372
+msgid "A honeypot and rate limit are always on. A captcha (reCAPTCHA, Turnstile or hCaptcha) is optional."
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:365
+#: includes/Admin/DashboardPage.php:374
 msgid "Review settings"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:405
+#: includes/Admin/DashboardPage.php:415
 msgid "Manage reviews"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:406
+#: includes/Admin/DashboardPage.php:416
 msgid "Review reminders"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:407
+#: includes/Admin/DashboardPage.php:417
 msgid "Customize design"
 msgstr ""
 
 #. translators: 1: completed steps, 2: total steps
-#: includes/Admin/DashboardPage.php:416
+#: includes/Admin/DashboardPage.php:426
 #, php-format
 msgid "Setup: %1$d of %2$d done"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:421
-#: includes/Requests/HealthCheck.php:99
+#: includes/Admin/DashboardPage.php:431
+#: includes/Display/Transparency.php:539
+#: includes/Requests/HealthCheck.php:128
 msgid "Dismiss"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:438
+#: includes/Admin/DashboardPage.php:448
 msgid "Done"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:448
+#: includes/Admin/DashboardPage.php:458
 msgid "Average rating"
 msgstr ""
 
 #. translators: %s: review count
-#: includes/Admin/DashboardPage.php:450
+#: includes/Admin/DashboardPage.php:460
 #, php-format
 msgid "across %s review"
 msgid_plural "across %s reviews"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/DashboardPage.php:453
+#: includes/Admin/DashboardPage.php:463
 msgid "New reviews · 30 days"
 msgstr ""
 
 #. translators: %s: signed change vs previous 30 days
-#: includes/Admin/DashboardPage.php:462
+#: includes/Admin/DashboardPage.php:472
 #, php-format
 msgid "%s vs previous 30 days"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:467
+#: includes/Admin/DashboardPage.php:477
 msgid "Awaiting moderation"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:469
+#: includes/Admin/DashboardPage.php:479
 msgid "Open queue"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:469
+#: includes/Admin/DashboardPage.php:479
 msgid "All caught up"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:472
+#: includes/Admin/DashboardPage.php:482
 msgid "Verified buyers"
 msgstr ""
 
 #. translators: %s: number of reviews with photos
-#: includes/Admin/DashboardPage.php:477
+#: includes/Admin/DashboardPage.php:487
 #, php-format
 msgid "%s review with photos"
 msgid_plural "%s reviews with photos"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/DashboardPage.php:495
+#: includes/Admin/DashboardPage.php:505
 msgid "Moderation queue"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:496
+#: includes/Admin/DashboardPage.php:506
 msgid "View all"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:499
+#: includes/Admin/DashboardPage.php:509
 msgid "No reviews are waiting for approval."
 msgstr ""
 
 #. translators: %d: star rating
-#: includes/Admin/DashboardPage.php:505
+#: includes/Admin/DashboardPage.php:515
 #, php-format
 msgid "%d out of 5 stars"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:511
+#: includes/Admin/DashboardPage.php:521
+#: includes/Reviews/Recovery.php:763
+#: includes/Reviews/Recovery.php:1177
 msgid "Open"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:519
+#: includes/Admin/DashboardPage.php:529
 msgid "Rating distribution"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:521
+#: includes/Admin/DashboardPage.php:531
 msgid "No approved reviews yet."
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:538
+#: includes/Admin/DashboardPage.php:548
 msgid "Review reminders · 30 days"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:539
+#: includes/Admin/DashboardPage.php:549
 msgid "On"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:539
-#: includes/Admin/RequestsPage.php:378
+#: includes/Admin/DashboardPage.php:549
+#: includes/Admin/RequestsPage.php:451
+#: includes/Reviews/Recovery.php:194
 msgid "Off"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:542
-#: includes/Admin/RequestsPage.php:258
-#: includes/Admin/RequestsPage.php:404
-#: includes/Privacy/Privacy.php:224
+#: includes/Admin/DashboardPage.php:552
+#: includes/Admin/DashboardPage.php:559
+#: includes/Admin/RequestsPage.php:273
+#: includes/Admin/RequestsPage.php:478
+#: includes/Privacy/Privacy.php:288
 msgid "Sent"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:543
-#: includes/Admin/RequestsPage.php:257
-#: includes/Admin/RequestsPage.php:403
-#: includes/Privacy/Privacy.php:220
+#: includes/Admin/DashboardPage.php:553
+#: includes/Admin/RequestsPage.php:271
+#: includes/Admin/RequestsPage.php:477
+#: includes/Privacy/Privacy.php:284
 msgid "Scheduled"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:544
-#: includes/Admin/RequestsPage.php:259
+#: includes/Admin/DashboardPage.php:554
+#: includes/Admin/RequestsPage.php:274
 msgid "Failed"
 msgstr ""
 
-#: includes/Admin/DashboardPage.php:546
-msgid "Open reminder log"
-msgstr ""
-
-#: includes/Admin/DashboardPage.php:550
-msgid "Products"
-msgstr ""
-
-#: includes/Admin/DashboardPage.php:552
-msgid "No product has a review yet."
-msgstr ""
-
-#: includes/Admin/DashboardPage.php:554
-msgid "Most reviewed"
+#: includes/Admin/DashboardPage.php:557
+msgid "Results · 90 days"
 msgstr ""
 
 #: includes/Admin/DashboardPage.php:560
-#: includes/Display/Renderer.php:332
+#: includes/Admin/RequestsPage.php:479
+#: includes/Privacy/Privacy.php:296
+msgid "Link opened"
+msgstr ""
+
+#: includes/Admin/DashboardPage.php:561
+#: includes/Admin/RequestsPage.php:276
+#: includes/Admin/RequestsPage.php:480
+#: includes/Privacy/Privacy.php:300
+msgid "Reviewed"
+msgstr ""
+
+#: includes/Admin/DashboardPage.php:564
+msgid "Conversion"
+msgstr ""
+
+#. translators: 1: orders with a review, 2: orders that got a request.
+#: includes/Admin/DashboardPage.php:570
+#, php-format
+msgid "%1$s of %2$s orders that got a request left a review."
+msgstr ""
+
+#: includes/Admin/DashboardPage.php:574
+msgid "Open reminder log"
+msgstr ""
+
+#: includes/Admin/DashboardPage.php:578
+msgid "Products"
+msgstr ""
+
+#: includes/Admin/DashboardPage.php:580
+msgid "No product has a review yet."
+msgstr ""
+
+#: includes/Admin/DashboardPage.php:582
+msgid "Most reviewed"
+msgstr ""
+
+#: includes/Admin/DashboardPage.php:588
+#: includes/Display/Renderer.php:367
 #: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:121
-#: assets/js/blocks.js:103
+#: assets/js/blocks.js:108
 msgid "Lowest rated"
 msgstr ""
 
 #: includes/Admin/DesignPage.php:79
 #: includes/Admin/DesignPage.php:80
-#: includes/Admin/DesignPage.php:303
+#: includes/Admin/DesignPage.php:384
 msgid "Design"
 msgstr ""
 
@@ -371,223 +457,572 @@ msgstr ""
 msgid "You do not have permission to change the design."
 msgstr ""
 
-#: includes/Admin/DesignPage.php:196
+#: includes/Admin/DesignPage.php:167
+msgid "Rating icon color"
+msgstr ""
+
+#: includes/Admin/DesignPage.php:168
+msgid "Stars and hearts in reviews, the summary, the review form and widgets. Thumbs and emoji keep their own colors."
+msgstr ""
+
+#: includes/Admin/DesignPage.php:172
+msgid "Rating bar color"
+msgstr ""
+
+#: includes/Admin/DesignPage.php:173
+msgid "The star distribution bars and the rating breakdown bars (Quality, Value…). By default the distribution bars match the stars and the breakdown bars are green."
+msgstr ""
+
+#: includes/Admin/DesignPage.php:200
+msgid "Use a custom color"
+msgstr ""
+
+#. translators: %s: contrast ratio such as 2.1
+#: includes/Admin/DesignPage.php:208
+#, php-format
+msgid "This color is hard to see on a white background (%s:1). Ratings need at least 3:1, so pick a darker shade."
+msgstr ""
+
+#: includes/Admin/DesignPage.php:261
+#: includes/Reviews/CriteriaRepository.php:682
+msgid "Quality"
+msgstr ""
+
+#: includes/Admin/DesignPage.php:265
+#: includes/Reviews/CriteriaRepository.php:683
+msgid "Value"
+msgstr ""
+
+#: includes/Admin/DesignPage.php:276
 msgid "Maya R."
 msgstr ""
 
-#: includes/Admin/DesignPage.php:198
+#: includes/Admin/DesignPage.php:278
 msgid "Exactly as described"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:199
+#: includes/Admin/DesignPage.php:279
 msgid "The fabric is heavier than I expected and the stitching is neat. It washed well and kept its shape."
 msgstr ""
 
-#: includes/Admin/DesignPage.php:203
+#: includes/Admin/DesignPage.php:283
 msgid "Daniel K."
 msgstr ""
 
-#: includes/Admin/DesignPage.php:205
+#: includes/Admin/DesignPage.php:285
 msgid "Good, runs slightly small"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:206
+#: includes/Admin/DesignPage.php:286
 msgid "Quality is good for the price. I would order one size up next time."
 msgstr ""
 
-#: includes/Admin/DesignPage.php:222
+#: includes/Admin/DesignPage.php:302
+#: includes/Display/Transparency.php:128
 #: includes/Requests/AdminNotify.php:158
-#: templates/marquee.php:45
-#: templates/review-item.php:38
+#: templates/marquee.php:50
+#: templates/review-item.php:52
 msgid "Verified buyer"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:234
-#: templates/review-item.php:123
+#: includes/Admin/DesignPage.php:314
+#: templates/review-item.php:176
 msgid "Recommends this product"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:236
-#: templates/review-item.php:140
+#: includes/Admin/DesignPage.php:316
+#: templates/review-item.php:193
 msgid "Helpful"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:291
+#: includes/Admin/DesignPage.php:371
 msgid "Ink"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:292
+#: includes/Admin/DesignPage.php:372
+msgid "Rosette"
+msgstr ""
+
+#: includes/Admin/DesignPage.php:373
 msgid "Green"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:293
+#: includes/Admin/DesignPage.php:374
 msgid "Blue"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:294
+#: includes/Admin/DesignPage.php:375
 msgid "Violet"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:295
+#: includes/Admin/DesignPage.php:376
 msgid "Pink"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:296
+#: includes/Admin/DesignPage.php:377
 msgid "Orange"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:305
+#: includes/Admin/DesignPage.php:386
 msgid "Design saved."
 msgstr ""
 
-#: includes/Admin/DesignPage.php:307
+#: includes/Admin/DesignPage.php:388
 msgid "Design reset to the defaults."
 msgstr ""
 
-#: includes/Admin/DesignPage.php:309
+#: includes/Admin/DesignPage.php:390
 msgid "Choose how reviews look on your storefront: the product reviews tab, shortcodes, blocks, widgets and Elementor widgets. The preview updates as you change options; nothing is applied until you save."
 msgstr ""
 
-#: includes/Admin/DesignPage.php:316
+#: includes/Admin/DesignPage.php:397
 msgid "Accent color"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:317
+#: includes/Admin/DesignPage.php:398
 msgid "Used for buttons, active filters and the current page number. Text on the accent switches between dark and white automatically for contrast."
 msgstr ""
 
-#: includes/Admin/DesignPage.php:320
+#: includes/Admin/DesignPage.php:401
 msgid "Custom color"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:323
+#: includes/Admin/DesignPage.php:404
 msgid "Preset colors"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:335
+#: includes/Admin/DesignPage.php:416
 msgid "Review layout"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:338
+#: includes/Admin/DesignPage.php:419
+#: includes/Admin/RequestsPage.php:500
 msgid "List"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:339
+#: includes/Admin/DesignPage.php:420
 msgid "Grid"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:345
+#: includes/Admin/DesignPage.php:426
 msgid "Summary style"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:348
+#: includes/Admin/DesignPage.php:429
 msgid "Full panel"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:349
+#: includes/Admin/DesignPage.php:430
 msgid "Compact"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:355
+#: includes/Admin/DesignPage.php:436
 msgid "Card style"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:358
+#: includes/Admin/DesignPage.php:439
 msgid "Soft shadow"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:359
+#: includes/Admin/DesignPage.php:440
 msgid "Bordered"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:360
+#: includes/Admin/DesignPage.php:441
 msgid "Flat"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:366
+#: includes/Admin/DesignPage.php:447
 msgid "Rating icon"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:369
+#: includes/Admin/DesignPage.php:450
 msgid "Stars"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:370
+#: includes/Admin/DesignPage.php:451
 msgid "Hearts"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:371
+#: includes/Admin/DesignPage.php:452
 msgid "Thumbs"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:372
+#: includes/Admin/DesignPage.php:453
 msgid "Emoji"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:378
+#: includes/Admin/DesignPage.php:459
+msgid "Rating colors"
+msgstr ""
+
+#: includes/Admin/DesignPage.php:468
 msgid "Typography"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:380
+#: includes/Admin/DesignPage.php:470
 msgid "Font"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:382
+#: includes/Admin/DesignPage.php:472
 msgid "System (matches the visitor's device)"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:382
+#: includes/Admin/DesignPage.php:472
 msgid "Serif"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:382
+#: includes/Admin/DesignPage.php:472
 msgid "Rounded"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:382
+#: includes/Admin/DesignPage.php:472
 msgid "Monospace"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:387
+#: includes/Admin/DesignPage.php:477
 msgid "Text size"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:389
+#: includes/Admin/DesignPage.php:479
 msgid "Small (14px)"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:389
+#: includes/Admin/DesignPage.php:479
 msgid "Normal (15px)"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:389
+#: includes/Admin/DesignPage.php:479
 msgid "Large (17px)"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:398
+#: includes/Admin/DesignPage.php:488
 msgid "Save design"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:399
+#: includes/Admin/DesignPage.php:489
 msgid "Reset every design option to its default?"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:399
+#: includes/Admin/DesignPage.php:489
 msgid "Reset to defaults"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:403
-#: includes/Admin/DesignPage.php:404
+#: includes/Admin/DesignPage.php:493
+#: includes/Admin/DesignPage.php:494
 msgid "Preview"
 msgstr ""
 
-#: includes/Admin/DesignPage.php:407
+#: includes/Admin/DesignPage.php:497
 msgid "Preview of the review summary and two sample reviews"
+msgstr ""
+
+#: includes/Admin/Health.php:270
+msgid "Coverage"
+msgstr ""
+
+#: includes/Admin/Health.php:273
+msgid "No products in the catalog yet."
+msgstr ""
+
+#. translators: 1: percentage of products with reviews, 2: number of products without reviews.
+#: includes/Admin/Health.php:279
+#, php-format
+msgid "%1$s%% of products have reviews · %2$s without"
+msgstr ""
+
+#: includes/Admin/Health.php:285
+msgid "Show products without reviews"
+msgstr ""
+
+#: includes/Admin/Health.php:375
+msgid "Going stale"
+msgstr ""
+
+#: includes/Admin/Health.php:378
+msgid "Checking recent sales. This usually updates within an hour."
+msgstr ""
+
+#: includes/Admin/Health.php:383
+msgid "in the last 12 months"
+msgstr ""
+
+#. translators: %s: number of days.
+#: includes/Admin/Health.php:385
+#, php-format
+msgid "in the last %s day"
+msgid_plural "in the last %s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/Health.php:387
+msgid "No sales in the recent window, so nothing to check."
+msgstr ""
+
+#. translators: %s: "in the last 12 months" or "in the last N days".
+#: includes/Admin/Health.php:392
+#, php-format
+msgid "No product that sold recently has gone without a review %s."
+msgstr ""
+
+#. translators: 1: number of products, 2: "in the last 12 months" or "in the last N days".
+#: includes/Admin/Health.php:402
+#, php-format
+msgid "%1$s product sold recently but has no review %2$s"
+msgid_plural "%1$s products sold recently but have no review %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/Health.php:409
+msgid "Show them"
+msgstr ""
+
+#: includes/Admin/Health.php:468
+msgid "Replies to low reviews"
+msgstr ""
+
+#. translators: 1: replied reviews, 2: low reviews.
+#: includes/Admin/Health.php:470
+#, php-format
+msgid "You replied to %1$s of %2$s low review"
+msgid_plural "You replied to %1$s of %2$s low reviews"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/Health.php:478
+msgid "Go to low reviews"
+msgstr ""
+
+#: includes/Admin/Health.php:530
+msgid "Recent rating"
+msgstr ""
+
+#. translators: 1: recent average rating, 2: all-time average rating.
+#: includes/Admin/Health.php:532
+#, php-format
+msgid "%1$s recently · %2$s overall"
+msgstr ""
+
+#: includes/Admin/Health.php:534
+msgid "lower"
+msgstr ""
+
+#: includes/Admin/Health.php:680
+msgid "Review health"
+msgstr ""
+
+#: includes/Admin/Health.php:682
+msgid "Working out your review health. Check back in a few minutes."
+msgstr ""
+
+#. translators: %s: time since the figures were worked out, such as "5 mins".
+#: includes/Admin/Health.php:687
+#, php-format
+msgid "Updated %s ago."
+msgstr ""
+
+#. translators: %s: number of other products.
+#: includes/Admin/Health.php:713
+#, php-format
+msgid "and %s more"
+msgstr ""
+
+#: includes/Admin/Health.php:809
+msgid "Showing catalog products without reviews."
+msgstr ""
+
+#: includes/Admin/Health.php:811
+msgid "Showing products that sold recently but have no recent review."
+msgstr ""
+
+#: includes/Admin/Health.php:821
+msgid "Show all products"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:66
+#: includes/Admin/QuestionsPage.php:67
+#: includes/Admin/QuestionsPage.php:188
+msgid "Review Questions"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:85
+msgid "You are not allowed to manage review questions."
+msgstr ""
+
+#. translators: %s: number of reviews.
+#: includes/Admin/QuestionsPage.php:108
+#, php-format
+msgid "%s review has an answer to this question; it keeps its text."
+msgid_plural "%s reviews have answers to this question; they keep their text."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/QuestionsPage.php:125
+msgid "Question saved."
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:125
+msgid "Question added."
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:127
+#: includes/Reviews/ReviewFieldRepository.php:315
+msgid "That question no longer exists."
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:127
+msgid "Question deleted."
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:130
+msgid "Question updated."
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:162
+msgid "Choice"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:163
+msgid "Short text"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:164
+msgid "Yes or no"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:193
+msgid "Rosette Reviews is finishing a database update. Questions are available once it is done."
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:197
+msgid "Questions"
+msgstr ""
+
+#. translators: 1: active questions, 2: maximum.
+#: includes/Admin/QuestionsPage.php:203
+#, php-format
+msgid "Customers see active questions on every review form, after their review text. %1$s of %2$s questions active."
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:212
+#: includes/Admin/QuestionsPage.php:313
+#: includes/Privacy/Privacy.php:372
+msgid "Question"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:213
+#: includes/Admin/QuestionsPage.php:315
+msgid "Type"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:214
+msgid "Options"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:215
+#: includes/Admin/QuestionsPage.php:323
+msgid "Required"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:217
+msgid "CSV column"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:222
+msgid "No questions yet."
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:230
+#: includes/Admin/QuestionsPage.php:236
+#: includes/Forms/FieldRenderer.php:57
+#: includes/Forms/ReviewForm.php:524
+#: includes/Privacy/Privacy.php:322
+#: includes/Privacy/Privacy.php:387
+#: includes/Reviews/ReviewFieldRepository.php:631
+#: includes/Reviews/ReviewFields.php:127
+#: templates/magic-landing.php:134
+msgid "Yes"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:230
+#: includes/Admin/QuestionsPage.php:234
+#: includes/Forms/FieldRenderer.php:58
+#: includes/Forms/ReviewForm.php:526
+#: includes/Reviews/ReviewFieldRepository.php:634
+#: includes/Reviews/ReviewFields.php:128
+#: templates/magic-landing.php:136
+msgid "No"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:238
+msgid "Yes, but not shown (over the limit)"
+msgstr ""
+
+#. translators: %s: question.
+#: includes/Admin/QuestionsPage.php:247
+#, php-format
+msgid "Move up: %s"
+msgstr ""
+
+#. translators: %s: question.
+#: includes/Admin/QuestionsPage.php:248
+#, php-format
+msgid "Move down: %s"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:262
+#: includes/Moderation/ListTable.php:402
+#: templates/myaccount-reviews.php:102
+msgid "Edit"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:269
+msgid "Delete this question? Its answers stop showing on reviews."
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:282
+msgid "Edit question"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:282
+msgid "Add a question"
+msgstr ""
+
+#. translators: 1: active questions, 2: maximum.
+#: includes/Admin/QuestionsPage.php:289
+#, php-format
+msgid "%1$s of %2$s questions active. Deactivate one to add another."
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:314
+msgid "e.g. How does it fit?"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:321
+msgid "Options (one per line, for Choice)"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:333
+msgid "Save question"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:333
+msgid "Add question"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:335
+#: includes/Reviews/Reports.php:312
+#: templates/review-edit-form.php:138
+msgid "Cancel"
+msgstr ""
+
+#: includes/Admin/QuestionsPage.php:340
+msgid "Answers show on the review card, can be edited on the review's Edit screen, and are exported and imported as CSV columns named q_ followed by the question's slug."
 msgstr ""
 
 #: includes/Admin/RequestsPage.php:101
 #: includes/Admin/RequestsPage.php:102
-#: includes/Admin/RequestsPage.php:289
+#: includes/Admin/RequestsPage.php:343
 msgid "Review Reminders"
 msgstr ""
 
@@ -599,312 +1034,407 @@ msgstr ""
 msgid "Only failed requests can be retried."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:164
-#: includes/Admin/SettingsPage.php:116
+#: includes/Admin/RequestsPage.php:167
+#: includes/Admin/SettingsPage.php:144
 msgid "Settings saved."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:176
+#: includes/Admin/RequestsPage.php:179
 msgid "Notification settings saved."
 msgstr ""
 
 #. translators: %s: email address.
-#: includes/Admin/RequestsPage.php:189
+#: includes/Admin/RequestsPage.php:192
 #, php-format
 msgid "Test email sent to %s."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:204
+#: includes/Admin/RequestsPage.php:207
 msgid "You do not have permission to preview this email."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:226
+#: includes/Admin/RequestsPage.php:240
 msgid "Reminder email preview"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:231
+#: includes/Admin/RequestsPage.php:245
 msgid "Subject:"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:236
+#: includes/Admin/RequestsPage.php:250
 msgid "Built from sample data because there is no completed order yet. The button links to your shop."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:237
+#: includes/Admin/RequestsPage.php:251
 msgid "Built from your most recent completed order. In the preview the button links to your shop; real emails link to the customer's review page."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:242
+#: includes/Admin/RequestsPage.php:256
 msgid "Email preview"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:260
+#: includes/Admin/RequestsPage.php:272
+msgid "Sending"
+msgstr ""
+
+#: includes/Admin/RequestsPage.php:275
 msgid "Not sent"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:261
-msgid "Reviewed"
+#: includes/Admin/RequestsPage.php:291
+msgid "Pro automation"
+msgstr ""
+
+#: includes/Admin/RequestsPage.php:295
+msgid "Automatic"
+msgstr ""
+
+#: includes/Admin/RequestsPage.php:296
+msgid "Manual"
+msgstr ""
+
+#: includes/Admin/RequestsPage.php:297
+#: includes/Requests/Followups.php:272
+msgid "Follow-up"
+msgstr ""
+
+#: includes/Admin/RequestsPage.php:298
+msgid "Campaign"
+msgstr ""
+
+#: includes/Admin/RequestsPage.php:299
+msgid "Earlier version"
 msgstr ""
 
 #. translators: %s: store name.
-#: includes/Admin/RequestsPage.php:286
-#: includes/Requests/Mailer.php:270
+#: includes/Admin/RequestsPage.php:340
+#: includes/Requests/Mailer.php:696
 #, php-format
 msgid "How was your order from %s?"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:296
+#: includes/Admin/RequestsPage.php:350
 msgid "Reminder settings"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:301
+#: includes/Admin/RequestsPage.php:355
 msgid "Enable reminders"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:302
+#: includes/Admin/RequestsPage.php:356
 msgid "Send a review-request email after an order reaches the chosen status."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:305
+#: includes/Admin/RequestsPage.php:359
 msgid "Trigger status"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:316
+#: includes/Admin/RequestsPage.php:370
 msgid "Delay (days)"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:317
+#: includes/Admin/RequestsPage.php:371
 msgid "days after the trigger status."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:320
+#: includes/Admin/RequestsPage.php:374
 msgid "Email subject"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:323
+#: includes/Admin/RequestsPage.php:377
 msgid "Leave empty to use the default shown. Merge tags: {customer_name}, {store_name}, {order_number}, {review_link}."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:327
+#: includes/Admin/RequestsPage.php:381
 msgid "Email text"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:329
+#: includes/Admin/RequestsPage.php:383
 msgid ""
 "Hi {customer_name},\n"
 "\n"
 "Thank you for your order from {store_name}. Could you tell other shoppers what you think of it? Your review helps them choose."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:330
+#: includes/Admin/RequestsPage.php:384
 msgid "The text above the product list. Your store logo or name, the ordered products, the \"Write your review\" button and the unsubscribe link are always added around it. Leave empty to use the default text shown."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:331
+#: includes/Admin/RequestsPage.php:385
 msgid "Merge tags: {customer_name} (billing first name), {store_name}, {order_number}, {review_link} (the customer's review page URL). Line breaks become paragraphs; basic HTML such as links and bold text is allowed."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:335
+#: includes/Admin/RequestsPage.php:397
 msgid "From"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:337
+#: includes/Admin/RequestsPage.php:399
 msgid "From name"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:338
+#: includes/Admin/RequestsPage.php:400
 msgid "from@example.com"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:339
+#: includes/Admin/RequestsPage.php:401
 msgid "Leave both empty to use the WordPress default sender."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:343
+#: includes/Admin/RequestsPage.php:405
 msgid "Link expiry (days)"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:346
+#: includes/Admin/RequestsPage.php:408
 msgid "How long the review link in each email keeps working. 0 = never expires. Applies to emails sent from now on."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:351
-#: includes/Admin/SettingsPage.php:248
+#: includes/Admin/RequestsPage.php:417
+#: includes/Admin/SettingsPage.php:335
 msgid "Save settings"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:352
+#: includes/Admin/RequestsPage.php:418
 msgid "Preview email"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:358
+#: includes/Admin/RequestsPage.php:419
+msgid "Preview follow-up"
+msgstr ""
+
+#: includes/Admin/RequestsPage.php:431
 msgid "Send a test"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:359
+#: includes/Admin/RequestsPage.php:432
 msgid "Sends the saved email, built from your most recent completed order (or sample data if there is none). Its review link works for 24 hours and shows the real review page, but reviews cannot be submitted from it."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:363
+#: includes/Admin/RequestsPage.php:436
 msgid "Send test email"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:368
+#: includes/Admin/RequestsPage.php:441
 msgid "New review notifications"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:373
+#: includes/Admin/RequestsPage.php:446
 msgid "Email me when a review is posted"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:376
+#: includes/Admin/RequestsPage.php:449
 msgid "Only reviews awaiting approval"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:377
+#: includes/Admin/RequestsPage.php:450
 msgid "Every new review"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:380
+#: includes/Admin/RequestsPage.php:453
 msgid "Imported reviews and reviews added by an admin do not send an email."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:384
+#: includes/Admin/RequestsPage.php:457
 msgid "Send to"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:386
+#: includes/Admin/RequestsPage.php:459
 msgid "Leave empty to use the site admin email shown."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:390
+#: includes/Admin/RequestsPage.php:463
 msgid "Save notification settings"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:395
+#: includes/Admin/RequestsPage.php:468
 msgid "Request log"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:399
+#: includes/Admin/RequestsPage.php:472
 msgid "ID"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:400
-#: includes/Privacy/Privacy.php:212
+#: includes/Admin/RequestsPage.php:473
+#: includes/Privacy/Privacy.php:276
 msgid "Order"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:401
+#: includes/Admin/RequestsPage.php:474
 msgid "Email"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:405
+#: includes/Admin/RequestsPage.php:475
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:96
+#: includes/Privacy/Privacy.php:292
+#: assets/js/blocks.js:74
+#: assets/js/blocks.js:75
+#: assets/js/blocks.js:76
+#: assets/js/blocks.js:154
+msgid "Source"
+msgstr ""
+
+#: includes/Admin/RequestsPage.php:481
+#: includes/Reviews/Reports.php:1038
 msgid "Note"
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:411
+#: includes/Admin/RequestsPage.php:487
 msgid "No review requests yet."
 msgstr ""
 
-#: includes/Admin/RequestsPage.php:434
+#: includes/Admin/RequestsPage.php:515
 msgid "Retry"
 msgstr ""
 
 #. translators: %s: number of requests.
-#: includes/Admin/RequestsPage.php:447
+#: includes/Admin/RequestsPage.php:528
 #, php-format
 msgid "%s request"
 msgid_plural "%s requests"
 msgstr[0] ""
 msgstr[1] ""
 
+#: includes/Admin/SettingsFields.php:273
+msgid "•••• saved"
+msgstr ""
+
+#: includes/Admin/SettingsFields.php:278
+msgid "A key is saved. Leave this empty to keep it, or type a new one to replace it."
+msgstr ""
+
+#: includes/Admin/SettingsFields.php:281
+msgid "Remove the saved key"
+msgstr ""
+
 #: includes/Admin/SettingsPage.php:73
 #: includes/Admin/SettingsPage.php:74
-#: includes/Admin/SettingsPage.php:153
+#: includes/Admin/SettingsPage.php:181
 msgid "Settings"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:164
+#: includes/Admin/SettingsPage.php:93
+msgid "You do not have permission to change these settings."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:192
 msgid "Collection"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:166
-#: includes/Moderation/Page.php:432
-#: assets/js/blocks.js:84
-msgid "Reviews"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:169
+#: includes/Admin/SettingsPage.php:197
 msgid "Enable reviews"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:173
+#: includes/Admin/SettingsPage.php:201
 msgid "Allow guest (logged-out) reviews"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:179
+#: includes/Admin/SettingsPage.php:207
 msgid "Also collect reviews on"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:180
+#: includes/Admin/SettingsPage.php:208
 msgid "WooCommerce products are always reviewable. Add other public post types here."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:193
+#: includes/Admin/SettingsPage.php:221
 msgid "Photo uploads"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:197
+#: includes/Admin/SettingsPage.php:225
 msgid "Allow photo uploads"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:200
+#: includes/Admin/SettingsPage.php:228
 msgid "Max per review:"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:209
+#: includes/Admin/SettingsPage.php:237
 msgid "Spam Protection"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:213
-msgid "Enable reCAPTCHA v3 (your own keys)"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:217
-msgid "Site key"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:221
-msgid "Secret key"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:230
-msgid "SEO & Advanced"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:232
-msgid "Schema markup (JSON-LD)"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:234
-msgid "Automatic: add ratings to WooCommerce's product schema; skip standalone schema if an SEO plugin is active (recommended)"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:235
-msgid "Always: also output standalone product schema when an SEO plugin is active"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:236
-msgid "Off: add no review schema"
+#: includes/Admin/SettingsPage.php:241
+msgid "Google reCAPTCHA v3"
 msgstr ""
 
 #: includes/Admin/SettingsPage.php:242
+msgid "Cloudflare Turnstile"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:243
+msgid "hCaptcha"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:247
+msgid "Captcha"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:249
+msgid "None"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:254
+msgid "A captcha loads a script from the provider on pages that show a review form. It's off by default. Choose one only if you get spam."
+msgstr ""
+
+#. translators: %s: captcha provider name.
+#: includes/Admin/SettingsPage.php:260
+#, php-format
+msgid "%s needs both keys. Without the site key no captcha shows; without the secret key nothing is checked."
+msgstr ""
+
+#. translators: 1: captcha provider name, 2: date and time, 3: error message.
+#: includes/Admin/SettingsPage.php:274
+#, php-format
+msgid "%1$s could not be reached on %2$s (%3$s). Reviews sent while it is unreachable are accepted without the captcha check and held for moderation. If this keeps happening, check that your server can connect to the provider."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:286
+msgid "Get your keys from the provider"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:286
+#: includes/Moderation/PendingEdits.php:263
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:289
+msgid "Site key"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:293
+msgid "Secret key"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:309
+msgid "Reviews and trust"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:316
+msgid "SEO & Advanced"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:318
+msgid "Schema markup (JSON-LD)"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:320
+msgid "Automatic: add ratings to WooCommerce's product schema; skip standalone schema if an SEO plugin is active (recommended)"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:321
+msgid "Always: also output standalone product schema when an SEO plugin is active"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:322
+msgid "Off: add no review schema"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:329
 msgid "Delete all Rosette Reviews data when the plugin is uninstalled"
 msgstr ""
 
 #: includes/Admin/ToolsPage.php:101
 #: includes/Admin/ToolsPage.php:102
-#: includes/Admin/ToolsPage.php:207
+#: includes/Admin/ToolsPage.php:218
 msgid "Import / Export"
 msgstr ""
 
@@ -914,162 +1444,211 @@ msgstr ""
 msgid "Imported %1$d native reviews across %2$d products."
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:150
+#. translators: %s: number of reviews.
+#: includes/Admin/ToolsPage.php:143
+#, php-format
+msgid "Moved %s review back to its product."
+msgid_plural "Moved %s reviews back to their products."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/ToolsPage.php:157
 msgid "Please choose a CSV file."
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:160
+#: includes/Admin/ToolsPage.php:167
 msgid "Only .csv files are supported."
 msgstr ""
 
 #. translators: 1: imported, 2: skipped.
-#: includes/Admin/ToolsPage.php:179
+#: includes/Admin/ToolsPage.php:186
 #, php-format
 msgid "Imported %1$d reviews; skipped %2$d."
 msgstr ""
 
 #. translators: 1: number of rows, 2: reason.
-#: includes/Admin/ToolsPage.php:184
+#: includes/Admin/ToolsPage.php:191
 #, php-format
 msgid "%1$d %2$s"
 msgstr ""
 
 #. translators: %s: list of skip reasons with counts.
-#: includes/Admin/ToolsPage.php:187
+#: includes/Admin/ToolsPage.php:194
 #, php-format
 msgid "Skipped rows: %s."
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:214
+#: includes/Admin/ToolsPage.php:225
 msgid "Import native WooCommerce reviews"
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:215
+#: includes/Admin/ToolsPage.php:226
 msgid "Enrich existing WooCommerce reviews with Rosette Reviews data (verified status, helpful counter, aggregates). Safe to run more than once."
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:218
+#: includes/Admin/ToolsPage.php:229
 msgid "Import / refresh native reviews"
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:223
+#: includes/Admin/ToolsPage.php:234
 msgid "Import from CSV"
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:224
+#: includes/Admin/ToolsPage.php:235
 msgid "Columns: product_id, author, email, rating (1-5), title, content, date, recommend (yes/no/neutral), verified (1/0), status (approved/pending, optional). Rows already imported are skipped, so the same file can be imported again safely."
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:228
+#: includes/Admin/ToolsPage.php:239
 msgid "Import CSV"
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:233
+#: includes/Admin/ToolsPage.php:244
 msgid "Export"
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:234
+#: includes/Admin/ToolsPage.php:245
 msgid "Approved and pending reviews with criteria scores and photo URLs. The CSV can be imported again with the importer above."
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:237
+#: includes/Admin/ToolsPage.php:248
 msgid "Export CSV"
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:241
+#: includes/Admin/ToolsPage.php:252
 msgid "Export JSON"
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:246
+#: includes/Admin/ToolsPage.php:262
+msgid "Return shared reviews"
+msgstr ""
+
+#. translators: %s: number of reviews.
+#: includes/Admin/ToolsPage.php:266
+#, php-format
+msgid "%s review is stored on another product because the products shared reviews. That sharing is no longer active. Move it back to the product it was written for."
+msgid_plural "%s reviews are stored on another product because the products shared reviews. That sharing is no longer active. Move them back to the product they were written for."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/ToolsPage.php:269
+msgid "Only do this if these products should stop sharing reviews. If sharing is turned back on later, the reviews move to the shared product again. Replies move with their review."
+msgstr ""
+
+#. translators: %s: number of reviews.
+#: includes/Admin/ToolsPage.php:276
+#, php-format
+msgid "Move %s review back"
+msgid_plural "Move %s reviews back"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/ToolsPage.php:284
 msgid "QR code & shareable review link"
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:247
+#: includes/Admin/ToolsPage.php:285
 msgid "Print a QR code on packaging or receipts. Scanning it opens the product page with the review form in view."
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:255
-#: includes/Moderation/ListTable.php:89
-#: includes/Privacy/Privacy.php:148
+#: includes/Admin/ToolsPage.php:293
+#: includes/Moderation/ListTable.php:151
+#: includes/Privacy/Privacy.php:201
+#: includes/Privacy/Privacy.php:368
 msgid "Product"
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:256
+#: includes/Admin/ToolsPage.php:294
+#: includes/Requests/Exclusions.php:248
 msgid "Search for a product…"
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:261
+#: includes/Admin/ToolsPage.php:299
 msgid "Generate"
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:267
+#: includes/Admin/ToolsPage.php:305
 msgid "Review link:"
 msgstr ""
 
 #. translators: %d: number of characters.
-#: includes/Admin/ToolsPage.php:272
+#: includes/Admin/ToolsPage.php:310
 #, php-format
 msgid "This link is too long to fit in a QR code (%d characters). Use a shorter product permalink, or share the link directly."
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:281
+#: includes/Admin/ToolsPage.php:319
 msgid "Download SVG"
 msgstr ""
 
-#: includes/Admin/ToolsPage.php:284
+#: includes/Admin/ToolsPage.php:322
 msgid "That product was not found or is not published."
 msgstr ""
 
-#: includes/Collection/Landing.php:214
-#: includes/Forms/TestimonialForm.php:227
+#: includes/Collection/Landing.php:166
+#: includes/Reviews/Recovery.php:594
+#: includes/Reviews/Recovery.php:897
+msgid "Update your review"
+msgstr ""
+
+#: includes/Collection/Landing.php:335
+#: includes/Forms/TestimonialForm.php:263
 msgid "Session expired. Please reload."
 msgstr ""
 
-#: includes/Collection/Landing.php:224
+#: includes/Collection/Landing.php:345
+#: includes/Collection/Landing.php:439
 msgid "This link is no longer valid. Please request a fresh one."
 msgstr ""
 
-#: includes/Collection/Landing.php:228
+#: includes/Collection/Landing.php:348
+msgid "This link can't be used to write a new review."
+msgstr ""
+
+#: includes/Collection/Landing.php:357
 msgid "This is a test link from the store admin. Reviews cannot be submitted from it."
 msgstr ""
 
-#: includes/Collection/Landing.php:233
+#: includes/Collection/Landing.php:362
 msgid "This product is not part of your review link."
 msgstr ""
 
-#: includes/Collection/Landing.php:236
+#: includes/Collection/Landing.php:365
 msgid "This product has already been reviewed."
 msgstr ""
 
-#: includes/Collection/Landing.php:247
-#: includes/Forms/ReviewForm.php:392
+#: includes/Collection/Landing.php:376
+#: includes/Forms/ReviewForm.php:633
 msgid "Please confirm consent to submit your review."
 msgstr ""
 
-#: includes/Collection/Landing.php:257
+#: includes/Collection/Landing.php:386
 msgid "Please choose a rating between 1 and 5 stars."
 msgstr ""
 
-#: includes/Collection/Landing.php:263
-#: includes/Forms/ReviewForm.php:401
-#: includes/Forms/TestimonialForm.php:259
-#: includes/Reviews/ReviewRepository.php:121
+#: includes/Collection/Landing.php:392
+#: includes/Forms/ReviewForm.php:422
+#: includes/Forms/ReviewForm.php:642
+#: includes/Forms/TestimonialForm.php:302
+#: includes/Reviews/ReviewEditor.php:274
+#: includes/Reviews/ReviewEditor.php:279
+#: includes/Reviews/ReviewRepository.php:138
 msgid "Please give a star rating before submitting your review."
 msgstr ""
 
-#: includes/Collection/Landing.php:320
+#: includes/Collection/Landing.php:510
 msgid "Thank you. Your review is published."
 msgstr ""
 
-#: includes/Collection/Landing.php:321
+#: includes/Collection/Landing.php:511
 msgid "Thank you. Your review was submitted and is awaiting moderation."
 msgstr ""
 
-#: includes/Collection/Landing.php:361
+#: includes/Collection/Landing.php:562
 msgid "Customer"
 msgstr ""
 
-#: includes/Collection/Landing.php:412
+#: includes/Collection/Landing.php:657
+#: templates/myaccount-reviews.php:45
 #: templates/summary.php:72
 msgid "Write a review"
 msgstr ""
@@ -1080,53 +1659,119 @@ msgstr ""
 msgid "Rated %s out of 5"
 msgstr ""
 
+#: includes/Display/Ownership.php:47
+msgid "Reviewed soon after purchase"
+msgstr ""
+
+#. translators: %s: number of days.
+#: includes/Display/Ownership.php:51
+#, php-format
+msgid "Reviewed %s day after purchase"
+msgid_plural "Reviewed %s days after purchase"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of weeks.
+#: includes/Display/Ownership.php:56
+#, php-format
+msgid "Reviewed %s week after purchase"
+msgid_plural "Reviewed %s weeks after purchase"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of months.
+#: includes/Display/Ownership.php:62
+#, php-format
+msgid "Reviewed %s month after purchase"
+msgid_plural "Reviewed %s months after purchase"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of years.
+#: includes/Display/Ownership.php:66
+#, php-format
+msgid "Reviewed %s year after purchase"
+msgid_plural "Reviewed %s years after purchase"
+msgstr[0] ""
+msgstr[1] ""
+
 #: includes/Display/Qr.php:49
 msgid "QR code"
 msgstr ""
 
-#: includes/Display/Renderer.php:124
-#: templates/review-item.php:105
+#: includes/Display/Renderer.php:127
+#: templates/review-item.php:158
 msgid "Customer photo"
 msgstr ""
 
-#: includes/Display/Renderer.php:125
+#: includes/Display/Renderer.php:128
 msgid "Close"
 msgstr ""
 
-#: includes/Display/Renderer.php:126
+#: includes/Display/Renderer.php:129
 msgid "Previous photo"
 msgstr ""
 
-#: includes/Display/Renderer.php:127
+#: includes/Display/Renderer.php:130
 msgid "Next photo"
 msgstr ""
 
-#: includes/Display/Renderer.php:298
+#: includes/Display/Renderer.php:131
+#: includes/Reviews/Reports.php:370
+msgid "Thanks. We'll take a look."
+msgstr ""
+
+#: includes/Display/Renderer.php:132
+#: includes/Reviews/Reports.php:448
+msgid "You've already reported this review."
+msgstr ""
+
+#: includes/Display/Renderer.php:133
+#: includes/Reviews/Reports.php:349
+msgid "Too many reports from you. Try again later."
+msgstr ""
+
+#: includes/Display/Renderer.php:134
+#: includes/Reviews/Reports.php:445
+msgid "Your report could not be sent. Please try again."
+msgstr ""
+
+#: includes/Display/Renderer.php:135
+msgid "The reviews could not be loaded. Please try again."
+msgstr ""
+
+#: includes/Display/Renderer.php:136
+#: includes/Reviews/Votes.php:91
+msgid "Your vote could not be saved. Please try again."
+msgstr ""
+
+#: includes/Display/Renderer.php:332
 msgid "Filter by topic"
 msgstr ""
 
-#: includes/Display/Renderer.php:299
+#: includes/Display/Renderer.php:333
 msgid "All topics"
 msgstr ""
 
-#: includes/Display/Renderer.php:316
+#: includes/Display/Renderer.php:351
 msgid "Filter reviews"
 msgstr ""
 
-#: includes/Display/Renderer.php:317
+#: includes/Display/Renderer.php:352
 msgid "Filter by star rating"
 msgstr ""
 
-#: includes/Display/Renderer.php:318
-#: includes/Moderation/ListTable.php:104
+#: includes/Display/Renderer.php:353
+#: includes/Moderation/ListTable.php:177
 msgid "All"
 msgstr ""
 
 #. translators: %d: star rating 1-5.
 #. translators: %d: number of stars.
 #. translators: %d: star count.
-#: includes/Display/Renderer.php:321
-#: includes/Forms/ReviewForm.php:270
+#: includes/Display/Renderer.php:356
+#: includes/Forms/ReviewForm.php:489
+#: templates/review-edit-form.php:49
 #: templates/summary.php:82
 #, php-format
 msgid "%d star"
@@ -1134,175 +1779,368 @@ msgid_plural "%d stars"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Display/Renderer.php:324
+#: includes/Display/Renderer.php:359
 msgid "Verified only"
 msgstr ""
 
-#: includes/Display/Renderer.php:325
+#: includes/Display/Renderer.php:360
 msgid "With photos"
 msgstr ""
 
-#: includes/Display/Renderer.php:327
+#: includes/Display/Renderer.php:362
 msgid "Sort reviews"
 msgstr ""
 
-#: includes/Display/Renderer.php:329
+#: includes/Display/Renderer.php:364
 #: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:118
-#: assets/js/blocks.js:100
+#: assets/js/blocks.js:105
 msgid "Most recent"
 msgstr ""
 
-#: includes/Display/Renderer.php:330
+#: includes/Display/Renderer.php:365
 #: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:119
-#: assets/js/blocks.js:101
+#: assets/js/blocks.js:106
 msgid "Most helpful"
 msgstr ""
 
-#: includes/Display/Renderer.php:331
+#: includes/Display/Renderer.php:366
 #: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:120
-#: assets/js/blocks.js:102
+#: assets/js/blocks.js:107
 msgid "Highest rated"
 msgstr ""
 
-#: includes/Display/Renderer.php:363
-#: includes/Forms/ReviewForm.php:388
+#: includes/Display/Renderer.php:406
+#: includes/Forms/ReviewForm.php:629
+#: includes/Forms/TestimonialForm.php:295
 msgid "Only logged in customers who have purchased this product may leave a review."
 msgstr ""
 
-#: includes/Display/Renderer.php:371
+#: includes/Display/Renderer.php:421
 msgid "Add a review"
 msgstr ""
 
-#: includes/Display/Renderer.php:375
-#: includes/Forms/TestimonialForm.php:210
-#: templates/magic-landing.php:135
+#: includes/Display/Renderer.php:425
+#: includes/Forms/TestimonialForm.php:246
+#: templates/magic-landing.php:173
 msgid "Submit review"
 msgstr ""
 
-#: includes/Display/Renderer.php:399
+#: includes/Display/Renderer.php:449
 #: includes/Reviews/Votes.php:40
 msgid "Session expired."
 msgstr ""
 
-#: includes/Display/Widgets.php:318
+#: includes/Display/Renderer.php:478
+msgid "Search needs a product."
+msgstr ""
+
+#: includes/Display/Renderer.php:496
+msgid "Too many searches. Try again in a few minutes."
+msgstr ""
+
+#: includes/Display/ReviewBadges.php:54
+msgid "Received an incentive for reviewing"
+msgstr ""
+
+#: includes/Display/ReviewBadges.php:55
+msgid "Offered an incentive for reviewing"
+msgstr ""
+
+#. translators: %d: shortest search, in characters.
+#: includes/Display/ReviewSearch.php:154
+#, php-format
+msgid "Type at least %d character to search."
+msgid_plural "Type at least %d characters to search."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of reviews shown, 2: the search words.
+#: includes/Display/ReviewSearch.php:161
+#, php-format
+msgid "More than %1$s reviews mention “%2$s”. The newest are shown."
+msgstr ""
+
+#. translators: %s: the search words.
+#: includes/Display/ReviewSearch.php:168
+#, php-format
+msgid "No reviews mention “%s”"
+msgstr ""
+
+#. translators: 1: number of reviews, 2: the search words.
+#: includes/Display/ReviewSearch.php:173
+#, php-format
+msgid "%1$s review mentions “%2$s”"
+msgid_plural "%1$s reviews mention “%2$s”"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Display/ReviewSearch.php:208
+#: includes/Display/ReviewSearch.php:214
+#: includes/Moderation/Page.php:530
+msgid "Search reviews"
+msgstr ""
+
+#: includes/Display/ReviewSearch.php:216
+msgid "Search"
+msgstr ""
+
+#: includes/Display/ReviewSearch.php:218
+msgid "Clear search"
+msgstr ""
+
+#: includes/Display/Transparency.php:187
+msgid "Reviews come from customers and from our profiles on other sites."
+msgstr ""
+
+#: includes/Display/Transparency.php:188
+msgid "Reviews come from customers."
+msgstr ""
+
+#. translators: %s: order status name, such as "Completed".
+#: includes/Display/Transparency.php:195
+#, php-format
+msgid "After an order reaches the \"%s\" status, we email customers who agreed to this at checkout to ask for a review, and send one reminder if they haven't reviewed yet."
+msgstr ""
+
+#. translators: %s: order status name, such as "Completed".
+#: includes/Display/Transparency.php:198
+#, php-format
+msgid "After an order reaches the \"%s\" status, we email customers who agreed to this at checkout to ask for a review."
+msgstr ""
+
+#. translators: %s: order status name, such as "Completed".
+#: includes/Display/Transparency.php:201
+#, php-format
+msgid "After an order reaches the \"%s\" status, we email the customer to ask for a review, and send one reminder if they haven't reviewed yet."
+msgstr ""
+
+#. translators: %s: order status name, such as "Completed".
+#: includes/Display/Transparency.php:204
+#, php-format
+msgid "After an order reaches the \"%s\" status, we email the customer to ask for a review."
+msgstr ""
+
+#. translators: %s: the verified badge text, such as "Verified buyer".
+#: includes/Display/Transparency.php:212
+#, php-format
+msgid "A \"%s\" label on a review left in our store means it is linked to a purchase here: it came through a review link we emailed after that order, or the reviewer's account or email address has a matching order. On imported reviews, the label comes from the service they were imported from or from our order records."
+msgstr ""
+
+#. translators: %s: the verified badge text, such as "Verified buyer".
+#: includes/Display/Transparency.php:214
+#, php-format
+msgid "A \"%s\" label means the review is linked to a purchase in our store: it came through a review link we emailed after that order, or the reviewer's account or email address has a matching order."
+msgstr ""
+
+#: includes/Display/Transparency.php:218
+msgid "Only customers who bought the product can leave a review."
+msgstr ""
+
+#: includes/Display/Transparency.php:220
+msgid "Customers who haven't bought the product can also leave a review. Their reviews don't have the label."
+msgstr ""
+
+#: includes/Display/Transparency.php:224
+msgid "We don't remove reviews because they are negative."
+msgstr ""
+
+#: includes/Display/Transparency.php:225
+msgid "We check reviews left on this store before they appear. We don't remove reviews because they are negative."
+msgstr ""
+
+#: includes/Display/Transparency.php:228
+msgid "Some reviews were imported from another review service. They keep the status they had there."
+msgstr ""
+
+#: includes/Display/Transparency.php:232
+msgid "A star rating is the average of the published reviews shown with it. Some products share their reviews, for example the versions of one item."
+msgstr ""
+
+#: includes/Display/Transparency.php:234
+msgid "Each product's star rating is the average of its published reviews."
+msgstr ""
+
+#: includes/Display/Transparency.php:236
+msgid "The star rating is the average of all published reviews shown here."
+msgstr ""
+
+#: includes/Display/Transparency.php:238
+msgid "The star rating is the average of all published reviews of this product, across all its options."
+msgstr ""
+
+#: includes/Display/Transparency.php:240
+msgid "The star rating is the average of all published reviews of this product."
+msgstr ""
+
+#: includes/Display/Transparency.php:465
+#: templates/transparency.php:31
+msgid "How reviews work"
+msgstr ""
+
+#: includes/Display/Transparency.php:468
+msgid "Show a \"How reviews work\" note under your ratings"
+msgstr ""
+
+#: includes/Display/Transparency.php:470
+msgid "One sentence says you don't remove reviews because they are negative. Only switch this on if that's how you moderate."
+msgstr ""
+
+#: includes/Display/Transparency.php:471
+msgid "Built from your settings, so it changes when they do. You are responsible for it being true: read it, and add anything specific to your store."
+msgstr ""
+
+#: includes/Display/Transparency.php:473
+msgid "Comment moderation is off (Settings → Discussion). New reviews now always wait for you, but reviews published before this update appeared without a check. Look through them before you switch the note on."
+msgstr ""
+
+#: includes/Display/Transparency.php:475
+msgid "Anything else shoppers should know (optional)"
+msgstr ""
+
+#: includes/Display/Transparency.php:477
+msgid "Links, bold and italic are kept; everything else is removed."
+msgstr ""
+
+#: includes/Display/Transparency.php:478
+msgid "Shoppers see:"
+msgstr ""
+
+#: includes/Display/Transparency.php:535
+msgid "Rosette Reviews can show shoppers a short \"How reviews work\" note under your ratings. EU consumer law expects stores that show reviews to explain how they check them. Read the text it would show, then switch it on."
+msgstr ""
+
+#: includes/Display/Transparency.php:537
+msgid "Open Settings"
+msgstr ""
+
+#: includes/Display/Widgets.php:335
 msgid "Pause animation"
 msgstr ""
 
-#: includes/Display/Widgets.php:319
+#: includes/Display/Widgets.php:336
 msgid "Play animation"
 msgstr ""
 
-#: includes/Forms/AntiSpam.php:57
+#: includes/Forms/AntiSpam.php:98
 msgid "Your submission could not be processed."
 msgstr ""
 
-#: includes/Forms/AntiSpam.php:114
+#: includes/Forms/AntiSpam.php:194
 msgid "You are submitting reviews too quickly. Please try again later."
 msgstr ""
 
-#: includes/Forms/AntiSpam.php:162
-msgid "Captcha verification failed. Please reload and try again."
+#: includes/Forms/AntiSpam.php:195
+msgid "You are doing that too often. Please try again later."
 msgstr ""
 
-#: includes/Forms/AntiSpam.php:191
+#: includes/Forms/AntiSpam.php:334
+msgid "Please complete the verification, then submit again."
+msgstr ""
+
+#: includes/Forms/AntiSpam.php:366
+#: includes/Forms/AntiSpam.php:430
+#: includes/Forms/AntiSpam.php:450
 msgid "Captcha verification failed. Please try again."
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:125
+#: includes/Forms/ReviewForm.php:287
 msgid "Your review was not submitted: the star rating could not be sent. Please enable JavaScript and try again."
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:126
+#: includes/Forms/ReviewForm.php:288
 msgid "Review not submitted"
 msgstr ""
 
 #. translators: %s: login URL
-#: includes/Forms/ReviewForm.php:164
+#: includes/Forms/ReviewForm.php:326
 #: includes/Forms/TestimonialForm.php:125
 #, php-format
 msgid "You must be <a href=\"%s\">logged in</a> to post a review."
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:200
+#: includes/Forms/ReviewForm.php:419
 msgid "Submitting…"
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:201
-#: includes/Forms/ReviewForm.php:446
+#: includes/Forms/ReviewForm.php:420
+#: includes/Forms/ReviewForm.php:719
 msgid "Thank you. Your review has been submitted and is awaiting moderation."
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:202
+#: includes/Forms/ReviewForm.php:421
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:282
-#: includes/Forms/TestimonialForm.php:193
-#: templates/magic-landing.php:96
+#: includes/Forms/ReviewForm.php:424
+msgid "1 photo selected"
+msgstr ""
+
+#. translators: %d: number of photos selected (2 or more).
+#: includes/Forms/ReviewForm.php:426
+#, php-format
+msgid "%d photos selected"
+msgstr ""
+
+#: includes/Forms/ReviewForm.php:501
+#: includes/Forms/TestimonialForm.php:214
+#: templates/magic-landing.php:106
+#: templates/review-edit-form.php:77
 msgid "Review title (optional)"
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:287
-#: includes/Forms/TestimonialForm.php:194
-#: templates/magic-landing.php:102
+#: includes/Forms/ReviewForm.php:506
+#: includes/Forms/TestimonialForm.php:215
+#: templates/magic-landing.php:112
+#: templates/review-edit-form.php:82
 msgid "Your review"
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:292
-#: templates/magic-landing.php:108
+#: includes/Forms/ReviewForm.php:523
+#: templates/magic-landing.php:133
 msgid "Would you recommend this product?"
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:293
-#: includes/Privacy/Privacy.php:240
-#: templates/magic-landing.php:109
-msgid "Yes"
-msgstr ""
-
-#: includes/Forms/ReviewForm.php:294
-#: templates/magic-landing.php:110
+#: includes/Forms/ReviewForm.php:525
+#: templates/magic-landing.php:135
 msgid "Neutral"
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:295
-#: templates/magic-landing.php:111
-msgid "No"
-msgstr ""
-
-#: includes/Forms/ReviewForm.php:300
-#: includes/Forms/TestimonialForm.php:197
-#: templates/magic-landing.php:116
+#: includes/Forms/ReviewForm.php:531
+#: includes/Forms/TestimonialForm.php:229
+#: templates/magic-landing.php:141
 msgid "Add photos (optional)"
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:305
+#: includes/Forms/ReviewForm.php:536
 msgid "Click or drag photos here"
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:306
+#: includes/Forms/ReviewForm.php:537
 msgid "JPEG · PNG · WEBP"
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:326
+#: includes/Forms/ReviewForm.php:557
 msgid "I consent to my review and details being stored and published."
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:332
+#: includes/Forms/ReviewForm.php:563
+#: includes/Reviews/Reports.php:307
+#: templates/review-edit-form.php:132
 msgid "Leave this field empty"
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:352
+#: includes/Forms/ReviewForm.php:593
 msgid "Your session expired. Please reload the page."
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:356
-#: includes/Forms/ReviewForm.php:384
-#: includes/Forms/TestimonialForm.php:252
+#: includes/Forms/ReviewForm.php:597
+#: includes/Forms/ReviewForm.php:625
+#: includes/Forms/TestimonialForm.php:288
 msgid "Reviews are not open for this item."
 msgstr ""
 
-#: includes/Forms/ReviewForm.php:360
-#: includes/Forms/TestimonialForm.php:231
+#: includes/Forms/ReviewForm.php:601
+#: includes/Forms/TestimonialForm.php:267
 msgid "You must be logged in to submit a review."
 msgstr ""
 
@@ -1314,32 +2152,51 @@ msgstr ""
 msgid "Review form: set product_id to a published product (or reviewable post) with reviews open. This notice is shown to editors only."
 msgstr ""
 
-#: includes/Forms/TestimonialForm.php:191
+#: includes/Forms/TestimonialForm.php:178
+#: templates/magic-landing.php:52
+msgid "Thank you."
+msgstr ""
+
+#: includes/Forms/TestimonialForm.php:178
+#: templates/magic-landing.php:52
+msgid "Something went wrong."
+msgstr ""
+
+#: includes/Forms/TestimonialForm.php:178
+#: templates/magic-landing.php:52
+msgid "Network error. Please try again."
+msgstr ""
+
+#: includes/Forms/TestimonialForm.php:210
 msgid "Your name"
 msgstr ""
 
-#: includes/Forms/TestimonialForm.php:192
+#: includes/Forms/TestimonialForm.php:212
 msgid "Your email"
 msgstr ""
 
-#: includes/Forms/TestimonialForm.php:200
-#: templates/magic-landing.php:123
+#: includes/Forms/TestimonialForm.php:232
+#: templates/magic-landing.php:161
 msgid "I consent to my review being stored and published."
 msgstr ""
 
-#: includes/Forms/TestimonialForm.php:244
+#: includes/Forms/TestimonialForm.php:280
 msgid "Please confirm consent."
 msgstr ""
 
-#: includes/Forms/TestimonialForm.php:297
+#: includes/Forms/TestimonialForm.php:366
 msgid "Thank you. Your review is awaiting moderation."
 msgstr ""
 
-#: includes/Forms/Upload.php:84
+#: includes/Forms/Upload.php:73
+msgid "Your files are too large to send. Try a smaller file or fewer photos."
+msgstr ""
+
+#: includes/Forms/Upload.php:113
 msgid "Only JPG, PNG, GIF, or WebP images are allowed."
 msgstr ""
 
-#: includes/Forms/Upload.php:87
+#: includes/Forms/Upload.php:116
 msgid "One of your images is too large."
 msgstr ""
 
@@ -1355,26 +2212,51 @@ msgstr ""
 msgid "CSV has no header row."
 msgstr ""
 
-#: includes/Importers/Csv.php:118
+#. translators: %s: CSV column name.
+#: includes/Importers/Csv.php:108
+#, php-format
+msgid "Column %s was skipped."
+msgstr ""
+
+#: includes/Importers/Csv.php:135
 msgid "missing product_id or content"
 msgstr ""
 
-#: includes/Importers/Csv.php:122
+#: includes/Importers/Csv.php:139
 msgid "rating not between 1 and 5"
 msgstr ""
 
-#: includes/Importers/Csv.php:126
+#: includes/Importers/Csv.php:143
 msgid "no active rating criteria"
 msgstr ""
 
-#: includes/Importers/Csv.php:133
+#: includes/Importers/Csv.php:150
 msgid "already imported"
 msgstr ""
 
-#: includes/Importers/Csv.php:144
-#: includes/Moderation/ListTable.php:257
-#: includes/Privacy/Privacy.php:278
+#: includes/Importers/Csv.php:170
+#: includes/Moderation/ListTable.php:382
+#: includes/Privacy/Privacy.php:431
+#: includes/Privacy/Privacy.php:506
 msgid "Anonymous"
+msgstr ""
+
+#. translators: %s: comma-separated database table names.
+#: includes/Installer.php:195
+#, php-format
+msgid "These tables could not be created: %s"
+msgstr ""
+
+#. translators: %s: comma-separated table.column names.
+#: includes/Installer.php:204
+#, php-format
+msgid "These columns could not be added: %s"
+msgstr ""
+
+#. translators: %d: database version number.
+#: includes/Installer.php:233
+#, php-format
+msgid "Update step %d did not finish."
 msgstr ""
 
 #: includes/Integrations/Elementor/Tags/RatingValue.php:35
@@ -1396,35 +2278,28 @@ msgstr ""
 msgid "Content"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:96
-#: assets/js/blocks.js:70
-#: assets/js/blocks.js:71
-#: assets/js/blocks.js:149
-msgid "Source"
-msgstr ""
-
 #: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:100
-#: assets/js/blocks.js:152
+#: assets/js/blocks.js:157
 msgid "All products"
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:101
-#: assets/js/blocks.js:154
+#: assets/js/blocks.js:159
 msgid "Category"
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:108
-#: assets/js/blocks.js:161
+#: assets/js/blocks.js:166
 msgid "Category (slug or ID)"
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:116
-#: assets/js/blocks.js:193
+#: assets/js/blocks.js:198
 msgid "Rows"
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:120
-#: assets/js/blocks.js:196
+#: assets/js/blocks.js:201
 msgid "Single row"
 msgstr ""
 
@@ -1433,12 +2308,12 @@ msgid "Two rows (crisscross)"
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:128
-#: assets/js/blocks.js:174
+#: assets/js/blocks.js:179
 msgid "Minimum rating"
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:138
-#: assets/js/blocks.js:167
+#: assets/js/blocks.js:172
 msgid "Number of reviews"
 msgstr ""
 
@@ -1447,17 +2322,17 @@ msgid "Speed (seconds)"
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:154
-#: assets/js/blocks.js:181
+#: assets/js/blocks.js:186
 msgid "Direction"
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:158
-#: assets/js/blocks.js:184
+#: assets/js/blocks.js:189
 msgid "Left"
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:159
-#: assets/js/blocks.js:185
+#: assets/js/blocks.js:190
 msgid "Right"
 msgstr ""
 
@@ -1474,12 +2349,12 @@ msgid "Gap (px)"
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:178
-#: assets/js/blocks.js:217
+#: assets/js/blocks.js:222
 msgid "Pause on hover"
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:186
-#: assets/js/blocks.js:223
+#: assets/js/blocks.js:228
 msgid "Verified buyers only"
 msgstr ""
 
@@ -1535,12 +2410,12 @@ msgid "Product ID (0 = current)"
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:106
-#: assets/js/blocks.js:89
+#: assets/js/blocks.js:94
 msgid "Reviews per page"
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:114
-#: assets/js/blocks.js:97
+#: assets/js/blocks.js:102
 msgid "Order by"
 msgstr ""
 
@@ -1630,6 +2505,14 @@ msgstr ""
 msgid "Criteria label color"
 msgstr ""
 
+#: includes/Integrations/Multilingual.php:477
+msgid "WPML detected. Review emails go out in the language of the order. Translate your own subject and text in WPML → String Translation, domain 'rosette-reviews'."
+msgstr ""
+
+#: includes/Integrations/Multilingual.php:479
+msgid "Polylang detected. Review emails go out in the language of the order. Translate your own subject and text in Languages → Translations, group 'Rosette Reviews'."
+msgstr ""
+
 #: includes/Integrations/Widgets/MarqueeWidget.php:25
 msgid "Rosette Reviews: Marquee"
 msgstr ""
@@ -1644,14 +2527,14 @@ msgstr ""
 
 #: includes/Integrations/Widgets/MarqueeWidget.php:71
 #: includes/Integrations/Widgets/RatingBadgeWidget.php:62
-#: includes/Integrations/Widgets/RecentReviewsWidget.php:75
+#: includes/Integrations/Widgets/RecentReviewsWidget.php:78
 #: includes/Integrations/Widgets/SummaryWidget.php:63
 #: includes/Integrations/Widgets/TopRatedWidget.php:94
 msgid "Title:"
 msgstr ""
 
 #: includes/Integrations/Widgets/MarqueeWidget.php:75
-#: includes/Integrations/Widgets/RecentReviewsWidget.php:79
+#: includes/Integrations/Widgets/RecentReviewsWidget.php:82
 msgid "Number of reviews:"
 msgstr ""
 
@@ -1685,7 +2568,7 @@ msgid "Recent reviews"
 msgstr ""
 
 #: includes/Integrations/Widgets/SummaryWidget.php:25
-#: assets/js/blocks.js:70
+#: assets/js/blocks.js:74
 msgid "Rosette Reviews: Summary"
 msgstr ""
 
@@ -1709,193 +2592,554 @@ msgstr ""
 msgid "Number of products:"
 msgstr ""
 
-#: includes/Moderation/Actions.php:138
-#: includes/Moderation/ListTable.php:87
-#: includes/Privacy/Privacy.php:156
+#: includes/Integrity/Scorer.php:116
+msgid "Integrity"
+msgstr ""
+
+#: includes/Integrity/Scorer.php:117
+msgid "Check new reviews for signs of fake reviews"
+msgstr ""
+
+#: includes/Integrity/Scorer.php:118
+msgid "Hold high-risk reviews for checking, even when a rule would publish them"
+msgstr ""
+
+#: includes/Integrity/Scorer.php:119
+msgid "Checks run on your server and nothing is sent anywhere. The star rating is never part of the check. A high score is a reason to look, not proof."
+msgstr ""
+
+#: includes/Integrity/Scorer.php:120
+msgid "If your site is behind a proxy or CDN, make sure WordPress sees each visitor's own IP address, or many customers will look like one connection."
+msgstr ""
+
+#: includes/Integrity/Scorer.php:600
+msgid "Not a verified buyer"
+msgstr ""
+
+#. translators: %s: number of reviews.
+#: includes/Integrity/Scorer.php:604
+#, php-format
+msgid "%s review from this IP address today"
+msgid_plural "%s reviews from this IP address today"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of reviews.
+#: includes/Integrity/Scorer.php:608
+#, php-format
+msgid "%s review from this email address today"
+msgid_plural "%s reviews from this email address today"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: review id.
+#: includes/Integrity/Scorer.php:612
+#, php-format
+msgid "Text matches review #%d"
+msgstr ""
+
+#. translators: %s: seconds.
+#: includes/Integrity/Scorer.php:617
+#, php-format
+msgid "Sent %s second after the form opened"
+msgid_plural "Sent %s seconds after the form opened"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Integrity/Scorer.php:620
+msgid "Very short text"
+msgstr ""
+
+#: includes/Integrity/Scorer.php:623
+msgid "Account created less than an hour before"
+msgstr ""
+
+#: includes/Integrity/Scorer.php:626
+msgid "Throwaway email address"
+msgstr ""
+
+#. translators: %s: number of links.
+#: includes/Integrity/Scorer.php:630
+#, php-format
+msgid "%s link in the text"
+msgid_plural "%s links in the text"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Integrity/Scorer.php:665
+msgid "Low"
+msgstr ""
+
+#: includes/Integrity/Scorer.php:666
+msgid "Medium"
+msgstr ""
+
+#: includes/Integrity/Scorer.php:667
+msgid "High"
+msgstr ""
+
+#: includes/Integrity/Scorer.php:685
+msgid "High risk"
+msgstr ""
+
+#: includes/Integrity/Scorer.php:759
+#: includes/Integrity/Scorer.php:764
+msgid "Risk"
+msgstr ""
+
+#: includes/Integrity/Scorer.php:781
+msgid "Not checked"
+msgstr ""
+
+#. translators: 1: risk level, 2: score.
+#: includes/Integrity/Scorer.php:786
+#: includes/Integrity/Scorer.php:821
+#, php-format
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#. translators: %s: reviewer's name.
+#: includes/Integrity/Scorer.php:792
+#, php-format
+msgid "(risk signals for the review by %s)"
+msgstr ""
+
+#: includes/Integrity/Scorer.php:794
+msgid "Why"
+msgstr ""
+
+#: includes/Integrity/Scorer.php:816
+msgid "Risk signals"
+msgstr ""
+
+#: includes/Integrity/Scorer.php:828
+msgid "Held for checking because of this score, although a rule would have published it."
+msgstr ""
+
+#: includes/Integrity/Scorer.php:830
+msgid "A high score is a reason to look, not proof."
+msgstr ""
+
+#. translators: %s: number of reviews.
+#: includes/Integrity/Scorer.php:864
+#, php-format
+msgid "High-risk reviews waiting: %s"
+msgstr ""
+
+#: includes/Integrity/Scorer.php:880
+msgid "We check new reviews for signs of fake reviews, such as many reviews from one connection in a day. A review that shows several signs waits for a person to check it before it appears. The star rating is never part of this check."
+msgstr ""
+
+#: includes/Integrity/Scorer.php:897
+msgid "Rosette Reviews: review checks"
+msgstr ""
+
+#: includes/Integrity/Scorer.php:931
+msgid "Review checks"
+msgstr ""
+
+#: includes/Integrity/Scorer.php:935
+msgid "Review check"
+msgstr ""
+
+#. translators: 1: level, 2: score, 3: reasons.
+#: includes/Integrity/Scorer.php:937
+#, php-format
+msgid "%1$s (%2$s): %3$s"
+msgstr ""
+
+#: includes/Moderation/Actions.php:172
+#: includes/Moderation/Actions.php:406
+#: includes/Moderation/ListTable.php:149
+#: includes/Moderation/PendingEdits.php:214
+#: includes/Privacy/Privacy.php:209
 msgid "Rating"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:86
+#: includes/Moderation/Actions.php:195
+msgid "This rating is the average of the criteria scores."
+msgstr ""
+
+#: includes/Moderation/Actions.php:198
+msgid "Edit the scores"
+msgstr ""
+
+#: includes/Moderation/ListTable.php:148
 msgid "Author"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:88
-#: includes/Moderation/Page.php:502
-#: includes/Privacy/Privacy.php:164
+#: includes/Moderation/ListTable.php:150
+#: includes/Moderation/Page.php:595
+#: includes/Moderation/PendingEdits.php:206
+#: includes/Privacy/Privacy.php:217
 msgid "Review"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:90
-#: includes/Moderation/Page.php:537
+#: includes/Moderation/ListTable.php:152
+#: includes/Moderation/Page.php:640
 msgid "Photos"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:91
-#: includes/Privacy/Privacy.php:168
+#: includes/Moderation/ListTable.php:153
+#: includes/Privacy/Privacy.php:222
+#: includes/Privacy/Privacy.php:376
+#: includes/Privacy/Privacy.php:409
+#: includes/Requests/Consent.php:833
+#: includes/Reviews/Reports.php:1042
 msgid "Date"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:105
+#: includes/Moderation/ListTable.php:178
 msgid "Pending"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:106
+#: includes/Moderation/ListTable.php:179
 msgid "Approved"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:107
-#: includes/Moderation/ListTable.php:278
+#: includes/Moderation/ListTable.php:180
+#: includes/Moderation/ListTable.php:403
 msgid "Spam"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:108
-#: includes/Moderation/ListTable.php:279
+#: includes/Moderation/ListTable.php:181
+#: includes/Moderation/ListTable.php:404
 msgid "Trash"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:130
-#: includes/Moderation/ListTable.php:263
+#: includes/Moderation/ListTable.php:211
+#: includes/Moderation/ListTable.php:388
 msgid "Restore"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:131
-#: includes/Moderation/ListTable.php:137
-#: includes/Moderation/ListTable.php:267
+#: includes/Moderation/ListTable.php:212
+#: includes/Moderation/ListTable.php:218
+#: includes/Moderation/ListTable.php:392
 msgid "Delete permanently"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:136
-#: includes/Moderation/ListTable.php:265
+#: includes/Moderation/ListTable.php:217
+#: includes/Moderation/ListTable.php:390
 msgid "Not spam"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:142
-#: includes/Moderation/ListTable.php:273
+#: includes/Moderation/ListTable.php:223
+#: includes/Moderation/ListTable.php:398
 msgid "Approve"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:143
-#: includes/Moderation/ListTable.php:275
+#: includes/Moderation/ListTable.php:224
+#: includes/Moderation/ListTable.php:400
 msgid "Unapprove"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:144
+#: includes/Moderation/ListTable.php:225
 msgid "Mark as spam"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:145
+#: includes/Moderation/ListTable.php:226
 msgid "Move to trash"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:166
-#: assets/js/blocks.js:158
+#: includes/Moderation/ListTable.php:278
+#: assets/js/blocks.js:163
 msgid "Product ID"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:168
+#: includes/Moderation/ListTable.php:280
 msgid "All ratings"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:173
+#: includes/Moderation/ListTable.php:281
+msgid "1 to 3 ★"
+msgstr ""
+
+#: includes/Moderation/ListTable.php:286
 msgid "Filter"
 msgstr ""
 
-#: includes/Moderation/ListTable.php:277
-msgid "Edit"
-msgstr ""
+#. translators: %s: number of photos.
+#: includes/Moderation/ListTable.php:510
+#, php-format
+msgid "%s photo"
+msgid_plural "%s photos"
+msgstr[0] ""
+msgstr[1] ""
 
-#: includes/Moderation/Page.php:97
-#: includes/Moderation/Page.php:98
+#. translators: %s: number of videos.
+#: includes/Moderation/ListTable.php:514
+#, php-format
+msgid "%s video"
+msgid_plural "%s videos"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Moderation/Page.php:126
+#: includes/Moderation/Page.php:127
 msgid "All Reviews"
 msgstr ""
 
-#: includes/Moderation/Page.php:436
+#: includes/Moderation/Page.php:518
 msgid "Review updated."
 msgstr ""
 
-#: includes/Moderation/Page.php:448
-msgid "Search reviews"
-msgstr ""
-
-#: includes/Moderation/Page.php:467
+#: includes/Moderation/Page.php:549
+#: includes/Reviews/Reports.php:355
 #: includes/Reviews/Votes.php:47
 msgid "Review not found."
 msgstr ""
 
-#: includes/Moderation/Page.php:480
+#: includes/Moderation/Page.php:562
 msgid "Edit Review"
 msgstr ""
 
-#: includes/Moderation/Page.php:483
+#: includes/Moderation/Page.php:565
 msgid "Not saved: a review needs at least one criteria rating."
 msgstr ""
 
-#: includes/Moderation/Page.php:491
-#: includes/Privacy/Privacy.php:160
+#: includes/Moderation/Page.php:584
+#: includes/Moderation/PendingEdits.php:201
+#: includes/Privacy/Privacy.php:213
 msgid "Title"
 msgstr ""
 
-#: includes/Moderation/Page.php:495
+#: includes/Moderation/Page.php:588
 msgid "Topics"
 msgstr ""
 
-#: includes/Moderation/Page.php:497
+#: includes/Moderation/Page.php:590
 msgid "e.g. fit, battery, support"
 msgstr ""
 
-#: includes/Moderation/Page.php:498
+#: includes/Moderation/Page.php:591
 msgid "Comma-separated. Shown as filter pills on the storefront."
 msgstr ""
 
-#: includes/Moderation/Page.php:507
+#: includes/Moderation/Page.php:600
 msgid "Criteria ratings"
 msgstr ""
 
-#: includes/Moderation/Page.php:524
+#: includes/Moderation/Page.php:617
+#: includes/Reviews/ReviewFields.php:137
 msgid "—"
 msgstr ""
 
-#: includes/Moderation/Page.php:542
+#: includes/Moderation/Page.php:640
+msgid "Photos and videos"
+msgstr ""
+
+#: includes/Moderation/Page.php:647
+msgid "Video (opens in a new tab)"
+msgstr ""
+
+#: includes/Moderation/Page.php:649
 msgid "Remove"
 msgstr ""
 
-#: includes/Moderation/Page.php:551
+#: includes/Moderation/Page.php:658
 msgid "Save review"
 msgstr ""
 
-#: includes/Moderation/Page.php:552
+#: includes/Moderation/Page.php:659
 msgid "Back"
 msgstr ""
 
-#: includes/Plugin.php:526
+#: includes/Moderation/PendingEdits.php:140
+msgid "Edits waiting"
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:164
+msgid "Check edit"
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:212
+msgid "Ratings"
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:217
+#: includes/Reviews/ReviewFields.php:113
+msgid "Answers"
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:233
+msgid "Customer edit waiting"
+msgstr ""
+
+#. translators: %s: date and time the customer saved the edit.
+#: includes/Moderation/PendingEdits.php:238
+#, php-format
+msgid "Saved by the customer on %s. The review below stays as it is until you apply the edit."
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:243
+msgid "The edit adds a link. Check where it goes before you apply it."
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:246
+msgid "Now"
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:246
+msgid "Proposed"
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:257
+msgid "Photos to remove"
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:263
+#: includes/Privacy/Privacy.php:251
+msgid "Video"
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:275
+msgid "Apply or discard an edit by the same rules you use for new reviews. A change of rating is not a reason to discard it."
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:276
+msgid "Applying replaces the title, text, ratings and answers with the customer's version, including any change you made yourself since they saved it."
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:278
+msgid "Apply edit"
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:281
+msgid "Reason for discarding"
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:283
+msgid "Choose a reason"
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:288
+msgid "Discard edit"
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:304
+msgid "The edit is live."
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:305
+msgid "The edit was discarded. The review stays as it was."
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:306
+#: includes/Reviews/ReviewEditor.php:407
+#: includes/Reviews/ReviewEditor.php:442
+msgid "The customer changed this edit again. Check the new version."
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:307
+#: includes/Reviews/ReviewEditor.php:403
+msgid "Choose a reason for discarding the edit."
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:308
+#: includes/Reviews/ReviewEditor.php:439
+msgid "There is no edit waiting for this review."
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:309
+#: includes/Reviews/ReviewEditor.php:380
+msgid "This review is in the spam or trash, so the edit can't be applied."
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:310
+msgid "The review could not be saved. The edit is still waiting."
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:362
+msgid "You are not allowed to moderate reviews."
+msgstr ""
+
+#. translators: %s: number of reviews with an edit waiting.
+#: includes/Moderation/PendingEdits.php:416
+#, php-format
+msgid "Edits waiting: %s"
+msgstr ""
+
+#. translators: %s: product name.
+#: includes/Moderation/PendingEdits.php:453
+#, php-format
+msgid "A customer edited their review of %s. The review stays as it was until you apply or discard the edit."
+msgstr ""
+
+#. translators: %s: store name.
+#: includes/Moderation/PendingEdits.php:460
+#, php-format
+msgid "[%s] A customer edited a review"
+msgstr ""
+
+#: includes/Moderation/PendingEdits.php:465
+msgid "Check the edit"
+msgstr ""
+
+#: includes/Plugin.php:677
 msgid "Rosette Reviews requires WooCommerce to be installed and active."
 msgstr ""
 
-#: includes/Privacy/Privacy.php:152
+#. translators: %s: review question.
+#: includes/Privacy/Privacy.php:120
+#, php-format
+msgid "Question: %s"
+msgstr ""
+
+#: includes/Privacy/Privacy.php:205
 msgid "Name shown"
 msgstr ""
 
+#: includes/Privacy/Privacy.php:229
+msgid "Purchase date used for this review"
+msgstr ""
+
 #. translators: %s: rating criterion name.
-#: includes/Privacy/Privacy.php:178
+#: includes/Privacy/Privacy.php:239
 #, php-format
 msgid "Rating: %s"
 msgstr ""
 
-#: includes/Privacy/Privacy.php:187
+#: includes/Privacy/Privacy.php:251
 msgid "Photo"
 msgstr ""
 
-#: includes/Privacy/Privacy.php:194
+#: includes/Privacy/Privacy.php:258
 msgid "Product Reviews"
 msgstr ""
 
-#: includes/Privacy/Privacy.php:208
-#: includes/Privacy/Privacy.php:235
+#: includes/Privacy/Privacy.php:272
+#: includes/Privacy/Privacy.php:317
 msgid "Review request emails"
 msgstr ""
 
-#: includes/Privacy/Privacy.php:239
+#: includes/Privacy/Privacy.php:304
+msgid "First name (from an uploaded list)"
+msgstr ""
+
+#: includes/Privacy/Privacy.php:321
 msgid "Unsubscribed from review requests"
+msgstr ""
+
+#: includes/Privacy/Privacy.php:386
+msgid "Email me when answered"
+msgstr ""
+
+#: includes/Privacy/Privacy.php:392
+msgid "Questions you asked"
+msgstr ""
+
+#: includes/Privacy/Privacy.php:401
+msgid "Answers you wrote"
+msgstr ""
+
+#: includes/Privacy/Privacy.php:405
+#: includes/Requests/Consent.php:829
+msgid "Answer"
+msgstr ""
+
+#: includes/Privacy/Privacy.php:552
+#: includes/Requests/Scheduler.php:485
+msgid "Not sent: the address was erased for privacy."
 msgstr ""
 
 #. translators: 1: store name, 2: product name.
@@ -1915,6 +3159,7 @@ msgid "Awaiting your approval"
 msgstr ""
 
 #: includes/Requests/AdminNotify.php:148
+#: templates/myaccount-reviews.php:69
 msgid "Published"
 msgstr ""
 
@@ -1942,90 +3187,546 @@ msgstr ""
 msgid "You can change or turn off these emails under Rosette Reviews > Review Reminders."
 msgstr ""
 
-#: includes/Requests/HealthCheck.php:95
+#: includes/Requests/Consent.php:197
+#: includes/Requests/Consent.php:699
+msgid "Don't email me a link to review my purchase"
+msgstr ""
+
+#: includes/Requests/Consent.php:198
+#: includes/Requests/Consent.php:683
+msgid "Email me a link to review my purchase"
+msgstr ""
+
+#. translators: %s: date.
+#: includes/Requests/Consent.php:495
+#, php-format
+msgid "Agreed at checkout on %s"
+msgstr ""
+
+#. translators: %s: date.
+#: includes/Requests/Consent.php:495
+msgid "Agreed at checkout"
+msgstr ""
+
+#. translators: %s: date.
+#: includes/Requests/Consent.php:499
+#, php-format
+msgid "Declined at checkout on %s"
+msgstr ""
+
+#. translators: %s: date.
+#: includes/Requests/Consent.php:499
+msgid "Declined at checkout"
+msgstr ""
+
+#. translators: %s: date.
+#: includes/Requests/Consent.php:503
+#, php-format
+msgid "Didn't opt out at checkout on %s"
+msgstr ""
+
+#. translators: %s: date.
+#: includes/Requests/Consent.php:503
+msgid "Didn't opt out at checkout"
+msgstr ""
+
+#: includes/Requests/Consent.php:506
+msgid "Answer erased on request"
+msgstr ""
+
+#: includes/Requests/Consent.php:509
+msgid "Order placed before consent was turned on"
+msgstr ""
+
+#: includes/Requests/Consent.php:512
+msgid "No answer recorded"
+msgstr ""
+
+#: includes/Requests/Consent.php:516
+msgid "Review emails:"
+msgstr ""
+
+#: includes/Requests/Consent.php:653
+msgid "Consent"
+msgstr ""
+
+#: includes/Requests/Consent.php:654
+msgid "The answer is saved on each order with the time and the wording shown. Orders created without the checkout form, such as orders you add in the admin, have no answer: in opt-in mode they get no request."
+msgstr ""
+
+#: includes/Requests/Consent.php:656
+msgid "Your checkout uses the Checkout block, which needs WooCommerce 8.9 or later to show the consent checkbox. Until you update, block checkout orders have no answer recorded."
+msgstr ""
+
+#: includes/Requests/Consent.php:661
+msgid "Ask for consent at checkout"
+msgstr ""
+
+#: includes/Requests/Consent.php:664
+msgid "Off: don't show a checkbox"
+msgstr ""
+
+#: includes/Requests/Consent.php:665
+msgid "Opt-in: send only if the customer ticks the box"
+msgstr ""
+
+#: includes/Requests/Consent.php:666
+msgid "Opt-out: send unless the customer ticks the box"
+msgstr ""
+
+#: includes/Requests/Consent.php:682
+msgid "Opt-in checkbox text"
+msgstr ""
+
+#: includes/Requests/Consent.php:684
+#: includes/Requests/Consent.php:721
+msgid "Used in opt-in mode."
+msgstr ""
+
+#: includes/Requests/Consent.php:698
+msgid "Opt-out checkbox text"
+msgstr ""
+
+#: includes/Requests/Consent.php:700
+msgid "Used in opt-out mode."
+msgstr ""
+
+#: includes/Requests/Consent.php:715
+msgid "Orders placed before you turned this on"
+msgstr ""
+
+#: includes/Requests/Consent.php:718
+msgid "Don't send"
+msgstr ""
+
+#: includes/Requests/Consent.php:719
+msgid "Send"
+msgstr ""
+
+#: includes/Requests/Consent.php:739
+#: includes/Requests/Consent.php:754
+msgid "Rosette Reviews: review email consent"
+msgstr ""
+
+#: includes/Requests/Consent.php:808
+msgid "Agreed"
+msgstr ""
+
+#: includes/Requests/Consent.php:809
+msgid "Declined"
+msgstr ""
+
+#: includes/Requests/Consent.php:810
+msgid "Did not object"
+msgstr ""
+
+#: includes/Requests/Consent.php:811
+msgid "Erased"
+msgstr ""
+
+#: includes/Requests/Consent.php:821
+msgid "Review email consent"
+msgstr ""
+
+#: includes/Requests/Consent.php:825
+msgid "Order number"
+msgstr ""
+
+#: includes/Requests/Consent.php:837
+msgid "Checkbox text"
+msgstr ""
+
+#: includes/Requests/Exclusions.php:171
+msgid "Who and what to ask about"
+msgstr ""
+
+#: includes/Requests/Exclusions.php:172
+msgid "Excluded items are left out of the email and the review page, including links already sent. If an order has nothing left to review, no email is sent. Customers can still review any product on its product page."
+msgstr ""
+
+#: includes/Requests/Exclusions.php:195
+msgid "Don't ask about products in these categories"
+msgstr ""
+
+#: includes/Requests/Exclusions.php:197
+msgid "Choose categories"
+msgstr ""
+
+#: includes/Requests/Exclusions.php:202
+msgid "Child categories are excluded too."
+msgstr ""
+
+#: includes/Requests/Exclusions.php:246
+msgid "Don't ask about these products"
+msgstr ""
+
+#: includes/Requests/Exclusions.php:270
+#: includes/Requests/Exclusions.php:273
+msgid "Don't send requests to customers with these roles"
+msgstr ""
+
+#: includes/Requests/Exclusions.php:278
+msgid "Guest orders have no role, so they are never excluded here."
+msgstr ""
+
+#. translators: %s: store name.
+#: includes/Requests/Followups.php:83
+#, php-format
+msgid "A quick reminder: how was your order from %s?"
+msgstr ""
+
+#. translators: %s: store name.
+#: includes/Requests/Followups.php:85
+#, php-format
+msgid "A few days ago we asked how your order from %s went. If you have a minute, your review helps other shoppers choose."
+msgstr ""
+
+#: includes/Requests/Followups.php:167
+msgid "The customer already got a review request and a reminder for this order."
+msgstr ""
+
+#: includes/Requests/Followups.php:178
+msgid "Follow-ups were turned off after this one was scheduled."
+msgstr ""
+
+#: includes/Requests/Followups.php:192
+msgid "Skipped by a site filter."
+msgstr ""
+
+#: includes/Requests/Followups.php:195
+msgid "Another sender already asked this customer."
+msgstr ""
+
+#: includes/Requests/Followups.php:274
+msgid "Send one reminder if they haven't reviewed"
+msgstr ""
+
+#: includes/Requests/Followups.php:275
+msgid "Applies to automatic and manual requests sent after you turn this on. Not sent if the customer has reviewed everything, has unsubscribed, or another sender handles review requests for the order."
+msgstr ""
+
+#: includes/Requests/Followups.php:290
+msgid "Days after the first email"
+msgstr ""
+
+#: includes/Requests/Followups.php:306
+msgid "Follow-up subject"
+msgstr ""
+
+#. translators: %s: the default follow-up text.
+#: includes/Requests/Followups.php:320
+#, php-format
+msgid ""
+"Hi {customer_name},\n"
+"\n"
+"%s"
+msgstr ""
+
+#: includes/Requests/Followups.php:323
+msgid "Follow-up text"
+msgstr ""
+
+#: includes/Requests/Followups.php:326
+msgid "Leave empty to use the default shown. Same merge tags as the first email."
+msgstr ""
+
+#. translators: %s: the database error message.
+#: includes/Requests/HealthCheck.php:80
+#, php-format
+msgid "Rosette Reviews couldn't finish a database update: %s. It will retry within an hour."
+msgstr ""
+
+#: includes/Requests/HealthCheck.php:124
 msgid "Rosette Reviews: review reminders are not being sent on time."
 msgstr ""
 
-#: includes/Requests/HealthCheck.php:99
+#: includes/Requests/HealthCheck.php:128
 msgid "Open the reminder log"
 msgstr ""
 
-#: includes/Requests/HealthCheck.php:129
+#: includes/Requests/HealthCheck.php:158
 msgid "Action Scheduler is not available, so reminders cannot be queued. Make sure WooCommerce is active."
 msgstr ""
 
 #. translators: %d: number of reminders.
-#: includes/Requests/HealthCheck.php:149
+#: includes/Requests/HealthCheck.php:178
 #, php-format
 msgid "%d review reminder is more than an hour past its send time. The background queue (Action Scheduler, run by WP-Cron) does not appear to be running."
 msgid_plural "%d review reminders are more than an hour past their send time. The background queue (Action Scheduler, run by WP-Cron) does not appear to be running."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Requests/HealthCheck.php:160
+#: includes/Requests/HealthCheck.php:189
 msgid "WP-Cron is disabled on this site (DISABLE_WP_CRON). A server cron job must request wp-cron.php regularly, for example every 5 minutes."
 msgstr ""
 
-#: includes/Requests/Mailer.php:73
+#: includes/Requests/Mailer.php:141
+#: includes/Requests/Mailer.php:265
+#: includes/Requests/Scheduler.php:209
 msgid "Order not found."
 msgstr ""
 
-#: includes/Requests/Mailer.php:87
+#: includes/Requests/Mailer.php:153
 msgid "Order is no longer eligible for a review request."
 msgstr ""
 
-#: includes/Requests/Mailer.php:92
-msgid "Order has no valid email."
+#: includes/Requests/Mailer.php:159
+#: includes/Requests/Mailer.php:328
+#: includes/Requests/Scheduler.php:284
+msgid "No valid email address."
 msgstr ""
 
-#: includes/Requests/Mailer.php:96
+#: includes/Requests/Mailer.php:163
+#: includes/Requests/Mailer.php:493
 msgid "Recipient has unsubscribed."
 msgstr ""
 
-#: includes/Requests/Mailer.php:101
+#: includes/Requests/Mailer.php:168
+msgid "Customer didn't agree to review emails."
+msgstr ""
+
+#: includes/Requests/Mailer.php:173
+msgid "Customer role is excluded from review requests."
+msgstr ""
+
+#: includes/Requests/Mailer.php:178
+#: includes/Requests/Mailer.php:271
+#: includes/Requests/Mailer.php:333
 msgid "No reviewable products in this order."
 msgstr ""
 
-#: includes/Requests/Mailer.php:112
+#: includes/Requests/Mailer.php:196
+msgid "A review request was sent to this customer recently."
+msgstr ""
+
+#: includes/Requests/Mailer.php:204
+msgid "Review reminders were turned off after this one was scheduled."
+msgstr ""
+
+#: includes/Requests/Mailer.php:276
+#: includes/Requests/Mailer.php:344
+msgid "The review link could not be created."
+msgstr ""
+
+#: includes/Requests/Mailer.php:311
+#: includes/Requests/Mailer.php:380
+#: includes/Requests/Mailer.php:523
 msgid "wp_mail() returned false."
 msgstr ""
 
-#: includes/Requests/Mailer.php:125
+#: includes/Requests/Mailer.php:487
+msgid "The notice has no valid recipient."
+msgstr ""
+
+#: includes/Requests/Mailer.php:536
 msgid "Enter a valid email address."
 msgstr ""
 
 #. translators: %s: email subject.
-#: includes/Requests/Mailer.php:138
+#: includes/Requests/Mailer.php:549
 #, php-format
 msgid "[Test] %s"
 msgstr ""
 
 #. translators: %s: email subject.
-#: includes/Requests/Mailer.php:140
+#: includes/Requests/Mailer.php:551
 #, php-format
 msgid "[Test, sample data: no completed orders yet] %s"
 msgstr ""
 
-#: includes/Requests/Mailer.php:145
+#: includes/Requests/Mailer.php:556
 msgid "wp_mail() returned false — check your SMTP/mail configuration."
 msgstr ""
 
-#: includes/Requests/Mailer.php:205
+#: includes/Requests/Mailer.php:621
 msgid "Alex"
 msgstr ""
 
-#: includes/Requests/Mailer.php:206
+#: includes/Requests/Mailer.php:622
 msgid "Sample"
 msgstr ""
 
 #. translators: 1: customer first name, 2: review link.
-#: includes/Requests/Mailer.php:320
+#: includes/Requests/Mailer.php:756
 #, php-format
 msgid ""
 "Hi %1$s,\n"
 "\n"
 "Could you review what you bought? Your review link:\n"
 "%2$s"
+msgstr ""
+
+#. translators: %s: customer first name.
+#: includes/Requests/Mailer.php:806
+#: templates/email-request.php:65
+#, php-format
+msgid "Hi %s,"
+msgstr ""
+
+#. translators: %s: customer first name.
+#: includes/Requests/Mailer.php:806
+#: templates/email-request.php:65
+msgid "Hello,"
+msgstr ""
+
+#: includes/Requests/OrderActions.php:95
+#: includes/Requests/OrderActions.php:109
+msgid "Send review request"
+msgstr ""
+
+#. translators: 1: order number, 2: reason, such as "unsubscribed".
+#: includes/Requests/OrderActions.php:157
+#, php-format
+msgid "No review request for order #%1$s: %2$s."
+msgstr ""
+
+#: includes/Requests/OrderActions.php:165
+msgid "Review request queued from the order screen."
+msgstr ""
+
+#. translators: %s: order number.
+#: includes/Requests/OrderActions.php:168
+#, php-format
+msgid "Review request queued for order #%s. It goes out within a few minutes."
+msgstr ""
+
+#: includes/Requests/OrderActions.php:170
+msgid "This order already had a review request from another sender."
+msgstr ""
+
+#: includes/Requests/OrderActions.php:204
+msgid "order not found"
+msgstr ""
+
+#. translators: %s: number of review requests.
+#: includes/Requests/OrderActions.php:221
+#, php-format
+msgid "Queued %s review request."
+msgid_plural "Queued %s review requests."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of orders, 2: reason, such as "unsubscribed".
+#: includes/Requests/OrderActions.php:228
+#, php-format
+msgctxt "skipped count and reason"
+msgid "%1$s %2$s"
+msgstr ""
+
+#. translators: 1: number of skipped orders, 2: list of reasons with counts.
+#: includes/Requests/OrderActions.php:233
+#, php-format
+msgid "Skipped %1$s: %2$s."
+msgid_plural "Skipped %1$s: %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Requests/OrderActions.php:235
+msgctxt "list separator"
+msgid ", "
+msgstr ""
+
+#. translators: %1$s: the bulk limit, such as 200.
+#: includes/Requests/OrderActions.php:240
+#, php-format
+msgid "Only the first %1$s order was processed. Select up to %1$s at a time."
+msgid_plural "Only the first %1$s orders were processed. Select up to %1$s at a time."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Requests/OrderActions.php:269
+msgid "unsubscribed"
+msgstr ""
+
+#: includes/Requests/OrderActions.php:271
+msgid "already reviewed everything"
+msgstr ""
+
+#: includes/Requests/OrderActions.php:273
+msgid "order status not eligible"
+msgstr ""
+
+#: includes/Requests/OrderActions.php:275
+msgid "no valid email"
+msgstr ""
+
+#: includes/Requests/OrderActions.php:277
+msgid "didn't agree to review emails"
+msgstr ""
+
+#: includes/Requests/OrderActions.php:279
+msgid "customer role excluded"
+msgstr ""
+
+#: includes/Requests/OrderActions.php:281
+msgid "already asked"
+msgstr ""
+
+#. translators: %d: hours.
+#: includes/Requests/OrderActions.php:293
+#, php-format
+msgid "asked in the last %d hour"
+msgid_plural "asked in the last %d hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Requests/Scheduler.php:169
+#: includes/Requests/Scheduler.php:256
+msgid "The review-request database update has not finished yet."
+msgstr ""
+
+#: includes/Requests/Scheduler.php:172
+msgid "Unknown review-request source."
+msgstr ""
+
+#: includes/Requests/Scheduler.php:177
+msgid "A campaign request needs a campaign id."
+msgstr ""
+
+#: includes/Requests/Scheduler.php:261
+msgid "A list request needs a campaign id."
+msgstr ""
+
+#: includes/Requests/Scheduler.php:355
+msgid "The review request could not be saved."
+msgstr ""
+
+#: includes/Requests/Scheduler.php:606
+msgid "Interrupted while sending; retry."
+msgstr ""
+
+#. translators: %d: number of days.
+#: includes/Requests/Scheduler.php:633
+#, php-format
+msgid "Not sent: it was due more than %d days ago."
+msgstr ""
+
+#: includes/Requests/Tracking.php:101
+msgid "Link tags"
+msgstr ""
+
+#: includes/Requests/Tracking.php:103
+msgid "Add UTM tags to the review link"
+msgstr ""
+
+#: includes/Requests/Tracking.php:104
+msgid "Adds utm_source=rosette-reviews, utm_medium=email and utm_campaign=review-request, so your analytics can count these visits."
+msgstr ""
+
+#: includes/Requests/Tracking.php:119
+msgid "Email opens"
+msgstr ""
+
+#: includes/Requests/Tracking.php:121
+msgid "Count email opens with a tracking image"
+msgstr ""
+
+#: includes/Requests/Tracking.php:122
+msgid "Adds a 1×1 image to the email. Some mail apps block it, and some privacy laws need consent for it. Link clicks and reviews are counted without it."
+msgstr ""
+
+#: includes/Requests/Tracking.php:196
+msgid "Tracking"
 msgstr ""
 
 #: includes/Requests/Unsubscribe.php:73
@@ -2056,153 +3757,908 @@ msgid "Review requests"
 msgstr ""
 
 #: includes/Requests/Unsubscribe.php:103
-#: templates/magic-landing.php:29
-#: templates/magic-landing.php:40
+#: templates/magic-landing.php:35
+#: templates/magic-landing.php:46
 msgid "Return to the store"
 msgstr ""
 
-#: includes/Reviews/CriteriaRepository.php:125
-#: includes/Reviews/CriteriaRepository.php:175
+#: includes/Reviews/CriteriaRepository.php:301
+msgid "Finish the Rosette Reviews database update first."
+msgstr ""
+
+#: includes/Reviews/CriteriaRepository.php:305
+#: includes/Reviews/CriteriaRepository.php:517
+msgid "Criterion not found."
+msgstr ""
+
+#: includes/Reviews/CriteriaRepository.php:318
+msgid "None of the chosen categories exist any more. Choose again."
+msgstr ""
+
+#: includes/Reviews/CriteriaRepository.php:324
+#: includes/Reviews/CriteriaRepository.php:356
+msgid "At least one criterion must show for all products, so every product has a star rating."
+msgstr ""
+
+#: includes/Reviews/CriteriaRepository.php:340
+#: includes/Reviews/CriteriaRepository.php:497
+msgid "Could not save the criterion."
+msgstr ""
+
+#: includes/Reviews/CriteriaRepository.php:372
+msgid "Shows for: All products"
+msgstr ""
+
+#: includes/Reviews/CriteriaRepository.php:382
+msgid "Shows for: no categories (hidden)"
+msgstr ""
+
+#. translators: %s: comma-separated product category names.
+#: includes/Reviews/CriteriaRepository.php:386
+#, php-format
+msgid "Shows for: %s"
+msgstr ""
+
+#: includes/Reviews/CriteriaRepository.php:469
+#: includes/Reviews/CriteriaRepository.php:526
 msgid "Criterion name is required."
 msgstr ""
 
 #. translators: %d: maximum number of active criteria.
-#: includes/Reviews/CriteriaRepository.php:134
+#: includes/Reviews/CriteriaRepository.php:478
 #, php-format
 msgid "The free version supports up to %d active criteria. Upgrade to Pro for unlimited criteria."
 msgstr ""
 
-#: includes/Reviews/CriteriaRepository.php:151
-msgid "Could not save the criterion."
-msgstr ""
-
-#: includes/Reviews/CriteriaRepository.php:166
-msgid "Criterion not found."
-msgstr ""
-
 #. translators: %d: maximum number of active criteria.
-#: includes/Reviews/CriteriaRepository.php:191
+#: includes/Reviews/CriteriaRepository.php:542
 #, php-format
 msgid "The free version supports up to %d active criteria."
 msgstr ""
 
-#: includes/Reviews/CriteriaRepository.php:277
+#: includes/Reviews/CriteriaRepository.php:667
 msgid "At least one criterion must stay active: reviews need a star rating. Add or activate another criterion first."
 msgstr ""
 
-#: includes/Reviews/CriteriaRepository.php:292
-msgid "Quality"
-msgstr ""
-
-#: includes/Reviews/CriteriaRepository.php:293
-msgid "Value"
-msgstr ""
-
-#: includes/Reviews/CriteriaRepository.php:294
+#: includes/Reviews/CriteriaRepository.php:684
 msgid "Service"
 msgstr ""
 
-#: includes/Reviews/ReviewRepository.php:84
-msgid "This item cannot be reviewed."
+#: includes/Reviews/PurchaseDates.php:70
+msgid "Show how long after purchase a review was written (\"Reviewed 3 weeks after purchase\", verified reviews only)"
 msgstr ""
 
-#: includes/Reviews/ReviewRepository.php:93
+#: includes/Reviews/Recovery.php:190
+msgid "Low ratings"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:192
+msgid "Alert me about reviews rated this many stars or lower"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:201
+msgid "Send alerts to"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:205
+msgid "Support contact shown after a low rating"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:209
+msgid "Message shown after a low rating"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:214
+msgid "Allow invitations to update a review"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:215
+msgid "You can send an invitation only after you mark a case resolved. It goes out once, says that updating is optional, and offers nothing in return. An update appears only after you check it, and the review is then marked \"Edited\". Rules on contacting reviewers differ between countries. Get legal advice before you use invitations."
+msgstr ""
+
+#: includes/Reviews/Recovery.php:217
+msgid "Alerts and the support message go out for every review at or below the rating you choose. They don't change whether or when a review is published. You can open a case on any review, whatever its rating."
+msgstr ""
+
+#. translators: {support} stays as written: it is replaced with the support contact.
+#: includes/Reviews/Recovery.php:268
+msgid "Sorry it wasn't right. Contact us at {support} and we'll help."
+msgstr ""
+
+#. translators: 1: star rating, 2: product name.
+#: includes/Reviews/Recovery.php:365
+#, php-format
+msgid "%1$s star for %2$s"
+msgid_plural "%1$s stars for %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: reviewer's name.
+#: includes/Reviews/Recovery.php:376
+#, php-format
+msgid "From %s"
+msgstr ""
+
+#. translators: %s: order number.
+#: includes/Reviews/Recovery.php:382
+#, php-format
+msgid "Order #%s"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:385
+msgid "Nothing changes for this review because of this alert: it is moderated like any other review."
+msgstr ""
+
+#. translators: 1: store name, 2: star rating, 3: product name.
+#: includes/Reviews/Recovery.php:390
+#, php-format
+msgid "[%1$s] %2$s-star review of %3$s"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:395
+msgid "Open the review"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:518
+msgid "This review can't be invited."
+msgstr ""
+
+#: includes/Reviews/Recovery.php:526
+msgid "An invitation for this review is already being sent."
+msgstr ""
+
+#: includes/Reviews/Recovery.php:560
+msgid "An invitation was already sent for this review."
+msgstr ""
+
+#: includes/Reviews/Recovery.php:566
+msgid "This review has no email address the store can trust."
+msgstr ""
+
+#: includes/Reviews/Recovery.php:571
+msgid "The invitation link could not be created. Please try again."
+msgstr ""
+
+#. translators: 1: product name, 2: date of the review.
+#: includes/Reviews/Recovery.php:580
+#, php-format
+msgid "You reviewed %1$s on %2$s. If you'd like to add to or change your review, you can do that here:"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:585
+msgid "This is up to you. Your review stays as it is unless you change it. Changes appear after the store checks them, and the review is then marked \"Edited\". The link works once and expires in 14 days."
+msgstr ""
+
+#. translators: %s: product name.
+#: includes/Reviews/Recovery.php:589
+#, php-format
+msgid "Your review of %s"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:601
+msgid "The invitation email could not be sent."
+msgstr ""
+
+#: includes/Reviews/Recovery.php:623
+msgid "Open cases"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:677
+msgid "Open case"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:680
+msgid "Mark resolved"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:682
+msgid "Reopen"
+msgstr ""
+
+#. translators: %s: date.
+#: includes/Reviews/Recovery.php:687
+#: includes/Reviews/Recovery.php:777
+#, php-format
+msgid "Invited %s"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:689
+msgid "Invite to update"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:732
+msgid "Invitation sent."
+msgstr ""
+
+#: includes/Reviews/Recovery.php:759
+#: includes/Reviews/Recovery.php:1144
+msgid "Service recovery"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:762
+#: includes/Reviews/Recovery.php:1180
+msgid "No case"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:764
+#: includes/Reviews/Recovery.php:1127
+#: includes/Reviews/Recovery.php:1180
+msgid "Resolved"
+msgstr ""
+
+#. translators: %s: date.
+#: includes/Reviews/Recovery.php:775
+#, php-format
+msgid "Resolved %s"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:786
+msgid "Internal note (never shown to the customer)"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:858
+msgid "Thanks"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:858
+msgid "Thanks. Your changes will show after the store checks them."
+msgstr ""
+
+#: includes/Reviews/Recovery.php:860
+#: includes/Reviews/Recovery.php:885
+msgid "Link already used"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:860
+#: includes/Reviews/Recovery.php:885
+msgid "This link has already been used."
+msgstr ""
+
+#: includes/Reviews/Recovery.php:865
+msgid "This link is no longer available"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:865
+msgid "Updating your review through this link is no longer available. Contact the store if you'd still like to change it."
+msgstr ""
+
+#: includes/Reviews/Recovery.php:872
+#: templates/magic-landing.php:33
+msgid "This link has expired"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:872
+msgid "This link is no longer valid. Contact the store if you'd still like to update your review."
+msgstr ""
+
+#: includes/Reviews/Recovery.php:876
+msgid "This review can no longer be updated"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:876
+msgid "This review can no longer be updated. Contact the store if you have a question."
+msgstr ""
+
+#: includes/Reviews/Recovery.php:900
+msgid "Your current review stays as it is unless you save a change."
+msgstr ""
+
+#: includes/Reviews/Recovery.php:1052
+msgid "If a customer tells us about a problem, we may contact them to help. After that, we may invite them once to update their review if they want to, whatever their star rating. Nothing is offered for an update. The original review stays up unless they change it, and a changed review is marked \"Edited\"."
+msgstr ""
+
+#: includes/Reviews/Recovery.php:1069
+msgid "Rosette Reviews: service recovery"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:1122
+msgid "Case status"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:1128
+msgid "Invited to update"
+msgstr ""
+
+#: includes/Reviews/Recovery.php:1129
+msgid "Store's note about this review"
+msgstr ""
+
+#: includes/Reviews/Reports.php:177
+msgid "Let shoppers report reviews"
+msgstr ""
+
+#: includes/Reviews/Reports.php:191
+msgid "Hold a review for checking after this many reports"
+msgstr ""
+
+#: includes/Reviews/Reports.php:193
+msgid "0 means reports never hide a review. A held review goes back to Pending until you approve it again."
+msgstr ""
+
+#: includes/Reviews/Reports.php:208
+msgid "Count reports from"
+msgstr ""
+
+#: includes/Reviews/Reports.php:210
+msgid "Signed-in shoppers"
+msgstr ""
+
+#: includes/Reviews/Reports.php:211
+msgid "Signed-in shoppers who bought the product"
+msgstr ""
+
+#: includes/Reviews/Reports.php:213
+msgid "Reports from guests are always kept for you to read, but don't count toward the hold. Anyone can create an account, so \"who bought the product\" is the safer choice."
+msgstr ""
+
+#: includes/Reviews/Reports.php:236
+msgid "Spam or fake"
+msgstr ""
+
+#: includes/Reviews/Reports.php:237
+msgid "Offensive"
+msgstr ""
+
+#: includes/Reviews/Reports.php:238
+msgid "Off-topic"
+msgstr ""
+
+#: includes/Reviews/Reports.php:239
+#: includes/Reviews/ReviewRepository.php:610
+msgid "Contains personal information"
+msgstr ""
+
+#: includes/Reviews/Reports.php:240
+msgid "Something else"
+msgstr ""
+
+#: includes/Reviews/Reports.php:292
+msgid "Report"
+msgstr ""
+
+#: includes/Reviews/Reports.php:295
+msgid "Why are you reporting this review?"
+msgstr ""
+
+#: includes/Reviews/Reports.php:303
+msgid "Anything else we should know? (optional)"
+msgstr ""
+
+#: includes/Reviews/Reports.php:311
+msgid "Send report"
+msgstr ""
+
+#: includes/Reviews/Reports.php:329
+msgid "Reporting isn't available yet."
+msgstr ""
+
+#: includes/Reviews/Reports.php:332
+msgid "Reporting is turned off."
+msgstr ""
+
+#: includes/Reviews/Reports.php:339
+msgid "Your report could not be sent."
+msgstr ""
+
+#: includes/Reviews/Reports.php:361
+msgid "Choose a reason for your report."
+msgstr ""
+
+#. translators: %s: store name.
+#: includes/Reviews/Reports.php:550
+#, php-format
+msgid "[%s] A review was reported"
+msgstr ""
+
+#. translators: %s: product name.
+#: includes/Reviews/Reports.php:553
+#, php-format
+msgid "A shopper reported a review of %s."
+msgstr ""
+
+#: includes/Reviews/Reports.php:556
+msgid "Reason:"
+msgstr ""
+
+#: includes/Reviews/Reports.php:558
+msgid "Note:"
+msgstr ""
+
+#: includes/Reviews/Reports.php:570
+msgid "See reported reviews"
+msgstr ""
+
+#: includes/Reviews/Reports.php:706
+msgid "Reported"
+msgstr ""
+
+#: includes/Reviews/Reports.php:734
+#: includes/Reviews/Reports.php:739
+#: includes/Reviews/Reports.php:836
+msgid "Reports"
+msgstr ""
+
+#. translators: 1: report reason, 2: how many reports gave it.
+#: includes/Reviews/Reports.php:772
+#, php-format
+msgid "%1$s ×%2$s"
+msgstr ""
+
+#. translators: 1: number of reports, 2: reasons with counts.
+#: includes/Reviews/Reports.php:777
+#, php-format
+msgid "%1$s report: %2$s"
+msgid_plural "%1$s reports: %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of reports, 2: date the review was held.
+#: includes/Reviews/Reports.php:795
+#, php-format
+msgid "Held after %1$s report on %2$s"
+msgid_plural "Held after %1$s reports on %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: date the review was held.
+#: includes/Reviews/Reports.php:797
+#, php-format
+msgid "Held after reports on %s"
+msgstr ""
+
+#: includes/Reviews/Reports.php:808
+msgid "See all reports"
+msgstr ""
+
+#: includes/Reviews/Reports.php:850
+msgid "signed-in shopper"
+msgstr ""
+
+#: includes/Reviews/Reports.php:850
+msgid "guest"
+msgstr ""
+
+#: includes/Reviews/Reports.php:851
+msgid "counts toward the hold"
+msgstr ""
+
+#: includes/Reviews/Reports.php:852
+msgid "open"
+msgstr ""
+
+#: includes/Reviews/Reports.php:852
+msgid "dismissed"
+msgstr ""
+
+#: includes/Reviews/Reports.php:866
+msgid "The 100 newest reports are shown."
+msgstr ""
+
+#: includes/Reviews/Reports.php:889
+msgid "Dismiss reports"
+msgstr ""
+
+#. translators: %s: number of reviews with open reports.
+#: includes/Reviews/Reports.php:930
+#, php-format
+msgid "Reported: %s"
+msgstr ""
+
+#. translators: %d: number of reports.
+#: includes/Reviews/Reports.php:952
+#, php-format
+msgid "Shoppers can report a review. After %d report from a signed-in shopper who bought the product, a review is hidden until we check it."
+msgid_plural "Shoppers can report a review. After %d reports from signed-in shoppers who bought the product, a review is hidden until we check it."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of reports.
+#: includes/Reviews/Reports.php:954
+#, php-format
+msgid "Shoppers can report a review. After %d report from a signed-in shopper, a review is hidden until we check it."
+msgid_plural "Shoppers can report a review. After %d reports from signed-in shoppers, a review is hidden until we check it."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Reviews/Reports.php:970
+#: includes/Reviews/Reports.php:986
+msgid "Rosette Reviews: review reports"
+msgstr ""
+
+#: includes/Reviews/Reports.php:1026
+msgid "Review reports you made"
+msgstr ""
+
+#: includes/Reviews/Reports.php:1030
+#: includes/Reviews/ReviewEdits.php:298
+msgid "Review ID"
+msgstr ""
+
+#: includes/Reviews/Reports.php:1034
+msgid "Reason"
+msgstr ""
+
+#: includes/Reviews/ReviewEditor.php:242
+#: includes/Reviews/ReviewRepository.php:105
 msgid "Please write your review."
 msgstr ""
 
-#: includes/Reviews/ReviewRepository.php:107
+#: includes/Reviews/ReviewEditor.php:245
+msgid "Your review is too long."
+msgstr ""
+
+#: includes/Reviews/ReviewEditor.php:471
+msgid "The review could not be saved. Please try again."
+msgstr ""
+
+#: includes/Reviews/ReviewEdits.php:98
+msgid "Show a Reviews page in My Account"
+msgstr ""
+
+#: includes/Reviews/ReviewEdits.php:113
+msgid "Customers can edit their review for this many days"
+msgstr ""
+
+#: includes/Reviews/ReviewEdits.php:115
+msgid "0 turns editing off. A published review stays as it is until you apply the customer's change; changed reviews are marked \"Edited\"."
+msgstr ""
+
+#. translators: %s: date the review was edited (a <time> element).
+#. translators: %s: date the edit was applied.
+#: includes/Reviews/ReviewEdits.php:137
+#: templates/myaccount-reviews.php:87
+#, php-format
+msgid "Edited %s"
+msgstr ""
+
+#: includes/Reviews/ReviewEdits.php:183
+msgid "The original stays up until we check the change, and a changed review is marked 'Edited'."
+msgstr ""
+
+#. translators: %d: number of days.
+#: includes/Reviews/ReviewEdits.php:187
+#, php-format
+msgid "Customers can edit their review for %d day after posting it, or later if we invite them to update it."
+msgid_plural "Customers can edit their review for %d days after posting it, or later if we invite them to update it."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of days.
+#: includes/Reviews/ReviewEdits.php:190
+#, php-format
+msgid "Customers can edit their review for %d day after posting it."
+msgid_plural "Customers can edit their review for %d days after posting it."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Reviews/ReviewEdits.php:192
+msgid "Customers can update their review if we invite them to."
+msgstr ""
+
+#: includes/Reviews/ReviewEdits.php:209
+#: includes/Reviews/ReviewEdits.php:225
+msgid "Rosette Reviews: review edits"
+msgstr ""
+
+#: includes/Reviews/ReviewEdits.php:284
+msgid "Proposed edit"
+msgstr ""
+
+#: includes/Reviews/ReviewEdits.php:290
+msgid "Edited on"
+msgstr ""
+
+#: includes/Reviews/ReviewEdits.php:304
+msgid "Review edits"
+msgstr ""
+
+#: includes/Reviews/ReviewFieldRepository.php:210
+msgid "Give the question a text of up to 191 characters."
+msgstr ""
+
+#: includes/Reviews/ReviewFieldRepository.php:214
+msgid "Choose a question type."
+msgstr ""
+
+#: includes/Reviews/ReviewFieldRepository.php:224
+msgid "Each option can be up to 60 characters."
+msgstr ""
+
+#: includes/Reviews/ReviewFieldRepository.php:230
+msgid "A choice question needs 2 to 6 options, one per line."
+msgstr ""
+
+#. translators: %s: maximum number of active questions.
+#: includes/Reviews/ReviewFieldRepository.php:253
+#, php-format
+msgid "You can have %s active question."
+msgid_plural "You can have %s active questions."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Reviews/ReviewFieldRepository.php:267
+msgid "The database update has not finished yet."
+msgstr ""
+
+#: includes/Reviews/ReviewFieldRepository.php:301
+#: includes/Reviews/ReviewFieldRepository.php:346
+msgid "Could not save the question."
+msgstr ""
+
+#. translators: %s: question text.
+#: includes/Reviews/ReviewFieldRepository.php:569
+#, php-format
+msgid "%s needs an answer."
+msgstr ""
+
+#. translators: 1: question text (or its id), shown for a deleted question.
+#: includes/Reviews/ReviewFieldRepository.php:684
+#, php-format
+msgid "%s (deleted question)"
+msgstr ""
+
+#: includes/Reviews/ReviewLength.php:84
+msgid "Minimum review length (characters)"
+msgstr ""
+
+#: includes/Reviews/ReviewLength.php:86
+msgid "0 means no minimum. Applies to reviews customers write, not to imports."
+msgstr ""
+
+#. translators: 1: minimum number of characters, 2: characters counted (text inside < > is not counted).
+#: includes/Reviews/ReviewLength.php:153
+#, php-format
+msgid "Please write at least %1$s character (%2$s counted)."
+msgid_plural "Please write at least %1$s characters (%2$s counted)."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: characters typed, 2: minimum. Shown under the review box; keep %1$d and %2$d.
+#: includes/Reviews/ReviewLength.php:180
+#, php-format
+msgid "%1$d / %2$d"
+msgstr ""
+
+#: includes/Reviews/ReviewLength.php:181
+msgid "Minimum length reached."
+msgstr ""
+
+#. translators: 1: characters typed, 2: minimum. Read by screen readers; keep %1$d and %2$d.
+#: includes/Reviews/ReviewLength.php:183
+#, php-format
+msgid "%1$d of %2$d characters."
+msgstr ""
+
+#. translators: %s: minimum number of characters.
+#: includes/Reviews/ReviewLength.php:205
+#, php-format
+msgid "At least %s character."
+msgid_plural "At least %s characters."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Reviews/ReviewRepository.php:96
+msgid "This item cannot be reviewed."
+msgstr ""
+
+#: includes/Reviews/ReviewRepository.php:124
 msgid "Please enter your name."
 msgstr ""
 
-#: includes/Reviews/ReviewRepository.php:110
+#: includes/Reviews/ReviewRepository.php:127
 msgid "Please enter a valid email address."
 msgstr ""
 
-#: includes/Reviews/ReviewRepository.php:163
+#: includes/Reviews/ReviewRepository.php:225
 msgid "Could not save your review. Please try again."
+msgstr ""
+
+#: includes/Reviews/ReviewRepository.php:608
+msgid "Spam or advertising"
+msgstr ""
+
+#: includes/Reviews/ReviewRepository.php:609
+msgid "Offensive or abusive"
+msgstr ""
+
+#: includes/Reviews/ReviewRepository.php:611
+msgid "Not about the product"
+msgstr ""
+
+#: includes/Reviews/ReviewRepository.php:612
+msgid "Breaks our review policy"
 msgstr ""
 
 #: includes/Reviews/Votes.php:59
 msgid "Thanks for your feedback!"
 msgstr ""
 
-#: includes/Reviews/Votes.php:88
+#: includes/Reviews/Votes.php:94
 msgid "You have already marked this review as helpful."
 msgstr ""
 
+#: includes/Schema/JsonLd.php:333
+msgid "WooCommerce Brands (automatic)"
+msgstr ""
+
+#. translators: 1: attribute label, 2: taxonomy slug.
+#: includes/Schema/JsonLd.php:339
+#, php-format
+msgid "Attribute: %1$s (%2$s)"
+msgstr ""
+
+#. translators: 1: taxonomy label, 2: taxonomy slug.
+#: includes/Schema/JsonLd.php:349
+#, php-format
+msgid "Taxonomy: %1$s (%2$s)"
+msgstr ""
+
+#: includes/Schema/JsonLd.php:364
+msgid "Product identifiers are added only when WooCommerce or your SEO plugin hasn't already set them. Nothing is overwritten."
+msgstr ""
+
+#: includes/Schema/JsonLd.php:365
+msgid "GTIN from a custom field"
+msgstr ""
+
+#: includes/Schema/JsonLd.php:372
+msgid "Only if your GTINs are stored by another plugin. WooCommerce's own GTIN field is used automatically. Leave empty to turn this off."
+msgstr ""
+
+#: includes/Schema/JsonLd.php:386
+msgid "MPN from a custom field"
+msgstr ""
+
+#: includes/Schema/JsonLd.php:388
+msgid "The product meta key that holds the manufacturer part number. Leave empty to turn this off."
+msgstr ""
+
+#: includes/Schema/JsonLd.php:403
+msgid "Brand from"
+msgstr ""
+
+#: templates/email-notice.php:78
+msgid "Unsubscribe from these emails"
+msgstr ""
+
 #. translators: %s: store name.
-#: templates/email-request.php:29
+#: templates/email-request.php:32
 #, php-format
 msgid "Review the items from your recent %s order."
 msgstr ""
 
-#. translators: %s: customer first name.
-#: templates/email-request.php:62
+#. translators: %s: store name.
+#: templates/email-request.php:72
 #, php-format
-msgid "Hi %s,"
-msgstr ""
-
-#. translators: %s: customer first name.
-#: templates/email-request.php:62
-msgid "Hello,"
+msgid "%s would like to hear what you think of the products below. Your review helps other shoppers choose."
 msgstr ""
 
 #. translators: %s: store name.
-#: templates/email-request.php:68
+#: templates/email-request.php:75
 #, php-format
 msgid "Thank you for your order from %s. Could you tell other shoppers what you think of it? Your review helps them choose."
 msgstr ""
 
-#: templates/email-request.php:102
+#: templates/email-request.php:110
 msgid "Write your review"
 msgstr ""
 
-#: templates/email-request.php:113
+#. translators: %s: store name.
+#: templates/email-request.php:124
+#, php-format
+msgid "You're receiving this because %s asked for your review."
+msgstr ""
+
+#: templates/email-request.php:126
 msgid "You received this email because you placed an order with us."
 msgstr ""
 
-#: templates/email-request.php:114
+#: templates/email-request.php:129
 msgid "Unsubscribe from review requests"
 msgstr ""
 
-#: templates/magic-landing.php:27
-msgid "This link has expired"
-msgstr ""
-
-#: templates/magic-landing.php:28
+#: templates/magic-landing.php:34
 msgid "Your review link is no longer valid. If you still have items to review, please request a fresh link or contact the store."
 msgstr ""
 
-#: templates/magic-landing.php:38
+#: templates/magic-landing.php:44
 msgid "All done — thank you"
 msgstr ""
 
-#: templates/magic-landing.php:39
+#: templates/magic-landing.php:45
 msgid "You have already reviewed everything from this order. We appreciate your feedback."
 msgstr ""
 
-#: templates/magic-landing.php:48
+#: templates/magic-landing.php:54
 msgid "Share your feedback"
 msgstr ""
 
-#: templates/magic-landing.php:49
+#: templates/magic-landing.php:55
 msgid "Tell other shoppers what you think. Each item has its own short form."
 msgstr ""
 
-#: templates/magic-landing.php:51
+#: templates/magic-landing.php:57
 msgid "This page was opened from a test email. It shows what the customer sees; reviews cannot be submitted from it."
 msgstr ""
 
-#: templates/magic-landing.php:90
+#: templates/magic-landing.php:100
 msgid "Name shown with your review"
 msgstr ""
 
-#: templates/marquee.php:34
+#: templates/marquee.php:37
 #: templates/summary.php:41
 msgid "Customer reviews"
 msgstr ""
 
-#: templates/review-item.php:125
+#: templates/myaccount-reviews.php:24
+msgid "Waiting for your review"
+msgstr ""
+
+#: templates/myaccount-reviews.php:26
+msgid "Nothing waiting. Thank you for your reviews."
+msgstr ""
+
+#. translators: %s: order date.
+#: templates/myaccount-reviews.php:39
+#, php-format
+msgid "Ordered %s"
+msgstr ""
+
+#: templates/myaccount-reviews.php:54
+msgid "Your reviews"
+msgstr ""
+
+#: templates/myaccount-reviews.php:56
+msgid "You haven't written a review yet."
+msgstr ""
+
+#: templates/myaccount-reviews.php:65
+msgid "Waiting for approval"
+msgstr ""
+
+#: templates/myaccount-reviews.php:67
+msgid "Published. Your changes are waiting for approval."
+msgstr ""
+
+#. translators: %s: date editing closed.
+#: templates/myaccount-reviews.php:95
+#, php-format
+msgid "Editing closed on %s."
+msgstr ""
+
+#: templates/myaccount-reviews.php:109
+msgid "Your 50 newest reviews are shown."
+msgstr ""
+
+#: templates/review-edit-form.php:63
+msgid "You're changing the edit that is waiting for approval."
+msgstr ""
+
+#: templates/review-edit-form.php:68
+msgid "Your rating"
+msgstr ""
+
+#: templates/review-edit-form.php:91
+msgid "Your photos"
+msgstr ""
+
+#. translators: %d: photo number.
+#: templates/review-edit-form.php:104
+#, php-format
+msgid "Remove photo %d"
+msgstr ""
+
+#. translators: %d: video number.
+#: templates/review-edit-form.php:106
+#, php-format
+msgid "Remove video %d"
+msgstr ""
+
+#: templates/review-edit-form.php:137
+msgid "Save changes"
+msgstr ""
+
+#: templates/review-item.php:178
 msgid "Does not recommend"
 msgstr ""
 
@@ -2289,54 +4745,62 @@ msgstr ""
 msgid "Product ID (0 = current product)"
 msgstr ""
 
-#: assets/js/blocks.js:71
+#: assets/js/blocks.js:59
+msgid "Product ID (0 = whole store)"
+msgstr ""
+
+#: assets/js/blocks.js:75
 msgid "Rosette Reviews: Stars"
 msgstr ""
 
-#: assets/js/blocks.js:72
+#: assets/js/blocks.js:76
+msgid "Rosette Reviews: How reviews work"
+msgstr ""
+
+#: assets/js/blocks.js:77
 msgid "Rosette Reviews: Form"
 msgstr ""
 
-#: assets/js/blocks.js:72
+#: assets/js/blocks.js:77
 msgid "Form"
 msgstr ""
 
-#: assets/js/blocks.js:76
+#: assets/js/blocks.js:81
 msgid "Rosette Reviews: Reviews"
 msgstr ""
 
-#: assets/js/blocks.js:126
+#: assets/js/blocks.js:131
 msgid "Rosette Reviews: Reviews Marquee"
 msgstr ""
 
-#: assets/js/blocks.js:143
+#: assets/js/blocks.js:148
 msgid "Marquee"
 msgstr ""
 
-#: assets/js/blocks.js:153
+#: assets/js/blocks.js:158
 msgid "Specific product"
 msgstr ""
 
-#: assets/js/blocks.js:186
+#: assets/js/blocks.js:191
 msgid "Up"
 msgstr ""
 
-#: assets/js/blocks.js:187
+#: assets/js/blocks.js:192
 msgid "Down"
 msgstr ""
 
-#: assets/js/blocks.js:197
+#: assets/js/blocks.js:202
 msgid "Two rows (opposite directions)"
 msgstr ""
 
-#: assets/js/blocks.js:203
+#: assets/js/blocks.js:208
 msgid "Loop duration (seconds)"
 msgstr ""
 
-#: assets/js/blocks.js:210
+#: assets/js/blocks.js:215
 msgid "Gap between cards (px)"
 msgstr ""
 
-#: assets/js/blocks.js:229
+#: assets/js/blocks.js:234
 msgid "Reviews with photos only"
 msgstr ""

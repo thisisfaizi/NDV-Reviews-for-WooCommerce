@@ -2,14 +2,14 @@
 /**
  * Request exclusions: settings fields and their screen (RR-05).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Requests;
+namespace RosetteReviews\Requests;
 
-use NdvReviews\Admin\RequestsPage;
-use NdvReviews\Collection\Reviewable;
-use NdvReviews\Support\Registerable;
+use RosetteReviews\Admin\RequestsPage;
+use RosetteReviews\Collection\Reviewable;
+use RosetteReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,10 +28,10 @@ class Exclusions implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'ndv-reviews/settings_fields', array( $this, 'register_fields' ) );
+		add_filter( 'rosette_reviews_settings_fields', array( $this, 'register_fields' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
-		add_action( 'update_option_' . NDVR_OPTION_SETTINGS, array( Reviewable::class, 'reset_cache' ), 10, 0 );
-		add_action( 'add_option_' . NDVR_OPTION_SETTINGS, array( Reviewable::class, 'reset_cache' ), 10, 0 );
+		add_action( 'update_option_' . ROSETTE_REVIEWS_OPTION_SETTINGS, array( Reviewable::class, 'reset_cache' ), 10, 0 );
+		add_action( 'add_option_' . ROSETTE_REVIEWS_OPTION_SETTINGS, array( Reviewable::class, 'reset_cache' ), 10, 0 );
 	}
 
 	/**
@@ -192,9 +192,9 @@ class Exclusions implements Registerable {
 		$terms    = is_array( $terms ) ? $terms : array();
 		?>
 		<tr>
-			<th scope="row"><label for="ndvr-exclude-cats"><?php esc_html_e( 'Don\'t ask about products in these categories', 'rosette-reviews' ); ?></label></th>
+			<th scope="row"><label for="rosette-reviews-exclude-cats"><?php esc_html_e( 'Don\'t ask about products in these categories', 'rosette-reviews' ); ?></label></th>
 			<td>
-				<select multiple class="wc-enhanced-select" id="ndvr-exclude-cats" name="reminder_exclude_cats[]" style="min-width:320px;" data-placeholder="<?php esc_attr_e( 'Choose categories', 'rosette-reviews' ); ?>">
+				<select multiple class="wc-enhanced-select" id="rosette-reviews-exclude-cats" name="reminder_exclude_cats[]" style="min-width:320px;" data-placeholder="<?php esc_attr_e( 'Choose categories', 'rosette-reviews' ); ?>">
 					<?php foreach ( $this->ordered_terms( $terms ) as $row ) : ?>
 						<option value="<?php echo esc_attr( (string) $row['term']->term_id ); ?>" <?php selected( in_array( (int) $row['term']->term_id, $selected, true ) ); ?>><?php echo esc_html( str_repeat( '— ', $row['depth'] ) . $row['term']->name ); ?></option>
 					<?php endforeach; ?>
@@ -243,9 +243,9 @@ class Exclusions implements Registerable {
 		$selected = array_values( array_filter( array_map( 'absint', (array) $value ) ) );
 		?>
 		<tr>
-			<th scope="row"><label for="ndvr-exclude-products"><?php esc_html_e( 'Don\'t ask about these products', 'rosette-reviews' ); ?></label></th>
+			<th scope="row"><label for="rosette-reviews-exclude-products"><?php esc_html_e( 'Don\'t ask about these products', 'rosette-reviews' ); ?></label></th>
 			<td>
-				<select multiple class="wc-product-search" id="ndvr-exclude-products" name="reminder_exclude_products[]" style="min-width:320px;" data-action="woocommerce_json_search_products" data-placeholder="<?php esc_attr_e( 'Search for a product…', 'rosette-reviews' ); ?>">
+				<select multiple class="wc-product-search" id="rosette-reviews-exclude-products" name="reminder_exclude_products[]" style="min-width:320px;" data-action="woocommerce_json_search_products" data-placeholder="<?php esc_attr_e( 'Search for a product…', 'rosette-reviews' ); ?>">
 					<?php foreach ( $selected as $id ) : ?>
 						<?php if ( 'product' === get_post_type( $id ) ) : ?>
 							<option value="<?php echo esc_attr( (string) $id ); ?>" selected="selected"><?php echo esc_html( get_the_title( $id ) ); ?></option>

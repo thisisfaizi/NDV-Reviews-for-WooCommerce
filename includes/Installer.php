@@ -5,12 +5,12 @@
  * Loaded by uninstall.php without the rest of the plugin, so it must stay
  * dependency-free at load time: other classes are only used inside methods.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews;
+namespace RosetteReviews;
 
-use NdvReviews\Reviews\CriteriaRepository;
+use RosetteReviews\Reviews\CriteriaRepository;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -32,36 +32,35 @@ class Installer {
 	const V_FOUNDATIONS = 3;
 
 	/**
-	 * RR-09 request pipeline: ndvr_requests source, origin, dedupe_key,
+	 * RR-09 request pipeline: rosette_reviews_requests source, origin, dedupe_key,
 	 * token_id, claimed_at, opened_at, reviewed_at, meta (no data step).
 	 */
 	const V_PIPELINE = 4;
 
 	/**
-	 * RR-00b E10: ndvr_questions author_email, notified_at (no data step).
+	 * No free schema change since 1.0.1 (the step is kept so versions stay in order).
 	 */
 	const V_QA_EMAIL = 5;
 
 	/**
-	 * RR-11 custom review questions: ndvr_review_fields table (no data step).
+	 * RR-11 custom review questions: rosette_reviews_review_fields table (no data step).
 	 */
 	const V_FIELDS = 6;
 
 	/**
-	 * RR-14 report a review: ndvr_review_reports table (no data step).
+	 * RR-14 report a review: rosette_reviews_review_reports table (no data step).
 	 */
 	const V_REPORTS = 7;
 
 	/**
-	 * RR-20 per-category criteria: ndvr_criteria.scope_ids (no data step;
-	 * NULL means global).
+	 * No free schema change since 1.0.1 (the step is kept so versions stay in order).
 	 */
 	const V_CRITERIA_SCOPE = 8;
 
 	/**
 	 * Lock option (written by raw SQL only, never through add_option()).
 	 */
-	const LOCK_OPTION = 'ndv_reviews_upgrade_lock';
+	const LOCK_OPTION = 'rosette_reviews_upgrade_lock';
 
 	/**
 	 * Seconds after which a held lock counts as stale.
@@ -71,12 +70,12 @@ class Installer {
 	/**
 	 * Last upgrade failure message (not autoloaded).
 	 */
-	const ERROR_OPTION = 'ndv_reviews_upgrade_error';
+	const ERROR_OPTION = 'rosette_reviews_upgrade_error';
 
 	/**
 	 * Transient set for an hour after a failed upgrade.
 	 */
-	const BACKOFF_TRANSIENT = 'ndvr_upgrade_backoff';
+	const BACKOFF_TRANSIENT = 'rosette_reviews_upgrade_backoff';
 
 	/**
 	 * Whether the stored schema version has reached a feature's version.
@@ -88,7 +87,7 @@ class Installer {
 	 * @return bool
 	 */
 	public static function is_current( $version ) {
-		return (int) get_option( NDVR_OPTION_DB_VERSION, 0 ) >= (int) $version;
+		return (int) get_option( ROSETTE_REVIEWS_OPTION_DB_VERSION, 0 ) >= (int) $version;
 	}
 
 	/**
@@ -104,8 +103,8 @@ class Installer {
 
 		// Test seam only: the QA harness injects failing or extra steps. Never
 		// available on a normal site, so add-ons can't stamp free's version.
-		if ( defined( 'NDVR_QA' ) && NDVR_QA ) {
-			$steps = (array) apply_filters( 'ndv-reviews/qa_upgrade_steps', $steps );
+		if ( defined( 'ROSETTE_REVIEWS_QA' ) && ROSETTE_REVIEWS_QA ) {
+			$steps = (array) apply_filters( 'rosette_reviews_qa_upgrade_steps', $steps );
 		}
 
 		return $steps;
@@ -124,8 +123,8 @@ class Installer {
 	 */
 	public static function maybe_upgrade( $from_activation = false ) {
 		$from_activation = ( true === $from_activation );
-		$code            = (int) NDVR_DB_VERSION;
-		$stored          = get_option( NDVR_OPTION_DB_VERSION, false );
+		$code            = (int) ROSETTE_REVIEWS_DB_VERSION;
+		$stored          = get_option( ROSETTE_REVIEWS_OPTION_DB_VERSION, false );
 
 		if ( false !== $stored && '' !== $stored ) {
 			$stored = (int) $stored;
@@ -149,7 +148,7 @@ class Installer {
 		try {
 			$result = self::run_locked( $code, $from_activation );
 		} catch ( \Throwable $e ) {
-			$result = new \WP_Error( 'ndvr_upgrade_exception', $e->getMessage() );
+			$result = new \WP_Error( 'rosette_reviews_upgrade_exception', $e->getMessage() );
 		} finally {
 			self::release_lock( $token );
 		}
@@ -190,7 +189,7 @@ class Installer {
 		$missing = self::missing_tables();
 		if ( $missing ) {
 			return new \WP_Error(
-				'ndvr_upgrade_tables',
+				'rosette_reviews_upgrade_tables',
 				/* translators: %s: comma-separated database table names. */
 				sprintf( __( 'These tables could not be created: %s', 'rosette-reviews' ), implode( ', ', $missing ) )
 			);
@@ -199,7 +198,7 @@ class Installer {
 		$missing = self::missing_columns( $code );
 		if ( $missing ) {
 			return new \WP_Error(
-				'ndvr_upgrade_columns',
+				'rosette_reviews_upgrade_columns',
 				/* translators: %s: comma-separated table.column names. */
 				sprintf( __( 'These columns could not be added: %s', 'rosette-reviews' ), implode( ', ', $missing ) )
 			);
@@ -222,7 +221,7 @@ class Installer {
 			try {
 				$done = call_user_func( $step );
 			} catch ( \Throwable $e ) {
-				$done = new \WP_Error( 'ndvr_upgrade_step', $e->getMessage() );
+				$done = new \WP_Error( 'rosette_reviews_upgrade_step', $e->getMessage() );
 			}
 
 			if ( is_wp_error( $done ) ) {
@@ -230,7 +229,7 @@ class Installer {
 			}
 			if ( true !== $done ) {
 				/* translators: %d: database version number. */
-				return new \WP_Error( 'ndvr_upgrade_step', sprintf( __( 'Update step %d did not finish.', 'rosette-reviews' ), $version ) );
+				return new \WP_Error( 'rosette_reviews_upgrade_step', sprintf( __( 'Update step %d did not finish.', 'rosette-reviews' ), $version ) );
 			}
 
 			// A finished step never reruns, even if a later one fails.
@@ -252,11 +251,11 @@ class Installer {
 	 * @return true
 	 */
 	public static function step_foundations() {
-		$raw = get_option( NDVR_OPTION_SETTINGS, false );
+		$raw = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, false );
 
 		if ( is_array( $raw ) && ! array_key_exists( 'captcha_provider', $raw ) && ! empty( $raw['recaptcha_enabled'] ) ) {
 			$raw['captcha_provider'] = 'recaptcha';
-			update_option( NDVR_OPTION_SETTINGS, $raw );
+			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $raw );
 		}
 
 		return true;
@@ -347,7 +346,7 @@ class Installer {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$value = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", NDVR_OPTION_DB_VERSION ) );
+		$value = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", ROSETTE_REVIEWS_OPTION_DB_VERSION ) );
 
 		return ( null === $value || '' === $value ) ? null : (int) $value;
 	}
@@ -359,7 +358,7 @@ class Installer {
 	 * @return void
 	 */
 	private static function set_version( $version ) {
-		update_option( NDVR_OPTION_DB_VERSION, (string) (int) $version, true );
+		update_option( ROSETTE_REVIEWS_OPTION_DB_VERSION, (string) (int) $version, true );
 	}
 
 	/**
@@ -375,10 +374,11 @@ class Installer {
 		// SQLite driver. A false negative here would hold every site in backoff.
 		$missing    = array();
 		$suppressed = $wpdb->suppress_errors( true );
-		foreach ( self::table_names() as $table ) {
+		foreach ( self::table_names() as $name ) {
 			// Table name is $wpdb->prefix + a hardcoded list; not user input.
+			$table = esc_sql( $name );
 			if ( false === $wpdb->query( "SELECT 1 FROM `{$table}` LIMIT 0" ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$missing[] = $table;
+				$missing[] = $name;
 			}
 		}
 		$wpdb->suppress_errors( $suppressed );
@@ -394,14 +394,8 @@ class Installer {
 	 */
 	private static function required_columns() {
 		return array(
-			self::V_PIPELINE       => array(
+			self::V_PIPELINE => array(
 				'requests' => array( 'source', 'origin', 'dedupe_key', 'token_id', 'claimed_at', 'opened_at', 'reviewed_at', 'meta' ),
-			),
-			self::V_QA_EMAIL       => array(
-				'questions' => array( 'author_email', 'notified_at' ),
-			),
-			self::V_CRITERIA_SCOPE => array(
-				'criteria' => array( 'scope_ids' ),
 			),
 		);
 	}
@@ -422,10 +416,11 @@ class Installer {
 				continue;
 			}
 			foreach ( $tables as $suffix => $columns ) {
-				$table = $wpdb->prefix . NDVR_TABLE_PREFIX . $suffix;
+				$table = esc_sql( $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . $suffix );
 				foreach ( $columns as $column ) {
 					// Names are hardcoded literals; not user input.
-					if ( false === $wpdb->query( "SELECT `{$column}` FROM `{$table}` LIMIT 0" ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					$col = esc_sql( $column );
+					if ( false === $wpdb->query( "SELECT `{$col}` FROM `{$table}` LIMIT 0" ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 						$missing[] = $suffix . '.' . $column;
 					}
 				}
@@ -447,7 +442,7 @@ class Installer {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 		$charset_collate = $wpdb->get_charset_collate();
-		$prefix          = $wpdb->prefix . NDVR_TABLE_PREFIX;
+		$prefix          = $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX;
 
 		foreach ( self::schema( $prefix, $charset_collate ) as $sql ) {
 			dbDelta( $sql );
@@ -457,7 +452,7 @@ class Installer {
 	/**
 	 * The full schema as an array of CREATE TABLE statements.
 	 *
-	 * @param string $prefix          Fully-qualified table prefix ({$wpdb->prefix}ndvr_).
+	 * @param string $prefix          Fully-qualified table prefix ({$wpdb->prefix}rosette_reviews_).
 	 * @param string $charset_collate Charset/collate clause.
 	 * @return string[]
 	 */
@@ -469,13 +464,9 @@ class Installer {
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 			name varchar(191) NOT NULL,
 			slug varchar(191) NOT NULL,
-			scope varchar(20) NOT NULL DEFAULT 'global',
-			scope_id bigint(20) unsigned DEFAULT NULL,
-			scope_ids text DEFAULT NULL,
 			position int(11) NOT NULL DEFAULT 0,
 			status varchar(20) NOT NULL DEFAULT 'active',
-			PRIMARY KEY  (id),
-			KEY scope_idx (scope, scope_id)
+			PRIMARY KEY  (id)
 		) {$charset_collate};";
 
 		// Merchant-defined review questions (RR-11).
@@ -486,7 +477,6 @@ class Installer {
 			type varchar(20) NOT NULL DEFAULT 'text',
 			options longtext DEFAULT NULL,
 			required tinyint(1) NOT NULL DEFAULT 0,
-			filterable tinyint(1) NOT NULL DEFAULT 0,
 			position int(11) NOT NULL DEFAULT 0,
 			status varchar(20) NOT NULL DEFAULT 'active',
 			created_at datetime NOT NULL,
@@ -580,101 +570,6 @@ class Installer {
 			KEY status_claim (status, claimed_at)
 		) {$charset_collate};";
 
-		// Product Q&A (Pro).
-		$tables[] = "CREATE TABLE {$prefix}questions (
-			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-			product_id bigint(20) unsigned NOT NULL,
-			user_id bigint(20) unsigned DEFAULT NULL,
-			author_name varchar(191) DEFAULT NULL,
-			question text NOT NULL,
-			status varchar(20) NOT NULL DEFAULT 'pending',
-			votes int(11) NOT NULL DEFAULT 0,
-			created_at datetime NOT NULL,
-			author_email varchar(191) DEFAULT NULL,
-			notified_at datetime DEFAULT NULL,
-			PRIMARY KEY  (id),
-			KEY product_idx (product_id, status),
-			KEY email_idx (author_email)
-		) {$charset_collate};";
-
-		$tables[] = "CREATE TABLE {$prefix}answers (
-			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-			question_id bigint(20) unsigned NOT NULL,
-			user_id bigint(20) unsigned DEFAULT NULL,
-			author_name varchar(191) DEFAULT NULL,
-			is_merchant tinyint(4) NOT NULL DEFAULT 0,
-			answer text NOT NULL,
-			status varchar(20) NOT NULL DEFAULT 'pending',
-			votes int(11) NOT NULL DEFAULT 0,
-			created_at datetime NOT NULL,
-			PRIMARY KEY  (id),
-			KEY question_idx (question_id, status)
-		) {$charset_collate};";
-
-		// Q&A question votes (dedup — Pro). Mirrors review_votes' shape/intent.
-		$tables[] = "CREATE TABLE {$prefix}question_votes (
-			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-			question_id bigint(20) unsigned NOT NULL,
-			user_id bigint(20) unsigned DEFAULT NULL,
-			ip_hash char(64) DEFAULT NULL,
-			created_at datetime NOT NULL,
-			PRIMARY KEY  (id),
-			UNIQUE KEY uniq_qvote (question_id, user_id, ip_hash)
-		) {$charset_collate};";
-
-		// AI enrichment cache (Pro).
-		$tables[] = "CREATE TABLE {$prefix}ai_meta (
-			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-			object_type varchar(20) NOT NULL,
-			object_id bigint(20) unsigned NOT NULL,
-			sentiment decimal(3,2) DEFAULT NULL,
-			tags text DEFAULT NULL,
-			summary text DEFAULT NULL,
-			spam_score decimal(3,2) DEFAULT NULL,
-			lang varchar(12) DEFAULT NULL,
-			updated_at datetime NOT NULL,
-			PRIMARY KEY  (id),
-			KEY obj_idx (object_type, object_id)
-		) {$charset_collate};";
-
-		// Standalone collection forms (build-plan §19.9).
-		$tables[] = "CREATE TABLE {$prefix}forms (
-			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-			title varchar(191) NOT NULL,
-			type varchar(20) NOT NULL DEFAULT 'testimonial',
-			fields longtext DEFAULT NULL,
-			settings longtext DEFAULT NULL,
-			token char(32) NOT NULL,
-			status varchar(20) NOT NULL DEFAULT 'active',
-			created_at datetime NOT NULL,
-			PRIMARY KEY  (id),
-			UNIQUE KEY token_idx (token)
-		) {$charset_collate};";
-
-		// External connections (Google/Facebook/social/marketing).
-		$tables[] = "CREATE TABLE {$prefix}connections (
-			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-			provider varchar(40) NOT NULL,
-			account_ref varchar(191) DEFAULT NULL,
-			credentials longtext DEFAULT NULL,
-			meta longtext DEFAULT NULL,
-			status varchar(20) NOT NULL DEFAULT 'connected',
-			last_sync datetime DEFAULT NULL,
-			PRIMARY KEY  (id),
-			KEY provider_idx (provider)
-		) {$charset_collate};";
-
-		// Outbound social/campaign jobs.
-		$tables[] = "CREATE TABLE {$prefix}campaigns (
-			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-			type varchar(20) NOT NULL,
-			config longtext DEFAULT NULL,
-			status varchar(20) NOT NULL DEFAULT 'draft',
-			stats longtext DEFAULT NULL,
-			created_at datetime NOT NULL,
-			PRIMARY KEY  (id)
-		) {$charset_collate};";
-
 		// Tokenized review-collection links (build-plan §21.9).
 		$tables[] = "CREATE TABLE {$prefix}review_tokens (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -705,7 +600,7 @@ class Installer {
 	public static function table_names() {
 		global $wpdb;
 
-		$prefix = $wpdb->prefix . NDVR_TABLE_PREFIX;
+		$prefix = $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX;
 
 		return array(
 			$prefix . 'criteria',
@@ -715,13 +610,6 @@ class Installer {
 			$prefix . 'review_votes',
 			$prefix . 'review_reports',
 			$prefix . 'requests',
-			$prefix . 'questions',
-			$prefix . 'answers',
-			$prefix . 'question_votes',
-			$prefix . 'ai_meta',
-			$prefix . 'forms',
-			$prefix . 'connections',
-			$prefix . 'campaigns',
 			$prefix . 'review_tokens',
 		);
 	}

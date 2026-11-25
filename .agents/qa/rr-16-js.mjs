@@ -121,16 +121,16 @@ function el( tag, { cls = [], attrs = {}, parent = null } = {} ) {
 }
 
 function page( file, { initial = '', typed = '' } = {} ) {
-	const wrap   = el( 'div', { cls: [ 'ndvr-reviews-instance' ], attrs: { 'data-product': '5', 'data-per-page': '10', 'data-orderby': 'recent' } } );
-	const form   = el( 'form', { cls: [ 'ndvr-search' ], parent: wrap } );
-	const input  = el( 'input', { attrs: { type: 'search', name: 'ndvr_q' }, parent: form } );
+	const wrap   = el( 'div', { cls: [ 'rosette-reviews-reviews-instance' ], attrs: { 'data-product': '5', 'data-per-page': '10', 'data-orderby': 'recent' } } );
+	const form   = el( 'form', { cls: [ 'rosette-reviews-search' ], parent: wrap } );
+	const input  = el( 'input', { attrs: { type: 'search', name: 'rosette_reviews_q' }, parent: form } );
 	input.defaultValue = initial;
 	input.value        = typed || initial;
-	const clear  = el( 'a', { cls: [ 'ndvr-search-clear' ], attrs: { href: '/p/#tab-reviews' }, parent: form } );
+	const clear  = el( 'a', { cls: [ 'rosette-reviews-search-clear' ], attrs: { href: '/p/#tab-reviews' }, parent: form } );
 	clear.hidden = ! initial;
-	const status = el( 'p', { cls: [ 'ndvr-search-status' ], attrs: { role: 'status' }, parent: form } );
-	const list   = el( 'div', { cls: [ 'ndvr-review-list-wrap' ], parent: wrap } );
-	const pager  = el( 'button', { cls: [ 'ndvr-page' ], attrs: { 'data-page': '2' }, parent: list } );
+	const status = el( 'p', { cls: [ 'rosette-reviews-search-status' ], attrs: { role: 'status' }, parent: form } );
+	const list   = el( 'div', { cls: [ 'rosette-reviews-review-list-wrap' ], parent: wrap } );
+	const pager  = el( 'button', { cls: [ 'rosette-reviews-page' ], attrs: { 'data-page': '2' }, parent: list } );
 
 	const listeners = {};
 	const queue     = [];
@@ -138,7 +138,7 @@ function page( file, { initial = '', typed = '' } = {} ) {
 		fetches: [],
 		console,
 		setTimeout: ( fn ) => fn(),
-		ndvrDisplay: { ajaxUrl: '/a', action: 'ndvr_list_reviews', nonce: 'n', i18n: { listError: 'Could not load.' } },
+		rosetteReviewsDisplay: { ajaxUrl: '/a', action: 'rosette_reviews_list_reviews', nonce: 'n', i18n: { listError: 'Could not load.' } },
 	};
 	ctx.window   = ctx;
 	ctx.location = { hash: '', search: '' };
@@ -251,10 +251,10 @@ for ( const file of [ 'display.js', 'display.min.js' ] ) {
 	}
 }
 
-// RR-17 M1 (paired): #ndvr-review-{id} opens the WooCommerce Reviews tab after load.
+// RR-17 M1 (paired): #rosette-reviews-review-{id} opens the WooCommerce Reviews tab after load.
 function anchorPage( file, hash, { present = true, hidden = true } = {} ) {
 	const onload = [];
-	const review = el( 'li', { attrs: { id: 'ndvr-review-7' } } );
+	const review = el( 'li', { attrs: { id: 'rosette-reviews-review-7' } } );
 	review.offsetParent = hidden ? null : {};
 	const tab = el( 'a' );
 	tab.clicked = 0;
@@ -265,7 +265,7 @@ function anchorPage( file, hash, { present = true, hidden = true } = {} ) {
 	const ctx = {
 		console,
 		setTimeout: ( fn ) => fn(),
-		ndvrDisplay: { ajaxUrl: '/a', i18n: {} },
+		rosetteReviewsDisplay: { ajaxUrl: '/a', i18n: {} },
 		location: { hash, search: '' },
 		addEventListener: ( t, fn ) => ( 'load' === t ? onload.push( fn ) : null ),
 	};
@@ -275,7 +275,7 @@ function anchorPage( file, hash, { present = true, hidden = true } = {} ) {
 		addEventListener: () => {},
 		querySelectorAll: () => [],
 		querySelector: ( sel ) => ( sel.includes( 'reviews_tab' ) ? tab : null ),
-		getElementById: ( id ) => ( present && 'ndvr-review-7' === id ? review : null ),
+		getElementById: ( id ) => ( present && 'rosette-reviews-review-7' === id ? review : null ),
 		createElement: ( t ) => el( t ),
 		body: el( 'body' ),
 	};
@@ -285,11 +285,11 @@ function anchorPage( file, hash, { present = true, hidden = true } = {} ) {
 	return { review, tab };
 }
 for ( const file of [ 'display.js', 'display.min.js' ] ) {
-	let a = anchorPage( file, '#ndvr-review-7' );
-	ok( 1 === a.tab.clicked && 1 === a.review.scrolled, `${ file } RR-17: #ndvr-review-{id} in a hidden tab opens the Reviews tab and scrolls to the review` );
-	a = anchorPage( file, '#ndvr-review-7', { hidden: false } );
+	let a = anchorPage( file, '#rosette-reviews-review-7' );
+	ok( 1 === a.tab.clicked && 1 === a.review.scrolled, `${ file } RR-17: #rosette-reviews-review-{id} in a hidden tab opens the Reviews tab and scrolls to the review` );
+	a = anchorPage( file, '#rosette-reviews-review-7', { hidden: false } );
 	ok( 0 === a.tab.clicked && 1 === a.review.scrolled, `${ file } RR-17: a visible review is only scrolled to` );
-	a = anchorPage( file, '#ndvr-review-7', { present: false } );
+	a = anchorPage( file, '#rosette-reviews-review-7', { present: false } );
 	ok( 1 === a.tab.clicked, `${ file } RR-17: a review on a later page still opens the Reviews tab` );
 	a = anchorPage( file, '#description' );
 	ok( 0 === a.tab.clicked && 0 === a.review.scrolled, `${ file } RR-17: other hashes are left to WooCommerce` );

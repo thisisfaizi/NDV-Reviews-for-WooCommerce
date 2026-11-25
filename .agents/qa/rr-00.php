@@ -14,30 +14,30 @@
  *
  * Not shipped: `.agents` is in .distignore.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DevelopmentFunctions, WordPress.Security.NonceVerification -- QA script, never shipped.
 
-use NdvReviews\Installer;
-use NdvReviews\Uninstall;
+use RosetteReviews\Installer;
+use RosetteReviews\Uninstall;
 
 defined( 'ABSPATH' ) || exit;
 
-// Enables Installer's test seam (ndv-reviews/qa_upgrade_steps). QA sites only.
-if ( ! defined( 'NDVR_QA' ) ) {
-	define( 'NDVR_QA', true );
+// Enables Installer's test seam (rosette_reviews_qa_upgrade_steps). QA sites only.
+if ( ! defined( 'ROSETTE_REVIEWS_QA' ) ) {
+	define( 'ROSETTE_REVIEWS_QA', true );
 }
 
 /**
  * Thrown by the redirect stub so handlers that redirect-and-exit return here.
  */
-final class NDVR_QA_Redirect extends \Exception {}
+final class ROSETTE_REVIEWS_QA_Redirect extends \Exception {}
 
 /**
  * The harness.
  */
-final class NDVR_QA_RR00 {
+final class ROSETTE_REVIEWS_QA_RR00 {
 
 	/**
 	 * Check counts.
@@ -69,7 +69,7 @@ final class NDVR_QA_RR00 {
 	 * @return bool
 	 */
 	public function run() {
-		if ( ! class_exists( '\NdvReviews\Installer' ) || ! defined( 'NDVR_API' ) ) {
+		if ( ! class_exists( '\RosetteReviews\Installer' ) || ! defined( 'ROSETTE_REVIEWS_API' ) ) {
 			$this->line( 'ABORT: Rosette Reviews with RR-00 must be active.' );
 			return false;
 		}
@@ -88,7 +88,7 @@ final class NDVR_QA_RR00 {
 			$this->ac5_secret();
 			$this->ac6_rate_limit();
 			$this->ac7_pro();
-			$this->ok( (int) NDVR_API >= 2, 'F3b: NDVR_API is defined and at least 2 (RR-00)' );
+			$this->ok( (int) ROSETTE_REVIEWS_API >= 2, 'F3b: ROSETTE_REVIEWS_API is defined and at least 2 (RR-00)' );
 		} catch ( \Throwable $e ) {
 			$this->ok( false, 'uncaught ' . get_class( $e ), $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine() );
 		}
@@ -114,15 +114,15 @@ final class NDVR_QA_RR00 {
 
 		Installer::maybe_upgrade();
 
-		$this->ok( (int) NDVR_DB_VERSION === $this->stored_version(), 'AC1.1: v2 upgrades to the code version', (string) $this->stored_version() );
-		$raw = get_option( NDVR_OPTION_SETTINGS );
+		$this->ok( (int) ROSETTE_REVIEWS_DB_VERSION === $this->stored_version(), 'AC1.1: v2 upgrades to the code version', (string) $this->stored_version() );
+		$raw = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
 		$this->ok( is_array( $raw ) && 'recaptcha' === ( $raw['captcha_provider'] ?? '' ), 'AC1.1: v3 step set captcha_provider=recaptcha' );
 		$this->ok( null === $this->lock_value(), 'AC1.1: lock released after the run' );
 
 		// Run again: nothing to do, the step doesn't rerun.
 		$this->raw_settings( array(), array( 'captcha_provider' ) );
 		Installer::maybe_upgrade();
-		$raw = get_option( NDVR_OPTION_SETTINGS );
+		$raw = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
 		$this->ok( ! isset( $raw['captcha_provider'] ), 'AC1.1: a current site runs no step again' );
 	}
 
@@ -141,7 +141,7 @@ final class NDVR_QA_RR00 {
 		// Stale lock (11 minutes): taken over.
 		$this->put_lock( ( time() - 660 ) . '|stale' );
 		Installer::maybe_upgrade();
-		$this->ok( (int) NDVR_DB_VERSION === $this->stored_version(), 'AC1.2: a stale lock is taken over' );
+		$this->ok( (int) ROSETTE_REVIEWS_DB_VERSION === $this->stored_version(), 'AC1.2: a stale lock is taken over' );
 		$this->ok( null === $this->lock_value(), 'AC1.2: taken-over lock released' );
 
 		// A cache that wrongly says the lock is absent.
@@ -174,11 +174,11 @@ final class NDVR_QA_RR00 {
 
 		// Make the post-dbDelta table check fail for one table.
 		$this->force_version( 2 );
-		$target = $wpdb->prefix . NDVR_TABLE_PREFIX . 'criteria';
+		$target = $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'criteria';
 		$hide   = function ( $sql ) use ( $target ) {
 			// Installer::missing_tables() probes each table with SELECT 1 ... LIMIT 0.
 			if ( false !== strpos( $sql, 'SELECT 1 FROM `' . $target . '` LIMIT 0' ) ) {
-				return 'SELECT 1 FROM `ndvr_qa_no_such_table` LIMIT 0';
+				return 'SELECT 1 FROM `rosette_reviews_qa_no_such_table` LIMIT 0';
 			}
 			return $sql;
 		};
@@ -190,7 +190,7 @@ final class NDVR_QA_RR00 {
 		$this->ok( false !== get_transient( Installer::BACKOFF_TRANSIENT ), 'AC1.3: backoff transient set' );
 		$this->ok( '' !== (string) get_option( Installer::ERROR_OPTION, '' ), 'AC1.3: error stored for the notice' );
 
-		// A step returning WP_Error (test seam, NDVR_QA only): the run stops and
+		// A step returning WP_Error (test seam, ROSETTE_REVIEWS_QA only): the run stops and
 		// the version stays at the last good step.
 		$this->force_version( 2 );
 		$fail = function ( $steps ) {
@@ -199,9 +199,9 @@ final class NDVR_QA_RR00 {
 			};
 			return $steps;
 		};
-		add_filter( 'ndv-reviews/qa_upgrade_steps', $fail );
+		add_filter( 'rosette_reviews_qa_upgrade_steps', $fail );
 		Installer::maybe_upgrade();
-		remove_filter( 'ndv-reviews/qa_upgrade_steps', $fail );
+		remove_filter( 'rosette_reviews_qa_upgrade_steps', $fail );
 		$this->ok( 2 === $this->stored_version(), 'AC1.3: a WP_Error step leaves the version at 2' );
 		$this->ok( false !== strpos( (string) get_option( Installer::ERROR_OPTION, '' ), 'QA step failed' ), 'AC1.3: the step error is stored' );
 
@@ -213,12 +213,12 @@ final class NDVR_QA_RR00 {
 			};
 			return $steps;
 		};
-		add_filter( 'ndv-reviews/qa_upgrade_steps', $throw );
+		add_filter( 'rosette_reviews_qa_upgrade_steps', $throw );
 		Installer::maybe_upgrade();
-		remove_filter( 'ndv-reviews/qa_upgrade_steps', $throw );
+		remove_filter( 'rosette_reviews_qa_upgrade_steps', $throw );
 		$this->ok( 2 === $this->stored_version() && null === $this->lock_value(), 'AC1.3: a throwing step fails cleanly and releases the lock' );
 		// Two pending steps: the first succeeds and is stamped, the second fails.
-		if ( (int) NDVR_DB_VERSION >= 4 ) {
+		if ( (int) ROSETTE_REVIEWS_DB_VERSION >= 4 ) {
 			$this->force_version( 2 );
 			$later = function ( $steps ) {
 				$steps[4] = function () {
@@ -226,9 +226,9 @@ final class NDVR_QA_RR00 {
 				};
 				return $steps;
 			};
-			add_filter( 'ndv-reviews/qa_upgrade_steps', $later );
+			add_filter( 'rosette_reviews_qa_upgrade_steps', $later );
 			Installer::maybe_upgrade();
-			remove_filter( 'ndv-reviews/qa_upgrade_steps', $later );
+			remove_filter( 'rosette_reviews_qa_upgrade_steps', $later );
 			$this->ok( 3 === $this->stored_version(), 'AC1.3: a finished step stays stamped when a later one fails', (string) $this->stored_version() );
 		}
 
@@ -239,9 +239,9 @@ final class NDVR_QA_RR00 {
 			};
 			return $steps;
 		};
-		add_filter( 'ndv-reviews/qa_upgrade_steps', $fail_again );
+		add_filter( 'rosette_reviews_qa_upgrade_steps', $fail_again );
 		Installer::maybe_upgrade();
-		remove_filter( 'ndv-reviews/qa_upgrade_steps', $fail_again );
+		remove_filter( 'rosette_reviews_qa_upgrade_steps', $fail_again );
 
 		$this->queries = array();
 		Installer::maybe_upgrade();
@@ -254,12 +254,12 @@ final class NDVR_QA_RR00 {
 		$this->force_version( 9 );
 		$this->queries = array();
 		Installer::maybe_upgrade();
-		\NdvReviews\Activator::activate();
+		\RosetteReviews\Activator::activate();
 		$creates       = $this->count_queries( '/^\s*(CREATE|ALTER)\s+TABLE/i' );
 		$this->queries = null;
 		$this->ok( 9 === $this->stored_version(), 'AC1.3: stored 9 stays 9 (never lowered)' );
 		$this->ok( 0 === $creates, 'AC1.3/1.4: a downgrade (and its activation) runs no CREATE/ALTER', "creates={$creates}" );
-		delete_transient( 'ndv_reviews_activated' );
+		delete_transient( 'rosette_reviews_activated' );
 	}
 
 	/**
@@ -271,21 +271,21 @@ final class NDVR_QA_RR00 {
 		// Reactivation of a v2 site.
 		$this->force_version( 2 );
 		$this->raw_settings( array( 'recaptcha_enabled' => true ), array( 'captcha_provider' ) );
-		\NdvReviews\Deactivator::deactivate();
-		\NdvReviews\Activator::activate();
-		$raw = get_option( NDVR_OPTION_SETTINGS );
-		$this->ok( (int) NDVR_DB_VERSION === $this->stored_version() && 'recaptcha' === ( $raw['captcha_provider'] ?? '' ), 'AC1.4: reactivating a v2 site runs the v3 step' );
+		\RosetteReviews\Deactivator::deactivate();
+		\RosetteReviews\Activator::activate();
+		$raw = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
+		$this->ok( (int) ROSETTE_REVIEWS_DB_VERSION === $this->stored_version() && 'recaptcha' === ( $raw['captcha_provider'] ?? '' ), 'AC1.4: reactivating a v2 site runs the v3 step' );
 
 		// Fresh install: no version option.
-		delete_option( NDVR_OPTION_DB_VERSION );
+		delete_option( ROSETTE_REVIEWS_OPTION_DB_VERSION );
 		$this->raw_settings( array( 'recaptcha_enabled' => true ), array( 'captcha_provider' ) );
-		\NdvReviews\Activator::activate();
-		$raw = get_option( NDVR_OPTION_SETTINGS );
-		$this->ok( (int) NDVR_DB_VERSION === $this->stored_version(), 'AC1.4: a fresh install stamps the code version' );
+		\RosetteReviews\Activator::activate();
+		$raw = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
+		$this->ok( (int) ROSETTE_REVIEWS_DB_VERSION === $this->stored_version(), 'AC1.4: a fresh install stamps the code version' );
 		$this->ok( ! isset( $raw['captcha_provider'] ), 'AC1.4: a fresh install runs no migration step' );
-		$criteria = ( new \NdvReviews\Reviews\CriteriaRepository() )->get_all();
+		$criteria = ( new \RosetteReviews\Reviews\CriteriaRepository() )->get_all();
 		$this->ok( ! empty( $criteria ), 'AC1.4: criteria exist after a fresh install' );
-		delete_transient( 'ndv_reviews_activated' );
+		delete_transient( 'rosette_reviews_activated' );
 	}
 
 	/**
@@ -311,7 +311,7 @@ final class NDVR_QA_RR00 {
 			}
 		}
 		$this->ok( empty( $missing ), 'AC2: dry run lists every table and registry entry', implode( ', ', $missing ) );
-		$this->ok( false !== get_option( NDVR_OPTION_SETTINGS, false ), 'AC2: dry run deleted nothing' );
+		$this->ok( false !== get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, false ), 'AC2: dry run deleted nothing' );
 
 		$order = array_search( 'reviews: ', array_map( function ( $l ) { return substr( $l, 0, 9 ); }, $log ), true );
 		$first_table = null;
@@ -324,15 +324,15 @@ final class NDVR_QA_RR00 {
 		$this->ok( false !== $order && null !== $first_table && $order < $first_table, 'AC2: reviews are handled before tables are dropped' );
 		// The same dry run through uninstall.php itself (opt-in off: a dry run ignores it).
 		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
-			define( 'WP_UNINSTALL_PLUGIN', NDVR_BASENAME );
+			define( 'WP_UNINSTALL_PLUGIN', ROSETTE_REVIEWS_BASENAME );
 		}
-		if ( ! defined( 'NDVR_UNINSTALL_DRY_RUN' ) ) {
-			define( 'NDVR_UNINSTALL_DRY_RUN', true );
+		if ( ! defined( 'ROSETTE_REVIEWS_UNINSTALL_DRY_RUN' ) ) {
+			define( 'ROSETTE_REVIEWS_UNINSTALL_DRY_RUN', true );
 		}
-		$via_file = include NDVR_DIR . 'uninstall.php';
+		$via_file = include ROSETTE_REVIEWS_DIR . 'uninstall.php';
 		$this->ok( is_array( $via_file ) && $via_file === $log, 'AC2: uninstall.php returns the same dry-run log' );
-		$this->ok( false !== get_option( NDVR_OPTION_SETTINGS, false ), 'AC2: uninstall.php dry run deleted nothing' );
-		$this->line( 'MANUAL: AC2 "plugin not loaded": deactivate the plugin, then in a fresh `wp eval` define WP_UNINSTALL_PLUGIN and NDVR_UNINSTALL_DRY_RUN and include uninstall.php; expect the log and no fatal.' );
+		$this->ok( false !== get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, false ), 'AC2: uninstall.php dry run deleted nothing' );
+		$this->line( 'MANUAL: AC2 "plugin not loaded": deactivate the plugin, then in a fresh `wp eval` define WP_UNINSTALL_PLUGIN and ROSETTE_REVIEWS_UNINSTALL_DRY_RUN and include uninstall.php; expect the log and no fatal.' );
 	}
 
 	/**
@@ -345,7 +345,7 @@ final class NDVR_QA_RR00 {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 		require_once ABSPATH . 'wp-admin/includes/screen.php';
 		require_once ABSPATH . 'wp-admin/includes/template.php';
-		set_current_screen( 'rosette_page_ndv-reviews-moderation' );
+		set_current_screen( 'rosette_page_rosette-reviews-moderation' );
 
 		$view = function ( $views ) {
 			$views['qa_view'] = array(
@@ -366,15 +366,15 @@ final class NDVR_QA_RR00 {
 			return '<em>qa-cell</em><script>bad()</script>';
 		};
 		$action = function ( $a, $item ) {
-			$a['qa_act'] = '<a href="' . esc_url( \NdvReviews\Moderation\Page::row_action_url( 'qa_act', (int) $item->comment_ID ) ) . '">QA act</a>';
+			$a['qa_act'] = '<a href="' . esc_url( \RosetteReviews\Moderation\Page::row_action_url( 'qa_act', (int) $item->comment_ID ) ) . '">QA act</a>';
 			return $a;
 		};
-		add_filter( 'ndv-reviews/moderation_views', $view );
-		add_filter( 'ndv-reviews/moderation_columns', $col );
-		add_filter( 'ndv-reviews/moderation_column_qa_col', $cell );
-		add_filter( 'ndv-reviews/moderation_row_actions', $action, 10, 2 );
+		add_filter( 'rosette_reviews_moderation_views', $view );
+		add_filter( 'rosette_reviews_moderation_columns', $col );
+		add_filter( 'rosette_reviews_moderation_column_qa_col', $cell );
+		add_filter( 'rosette_reviews_moderation_row_actions', $action, 10, 2 );
 
-		$table = new \NdvReviews\Moderation\ListTable( \NdvReviews\Moderation\Page::PAGE_SLUG );
+		$table = new \RosetteReviews\Moderation\ListTable( \RosetteReviews\Moderation\Page::PAGE_SLUG );
 		$views = $table->get_views();
 		$this->ok( isset( $views['qa_view'] ) && false !== strpos( $views['qa_view'], 'QA view' ) && false !== strpos( $views['qa_view'], '(7)' ), 'AC3: a filtered view renders with its count' );
 		$cols = $table->get_columns();
@@ -387,49 +387,49 @@ final class NDVR_QA_RR00 {
 		$listen = function ( $act, $ids ) use ( &$fired ) {
 			$fired[] = array( $act, $ids );
 		};
-		add_action( 'ndv-reviews/moderation_handle_action', $listen, 10, 2 );
+		add_action( 'rosette_reviews_moderation_handle_action', $listen, 10, 2 );
 		$stop = function () {
-			throw new NDVR_QA_Redirect();
+			throw new ROSETTE_REVIEWS_QA_Redirect();
 		};
 		add_filter( 'wp_redirect', $stop );
 
 		$_GET = array(
-			'page'        => \NdvReviews\Moderation\Page::PAGE_SLUG,
-			'ndvr_action' => 'qa_act',
+			'page'        => \RosetteReviews\Moderation\Page::PAGE_SLUG,
+			'rosette_reviews_action' => 'qa_act',
 			'review'      => '42',
 			'_wpnonce'    => 'invalid',
 		);
 		$_REQUEST = $_GET;
-		$page     = \NdvReviews\Plugin::instance()->container()->get( 'moderation_page' );
+		$page     = \RosetteReviews\Plugin::instance()->container()->get( 'moderation_page' );
 		$die      = function () {
 			return function () {
-				throw new NDVR_QA_Redirect( 'die' );
+				throw new ROSETTE_REVIEWS_QA_Redirect( 'die' );
 			};
 		};
 		add_filter( 'wp_die_handler', $die );
 		try {
 			$page->handle_actions();
-		} catch ( NDVR_QA_Redirect $r ) {
+		} catch ( ROSETTE_REVIEWS_QA_Redirect $r ) {
 			unset( $r );
 		}
 		$this->ok( empty( $fired ), 'AC3: a bad nonce never reaches the custom action' );
 
-		$_GET['_wpnonce'] = wp_create_nonce( 'ndvr_review_action' );
+		$_GET['_wpnonce'] = wp_create_nonce( 'rosette_reviews_review_action' );
 		$_REQUEST         = $_GET;
 		try {
 			$page->handle_actions();
-		} catch ( NDVR_QA_Redirect $r ) {
+		} catch ( ROSETTE_REVIEWS_QA_Redirect $r ) {
 			unset( $r );
 		}
 		$this->ok( 1 === count( $fired ) && 'qa_act' === $fired[0][0] && array( 42 ) === $fired[0][1], 'AC3: a custom row action fires after the nonce check' );
 
 		remove_filter( 'wp_die_handler', $die );
 		remove_filter( 'wp_redirect', $stop );
-		remove_action( 'ndv-reviews/moderation_handle_action', $listen, 10 );
-		remove_filter( 'ndv-reviews/moderation_views', $view );
-		remove_filter( 'ndv-reviews/moderation_columns', $col );
-		remove_filter( 'ndv-reviews/moderation_column_qa_col', $cell );
-		remove_filter( 'ndv-reviews/moderation_row_actions', $action, 10 );
+		remove_action( 'rosette_reviews_moderation_handle_action', $listen, 10 );
+		remove_filter( 'rosette_reviews_moderation_views', $view );
+		remove_filter( 'rosette_reviews_moderation_columns', $col );
+		remove_filter( 'rosette_reviews_moderation_column_qa_col', $cell );
+		remove_filter( 'rosette_reviews_moderation_row_actions', $action, 10 );
 		$_GET     = array();
 		$_REQUEST = array();
 	}
@@ -447,14 +447,14 @@ final class NDVR_QA_RR00 {
 			$listen[ $hook ] = function () use ( &$order, $hook ) {
 				$order[] = $hook;
 			};
-			add_action( 'ndv-reviews/' . $hook, $listen[ $hook ] );
+			add_action( 'rosette_reviews_' . $hook, $listen[ $hook ] );
 		}
 		$mark = function ( $html ) {
 			return $html . '<mark>qa</mark>';
 		};
-		add_filter( 'ndv-reviews/review_body_html', $mark );
+		add_filter( 'rosette_reviews_review_body_html', $mark );
 
-		$html = \NdvReviews\Support\View::render(
+		$html = \RosetteReviews\Support\View::render(
 			'review-item.php',
 			array(
 				'review'     => array(
@@ -476,13 +476,13 @@ final class NDVR_QA_RR00 {
 		);
 
 		foreach ( $listen as $hook => $cb ) {
-			remove_action( 'ndv-reviews/' . $hook, $cb );
+			remove_action( 'rosette_reviews_' . $hook, $cb );
 		}
-		remove_filter( 'ndv-reviews/review_body_html', $mark );
+		remove_filter( 'rosette_reviews_review_body_html', $mark );
 
 		$this->ok( $hooks === $order, 'AC4: template hooks fire in order', implode( ' > ', $order ) );
 		$this->ok( false !== strpos( $html, '<mark>qa</mark>' ), 'AC4/F5: review_body_html filter applies' );
-		$this->ok( false !== strpos( $html, '<h4 class="ndvr-review-title">Title</h4>' ), 'F5: title markup unchanged when unfiltered' );
+		$this->ok( false !== strpos( $html, '<h4 class="rosette-reviews-review-title">Title</h4>' ), 'F5: title markup unchanged when unfiltered' );
 		$this->line( 'NOTE: AC4 "old override without the hooks" is checked by copying the 1.0.0 review-item.php into the theme.' );
 	}
 
@@ -492,7 +492,7 @@ final class NDVR_QA_RR00 {
 	 * @return void
 	 */
 	private function ac5_secret() {
-		$settings = \NdvReviews\Plugin::instance()->container()->get( 'settings' );
+		$settings = \RosetteReviews\Plugin::instance()->container()->get( 'settings' );
 		$settings->update( array( 'recaptcha_secret' => 'qa-secret-123' ) );
 
 		// A registered reminders-page key must survive a Settings save (F6).
@@ -505,14 +505,14 @@ final class NDVR_QA_RR00 {
 			);
 			return $f;
 		};
-		add_filter( 'ndv-reviews/settings_fields', $field );
-		\NdvReviews\Admin\SettingsFields::flush();
+		add_filter( 'rosette_reviews_settings_fields', $field );
+		\RosetteReviews\Admin\SettingsFields::flush();
 		$settings->update( array( 'qa_reminders_key' => 'keep-me' ) );
 
-		$page  = \NdvReviews\Plugin::instance()->container()->get( 'admin_settings_page' );
+		$page  = \RosetteReviews\Plugin::instance()->container()->get( 'admin_settings_page' );
 		$_POST = array(
-			'ndvr_settings_save' => '1',
-			'_wpnonce'           => wp_create_nonce( \NdvReviews\Admin\SettingsPage::NONCE ),
+			'rosette_reviews_settings_save' => '1',
+			'_wpnonce'           => wp_create_nonce( \RosetteReviews\Admin\SettingsPage::NONCE ),
 			'recaptcha_secret'   => '',
 			'qa_reminders_key'   => 'overwritten',
 			'enable_reviews'     => '1',
@@ -521,7 +521,7 @@ final class NDVR_QA_RR00 {
 		$_SERVER['REQUEST_METHOD'] = 'POST';
 		$page->handle_save();
 
-		$raw = get_option( NDVR_OPTION_SETTINGS );
+		$raw = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
 		$this->ok( 'qa-secret-123' === ( $raw['recaptcha_secret'] ?? '' ), 'AC5: a blank secret keeps the stored one' );
 		$this->ok( 'keep-me' === ( $raw['qa_reminders_key'] ?? '' ), 'F6: a Settings save leaves a reminders-page key unchanged' );
 
@@ -530,8 +530,8 @@ final class NDVR_QA_RR00 {
 		$html = (string) ob_get_clean();
 		$this->ok( false === strpos( $html, 'qa-secret-123' ), 'AC5: the secret is not in the page HTML' );
 
-		remove_filter( 'ndv-reviews/settings_fields', $field );
-		\NdvReviews\Admin\SettingsFields::flush();
+		remove_filter( 'rosette_reviews_settings_fields', $field );
+		\RosetteReviews\Admin\SettingsFields::flush();
 		$_POST    = array();
 		$_REQUEST = array();
 	}
@@ -543,15 +543,15 @@ final class NDVR_QA_RR00 {
 	 */
 	private function ac6_rate_limit() {
 		$_SERVER['REMOTE_ADDR'] = '198.51.100.23';
-		$spam                   = \NdvReviews\Plugin::instance()->container()->get( 'antispam' );
-		$submit_key             = 'ndvr_rl_' . $spam->ip_hash();
+		$spam                   = \RosetteReviews\Plugin::instance()->container()->get( 'antispam' );
+		$submit_key             = 'rosette_reviews_rl_' . $spam->ip_hash();
 		delete_transient( $submit_key );
 
 		$results = array( $spam->rate_limit( 'report', 2 ), $spam->rate_limit( 'report', 2 ), $spam->rate_limit( 'report', 2 ) );
 		$this->ok( true === $results[0] && true === $results[1] && is_wp_error( $results[2] ), 'AC6: the third report within the hour is refused' );
 		$this->ok( false === get_transient( $submit_key ), 'AC6: the submit bucket is untouched' );
 
-		delete_transient( 'ndvr_rl_report_' . $spam->ip_hash() );
+		delete_transient( 'rosette_reviews_rl_report_' . $spam->ip_hash() );
 	}
 
 	/**
@@ -560,11 +560,11 @@ final class NDVR_QA_RR00 {
 	 * @return void
 	 */
 	private function ac7_pro() {
-		if ( ! class_exists( '\NdvReviews\Pro\Moderation\Plus' ) ) {
+		if ( ! class_exists( '\RosetteReviews\Pro\Moderation\Plus' ) ) {
 			$this->line( 'SKIP: AC7 needs the Pro add-on.' );
 			return;
 		}
-		$pro = get_option( 'ndv_reviews_pro_settings', array() );
+		$pro = get_option( 'rosette_reviews_pro_settings', array() );
 		$this->ok( ! is_array( $pro ) || ! array_key_exists( 'auto_approve_min_stars', $pro ), 'AC7: the min-stars setting no longer exists' );
 		$this->line( 'MANUAL: AC7 second half: with "Auto-approve reviews from verified buyers" on, a 1-star review by a buyer is approved at once.' );
 	}
@@ -600,7 +600,7 @@ final class NDVR_QA_RR00 {
 	 * @return void
 	 */
 	private function save_state() {
-		foreach ( array( NDVR_OPTION_DB_VERSION, NDVR_OPTION_SETTINGS, Installer::ERROR_OPTION ) as $option ) {
+		foreach ( array( ROSETTE_REVIEWS_OPTION_DB_VERSION, ROSETTE_REVIEWS_OPTION_SETTINGS, Installer::ERROR_OPTION ) as $option ) {
 			$this->saved[ $option ] = get_option( $option, null );
 		}
 		$this->saved['__backoff'] = get_transient( Installer::BACKOFF_TRANSIENT );
@@ -617,7 +617,7 @@ final class NDVR_QA_RR00 {
 
 		$wpdb->delete( $wpdb->options, array( 'option_name' => Installer::LOCK_OPTION ) );
 		wp_cache_delete( 'notoptions', 'options' );
-		foreach ( array( NDVR_OPTION_DB_VERSION, NDVR_OPTION_SETTINGS, Installer::ERROR_OPTION ) as $option ) {
+		foreach ( array( ROSETTE_REVIEWS_OPTION_DB_VERSION, ROSETTE_REVIEWS_OPTION_SETTINGS, Installer::ERROR_OPTION ) as $option ) {
 			if ( null === $this->saved[ $option ] ) {
 				delete_option( $option );
 			} else {
@@ -642,7 +642,7 @@ final class NDVR_QA_RR00 {
 	 * @return void
 	 */
 	private function force_version( $version ) {
-		update_option( NDVR_OPTION_DB_VERSION, (string) $version, true );
+		update_option( ROSETTE_REVIEWS_OPTION_DB_VERSION, (string) $version, true );
 		delete_transient( Installer::BACKOFF_TRANSIENT );
 		delete_option( Installer::ERROR_OPTION );
 		$this->clear_lock();
@@ -655,7 +655,7 @@ final class NDVR_QA_RR00 {
 	 */
 	private function stored_version() {
 		global $wpdb;
-		$v = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", NDVR_OPTION_DB_VERSION ) );
+		$v = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", ROSETTE_REVIEWS_OPTION_DB_VERSION ) );
 		return null === $v ? null : (int) $v;
 	}
 
@@ -667,12 +667,12 @@ final class NDVR_QA_RR00 {
 	 * @return void
 	 */
 	private function raw_settings( array $set, array $remove ) {
-		$raw = get_option( NDVR_OPTION_SETTINGS, array() );
+		$raw = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array() );
 		$raw = is_array( $raw ) ? $raw : array();
 		foreach ( $remove as $key ) {
 			unset( $raw[ $key ] );
 		}
-		update_option( NDVR_OPTION_SETTINGS, array_merge( $raw, $set ) );
+		update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array_merge( $raw, $set ) );
 	}
 
 	/**
@@ -744,7 +744,7 @@ final class NDVR_QA_RR00 {
 	}
 }
 
-$ndvr_qa_ok = ( new NDVR_QA_RR00() )->run();
-if ( defined( 'WP_CLI' ) && WP_CLI && ! $ndvr_qa_ok ) {
+$rosette_reviews_qa_ok = ( new ROSETTE_REVIEWS_QA_RR00() )->run();
+if ( defined( 'WP_CLI' ) && WP_CLI && ! $rosette_reviews_qa_ok ) {
 	\WP_CLI::halt( 1 );
 }

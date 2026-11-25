@@ -2,12 +2,12 @@
 /**
  * Activation handler.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews;
+namespace RosetteReviews;
 
-use NdvReviews\Support\Settings;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -29,8 +29,12 @@ class Activator {
 	 * @return void
 	 */
 	public static function activate() {
-		if ( false === get_option( NDVR_OPTION_SETTINGS, false ) ) {
-			add_option( NDVR_OPTION_SETTINGS, Settings::defaults() );
+		// Move a pre-rename install's data first, so defaults and the
+		// Installer see the existing settings, schema version and tables.
+		Support\LegacyMigration::maybe_run();
+
+		if ( false === get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, false ) ) {
+			add_option( ROSETTE_REVIEWS_OPTION_SETTINGS, Settings::defaults() );
 		}
 
 		Installer::maybe_upgrade( true );
@@ -39,7 +43,7 @@ class Activator {
 		// deactivation removed, and resets crashed sends.
 		Requests\Scheduler::ensure_recover_scheduled( true );
 
-		set_transient( 'ndv_reviews_activated', 1, 60 );
+		set_transient( 'rosette_reviews_activated', 1, 60 );
 
 		// This flush runs before the plugin boots, without the My Account
 		// endpoint (RR-15): dropping the flag makes the first booted request

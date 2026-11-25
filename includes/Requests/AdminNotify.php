@@ -2,13 +2,13 @@
 /**
  * Email the store admin when a new review arrives.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Requests;
+namespace RosetteReviews\Requests;
 
-use NdvReviews\Support\Registerable;
-use NdvReviews\Support\Settings;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ class AdminNotify implements Registerable {
 
 	/**
 	 * Review sources that never notify: bulk imports and reviews an admin
-	 * added by hand (Pro's manual reviews use "admin").
+	 * added by hand (an add-on's manual reviews use "admin").
 	 */
 	const SILENT_SOURCES = array( 'import', 'admin' );
 
@@ -47,9 +47,9 @@ class AdminNotify implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		// Late priority: Pro listeners (auto-approve follow-ups, AI at 30) run first,
+		// Late priority: add-on listeners (auto-approve follow-ups, AI at 30) run first,
 		// so the approval state read below is final.
-		add_action( 'ndv-reviews/review_created', array( $this, 'notify' ), 40, 1 );
+		add_action( 'rosette_reviews_review_created', array( $this, 'notify' ), 40, 1 );
 	}
 
 	/**
@@ -69,7 +69,7 @@ class AdminNotify implements Registerable {
 			return;
 		}
 
-		$source = (string) get_comment_meta( $comment->comment_ID, '_ndvr_source', true );
+		$source = (string) get_comment_meta( $comment->comment_ID, '_rosette_reviews_source', true );
 		if ( in_array( $source, self::SILENT_SOURCES, true ) ) {
 			return;
 		}
@@ -92,7 +92,7 @@ class AdminNotify implements Registerable {
 		}
 
 		$product = get_the_title( $comment->comment_post_ID );
-		$rating  = (float) get_comment_meta( $comment->comment_ID, '_ndvr_overall_rating', true );
+		$rating  = (float) get_comment_meta( $comment->comment_ID, '_rosette_reviews_overall_rating', true );
 		$store   = wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES );
 
 		$subject = $pending
@@ -117,24 +117,24 @@ class AdminNotify implements Registerable {
 		$id        = (int) $comment->comment_ID;
 		$moderate  = add_query_arg(
 			array(
-				'page'   => 'ndv-reviews-moderation',
+				'page'   => 'rosette-reviews-moderation',
 				'status' => 'moderated',
 			),
 			admin_url( 'admin.php' )
 		);
 		$edit      = add_query_arg(
 			array(
-				'page'        => 'ndv-reviews-moderation',
-				'ndvr_action' => 'edit',
+				'page'        => 'rosette-reviews-moderation',
+				'rosette_reviews_action' => 'edit',
 				'review'      => $id,
 			),
 			admin_url( 'admin.php' )
 		);
-		$title     = (string) get_comment_meta( $id, '_ndvr_title', true );
+		$title     = (string) get_comment_meta( $id, '_rosette_reviews_title', true );
 		$excerpt   = wp_trim_words( wp_strip_all_tags( $comment->comment_content ), 60 );
 		$full      = (int) round( $rating );
 		$stars     = $rating > 0 ? str_repeat( '★', $full ) . str_repeat( '☆', max( 0, 5 - $full ) ) : '';
-		$verified  = (bool) get_comment_meta( $id, '_ndvr_verified', true );
+		$verified  = (bool) get_comment_meta( $id, '_rosette_reviews_verified', true );
 		$button    = 'display:inline-block;padding:10px 18px;border-radius:6px;text-decoration:none;font-size:14px;';
 
 		ob_start();

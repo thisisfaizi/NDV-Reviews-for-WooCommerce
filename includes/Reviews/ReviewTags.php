@@ -2,21 +2,21 @@
 /**
  * Review topic/tag substrate (S4).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Reviews;
+namespace RosetteReviews\Reviews;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Stores topic tags on reviews (as repeated comment meta so each tag is
  * independently queryable). Free assigns tags manually in moderation and shows
- * storefront filter pills; Pro AI "smart topics" writes into the SAME store.
+ * storefront filter pills; add-ons may write into the same store.
  */
 class ReviewTags {
 
-	const META = '_ndvr_tag';
+	const META = '_rosette_reviews_tag';
 
 	/**
 	 * Replace a review's tags.
@@ -41,7 +41,7 @@ class ReviewTags {
 	}
 
 	/**
-	 * Add a single tag to a review (used by Pro AI auto-tagging).
+	 * Add a single tag to a review (used by add-ons for auto-tagging).
 	 *
 	 * @param int    $comment_id Review comment id.
 	 * @param string $tag        Tag.
@@ -89,7 +89,7 @@ class ReviewTags {
 					"SELECT cm.meta_value AS tag, COUNT(*) AS total
 					FROM {$wpdb->commentmeta} cm
 					INNER JOIN {$wpdb->comments} c ON c.comment_ID = cm.comment_id
-					WHERE cm.meta_key = '_ndvr_tag' AND c.comment_approved = '1' AND c.comment_post_ID IN ( %d, %d )
+					WHERE cm.meta_key = '_rosette_reviews_tag' AND c.comment_approved = '1' AND c.comment_post_ID IN ( %d, %d )
 					GROUP BY cm.meta_value ORDER BY total DESC",
 					$post_id,
 					$pool_id
@@ -101,7 +101,7 @@ class ReviewTags {
 				"SELECT cm.meta_value AS tag, COUNT(*) AS total
 				FROM {$wpdb->commentmeta} cm
 				INNER JOIN {$wpdb->comments} c ON c.comment_ID = cm.comment_id
-				WHERE cm.meta_key = '_ndvr_tag' AND c.comment_approved = '1'
+				WHERE cm.meta_key = '_rosette_reviews_tag' AND c.comment_approved = '1'
 				GROUP BY cm.meta_value ORDER BY total DESC"
 			);
 		}
@@ -140,7 +140,7 @@ class ReviewTags {
 					"SELECT cm.comment_id
 					FROM {$wpdb->commentmeta} cm
 					INNER JOIN {$wpdb->comments} c ON c.comment_ID = cm.comment_id
-					WHERE cm.meta_key = '_ndvr_tag' AND cm.meta_value = %s AND c.comment_approved = '1' AND c.comment_post_ID IN ( %d, %d )",
+					WHERE cm.meta_key = '_rosette_reviews_tag' AND cm.meta_value = %s AND c.comment_approved = '1' AND c.comment_post_ID IN ( %d, %d )",
 					$tag,
 					$post_id,
 					$pool_id
@@ -153,7 +153,7 @@ class ReviewTags {
 					"SELECT cm.comment_id
 					FROM {$wpdb->commentmeta} cm
 					INNER JOIN {$wpdb->comments} c ON c.comment_ID = cm.comment_id
-					WHERE cm.meta_key = '_ndvr_tag' AND cm.meta_value = %s AND c.comment_approved = '1'",
+					WHERE cm.meta_key = '_rosette_reviews_tag' AND cm.meta_value = %s AND c.comment_approved = '1'",
 					$tag
 				)
 			);

@@ -2,14 +2,14 @@
 /**
  * Review-request tracking settings and the optional open pixel (RR-09).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Requests;
+namespace RosetteReviews\Requests;
 
-use NdvReviews\Admin\SettingsFields;
-use NdvReviews\Installer;
-use NdvReviews\Support\Registerable;
+use RosetteReviews\Admin\SettingsFields;
+use RosetteReviews\Installer;
+use RosetteReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class Tracking implements Registerable {
 	/**
 	 * Query var carrying "<request id>.<hmac>".
 	 */
-	const PIXEL_VAR = 'ndvr_px';
+	const PIXEL_VAR = 'rosette_reviews_px';
 
 	/**
 	 * Request log.
@@ -47,7 +47,7 @@ class Tracking implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'ndv-reviews/settings_fields', array( $this, 'register_fields' ) );
+		add_filter( 'rosette_reviews_settings_fields', array( $this, 'register_fields' ) );
 		add_action( 'parse_request', array( $this, 'maybe_serve_pixel' ), 1 );
 	}
 
@@ -144,7 +144,7 @@ class Tracking implements Registerable {
 	 * @return string
 	 */
 	private static function signature( $request_id ) {
-		return substr( wp_hash( 'ndvr_px|' . absint( $request_id ) ), 0, 20 );
+		return substr( wp_hash( 'rosette_reviews_px|' . absint( $request_id ) ), 0, 20 );
 	}
 
 	/**

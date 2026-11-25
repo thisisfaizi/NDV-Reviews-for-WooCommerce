@@ -2,12 +2,12 @@
 /**
  * Elementor dynamic tag: product rating value.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Integrations\Elementor\Tags;
+namespace RosetteReviews\Integrations\Elementor\Tags;
 
-use NdvReviews\Integrations\Elementor\Module;
+use RosetteReviews\Integrations\Elementor\Module;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class RatingValue extends \Elementor\Core\DynamicTags\Tag {
 	 * @return string
 	 */
 	public function get_name() {
-		return 'ndvr-rating-value';
+		return 'rosette-reviews-rating-value';
 	}
 
 	/**
@@ -41,7 +41,7 @@ class RatingValue extends \Elementor\Core\DynamicTags\Tag {
 	 * @return string
 	 */
 	public function get_group() {
-		return 'ndv-reviews';
+		return 'rosette-reviews';
 	}
 
 	/**
@@ -60,8 +60,11 @@ class RatingValue extends \Elementor\Core\DynamicTags\Tag {
 	 */
 	public function render() {
 		$product_id = Module::current_product_id();
-		$agg        = \NdvReviews\Reviews\AggregateStore::get( \NdvReviews\Reviews\Pool::resolve_id( $product_id ) );
+		$agg        = \RosetteReviews\Reviews\AggregateStore::get( \RosetteReviews\Reviews\Pool::resolve_id( $product_id ) );
 		$value      = (float) $agg['average'];
-		echo esc_html( $value > 0 ? number_format_i18n( $value, 2 ) : '0' );
+		// A plain number ("4.5"), never a localized one ("4,50"): the tag also
+		// feeds NUMBER controls (Star Rating, Counter), which parse it as a float.
+		$plain = $value > 0 ? rtrim( rtrim( number_format( $value, 2, '.', '' ), '0' ), '.' ) : '0';
+		echo esc_html( $plain );
 	}
 }

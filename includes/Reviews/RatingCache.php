@@ -2,12 +2,12 @@
 /**
  * Rating aggregation + caching.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Reviews;
+namespace RosetteReviews\Reviews;
 
-use NdvReviews\Support\Db;
+use RosetteReviews\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,7 +20,7 @@ class RatingCache {
 	/**
 	 * Recompute and cache a single review's overall rating from its criteria.
 	 *
-	 * Stores the precise decimal in `_ndvr_overall_rating` and a WooCommerce-
+	 * Stores the precise decimal in `_rosette_reviews_overall_rating` and a WooCommerce-
 	 * compatible integer in the native `rating` comment meta.
 	 *
 	 * @param int $comment_id Review comment id.
@@ -30,20 +30,25 @@ class RatingCache {
 		global $wpdb;
 
 		$comment_id = absint( $comment_id );
-		$table      = Db::table( 'review_criteria' );
+		$table      = esc_sql( Db::table( 'review_criteria' ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$avg = $wpdb->get_var( $wpdb->prepare( "SELECT AVG(rating) FROM `{$table}` WHERE comment_id = %d", $comment_id ) );
 
 		if ( null === $avg ) {
-			// No criteria scores: fall back to any existing native rating meta.
-			$avg = (float) get_comment_meta( $comment_id, 'rating', true );
+			// No criteria scores: fall back to the native rating meta, but keep a
+			// stored decimal overall (a plain 4.5 stored as rating 5) while it
+			// still rounds to that rating. A rating changed on its own (a native
+			// Woo edit) no longer matches, so the integer wins.
+			$rating  = (int) get_comment_meta( $comment_id, 'rating', true );
+			$overall = (float) get_comment_meta( $comment_id, '_rosette_reviews_overall_rating', true );
+			$avg     = ( $overall >= 1 && $overall <= 5 && (int) max( 1, min( 5, round( $overall ) ) ) === $rating ) ? $overall : (float) $rating;
 		}
 
 		$decimal = round( (float) $avg, 2 );
 		$integer = (int) max( 1, min( 5, round( $decimal ) ) );
 
-		update_comment_meta( $comment_id, '_ndvr_overall_rating', $decimal );
+		update_comment_meta( $comment_id, '_rosette_reviews_overall_rating', $decimal );
 		if ( $decimal > 0 ) {
 			update_comment_meta( $comment_id, 'rating', $integer );
 		} else {
@@ -112,7 +117,7 @@ class RatingCache {
 		$average = $total > 0 ? round( $sum / $total, 2 ) : 0;
 
 		// Write through the aggregate store: products keep the native `_wc_*`
-		// meta (byte-identical); other post types use `_ndvr_*` meta.
+		// meta (byte-identical); other post types use `_rosette_reviews_*` meta.
 		AggregateStore::set(
 			$product_id,
 			array(

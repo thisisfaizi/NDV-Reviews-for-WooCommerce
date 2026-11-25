@@ -2,7 +2,7 @@
 /**
  * Short branded notice email (store reply, Q&A answer, recovery invite, alert).
  *
- * Override: copy to yourtheme/ndv-reviews/email-notice.php
+ * Override: copy to yourtheme/rosette-reviews/email-notice.php
  *
  * @var string $inner_html    Body HTML, already passed through wp_kses_post().
  * @var string $preheader     Inbox preview text, or ''.
@@ -16,14 +16,14 @@
  * @var string $accent_text   Button text color with readable contrast.
  * @var string $store_address Store address on one line, or ''.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$ndvr_store   = ! empty( $store_name ) ? $store_name : get_bloginfo( 'name' );
-$ndvr_accent  = ! empty( $accent ) ? $accent : '#181a1f';
-$ndvr_btn_txt = ! empty( $accent_text ) ? $accent_text : '#ffffff';
+$rosette_reviews_store   = ! empty( $store_name ) ? $store_name : get_bloginfo( 'name' );
+$rosette_reviews_accent  = ! empty( $accent ) ? $accent : '#181a1f';
+$rosette_reviews_btn_txt = ! empty( $accent_text ) ? $accent_text : '#ffffff';
 ?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -31,7 +31,7 @@ $ndvr_btn_txt = ! empty( $accent_text ) ? $accent_text : '#ffffff';
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<meta name="x-apple-disable-message-reformatting" />
-	<title><?php echo esc_html( $ndvr_store ); ?></title>
+	<title><?php echo esc_html( $rosette_reviews_store ); ?></title>
 </head>
 <body style="margin:0;padding:0;background:#f6f6f6;font-family:Arial,Helvetica,sans-serif;color:#333;">
 	<?php if ( ! empty( $preheader ) ) : ?>
@@ -44,9 +44,9 @@ $ndvr_btn_txt = ! empty( $accent_text ) ? $accent_text : '#ffffff';
 					<tr>
 						<td align="center" style="padding:24px 32px 4px;">
 							<?php if ( ! empty( $logo_url ) ) : ?>
-								<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( $ndvr_store ); ?>" style="max-width:200px;max-height:80px;height:auto;display:block;border:0;" />
+								<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( $rosette_reviews_store ); ?>" style="max-width:200px;max-height:80px;height:auto;display:block;border:0;" />
 							<?php else : ?>
-								<p style="margin:0;font-size:16px;font-weight:bold;color:#111;"><?php echo esc_html( $ndvr_store ); ?></p>
+								<p style="margin:0;font-size:16px;font-weight:bold;color:#111;"><?php echo esc_html( $rosette_reviews_store ); ?></p>
 							<?php endif; ?>
 						</td>
 					</tr>
@@ -58,7 +58,7 @@ $ndvr_btn_txt = ! empty( $accent_text ) ? $accent_text : '#ffffff';
 					<?php if ( ! empty( $button_url ) && ! empty( $button_label ) ) : ?>
 						<tr>
 							<td align="center" style="padding:14px 32px 26px;">
-								<a href="<?php echo esc_url( $button_url ); ?>" style="background:<?php echo esc_attr( $ndvr_accent ); ?>;color:<?php echo esc_attr( $ndvr_btn_txt ); ?>;text-decoration:none;padding:13px 28px;border-radius:8px;font-size:15px;font-weight:bold;display:inline-block;">
+								<a href="<?php echo esc_url( $button_url ); ?>" style="background:<?php echo esc_attr( $rosette_reviews_accent ); ?>;color:<?php echo esc_attr( $rosette_reviews_btn_txt ); ?>;text-decoration:none;padding:13px 28px;border-radius:8px;font-size:15px;font-weight:bold;display:inline-block;">
 									<?php echo esc_html( $button_label ); ?>
 								</a>
 							</td>
@@ -71,7 +71,7 @@ $ndvr_btn_txt = ! empty( $accent_text ) ? $accent_text : '#ffffff';
 									<p style="margin:14px 0 0;font-size:11px;line-height:1.5;color:#999;"><?php echo esc_html( $footer_note ); ?></p>
 								<?php endif; ?>
 								<?php if ( ! empty( $store_address ) ) : ?>
-									<p style="margin:14px 0 0;font-size:11px;line-height:1.5;color:#999;"><?php echo esc_html( $ndvr_store . ' · ' . $store_address ); ?></p>
+									<p style="margin:14px 0 0;font-size:11px;line-height:1.5;color:#999;"><?php echo esc_html( $rosette_reviews_store . ' · ' . $store_address ); ?></p>
 								<?php endif; ?>
 								<?php if ( ! empty( $unsub_link ) ) : ?>
 									<p style="margin:14px 0 0;font-size:11px;color:#999;">

@@ -2,17 +2,17 @@
 /**
  * Aggregate-rating store (S2).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Reviews;
+namespace RosetteReviews\Reviews;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Single source of truth for a post's aggregate rating. For WooCommerce
  * products it delegates to the native `_wc_*` meta (so existing behaviour and
- * schema stay byte-identical); for other post types it uses `_ndvr_*` meta.
+ * schema stay byte-identical); for other post types it uses `_rosette_reviews_*` meta.
  * Every aggregate read and write in the plugin funnels through here.
  */
 class AggregateStore {
@@ -34,10 +34,10 @@ class AggregateStore {
 				'counts'  => is_array( $counts ) ? array_map( 'intval', $counts ) : array(),
 			);
 		} else {
-			$counts = get_post_meta( $post_id, '_ndvr_rating_count', true );
+			$counts = get_post_meta( $post_id, '_rosette_reviews_rating_count', true );
 			$data   = array(
-				'average' => (float) get_post_meta( $post_id, '_ndvr_average_rating', true ),
-				'count'   => (int) get_post_meta( $post_id, '_ndvr_review_count', true ),
+				'average' => (float) get_post_meta( $post_id, '_rosette_reviews_average_rating', true ),
+				'count'   => (int) get_post_meta( $post_id, '_rosette_reviews_review_count', true ),
 				'counts'  => is_array( $counts ) ? array_map( 'intval', $counts ) : array(),
 			);
 		}
@@ -59,7 +59,7 @@ class AggregateStore {
 		 * @param array $data    {average,count,counts}.
 		 * @param int   $post_id Post id.
 		 */
-		return (array) apply_filters( 'ndv-reviews/aggregate', $data, $post_id );
+		return (array) apply_filters( 'rosette_reviews_aggregate', $data, $post_id );
 	}
 
 	/**
@@ -84,9 +84,9 @@ class AggregateStore {
 				\WC_Comments::clear_transients( $post_id );
 			}
 		} else {
-			update_post_meta( $post_id, '_ndvr_rating_count', $counts );
-			update_post_meta( $post_id, '_ndvr_average_rating', $average );
-			update_post_meta( $post_id, '_ndvr_review_count', $count );
+			update_post_meta( $post_id, '_rosette_reviews_rating_count', $counts );
+			update_post_meta( $post_id, '_rosette_reviews_average_rating', $average );
+			update_post_meta( $post_id, '_rosette_reviews_review_count', $count );
 		}
 
 		/**
@@ -102,7 +102,7 @@ class AggregateStore {
 		 * @param array{average:float,count:int,counts:array<int,int>} $data    The saved aggregate.
 		 */
 		do_action(
-			'ndv-reviews/aggregate_saved',
+			'rosette_reviews_aggregate_saved',
 			$post_id,
 			array(
 				'average' => $average,

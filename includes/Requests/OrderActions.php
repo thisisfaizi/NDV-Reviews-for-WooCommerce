@@ -2,13 +2,13 @@
 /**
  * "Send review request" from the order screen and the orders list (RR-04).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Requests;
+namespace RosetteReviews\Requests;
 
-use NdvReviews\Support\Caps;
-use NdvReviews\Support\Registerable;
+use RosetteReviews\Support\Caps;
+use RosetteReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,8 +25,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class OrderActions implements Registerable {
 
-	const ACTION        = 'ndvr_send_review_request';
-	const NOTICE_PREFIX = 'ndvr_order_action_notice_';
+	const ACTION        = 'rosette_reviews_send_review_request';
+	const NOTICE_PREFIX = 'rosette_reviews_order_action_notice_';
 
 	/**
 	 * Scheduler.
@@ -190,7 +190,7 @@ class OrderActions implements Registerable {
 		 *
 		 * @param int $limit Default 200.
 		 */
-		$limit = max( 1, (int) apply_filters( 'ndv-reviews/manual_bulk_limit', 200 ) );
+		$limit = max( 1, (int) apply_filters( 'rosette_reviews_manual_bulk_limit', 200 ) );
 		$ids   = array_values( array_unique( array_filter( array_map( 'absint', (array) $ids ) ) ) );
 		$over  = count( $ids ) > $limit;
 		$ids   = array_slice( $ids, 0, $limit );
@@ -203,7 +203,7 @@ class OrderActions implements Registerable {
 			if ( ! $order instanceof \WC_Order ) {
 				$reason = __( 'order not found', 'rosette-reviews' );
 			} elseif ( $this->requests->exists_for_order( $id ) || $this->scheduler->order_already_requested( $order ) ) {
-				$reason = $this->label( 'ndvr_already_requested' );
+				$reason = $this->label( 'rosette_reviews_already_requested' );
 			} else {
 				$result = $this->queue( $order, 2 * $i );
 				++$i;
@@ -265,21 +265,21 @@ class OrderActions implements Registerable {
 	 */
 	private function label( $code ) {
 		switch ( $code ) {
-			case 'ndvr_unsubscribed':
+			case 'rosette_reviews_unsubscribed':
 				return __( 'unsubscribed', 'rosette-reviews' );
-			case 'ndvr_nothing_to_review':
+			case 'rosette_reviews_nothing_to_review':
 				return __( 'already reviewed everything', 'rosette-reviews' );
-			case 'ndvr_order_ineligible':
+			case 'rosette_reviews_order_ineligible':
 				return __( 'order status not eligible', 'rosette-reviews' );
-			case 'ndvr_no_email':
+			case 'rosette_reviews_no_email':
 				return __( 'no valid email', 'rosette-reviews' );
-			case 'ndvr_no_consent':
+			case 'rosette_reviews_no_consent':
 				return __( 'didn\'t agree to review emails', 'rosette-reviews' );
-			case 'ndvr_customer_excluded':
+			case 'rosette_reviews_customer_excluded':
 				return __( 'customer role excluded', 'rosette-reviews' );
-			case 'ndvr_already_requested':
+			case 'rosette_reviews_already_requested':
 				return __( 'already asked', 'rosette-reviews' );
-			case 'ndvr_cooldown':
+			case 'rosette_reviews_cooldown':
 				$context = array(
 					'stage'  => 'queue',
 					'source' => 'manual',
@@ -287,7 +287,7 @@ class OrderActions implements Registerable {
 					'step'   => 1,
 				);
 				/** This filter is documented in includes/Requests/Mailer.php */
-				$seconds = max( 0, (int) apply_filters( 'ndv-reviews/request_cooldown', 20 * HOUR_IN_SECONDS, $context ) );
+				$seconds = max( 0, (int) apply_filters( 'rosette_reviews_request_cooldown', 20 * HOUR_IN_SECONDS, $context ) );
 				$hours   = max( 1, (int) ceil( $seconds / HOUR_IN_SECONDS ) );
 				/* translators: %d: hours. */
 				return sprintf( _n( 'asked in the last %d hour', 'asked in the last %d hours', $hours, 'rosette-reviews' ), $hours );

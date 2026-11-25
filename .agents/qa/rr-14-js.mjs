@@ -92,24 +92,24 @@ function el( tag, { cls = [], attrs = {}, parent = null } = {} ) {
  * review M1): page-wide lookups would hit the first card.
  */
 function page( file, replies, cards = 1 ) {
-	const base  = 'ndvr-report-r1-42';
+	const base  = 'rosette-reviews-report-r1-42';
 	const byId  = {};
 	const list  = [];
 	for ( let i = 0; i < cards; i++ ) {
-		const card   = el( 'div', { cls: [ 'ndvr-review' ] } );
-		const foot   = el( 'div', { cls: [ 'ndvr-review-foot' ], parent: card } );
-		const btn    = el( 'button', { cls: [ 'ndvr-report' ], attrs: { 'aria-expanded': 'false', 'aria-controls': base }, parent: foot } );
-		const form   = el( 'form', { cls: [ 'ndvr-report-form' ], attrs: { id: base, 'data-comment-id': String( 42 + i ) }, parent: foot } );
+		const card   = el( 'div', { cls: [ 'rosette-reviews-review' ] } );
+		const foot   = el( 'div', { cls: [ 'rosette-reviews-review-foot' ], parent: card } );
+		const btn    = el( 'button', { cls: [ 'rosette-reviews-report' ], attrs: { 'aria-expanded': 'false', 'aria-controls': base }, parent: foot } );
+		const form   = el( 'form', { cls: [ 'rosette-reviews-report-form' ], attrs: { id: base, 'data-comment-id': String( 42 + i ) }, parent: foot } );
 		form.hidden  = true;
 		const select = el( 'select', { attrs: { id: base + '-reason', name: 'reason' }, parent: form } );
 		select.value = 'off_topic';
 		const note   = el( 'textarea', { attrs: { id: base + '-note', name: 'note' }, parent: form } );
 		note.value   = 'Card ' + i + ' note';
-		const hp     = el( 'input', { attrs: { id: base + '-hp', name: 'ndvr_hp_url' }, parent: form } );
+		const hp     = el( 'input', { attrs: { id: base + '-hp', name: 'rosette_reviews_hp_url' }, parent: form } );
 		hp.value     = '';
-		const send   = el( 'button', { cls: [ 'ndvr-report-send' ], attrs: { type: 'submit' }, parent: form } );
-		const cancel = el( 'button', { cls: [ 'ndvr-report-cancel' ], attrs: { type: 'button' }, parent: form } );
-		const status = el( 'span', { cls: [ 'ndvr-report-status' ], attrs: { id: base + '-status', role: 'status' }, parent: foot } );
+		const send   = el( 'button', { cls: [ 'rosette-reviews-report-send' ], attrs: { type: 'submit' }, parent: form } );
+		const cancel = el( 'button', { cls: [ 'rosette-reviews-report-cancel' ], attrs: { type: 'button' }, parent: form } );
+		const status = el( 'span', { cls: [ 'rosette-reviews-report-status' ], attrs: { id: base + '-status', role: 'status' }, parent: foot } );
 		list.push( { foot, btn, form, select, note, send, cancel, status } );
 		// Page-wide id lookups resolve to the first card only.
 		byId[ base ]             = byId[ base ] || form;
@@ -121,12 +121,12 @@ function page( file, replies, cards = 1 ) {
 		fetches: [],
 		console,
 		setTimeout: ( fn ) => fn(),
-		ndvrDisplay: {
+		rosetteReviewsDisplay: {
 			ajaxUrl: '/wp-admin/admin-ajax.php',
-			action: 'ndvr_list_reviews',
+			action: 'rosette_reviews_list_reviews',
 			nonce: 'n',
-			voteAction: 'ndvr_vote',
-			reportAction: 'ndvr_report_review',
+			voteAction: 'rosette_reviews_vote',
+			reportAction: 'rosette_reviews_report_review',
 			reportNonce: 'rn',
 			i18n: { reportSent: 'Sent!', reportDuplicate: 'Dup!', reportLimited: 'Limit!', reportError: 'Err!' },
 		},
@@ -209,7 +209,7 @@ for ( const file of [ 'display.js', 'display.min.js' ] ) {
 		const busy = p.send.disabled;
 		await flush();
 		const f = p.ctx.fetches[ 0 ] || { body: new p.ctx.FormData() };
-		ok( ev.defaultPrevented && 1 === p.ctx.fetches.length && busy && 'ndvr_report_review' === f.body.get( 'action' ) && 'rn' === f.body.get( 'nonce' ) && '42' === f.body.get( 'comment_id' ) && 'off_topic' === f.body.get( 'reason' ) && 'Card 0 note' === f.body.get( 'note' ) && '' === f.body.get( 'ndvr_hp_url' ), `${ file }: submit posts once (busy guard) with action, nonce, comment id, reason, note and the honeypot` );
+		ok( ev.defaultPrevented && 1 === p.ctx.fetches.length && busy && 'rosette_reviews_report_review' === f.body.get( 'action' ) && 'rn' === f.body.get( 'nonce' ) && '42' === f.body.get( 'comment_id' ) && 'off_topic' === f.body.get( 'reason' ) && 'Card 0 note' === f.body.get( 'note' ) && '' === f.body.get( 'rosette_reviews_hp_url' ), `${ file }: submit posts once (busy guard) with action, nonce, comment id, reason, note and the honeypot` );
 		ok( 'Sent!' === p.status.textContent && p.form.hidden && 1 === p.form.resets && false === p.send.disabled && p.btn.focused >= 1, `${ file }: success → "${ p.status.textContent }", the form resets and closes, focus returns to the button` );
 	}
 	{

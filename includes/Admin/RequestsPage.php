@@ -2,17 +2,17 @@
 /**
  * Admin screen: review-reminder settings, test send, notifications and the request log.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Admin;
+namespace RosetteReviews\Admin;
 
-use NdvReviews\Support\Caps;
-use NdvReviews\Support\Registerable;
-use NdvReviews\Support\Settings;
-use NdvReviews\Requests\RequestRepository;
-use NdvReviews\Requests\Mailer;
-use NdvReviews\Requests\Scheduler;
+use RosetteReviews\Support\Caps;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Support\Settings;
+use RosetteReviews\Requests\RequestRepository;
+use RosetteReviews\Requests\Mailer;
+use RosetteReviews\Requests\Scheduler;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,10 +23,10 @@ defined( 'ABSPATH' ) || exit;
  */
 class RequestsPage implements Registerable {
 
-	const PARENT_SLUG    = 'ndv-reviews';
-	const PAGE_SLUG      = 'ndv-reviews-reminders';
-	const NONCE          = 'ndvr_requests';
-	const PREVIEW_ACTION = 'ndvr_reminder_preview';
+	const PARENT_SLUG    = 'rosette-reviews';
+	const PAGE_SLUG      = 'rosette-reviews-reminders';
+	const NONCE          = 'rosette_reviews_requests';
+	const PREVIEW_ACTION = 'rosette_reviews_reminder_preview';
 	const PER_PAGE       = 30;
 
 	/**
@@ -119,12 +119,12 @@ class RequestsPage implements Registerable {
 
 		// Retry (GET).
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( isset( $_GET['ndvr_retry'] ) ) {
+		if ( isset( $_GET['rosette_reviews_retry'] ) ) {
 			check_admin_referer( self::NONCE );
 			if ( ! current_user_can( Caps::manage( 'reminders' ) ) ) {
 				return;
 			}
-			$retried         = $this->scheduler->retry( absint( wp_unslash( $_GET['ndvr_retry'] ) ) );
+			$retried         = $this->scheduler->retry( absint( wp_unslash( $_GET['rosette_reviews_retry'] ) ) );
 			$this->notices[] = $retried
 				? array(
 					'type'    => 'success',
@@ -137,14 +137,14 @@ class RequestsPage implements Registerable {
 			return;
 		}
 
-		if ( ! isset( $_POST['ndvr_requests_do'] ) ) {
+		if ( ! isset( $_POST['rosette_reviews_requests_do'] ) ) {
 			return;
 		}
 		check_admin_referer( self::NONCE );
 		if ( ! current_user_can( Caps::manage( 'reminders' ) ) ) {
 			return;
 		}
-		$do = sanitize_key( wp_unslash( $_POST['ndvr_requests_do'] ) );
+		$do = sanitize_key( wp_unslash( $_POST['rosette_reviews_requests_do'] ) );
 
 		if ( 'save' === $do ) {
 			// Keys features registered for the Reminders page (RR-00 F6) are
@@ -230,6 +230,8 @@ class RequestsPage implements Registerable {
 
 		nocache_headers();
 		header( 'Content-Type: text/html; charset=utf-8' );
+		// A standalone page: print our one registered stylesheet in its head.
+		wp_register_style( 'rosette-reviews-email-preview', ROSETTE_REVIEWS_URL . 'assets/css/email-preview.css', array(), ROSETTE_REVIEWS_VERSION );
 		?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -238,7 +240,7 @@ class RequestsPage implements Registerable {
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<meta name="robots" content="noindex,nofollow" />
 	<title><?php esc_html_e( 'Reminder email preview', 'rosette-reviews' ); ?></title>
-	<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f0f0f1;color:#1d2327;}header{padding:14px 20px;background:#fff;border-bottom:1px solid #dcdcde;}header p{margin:4px 0;font-size:13px;}iframe{display:block;width:100%;height:calc(100vh - 110px);border:0;background:#fff;}</style>
+		<?php wp_print_styles( 'rosette-reviews-email-preview' ); ?>
 </head>
 <body>
 	<header>
@@ -253,7 +255,7 @@ class RequestsPage implements Registerable {
 			?>
 		</p>
 	</header>
-	<iframe sandbox="" title="<?php esc_attr_e( 'Email preview', 'rosette-reviews' ); ?>" srcdoc="<?php echo htmlspecialchars( $preview['html'], ENT_QUOTES, 'UTF-8', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- double-encode so entities already escaped in the email stay text inside srcdoc (esc_attr() would not re-encode them). ?>"></iframe>
+	<iframe sandbox="" title="<?php esc_attr_e( 'Email preview', 'rosette-reviews' ); ?>" srcdoc="<?php echo esc_attr( htmlspecialchars( $preview['html'], ENT_QUOTES, 'UTF-8', true ) ); // Double-encoded first, so entities already escaped in the email stay text inside srcdoc (esc_attr() alone would not re-encode them). ?>"></iframe>
 </body>
 </html>
 		<?php
@@ -288,7 +290,7 @@ class RequestsPage implements Registerable {
 	private function source_label( $row ) {
 		$source = isset( $row->source ) ? (string) $row->source : 'legacy';
 		if ( isset( $row->origin ) && 'pro' === $row->origin && 'campaign' !== $source ) {
-			return __( 'Pro automation', 'rosette-reviews' );
+			return __( 'Add-on automation', 'rosette-reviews' );
 		}
 
 		$labels = array(
@@ -300,6 +302,22 @@ class RequestsPage implements Registerable {
 		);
 
 		return isset( $labels[ $source ] ) ? $labels[ $source ] : $source;
+	}
+
+	/**
+	 * A stored (UTC) request time in the site's timezone and formats.
+	 *
+	 * @param string|null $value MySQL datetime in UTC.
+	 * @return string '—' when empty.
+	 */
+	private function log_time( $value ) {
+		$value = (string) $value;
+		$time  = '' !== $value && '0000-00-00 00:00:00' !== $value ? strtotime( $value . ' UTC' ) : false;
+		if ( ! $time ) {
+			return '—';
+		}
+
+		return wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), $time );
 	}
 
 	/**
@@ -330,8 +348,8 @@ class RequestsPage implements Registerable {
 				<div class="notice notice-<?php echo 'error' === $notice['type'] ? 'error' : 'success'; ?> is-dismissible"><p><?php echo esc_html( $notice['message'] ); ?></p></div>
 			<?php endforeach; ?>
 
-			<div class="ndvr-card">
-				<div class="ndvr-card-header"><h2><?php esc_html_e( 'Reminder settings', 'rosette-reviews' ); ?></h2></div>
+			<div class="rosette-reviews-card">
+				<div class="rosette-reviews-card-header"><h2><?php esc_html_e( 'Reminder settings', 'rosette-reviews' ); ?></h2></div>
 				<form method="post">
 					<?php wp_nonce_field( self::NONCE ); ?>
 					<table class="form-table" role="presentation">
@@ -374,7 +392,7 @@ class RequestsPage implements Registerable {
 						// (card `exclusions`); their save markers follow the table.
 						SettingsFields::render_card_fields( 'reminders', 'followup', $s->all(), false );
 						SettingsFields::render_card_fields( 'reminders', 'consent', $s->all(), false );
-						\NdvReviews\Requests\Exclusions::render_heading();
+						\RosetteReviews\Requests\Exclusions::render_heading();
 						SettingsFields::render_card_fields( 'reminders', 'exclusions', $s->all(), false );
 						?>
 						<tr>
@@ -396,9 +414,9 @@ class RequestsPage implements Registerable {
 					<?php SettingsFields::markers( 'reminders', 'followup' ); ?>
 					<?php SettingsFields::markers( 'reminders', 'consent' ); ?>
 					<?php SettingsFields::markers( 'reminders', 'exclusions' ); ?>
-					<?php \NdvReviews\Requests\Tracking::render_section( $s->all() ); ?>
+					<?php \RosetteReviews\Requests\Tracking::render_section( $s->all() ); ?>
 					<p>
-						<button type="submit" name="ndvr_requests_do" value="save" class="button button-primary"><?php esc_html_e( 'Save settings', 'rosette-reviews' ); ?></button>
+						<button type="submit" name="rosette_reviews_requests_do" value="save" class="button button-primary"><?php esc_html_e( 'Save settings', 'rosette-reviews' ); ?></button>
 						<button type="submit" class="button" formaction="<?php echo esc_url( admin_url( 'admin-post.php?action=' . self::PREVIEW_ACTION ) ); ?>" formtarget="_blank"><?php esc_html_e( 'Preview email', 'rosette-reviews' ); ?></button>
 						<button type="submit" class="button" formaction="<?php echo esc_url( admin_url( 'admin-post.php?action=' . self::PREVIEW_ACTION . '&variant=followup' ) ); ?>" formtarget="_blank"><?php esc_html_e( 'Preview follow-up', 'rosette-reviews' ); ?></button>
 					</p>
@@ -407,22 +425,22 @@ class RequestsPage implements Registerable {
 				/**
 				 * Fires under the Reminder settings card (the multilingual note, RR-08).
 				 */
-				do_action( 'ndv-reviews/reminders_settings_after' );
+				do_action( 'rosette_reviews_reminders_settings_after' );
 				?>
 			</div>
 
-			<div class="ndvr-card">
-				<div class="ndvr-card-header"><h2><?php esc_html_e( 'Send a test', 'rosette-reviews' ); ?></h2></div>
+			<div class="rosette-reviews-card">
+				<div class="rosette-reviews-card-header"><h2><?php esc_html_e( 'Send a test', 'rosette-reviews' ); ?></h2></div>
 				<p class="description"><?php esc_html_e( 'Sends the saved email, built from your most recent completed order (or sample data if there is none). Its review link works for 24 hours and shows the real review page, but reviews cannot be submitted from it.', 'rosette-reviews' ); ?></p>
 				<form method="post">
 					<?php wp_nonce_field( self::NONCE ); ?>
 					<input type="email" name="test_email" value="<?php echo esc_attr( $admin ); ?>" class="regular-text" />
-					<button type="submit" name="ndvr_requests_do" value="test" class="button"><?php esc_html_e( 'Send test email', 'rosette-reviews' ); ?></button>
+					<button type="submit" name="rosette_reviews_requests_do" value="test" class="button"><?php esc_html_e( 'Send test email', 'rosette-reviews' ); ?></button>
 				</form>
 			</div>
 
-			<div class="ndvr-card">
-				<div class="ndvr-card-header"><h2><?php esc_html_e( 'New review notifications', 'rosette-reviews' ); ?></h2></div>
+			<div class="rosette-reviews-card">
+				<div class="rosette-reviews-card-header"><h2><?php esc_html_e( 'New review notifications', 'rosette-reviews' ); ?></h2></div>
 				<form method="post">
 					<?php wp_nonce_field( self::NONCE ); ?>
 					<table class="form-table" role="presentation">
@@ -444,12 +462,12 @@ class RequestsPage implements Registerable {
 							</td>
 						</tr>
 					</table>
-					<p><button type="submit" name="ndvr_requests_do" value="save_notify" class="button button-primary"><?php esc_html_e( 'Save notification settings', 'rosette-reviews' ); ?></button></p>
+					<p><button type="submit" name="rosette_reviews_requests_do" value="save_notify" class="button button-primary"><?php esc_html_e( 'Save notification settings', 'rosette-reviews' ); ?></button></p>
 				</form>
 			</div>
 
-			<div class="ndvr-card">
-				<div class="ndvr-card-header"><h2><?php esc_html_e( 'Request log', 'rosette-reviews' ); ?></h2></div>
+			<div class="rosette-reviews-card">
+				<div class="rosette-reviews-card-header"><h2><?php esc_html_e( 'Request log', 'rosette-reviews' ); ?></h2></div>
 				<table class="widefat striped">
 					<thead>
 						<tr>
@@ -488,15 +506,15 @@ class RequestsPage implements Registerable {
 								</td>
 								<td><?php echo esc_html( $row->email ? $row->email : '—' ); ?></td>
 								<td><?php echo esc_html( $this->source_label( $row ) ); ?></td>
-								<td><span class="ndvr-status ndvr-status-<?php echo esc_attr( $row->status ); ?>"><?php echo esc_html( $this->status_label( $row->status ) ); ?></span></td>
-								<td><?php echo esc_html( $row->scheduled_at ); ?></td>
-								<td><?php echo esc_html( $row->sent_at ? $row->sent_at : '—' ); ?></td>
-								<td><?php echo esc_html( ! empty( $row->opened_at ) ? $row->opened_at : '—' ); ?></td>
-								<td><?php echo esc_html( ! empty( $row->reviewed_at ) ? $row->reviewed_at : '—' ); ?></td>
+								<td><span class="rosette-reviews-status rosette-reviews-status-<?php echo esc_attr( $row->status ); ?>"><?php echo esc_html( $this->status_label( $row->status ) ); ?></span></td>
+								<td><?php echo esc_html( $this->log_time( $row->scheduled_at ) ); ?></td>
+								<td><?php echo esc_html( $this->log_time( $row->sent_at ) ); ?></td>
+								<td><?php echo esc_html( $this->log_time( $row->opened_at ?? '' ) ); ?></td>
+								<td><?php echo esc_html( $this->log_time( $row->reviewed_at ?? '' ) ); ?></td>
 								<td><?php echo esc_html( $row->error ? $row->error : '' ); ?></td>
 								<td>
 									<?php if ( 'failed' === $row->status ) : ?>
-										<a class="button button-small" href="<?php echo esc_url( wp_nonce_url( add_query_arg( array( 'page' => self::PAGE_SLUG, 'ndvr_retry' => $row->id, 'paged' => $paged ), admin_url( 'admin.php' ) ), self::NONCE ) ); ?>"><?php esc_html_e( 'Retry', 'rosette-reviews' ); ?></a>
+										<a class="button button-small" href="<?php echo esc_url( wp_nonce_url( add_query_arg( array( 'page' => self::PAGE_SLUG, 'rosette_reviews_retry' => $row->id, 'paged' => $paged ), admin_url( 'admin.php' ) ), self::NONCE ) ); ?>"><?php esc_html_e( 'Retry', 'rosette-reviews' ); ?></a>
 									<?php endif; ?>
 								</td>
 							</tr>

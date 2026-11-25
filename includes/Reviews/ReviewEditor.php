@@ -2,13 +2,13 @@
 /**
  * Customer edits of their own reviews (RR-15).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Reviews;
+namespace RosetteReviews\Reviews;
 
-use NdvReviews\Moderation\Actions;
-use NdvReviews\Support\Db;
+use RosetteReviews\Moderation\Actions;
+use RosetteReviews\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,10 +23,10 @@ defined( 'ABSPATH' ) || exit;
  */
 class ReviewEditor {
 
-	const PENDING_META   = '_ndvr_pending_edit';
-	const EDITED_META    = '_ndvr_edited_at';
-	const DISCARDED_META = '_ndvr_edit_discarded';
-	const PUBLISHED_META = '_ndvr_published_once';
+	const PENDING_META   = '_rosette_reviews_pending_edit';
+	const EDITED_META    = '_rosette_reviews_edited_at';
+	const DISCARDED_META = '_rosette_reviews_edit_discarded';
+	const PUBLISHED_META = '_rosette_reviews_published_once';
 	const CONTENT_MAX    = 65525;
 	const TITLE_MAX      = 150;
 	const WINDOW_SETTING = 'edit_window_days';
@@ -63,7 +63,7 @@ class ReviewEditor {
 	 * @return int
 	 */
 	public static function window_days() {
-		$raw = \NdvReviews\Plugin::instance()->container()->get( 'settings' )->get( self::WINDOW_SETTING, 30 );
+		$raw = \RosetteReviews\Plugin::instance()->container()->get( 'settings' )->get( self::WINDOW_SETTING, 30 );
 
 		return min( self::WINDOW_MAX, max( 0, (int) ( is_scalar( $raw ) ? $raw : 0 ) ) );
 	}
@@ -94,7 +94,7 @@ class ReviewEditor {
 	 * @return true|\WP_Error
 	 */
 	public function editable( $comment_id, array $auth, $via = 'account' ) {
-		$closed  = new \WP_Error( 'ndvr_edit_closed', __( 'This review can\'t be edited.', 'rosette-reviews' ) );
+		$closed  = new \WP_Error( 'rosette_reviews_edit_closed', __( 'This review can\'t be edited.', 'rosette-reviews' ) );
 		$comment = get_comment( absint( $comment_id ) );
 
 		// 1. A review.
@@ -169,7 +169,7 @@ class ReviewEditor {
 	public function score_rows( $comment_id ) {
 		global $wpdb;
 
-		$table = Db::table( 'review_criteria' );
+		$table = esc_sql( Db::table( 'review_criteria' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT criteria_id, rating FROM `{$table}` WHERE comment_id = %d", absint( $comment_id ) ) );
 		$out  = array();
@@ -192,10 +192,10 @@ class ReviewEditor {
 		$comment = get_comment( $id );
 		$live    = array(
 			'content'      => $comment ? (string) $comment->comment_content : '',
-			'title'        => (string) get_comment_meta( $id, '_ndvr_title', true ),
+			'title'        => (string) get_comment_meta( $id, '_rosette_reviews_title', true ),
 			'criteria'     => $this->score_rows( $id ),
 			'rating'       => (int) get_comment_meta( $id, 'rating', true ),
-			'answers'      => \NdvReviews\Plugin::instance()->container()->get( 'review_fields' )->stored( $id ),
+			'answers'      => \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' )->stored( $id ),
 			'remove_media' => array(),
 			'pending'      => false,
 		);
@@ -232,17 +232,17 @@ class ReviewEditor {
 		}
 		$comment = get_comment( absint( $comment_id ) );
 		$id      = (int) $comment->comment_ID;
-		$source  = (string) get_comment_meta( $id, '_ndvr_source', true );
+		$source  = (string) get_comment_meta( $id, '_rosette_reviews_source', true );
 
 		// 6. Text.
 		// The comment allowlist (what create() stores through wp_filter_comment()
 		// for a customer), never the wider post one.
 		$content = isset( $data['content'] ) && is_string( $data['content'] ) ? trim( wp_kses( $data['content'], 'pre_comment_content' ) ) : '';
 		if ( '' === $content ) {
-			return new \WP_Error( 'ndvr_empty_content', __( 'Please write your review.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_empty_content', __( 'Please write your review.', 'rosette-reviews' ) );
 		}
 		if ( strlen( $content ) > self::CONTENT_MAX ) {
-			return new \WP_Error( 'ndvr_too_long', __( 'Your review is too long.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_too_long', __( 'Your review is too long.', 'rosette-reviews' ) );
 		}
 
 		// 7. Minimum length (RR-12).
@@ -271,17 +271,17 @@ class ReviewEditor {
 				}
 			}
 			if ( ! $scores ) {
-				return new \WP_Error( 'ndvr_missing_rating', __( 'Please give a star rating before submitting your review.', 'rosette-reviews' ) );
+				return new \WP_Error( 'rosette_reviews_missing_rating', __( 'Please give a star rating before submitting your review.', 'rosette-reviews' ) );
 			}
 		} elseif ( isset( $data['rating'] ) && '' !== $data['rating'] ) {
 			$rating = is_scalar( $data['rating'] ) && ctype_digit( (string) $data['rating'] ) ? absint( $data['rating'] ) : 0;
 			if ( $rating < 1 || $rating > 5 ) {
-				return new \WP_Error( 'ndvr_missing_rating', __( 'Please give a star rating before submitting your review.', 'rosette-reviews' ) );
+				return new \WP_Error( 'rosette_reviews_missing_rating', __( 'Please give a star rating before submitting your review.', 'rosette-reviews' ) );
 			}
 		}
 
 		// 9. Answers (RR-11): only the questions the form rendered change.
-		$fields  = \NdvReviews\Plugin::instance()->container()->get( 'review_fields' );
+		$fields  = \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' );
 		$clean   = $fields->sanitize( isset( $data['answers'] ) && is_array( $data['answers'] ) ? $data['answers'] : array() );
 		$present = isset( $data['answers_present'] ) ? ( is_array( $data['answers_present'] ) ? array_map( 'absint', $data['answers_present'] ) : (bool) $data['answers_present'] ) : false;
 		$checked = $fields->validate( $clean, $source, $present );
@@ -302,14 +302,14 @@ class ReviewEditor {
 		}
 
 		// Photos to remove: only this review's own.
-		$own    = array_map( 'intval', wp_list_pluck( \NdvReviews\Plugin::instance()->container()->get( 'review_query' )->media( $id, 'any' ), 'id' ) );
+		$own    = array_map( 'intval', wp_list_pluck( \RosetteReviews\Plugin::instance()->container()->get( 'review_query' )->media( $id, 'any' ), 'id' ) );
 		$remove = array_values( array_intersect( array_map( 'absint', isset( $data['remove_media'] ) ? (array) $data['remove_media'] : array() ), $own ) );
 
 		$title = isset( $data['title'] ) && is_string( $data['title'] ) ? mb_substr( sanitize_text_field( $data['title'] ), 0, self::TITLE_MAX ) : '';
 
-		// 10. Store rules (Pro banned words).
+		// 10. Store rules (add-on banned words).
 		$validation = apply_filters(
-			'ndv-reviews/validate_review',
+			'rosette_reviews_validate_review',
 			true,
 			array(
 				'context'    => 'edit',
@@ -341,11 +341,12 @@ class ReviewEditor {
 		$was_public = '1' === (string) $comment->comment_approved
 			|| '' !== (string) get_comment_meta( $id, self::PUBLISHED_META, true )
 			|| '' !== (string) get_comment_meta( $id, self::EDITED_META, true )
-			|| '' !== (string) get_comment_meta( $id, '_ndvr_report_held', true );
+			|| '' !== (string) get_comment_meta( $id, '_rosette_reviews_report_held', true );
 		if ( $was_public ) {
 			// Published (now or before, e.g. held after reports): the live review
 			// stays as it is; the edit waits for a moderator.
-			update_comment_meta( $id, self::PENDING_META, $edit );
+			// Meta functions unslash their input: slash so backslashes survive.
+			update_comment_meta( $id, self::PENDING_META, wp_slash( $edit ) );
 
 			/**
 			 * Fires when a customer submits an edit to a published review.
@@ -353,7 +354,7 @@ class ReviewEditor {
 			 * @param int                 $comment_id Review id.
 			 * @param array<string,mixed> $pending    The stored revision.
 			 */
-			do_action( 'ndv-reviews/review_edit_submitted', $id, $edit );
+			do_action( 'rosette_reviews_review_edit_submitted', $id, $edit );
 
 			return true;
 		}
@@ -376,7 +377,7 @@ class ReviewEditor {
 			return $pending;
 		}
 		if ( ! in_array( (string) wp_get_comment_status( $id ), array( 'approved', 'unapproved' ), true ) ) {
-			return new \WP_Error( 'ndvr_edit_closed', __( 'This review is in the spam or trash, so the edit can\'t be applied.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_edit_closed', __( 'This review is in the spam or trash, so the edit can\'t be applied.', 'rosette-reviews' ) );
 		}
 
 		return $this->apply( $id, $pending, true );
@@ -399,11 +400,11 @@ class ReviewEditor {
 			return $pending;
 		}
 		if ( ! isset( $reasons[ $reason ] ) ) {
-			return new \WP_Error( 'ndvr_discard_reason', __( 'Choose a reason for discarding the edit.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_discard_reason', __( 'Choose a reason for discarding the edit.', 'rosette-reviews' ) );
 		}
 		// Only the edit that was read: a newer one saved meanwhile stays.
-		if ( ! delete_comment_meta( $id, self::PENDING_META, $pending ) ) {
-			return new \WP_Error( 'ndvr_edit_changed', __( 'The customer changed this edit again. Check the new version.', 'rosette-reviews' ) );
+		if ( ! delete_comment_meta( $id, self::PENDING_META, wp_slash( $pending ) ) ) {
+			return new \WP_Error( 'rosette_reviews_edit_changed', __( 'The customer changed this edit again. Check the new version.', 'rosette-reviews' ) );
 		}
 		update_comment_meta(
 			$id,
@@ -420,7 +421,7 @@ class ReviewEditor {
 		 * @param int    $comment_id Review id.
 		 * @param string $reason     Reason slug.
 		 */
-		do_action( 'ndv-reviews/review_edit_discarded', $id, $reason );
+		do_action( 'rosette_reviews_review_edit_discarded', $id, $reason );
 
 		return true;
 	}
@@ -435,10 +436,10 @@ class ReviewEditor {
 	private function pending_or_error( $id, $expected ) {
 		$pending = get_comment_meta( $id, self::PENDING_META, true );
 		if ( ! is_array( $pending ) ) {
-			return new \WP_Error( 'ndvr_no_pending_edit', __( 'There is no edit waiting for this review.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_no_pending_edit', __( 'There is no edit waiting for this review.', 'rosette-reviews' ) );
 		}
 		if ( ! is_string( $expected ) || ! isset( $pending['submitted_at'] ) || ! hash_equals( (string) $pending['submitted_at'], $expected ) ) {
-			return new \WP_Error( 'ndvr_edit_changed', __( 'The customer changed this edit again. Check the new version.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_edit_changed', __( 'The customer changed this edit again. Check the new version.', 'rosette-reviews' ) );
 		}
 
 		return $pending;
@@ -462,25 +463,25 @@ class ReviewEditor {
 			$updated = wp_update_comment(
 				array(
 					'comment_ID'      => $id,
-					'comment_content' => (string) $edit['content'],
+					'comment_content' => wp_slash( (string) $edit['content'] ),
 				),
 				true
 			);
 			if ( is_wp_error( $updated ) || false === $updated ) {
-				return is_wp_error( $updated ) ? $updated : new \WP_Error( 'ndvr_update_failed', __( 'The review could not be saved. Please try again.', 'rosette-reviews' ) );
+				return is_wp_error( $updated ) ? $updated : new \WP_Error( 'rosette_reviews_update_failed', __( 'The review could not be saved. Please try again.', 'rosette-reviews' ) );
 			}
 			$changes['content'] = true;
 		}
 
 		$title     = isset( $edit['title'] ) ? (string) $edit['title'] : '';
-		$old_title = (string) get_comment_meta( $id, '_ndvr_title', true );
+		$old_title = (string) get_comment_meta( $id, '_rosette_reviews_title', true );
 		if ( $old_title !== $title ) {
 			$changes['title'] = true;
 		}
 		if ( '' === $title ) {
-			delete_comment_meta( $id, '_ndvr_title' );
+			delete_comment_meta( $id, '_rosette_reviews_title' );
 		} else {
-			update_comment_meta( $id, '_ndvr_title', $title );
+			update_comment_meta( $id, '_rosette_reviews_title', wp_slash( $title ) );
 		}
 
 		if ( isset( $edit['criteria'] ) && is_array( $edit['criteria'] ) && $edit['criteria'] ) {
@@ -501,12 +502,12 @@ class ReviewEditor {
 			$changes['criteria'] = true;
 		} elseif ( ! empty( $edit['rating'] ) ) {
 			update_comment_meta( $id, 'rating', (int) $edit['rating'] );
-			update_comment_meta( $id, '_ndvr_overall_rating', (float) $edit['rating'] );
+			update_comment_meta( $id, '_rosette_reviews_overall_rating', (float) $edit['rating'] );
 			$changes['rating'] = true;
 		}
 
 		if ( isset( $edit['answers'] ) && is_array( $edit['answers'] ) ) {
-			\NdvReviews\Plugin::instance()->container()->get( 'review_fields' )->save_answers( $id, $edit['answers'] );
+			\RosetteReviews\Plugin::instance()->container()->get( 'review_fields' )->save_answers( $id, $edit['answers'] );
 			$changes['answers'] = true;
 		}
 
@@ -535,7 +536,7 @@ class ReviewEditor {
 		if ( $label ) {
 			update_comment_meta( $id, self::EDITED_META, current_time( 'mysql', true ) );
 			// Only the edit that was applied (m1): a newer one saved meanwhile stays.
-			delete_comment_meta( $id, self::PENDING_META, $edit );
+			delete_comment_meta( $id, self::PENDING_META, wp_slash( $edit ) );
 		}
 		clean_comment_cache( $id );
 
@@ -546,7 +547,7 @@ class ReviewEditor {
 		 * @param int                 $comment_id Review id.
 		 * @param array<string,mixed> $changes    What changed (content, title, criteria, rating, answers, media).
 		 */
-		do_action( 'ndv-reviews/review_updated', $id, $changes );
+		do_action( 'rosette_reviews_review_updated', $id, $changes );
 
 		return true;
 	}

@@ -2,13 +2,13 @@
 /**
  * Classic widget: recent reviews across the store.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Integrations\Widgets;
+namespace RosetteReviews\Integrations\Widgets;
 
-use NdvReviews\Plugin;
-use NdvReviews\Display\Html;
+use RosetteReviews\Plugin;
+use RosetteReviews\Display\Html;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,7 +22,7 @@ class RecentReviewsWidget extends \WP_Widget {
 	 */
 	public function __construct() {
 		parent::__construct(
-			'ndvr_recent_reviews',
+			'rosette_reviews_recent_reviews',
 			__( 'Rosette Reviews: Recent Reviews', 'rosette-reviews' ),
 			array( 'description' => __( 'The latest reviews across your store.', 'rosette-reviews' ) )
 		);
@@ -44,24 +44,24 @@ class RecentReviewsWidget extends \WP_Widget {
 
 		Plugin::instance()->container()->get( 'widgets' )->enqueue( 'stars' );
 
-		echo $args['before_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo wp_kses_post( $args['before_widget'] );
 		$title = ! empty( $instance['title'] ) ? $instance['title'] : __( 'Recent reviews', 'rosette-reviews' );
-		echo $args['before_title'] . esc_html( $title ) . $args['after_title']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo wp_kses_post( $args['before_title'] ) . esc_html( $title ) . wp_kses_post( $args['after_title'] );
 
-		echo '<ul class="ndvr-recent-list">';
+		echo '<ul class="rosette-reviews-recent-list">';
 		foreach ( $items as $review ) {
-			echo '<li class="ndvr-recent-item">';
-			echo Html::stars( $review['overall'] ? $review['overall'] : $review['rating'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			echo '<div class="ndvr-recent-text">' . esc_html( wp_trim_words( $review['content'], 14 ) ) . '</div>';
-			echo '<div class="ndvr-recent-author">&mdash; ' . esc_html( $review['author'] );
+			echo '<li class="rosette-reviews-recent-item">';
+			echo wp_kses( Html::stars( $review['overall'] ? $review['overall'] : $review['rating'] ), \RosetteReviews\Display\Html::allowed_html() );
+			echo '<div class="rosette-reviews-recent-text">' . esc_html( wp_trim_words( $review['content'], 14 ) ) . '</div>';
+			echo '<div class="rosette-reviews-recent-author">&mdash; ' . esc_html( $review['author'] );
 			/** This action is documented in templates/marquee.php (compact cards: the incentive disclosure prints here). */
-			do_action( 'ndv-reviews/marquee_author_badges', $review );
+			do_action( 'rosette_reviews_marquee_author_badges', $review );
 			echo '</div>';
 			echo '</li>';
 		}
 		echo '</ul>';
 
-		echo $args['after_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo wp_kses_post( $args['after_widget'] );
 	}
 
 	/**

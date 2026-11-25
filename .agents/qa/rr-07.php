@@ -8,19 +8,19 @@
  * built $_POST / WP_REST_Request data. Settings, options and fixtures are
  * restored/removed.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DevelopmentFunctions, WordPress.Security.NonceVerification -- QA script, never shipped.
 
-use NdvReviews\Requests\Consent;
+use RosetteReviews\Requests\Consent;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * The harness.
  */
-final class NDVR_QA_RR07 {
+final class ROSETTE_REVIEWS_QA_RR07 {
 
 	/**
 	 * Counts.
@@ -109,7 +109,7 @@ final class NDVR_QA_RR07 {
 	 * @return object
 	 */
 	private function c() {
-		return \NdvReviews\Plugin::instance()->container();
+		return \RosetteReviews\Plugin::instance()->container();
 	}
 
 	/**
@@ -127,7 +127,7 @@ final class NDVR_QA_RR07 {
 	 * @return void
 	 */
 	private function setup() {
-		$this->saved['settings'] = get_option( NDVR_OPTION_SETTINGS, null );
+		$this->saved['settings'] = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, null );
 		$this->saved['enabled']  = get_option( Consent::ENABLED_OPTION, null );
 		$this->set( array( 'consent_mode' => 'off', 'reminder_enabled' => true, 'reminder_delay_days' => 0 ) );
 		add_filter(
@@ -189,9 +189,9 @@ final class NDVR_QA_RR07 {
 	private function classic( $order, $ticked ) {
 		$_POST = array();
 		if ( null !== $ticked ) {
-			$_POST['ndvr_review_consent_shown'] = '1';
+			$_POST['rosette_reviews_review_consent_shown'] = '1';
 			if ( $ticked ) {
-				$_POST['ndvr_review_consent'] = '1';
+				$_POST['rosette_reviews_review_consent'] = '1';
 			}
 		}
 		do_action( 'woocommerce_checkout_create_order', $order, array() );
@@ -233,7 +233,7 @@ final class NDVR_QA_RR07 {
 	 */
 	private function rows( $id ) {
 		global $wpdb;
-		$t = \NdvReviews\Support\Db::table( 'requests' );
+		$t = \RosetteReviews\Support\Db::table( 'requests' );
 		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$t}` WHERE order_id = %d", $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
@@ -258,7 +258,7 @@ final class NDVR_QA_RR07 {
 		ob_start();
 		do_action( 'woocommerce_after_order_notes', WC()->checkout() );
 		$html = (string) ob_get_clean();
-		$this->ok( false === strpos( $html, 'ndvr_review_consent' ), 'AC1: mode off prints no checkbox' );
+		$this->ok( false === strpos( $html, 'rosette_reviews_review_consent' ), 'AC1: mode off prints no checkbox' );
 		$registered = false;
 		if ( class_exists( '\Automattic\WooCommerce\Blocks\Package' ) ) {
 			$fields     = \Automattic\WooCommerce\Blocks\Package::container()->get( \Automattic\WooCommerce\Blocks\Domain\Services\CheckoutFields::class )->get_additional_fields();
@@ -279,7 +279,7 @@ final class NDVR_QA_RR07 {
 		ob_start();
 		do_action( 'woocommerce_after_order_notes', WC()->checkout() );
 		$html = (string) ob_get_clean();
-		$this->ok( false !== strpos( $html, 'name="ndvr_review_consent"' ) && false === strpos( $html, 'checked' ) && false !== strpos( $html, 'Email me a link to review my purchase' ) && false !== strpos( $html, 'name="ndvr_review_consent_shown" value="1"' ), 'AC2: an unticked checkbox with the default text and the hidden marker' );
+		$this->ok( false !== strpos( $html, 'name="rosette_reviews_review_consent"' ) && false === strpos( $html, 'checked' ) && false !== strpos( $html, 'Email me a link to review my purchase' ) && false !== strpos( $html, 'name="rosette_reviews_review_consent_shown" value="1"' ), 'AC2: an unticked checkbox with the default text and the hidden marker' );
 
 		$yes = $this->order();
 		$this->classic( $yes, true );
@@ -295,7 +295,7 @@ final class NDVR_QA_RR07 {
 		$no = $this->order();
 		$this->classic( $no, false );
 		$res = $this->queue( $this->fresh( $no ) );
-		$this->ok( 'no' === $this->fresh( $no )->get_meta( Consent::META ) && is_wp_error( $res ) && 'ndvr_no_consent' === $res->get_error_code() && ! $this->rows( $no->get_id() ), 'AC2: unticked stores no; queue_for_order → ndvr_no_consent, no row' );
+		$this->ok( 'no' === $this->fresh( $no )->get_meta( Consent::META ) && is_wp_error( $res ) && 'rosette_reviews_no_consent' === $res->get_error_code() && ! $this->rows( $no->get_id() ), 'AC2: unticked stores no; queue_for_order → rosette_reviews_no_consent, no row' );
 
 		$none = $this->order();
 		$this->classic( $none, null );
@@ -335,7 +335,7 @@ final class NDVR_QA_RR07 {
 		$t = $this->order();
 		$this->classic( $t, true );
 		$r = $this->queue( $this->fresh( $t ) );
-		$this->ok( 'no' === $this->fresh( $t )->get_meta( Consent::META ) && is_wp_error( $r ) && 'ndvr_no_consent' === $r->get_error_code(), 'AC4: opt-out ticked records no and is skipped' );
+		$this->ok( 'no' === $this->fresh( $t )->get_meta( Consent::META ) && is_wp_error( $r ) && 'rosette_reviews_no_consent' === $r->get_error_code(), 'AC4: opt-out ticked records no and is skipped' );
 		$u = $this->order();
 		$this->classic( $u, false );
 		$this->ok( 'not_objected' === $this->fresh( $u )->get_meta( Consent::META ) && ! is_wp_error( $this->queue( $this->fresh( $u ) ) ), 'AC4: unticked records not_objected (never yes) and sends' );
@@ -352,7 +352,7 @@ final class NDVR_QA_RR07 {
 	private function ac5_switch() {
 		$order = wc_get_order( $this->saved['not_objected'] );
 		global $wpdb;
-		$wpdb->delete( \NdvReviews\Support\Db::table( 'requests' ), array( 'order_id' => $order->get_id() ) );
+		$wpdb->delete( \RosetteReviews\Support\Db::table( 'requests' ), array( 'order_id' => $order->get_id() ) );
 		foreach ( array( 'skip', 'send' ) as $legacy ) {
 			$this->set(
 				array(
@@ -361,7 +361,7 @@ final class NDVR_QA_RR07 {
 				)
 			);
 			$r = $this->queue( $order );
-			$this->ok( ! $this->consent()->allows( $order ) && is_wp_error( $r ) && 'ndvr_no_consent' === $r->get_error_code(), "AC5: not_objected under opt-out isn't a yes under opt-in (legacy {$legacy})" );
+			$this->ok( ! $this->consent()->allows( $order ) && is_wp_error( $r ) && 'rosette_reviews_no_consent' === $r->get_error_code(), "AC5: not_objected under opt-out isn't a yes under opt-in (legacy {$legacy})" );
 		}
 		$yes = $this->order();
 		$this->classic( $yes, true );
@@ -384,7 +384,7 @@ final class NDVR_QA_RR07 {
 		$this->set( array( 'consent_legacy_orders' => 'skip' ) );
 		$admin = $this->order();
 		$r     = $this->queue( $admin );
-		$this->ok( is_wp_error( $r ) && 'ndvr_no_consent' === $r->get_error_code(), 'AC6: an admin-created order after it (no record) → ndvr_no_consent' );
+		$this->ok( is_wp_error( $r ) && 'rosette_reviews_no_consent' === $r->get_error_code(), 'AC6: an admin-created order after it (no record) → rosette_reviews_no_consent' );
 	}
 
 	/**
@@ -397,9 +397,9 @@ final class NDVR_QA_RR07 {
 		$this->classic( $no, false );
 		$this->set( array( 'consent_mode' => 'off' ) );
 		$this->ok( ! $this->consent()->allows( $this->fresh( $no ) ), 'AC7: a recorded no still blocks with consent off' );
-		do_action( 'woocommerce_order_action_ndvr_send_review_request', $this->fresh( $no ) );
-		$notices = \NdvReviews\Requests\OrderActions::notices( get_current_user_id() );
-		delete_transient( \NdvReviews\Requests\OrderActions::NOTICE_PREFIX . get_current_user_id() );
+		do_action( 'woocommerce_order_action_rosette_reviews_send_review_request', $this->fresh( $no ) );
+		$notices = \RosetteReviews\Requests\OrderActions::notices( get_current_user_id() );
+		delete_transient( \RosetteReviews\Requests\OrderActions::NOTICE_PREFIX . get_current_user_id() );
 		$last = end( $notices );
 		$this->ok( is_array( $last ) && false !== strpos( $last['text'], 'didn\'t agree to review emails' ) && ! $this->rows( $no->get_id() ), 'AC8: an RR-04 manual send reports "didn\'t agree to review emails", no row' );
 		$this->saved['declined'] = $no->get_id();
@@ -461,16 +461,16 @@ final class NDVR_QA_RR07 {
 		$email = $o->get_billing_email();
 		$ex    = apply_filters( 'wp_privacy_personal_data_exporters', array() );
 		$er    = apply_filters( 'wp_privacy_personal_data_erasers', array() );
-		$this->ok( isset( $ex['ndv-reviews-consent'], $er['ndv-reviews-consent'] ), 'AC10: exporter and eraser are registered' );
-		$out = call_user_func( $ex['ndv-reviews-consent']['callback'], $email, 1 );
+		$this->ok( isset( $ex['rosette-reviews-consent'], $er['rosette-reviews-consent'] ), 'AC10: exporter and eraser are registered' );
+		$out = call_user_func( $ex['rosette-reviews-consent']['callback'], $email, 1 );
 		$this->ok( 1 === count( $out['data'] ) && 'Agreed' === $out['data'][0]['data'][1]['value'], 'AC10: one export item per answered order' );
 		$no = $this->order();
 		$no->update_meta_data( Consent::META, 'not_objected' );
 		$no->save();
-		$exp2 = call_user_func( $ex['ndv-reviews-consent']['callback'], $no->get_billing_email(), 1 );
+		$exp2 = call_user_func( $ex['rosette-reviews-consent']['callback'], $no->get_billing_email(), 1 );
 		$this->ok( 'Did not object' === ( $exp2['data'][0]['data'][1]['value'] ?? '' ), 'AC9: the exporter labels not_objected "Did not object"' );
 
-		call_user_func( $er['ndv-reviews-consent']['callback'], $email, 1 );
+		call_user_func( $er['rosette-reviews-consent']['callback'], $email, 1 );
 		$f = $this->fresh( $o );
 		$this->ok( 'erased' === $f->get_meta( Consent::META ) && '' === (string) $f->get_meta( Consent::META_AT ) && '' === (string) $f->get_meta( Consent::META_TEXT ) && '' === (string) $f->get_meta( Consent::META_VIA ) && '' === (string) $f->get_meta( Consent::WC_META ), 'AC10: erasure sets erased and deletes the rest' );
 		$this->set( array( 'consent_legacy_orders' => 'send' ) );
@@ -505,7 +505,7 @@ final class NDVR_QA_RR07 {
 	private function ac12_pro_origin() {
 		$order = wc_get_order( $this->saved['declined'] );
 		$r     = $this->c()->get( 'mailer' )->check_eligibility( $order, array( 'stage' => 'send', 'origin' => 'pro' ) );
-		$this->ok( is_wp_error( $r ) && 'ndvr_no_consent' === $r->get_error_code(), 'AC12: check_eligibility( send, pro ) → ndvr_no_consent' );
+		$this->ok( is_wp_error( $r ) && 'rosette_reviews_no_consent' === $r->get_error_code(), 'AC12: check_eligibility( send, pro ) → rosette_reviews_no_consent' );
 	}
 
 	/**
@@ -531,11 +531,11 @@ final class NDVR_QA_RR07 {
 			return false;
 		};
 		add_filter( 'woocommerce_get_checkout_page_id', $pid );
-		add_filter( 'ndv-reviews/consent_block_supported', $stub );
+		add_filter( 'rosette_reviews_consent_block_supported', $stub );
 		ob_start();
 		$this->consent()->render_mode( 'optin' );
 		$html = (string) ob_get_clean();
-		remove_filter( 'ndv-reviews/consent_block_supported', $stub );
+		remove_filter( 'rosette_reviews_consent_block_supported', $stub );
 		ob_start();
 		$this->consent()->render_mode( 'optin' );
 		$ok = (string) ob_get_clean();
@@ -551,10 +551,10 @@ final class NDVR_QA_RR07 {
 	private function ac14_save() {
 		$page = $this->c()->get( 'admin_requests_page' );
 		$s    = $this->c()->get( 'settings' );
-		$_GET = array( 'page' => \NdvReviews\Admin\RequestsPage::PAGE_SLUG );
+		$_GET = array( 'page' => \RosetteReviews\Admin\RequestsPage::PAGE_SLUG );
 		$_POST = array(
-			'ndvr_requests_do'      => 'save',
-			'_wpnonce'              => wp_create_nonce( \NdvReviews\Admin\RequestsPage::NONCE ),
+			'rosette_reviews_requests_do'      => 'save',
+			'_wpnonce'              => wp_create_nonce( \RosetteReviews\Admin\RequestsPage::NONCE ),
 			'reminder_enabled'      => '1',
 			'reminder_status'       => (string) $s->get( 'reminder_status', 'completed' ),
 			'reminder_delay_days'   => '0',
@@ -563,7 +563,7 @@ final class NDVR_QA_RR07 {
 			'consent_label_optin'   => str_repeat( 'a', 300 ),
 			'consent_label_optout'  => '',
 			'consent_legacy_orders' => 'maybe',
-			'ndvr_fields'           => array( 'consent_mode', 'consent_label_optin', 'consent_label_optout', 'consent_legacy_orders' ),
+			'rosette_reviews_fields'           => array( 'consent_mode', 'consent_label_optin', 'consent_label_optout', 'consent_legacy_orders' ),
 		);
 		$_REQUEST = $_POST;
 		$page->handle_actions();
@@ -624,21 +624,21 @@ final class NDVR_QA_RR07 {
 		$tr  = static function ( $value, $key ) {
 			return 'consent_label_optin' === $key ? 'A' : $value;
 		};
-		add_filter( 'ndv-reviews/translate_setting', $tr, 10, 2 );
+		add_filter( 'rosette_reviews_translate_setting', $tr, 10, 2 );
 		$ref = new \ReflectionProperty( $c, 'block_label' );
 		$ref->setAccessible( true );
 		$ref->setValue( $c, $c->label( 'optin' ) );
-		remove_filter( 'ndv-reviews/translate_setting', $tr, 10 );
+		remove_filter( 'rosette_reviews_translate_setting', $tr, 10 );
 		$tr2 = static function ( $value, $key ) {
 			return 'consent_label_optin' === $key ? 'B' : $value;
 		};
-		add_filter( 'ndv-reviews/translate_setting', $tr2, 10, 2 );
+		add_filter( 'rosette_reviews_translate_setting', $tr2, 10, 2 );
 		$o   = $this->order();
 		$req = new \WP_REST_Request( 'POST', '/wc/store/v1/checkout' );
 		$req->set_param( 'additional_fields', array( Consent::FIELD_ID => true ) );
 		$c->save_block( $o, $req );
 		$o->save();
-		remove_filter( 'ndv-reviews/translate_setting', $tr2, 10 );
+		remove_filter( 'rosette_reviews_translate_setting', $tr2, 10 );
 		$this->ok( 'A' === $this->fresh( $o )->get_meta( Consent::META_TEXT ), 'AC16: the block record stores the label registered on woocommerce_init ("A")' );
 	}
 
@@ -665,7 +665,7 @@ final class NDVR_QA_RR07 {
 		ob_start();
 		do_action( 'woocommerce_after_order_notes', WC()->checkout() );
 		$html = (string) ob_get_clean();
-		$this->ok( false !== strpos( $html, 'name="ndvr_review_consent"' ) && false === strpos( $html, 'class="optional"' ), 'm1: the classic checkbox shows no "(optional)", so the recorded text is what was shown' );
+		$this->ok( false !== strpos( $html, 'name="rosette_reviews_review_consent"' ) && false === strpos( $html, 'class="optional"' ), 'm1: the classic checkbox shows no "(optional)", so the recorded text is what was shown' );
 
 		// M2a: WooCommerce's own order eraser path erases our answer too.
 		$o = $this->order();
@@ -691,7 +691,7 @@ final class NDVR_QA_RR07 {
 		$acc->save();
 		$this->fx['orders'][] = (int) $acc->get_id();
 		$er                   = apply_filters( 'wp_privacy_personal_data_erasers', array() );
-		$res                  = call_user_func( $er['ndv-reviews-consent']['callback'], get_userdata( $uid )->user_email, 1 );
+		$res                  = call_user_func( $er['rosette-reviews-consent']['callback'], get_userdata( $uid )->user_email, 1 );
 		$this->ok( 'erased' === $this->fresh( $acc )->get_meta( Consent::META ) && ! empty( $res['items_removed'] ), 'M2: the eraser also finds the account\'s orders under another billing email' );
 
 		// M3: no customer-side copy can be stored.
@@ -739,15 +739,15 @@ final class NDVR_QA_RR07 {
 		$this->ok( '' === $none, 'm5: no "Review emails:" line when consent was never turned on' );
 
 		// First-ever save (the settings option doesn't exist yet).
-		$all = get_option( NDVR_OPTION_SETTINGS, null );
-		delete_option( NDVR_OPTION_SETTINGS );
+		$all = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, null );
+		delete_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
 		delete_option( Consent::ENABLED_OPTION );
 		$this->c()->get( 'settings' )->update( array( 'consent_mode' => 'optin' ) );
 		$first = (int) get_option( Consent::ENABLED_OPTION, 0 );
 		if ( null === $all ) {
-			delete_option( NDVR_OPTION_SETTINGS );
+			delete_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
 		} else {
-			update_option( NDVR_OPTION_SETTINGS, $all );
+			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $all );
 		}
 		$this->ok( $first > 0, 'The first-ever settings save that turns consent on records when' );
 
@@ -755,7 +755,7 @@ final class NDVR_QA_RR07 {
 		$this->set( array( 'consent_mode' => 'optin' ) );
 		$declined = wc_get_order( $this->saved['declined'] );
 		$r        = $this->c()->get( 'mailer' )->send_for_order( $declined->get_id() );
-		$this->ok( is_wp_error( $r ) && 'ndvr_no_consent' === $r->get_error_code(), 'Legacy send_for_order() on a declined order → ndvr_no_consent' );
+		$this->ok( is_wp_error( $r ) && 'rosette_reviews_no_consent' === $r->get_error_code(), 'Legacy send_for_order() on a declined order → rosette_reviews_no_consent' );
 	}
 
 	/**
@@ -765,13 +765,13 @@ final class NDVR_QA_RR07 {
 	 */
 	private function teardown() {
 		global $wpdb;
-		$t = \NdvReviews\Support\Db::table( 'requests' );
+		$t = \RosetteReviews\Support\Db::table( 'requests' );
 		foreach ( $this->fx['orders'] as $id ) {
 			foreach ( $this->rows( $id ) as $row ) {
-				as_unschedule_all_actions( \NdvReviews\Requests\Scheduler::SEND_HOOK, array( 'request_id' => (int) $row->id ) );
+				as_unschedule_all_actions( \RosetteReviews\Requests\Scheduler::SEND_HOOK, array( 'request_id' => (int) $row->id ) );
 			}
 			$wpdb->delete( $t, array( 'order_id' => $id ) );
-			$wpdb->delete( \NdvReviews\Support\Db::table( 'review_tokens' ), array( 'order_id' => $id ) );
+			$wpdb->delete( \RosetteReviews\Support\Db::table( 'review_tokens' ), array( 'order_id' => $id ) );
 			$o = wc_get_order( $id );
 			if ( $o ) {
 				$o->delete( true );
@@ -788,9 +788,9 @@ final class NDVR_QA_RR07 {
 			wp_delete_user( $id );
 		}
 		if ( null === $this->saved['settings'] ) {
-			delete_option( NDVR_OPTION_SETTINGS );
+			delete_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
 		} else {
-			update_option( NDVR_OPTION_SETTINGS, $this->saved['settings'] );
+			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $this->saved['settings'] );
 		}
 		if ( null === $this->saved['enabled'] ) {
 			delete_option( Consent::ENABLED_OPTION );
@@ -822,4 +822,4 @@ final class NDVR_QA_RR07 {
 	}
 }
 
-( new NDVR_QA_RR07() )->run();
+( new ROSETTE_REVIEWS_QA_RR07() )->run();

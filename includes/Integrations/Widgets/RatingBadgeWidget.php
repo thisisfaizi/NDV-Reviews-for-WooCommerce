@@ -2,12 +2,12 @@
 /**
  * Classic widget: rating badge (stars + count for a product).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Integrations\Widgets;
+namespace RosetteReviews\Integrations\Widgets;
 
-use NdvReviews\Plugin;
+use RosetteReviews\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ class RatingBadgeWidget extends \WP_Widget {
 	 */
 	public function __construct() {
 		parent::__construct(
-			'ndvr_rating_badge',
+			'rosette_reviews_rating_badge',
 			__( 'Rosette Reviews: Rating Badge', 'rosette-reviews' ),
 			array( 'description' => __( 'Aggregate stars + review count for a product.', 'rosette-reviews' ) )
 		);
@@ -40,12 +40,12 @@ class RatingBadgeWidget extends \WP_Widget {
 			return;
 		}
 
-		echo $args['before_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo wp_kses_post( $args['before_widget'] );
 		if ( ! empty( $instance['title'] ) ) {
-			echo $args['before_title'] . esc_html( $instance['title'] ) . $args['after_title']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo wp_kses_post( $args['before_title'] ) . esc_html( $instance['title'] ) . wp_kses_post( $args['after_title'] );
 		}
-		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo $args['after_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo wp_kses( $html, \RosetteReviews\Display\Html::allowed_html() );
+		echo wp_kses_post( $args['after_widget'] );
 	}
 
 	/**

@@ -2,17 +2,17 @@
 /**
  * Settings field registry (RR-00 F6).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Admin;
+namespace RosetteReviews\Admin;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Settings keys added by features, each owned by one admin page.
  *
- * Features append to `ndv-reviews/settings_fields`. The page that owns a key
+ * Features append to `rosette_reviews_settings_fields`. The page that owns a key
  * (its `page`) sanitizes and saves it; every other page leaves it alone, and
  * all saves merge into the stored option, so unknown keys are never dropped.
  * The keys built into each screen are still saved by that screen's own code.
@@ -27,7 +27,7 @@ final class SettingsFields {
 	/**
 	 * Hidden form field listing the registered keys a form rendered.
 	 */
-	const MARKER = 'ndvr_fields';
+	const MARKER = 'rosette_reviews_fields';
 
 	/**
 	 * Re-entrancy guard: a filter callback that reads settings must not
@@ -78,7 +78,7 @@ final class SettingsFields {
 		 *
 		 * @param array<string,array<string,mixed>> $fields key => {sanitize, default, page, card, render?, secret?}.
 		 */
-		$raw            = apply_filters( 'ndv-reviews/settings_fields', array() );
+		$raw            = apply_filters( 'rosette_reviews_settings_fields', array() );
 		self::$building = false;
 
 		$fields = array();
@@ -268,7 +268,7 @@ final class SettingsFields {
 	 * @return void
 	 */
 	public static function render_secret_input( $name, $label, $is_saved ) {
-		$id          = 'ndvr-' . str_replace( '_', '-', sanitize_key( $name ) );
+		$id          = 'rosette-reviews-' . str_replace( '_', '-', sanitize_key( $name ) );
 		$described   = $is_saved ? $id . '-help' : '';
 		$placeholder = $is_saved ? __( '•••• saved', 'rosette-reviews' ) : '';
 		?>

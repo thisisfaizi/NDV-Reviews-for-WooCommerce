@@ -2,17 +2,17 @@
 /**
  * Report a review (RR-14).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Reviews;
+namespace RosetteReviews\Reviews;
 
-use NdvReviews\Forms\AntiSpam;
-use NdvReviews\Installer;
-use NdvReviews\Moderation\Page as ModerationPage;
-use NdvReviews\Support\Db;
-use NdvReviews\Support\Registerable;
-use NdvReviews\Support\Settings;
+use RosetteReviews\Forms\AntiSpam;
+use RosetteReviews\Installer;
+use RosetteReviews\Moderation\Page as ModerationPage;
+use RosetteReviews\Support\Db;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -32,12 +32,12 @@ defined( 'ABSPATH' ) || exit;
  */
 class Reports implements Registerable {
 
-	const AJAX_ACTION   = 'ndvr_report_review';
-	const NONCE         = 'ndvr_report';
-	const META_COUNT    = '_ndvr_report_count';
-	const META_HELD     = '_ndvr_report_held';
-	const META_HELD_N   = '_ndvr_report_held_n';
-	const MAIL_COUNTER  = 'ndvr_report_mails';
+	const AJAX_ACTION   = 'rosette_reviews_report_review';
+	const NONCE         = 'rosette_reviews_report';
+	const META_COUNT    = '_rosette_reviews_report_count';
+	const META_HELD     = '_rosette_reviews_report_held';
+	const META_HELD_N   = '_rosette_reviews_report_held_n';
+	const MAIL_COUNTER  = 'rosette_reviews_report_mails';
 	const NOTE_MAX      = 300;
 	const THRESHOLD_MAX = 20;
 	const VIEW          = 'reported';
@@ -88,21 +88,21 @@ class Reports implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'ndv-reviews/settings_fields', array( $this, 'register_fields' ) );
+		add_filter( 'rosette_reviews_settings_fields', array( $this, 'register_fields' ) );
 		add_action( 'wp_ajax_' . self::AJAX_ACTION, array( $this, 'handle' ) );
 		add_action( 'wp_ajax_nopriv_' . self::AJAX_ACTION, array( $this, 'handle' ) );
-		add_action( 'ndv-reviews/review_foot_end', array( $this, 'render_button' ), 20 );
+		add_action( 'rosette_reviews_review_foot_end', array( $this, 'render_button' ), 20 );
 		add_action( 'transition_comment_status', array( $this, 'on_transition' ), 10, 3 );
 		add_action( 'delete_comment', array( $this, 'on_delete' ) );
 
-		add_filter( 'ndv-reviews/moderation_views', array( $this, 'moderation_view' ) );
-		add_filter( 'ndv-reviews/moderation_columns', array( $this, 'moderation_column' ) );
-		add_filter( 'ndv-reviews/moderation_column_reports', array( $this, 'column_html' ), 10, 2 );
-		add_filter( 'ndv-reviews/moderation_row_actions', array( $this, 'row_action' ), 10, 2 );
-		add_action( 'ndv-reviews/moderation_handle_action', array( $this, 'handle_action' ), 10, 2 );
-		add_action( 'ndv-reviews/moderation_edit_fields', array( $this, 'edit_screen_reports' ) );
-		add_action( 'ndv-reviews/dashboard/after_kpis', array( $this, 'dashboard_chip' ) );
-		add_filter( 'ndv-reviews/transparency_sentences', array( $this, 'transparency' ) );
+		add_filter( 'rosette_reviews_moderation_views', array( $this, 'moderation_view' ) );
+		add_filter( 'rosette_reviews_moderation_columns', array( $this, 'moderation_column' ) );
+		add_filter( 'rosette_reviews_moderation_column_reports', array( $this, 'column_html' ), 10, 2 );
+		add_filter( 'rosette_reviews_moderation_row_actions', array( $this, 'row_action' ), 10, 2 );
+		add_action( 'rosette_reviews_moderation_handle_action', array( $this, 'handle_action' ), 10, 2 );
+		add_action( 'rosette_reviews_moderation_edit_fields', array( $this, 'edit_screen_reports' ) );
+		add_action( 'rosette_reviews_dashboard/after_kpis', array( $this, 'dashboard_chip' ) );
+		add_filter( 'rosette_reviews_transparency_sentences', array( $this, 'transparency' ) );
 
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporter' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'register_eraser' ) );
@@ -173,7 +173,7 @@ class Reports implements Registerable {
 	 */
 	public function render_enabled( $value ) {
 		?>
-		<p class="ndvr-field">
+		<p class="rosette-reviews-field">
 			<label><input type="checkbox" name="reports_enabled" value="1" <?php checked( ! empty( $value ) ); ?> /> <?php esc_html_e( 'Let shoppers report reviews', 'rosette-reviews' ); ?></label>
 		</p>
 		<?php
@@ -187,10 +187,10 @@ class Reports implements Registerable {
 	 */
 	public function render_threshold( $value ) {
 		?>
-		<p class="ndvr-field">
-			<label for="ndvr-reports-threshold"><?php esc_html_e( 'Hold a review for checking after this many reports', 'rosette-reviews' ); ?></label><br>
-			<input type="number" id="ndvr-reports-threshold" name="reports_threshold" min="0" max="<?php echo (int) self::THRESHOLD_MAX; ?>" class="small-text" value="<?php echo esc_attr( (string) self::sanitize_threshold( $value ) ); ?>" aria-describedby="ndvr-reports-threshold-help" />
-			<span class="description" id="ndvr-reports-threshold-help"><?php esc_html_e( '0 means reports never hide a review. A held review goes back to Pending until you approve it again.', 'rosette-reviews' ); ?></span>
+		<p class="rosette-reviews-field">
+			<label for="rosette-reviews-reports-threshold"><?php esc_html_e( 'Hold a review for checking after this many reports', 'rosette-reviews' ); ?></label><br>
+			<input type="number" id="rosette-reviews-reports-threshold" name="reports_threshold" min="0" max="<?php echo (int) self::THRESHOLD_MAX; ?>" class="small-text" value="<?php echo esc_attr( (string) self::sanitize_threshold( $value ) ); ?>" aria-describedby="rosette-reviews-reports-threshold-help" />
+			<span class="description" id="rosette-reviews-reports-threshold-help"><?php esc_html_e( '0 means reports never hide a review. A held review goes back to Pending until you approve it again.', 'rosette-reviews' ); ?></span>
 		</p>
 		<?php
 	}
@@ -204,17 +204,17 @@ class Reports implements Registerable {
 	public function render_who( $value ) {
 		$value = self::sanitize_who( $value );
 		?>
-		<p class="ndvr-field" id="ndvr-reports-who-field">
-			<label for="ndvr-reports-who"><?php esc_html_e( 'Count reports from', 'rosette-reviews' ); ?></label><br>
-			<select id="ndvr-reports-who" name="reports_hold_who" aria-describedby="ndvr-reports-who-help">
+		<p class="rosette-reviews-field" id="rosette-reviews-reports-who-field">
+			<label for="rosette-reviews-reports-who"><?php esc_html_e( 'Count reports from', 'rosette-reviews' ); ?></label><br>
+			<select id="rosette-reviews-reports-who" name="reports_hold_who" aria-describedby="rosette-reviews-reports-who-help">
 				<option value="logged_in" <?php selected( 'logged_in', $value ); ?>><?php esc_html_e( 'Signed-in shoppers', 'rosette-reviews' ); ?></option>
 				<option value="verified" <?php selected( 'verified', $value ); ?>><?php esc_html_e( 'Signed-in shoppers who bought the product', 'rosette-reviews' ); ?></option>
 			</select>
-			<span class="description" id="ndvr-reports-who-help"><?php esc_html_e( 'Reports from guests are always kept for you to read, but don\'t count toward the hold. Anyone can create an account, so "who bought the product" is the safer choice.', 'rosette-reviews' ); ?></span>
+			<span class="description" id="rosette-reviews-reports-who-help"><?php esc_html_e( 'Reports from guests are always kept for you to read, but don\'t count toward the hold. Anyone can create an account, so "who bought the product" is the safer choice.', 'rosette-reviews' ); ?></span>
 		</p>
 		<?php
 		// Without JS the select always shows; with JS only while the threshold is above 0.
-		wp_print_inline_script_tag( "(function(){var n=document.getElementById('ndvr-reports-threshold'),f=document.getElementById('ndvr-reports-who-field');if(!n||!f){return;}function t(){f.style.display=(parseInt(n.value,10)||0)>0?'':'none';}n.addEventListener('input',t);t();})();" );
+		wp_print_inline_script_tag( "(function(){var n=document.getElementById('rosette-reviews-reports-threshold'),f=document.getElementById('rosette-reviews-reports-who-field');if(!n||!f){return;}function t(){f.style.display=(parseInt(n.value,10)||0)>0?'':'none';}n.addEventListener('input',t);t();})();" );
 	}
 
 	/**
@@ -245,7 +245,7 @@ class Reports implements Registerable {
 		 *
 		 * @param array<string,string> $reasons Slug (max 20 characters) => label.
 		 */
-		$filtered = apply_filters( 'ndv-reviews/report_reasons', $reasons );
+		$filtered = apply_filters( 'rosette_reviews_report_reasons', $reasons );
 		$out      = array();
 		foreach ( is_array( $filtered ) ? $filtered : $reasons as $slug => $label ) {
 			$slug = substr( sanitize_key( (string) $slug ), 0, 20 );
@@ -277,7 +277,7 @@ class Reports implements Registerable {
 		 * @param bool                $show   Default true.
 		 * @param array<string,mixed> $review Review view-model.
 		 */
-		if ( ! apply_filters( 'ndv-reviews/show_report_button', true, $review ) ) {
+		if ( ! apply_filters( 'rosette_reviews_show_report_button', true, $review ) ) {
 			return;
 		}
 
@@ -287,11 +287,11 @@ class Reports implements Registerable {
 		if ( null === self::$seed ) {
 			self::$seed = strtolower( wp_generate_password( 6, false, false ) );
 		}
-		$base = 'ndvr-report-' . self::$seed . wp_unique_id( 'r' ) . '-' . $id;
+		$base = 'rosette-reviews-report-' . self::$seed . wp_unique_id( 'r' ) . '-' . $id;
 		?>
-		<button type="button" class="ndvr-report" aria-expanded="false" aria-controls="<?php echo esc_attr( $base ); ?>"><?php esc_html_e( 'Report', 'rosette-reviews' ); ?></button>
-		<form id="<?php echo esc_attr( $base ); ?>" class="ndvr-report-form" data-comment-id="<?php echo esc_attr( (string) $id ); ?>" hidden>
-			<p class="ndvr-report-field">
+		<button type="button" class="rosette-reviews-report" aria-expanded="false" aria-controls="<?php echo esc_attr( $base ); ?>"><?php esc_html_e( 'Report', 'rosette-reviews' ); ?></button>
+		<form id="<?php echo esc_attr( $base ); ?>" class="rosette-reviews-report-form" data-comment-id="<?php echo esc_attr( (string) $id ); ?>" hidden>
+			<p class="rosette-reviews-report-field">
 				<label for="<?php echo esc_attr( $base . '-reason' ); ?>"><?php esc_html_e( 'Why are you reporting this review?', 'rosette-reviews' ); ?></label>
 				<select id="<?php echo esc_attr( $base . '-reason' ); ?>" name="reason">
 					<?php foreach ( self::reasons() as $slug => $label ) : ?>
@@ -299,20 +299,20 @@ class Reports implements Registerable {
 					<?php endforeach; ?>
 				</select>
 			</p>
-			<p class="ndvr-report-field">
+			<p class="rosette-reviews-report-field">
 				<label for="<?php echo esc_attr( $base . '-note' ); ?>"><?php esc_html_e( 'Anything else we should know? (optional)', 'rosette-reviews' ); ?></label>
 				<textarea id="<?php echo esc_attr( $base . '-note' ); ?>" name="note" rows="3" maxlength="<?php echo (int) self::NOTE_MAX; ?>"></textarea>
 			</p>
-			<p class="ndvr-hp" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;">
+			<p class="rosette-reviews-hp" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;">
 				<label for="<?php echo esc_attr( $base . '-hp' ); ?>"><?php esc_html_e( 'Leave this field empty', 'rosette-reviews' ); ?></label>
 				<input type="text" id="<?php echo esc_attr( $base . '-hp' ); ?>" name="<?php echo esc_attr( AntiSpam::HONEYPOT ); ?>" tabindex="-1" autocomplete="off" />
 			</p>
-			<p class="ndvr-report-actions">
-				<button type="submit" class="ndvr-report-send"><?php esc_html_e( 'Send report', 'rosette-reviews' ); ?></button>
-				<button type="button" class="ndvr-report-cancel"><?php esc_html_e( 'Cancel', 'rosette-reviews' ); ?></button>
+			<p class="rosette-reviews-report-actions">
+				<button type="submit" class="rosette-reviews-report-send"><?php esc_html_e( 'Send report', 'rosette-reviews' ); ?></button>
+				<button type="button" class="rosette-reviews-report-cancel"><?php esc_html_e( 'Cancel', 'rosette-reviews' ); ?></button>
 			</p>
 		</form>
-		<span class="ndvr-report-status" id="<?php echo esc_attr( $base . '-status' ); ?>" role="status"></span>
+		<span class="rosette-reviews-report-status" id="<?php echo esc_attr( $base . '-status' ); ?>" role="status"></span>
 		<?php
 	}
 
@@ -333,7 +333,8 @@ class Reports implements Registerable {
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked above.
-		$input = wp_unslash( $_POST );
+		// Sanitized at intake (every value is plain text; arrays sanitized throughout), then per field below.
+		$input = map_deep( wp_unslash( $_POST ), 'sanitize_textarea_field' );
 		$input = is_array( $input ) ? $input : array();
 		if ( ! $this->antispam->honeypot_ok( $input ) ) {
 			wp_send_json_error( array( 'message' => __( 'Your report could not be sent.', 'rosette-reviews' ) ), 400 );
@@ -344,7 +345,7 @@ class Reports implements Registerable {
 		 *
 		 * @param int $max Default 10.
 		 */
-		$limit = $this->antispam->rate_limit( 'report', (int) apply_filters( 'ndv-reviews/report_rate_limit_per_hour', 10 ) );
+		$limit = $this->antispam->rate_limit( 'report', (int) apply_filters( 'rosette_reviews_report_rate_limit_per_hour', 10 ) );
 		if ( is_wp_error( $limit ) ) {
 			wp_send_json_error( array( 'message' => __( 'Too many reports from you. Try again later.', 'rosette-reviews' ) ), 429 );
 		}
@@ -364,7 +365,7 @@ class Reports implements Registerable {
 
 		$result = $this->file( $comment, $reason, $note );
 		if ( is_wp_error( $result ) ) {
-			wp_send_json_error( array( 'message' => $result->get_error_message() ), 'ndvr_report_duplicate' === $result->get_error_code() ? 409 : 500 );
+			wp_send_json_error( array( 'message' => $result->get_error_message() ), 'rosette_reviews_report_duplicate' === $result->get_error_code() ? 409 : 500 );
 		}
 
 		wp_send_json_success( array( 'message' => __( 'Thanks. We\'ll take a look.', 'rosette-reviews' ) ) );
@@ -424,9 +425,9 @@ class Reports implements Registerable {
 		 * @param object      $report  comment_id, user_id, ip_hash, reason, note.
 		 * @param \WP_Comment $comment The review.
 		 */
-		$counts = (bool) apply_filters( 'ndv-reviews/report_counts_toward_hold', $counts, $report, $comment );
+		$counts = (bool) apply_filters( 'rosette_reviews_report_counts_toward_hold', $counts, $report, $comment );
 
-		$table    = Db::table( 'review_reports' );
+		$table    = esc_sql( Db::table( 'review_reports' ) );
 		$inserted = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from Db::table().
@@ -442,10 +443,10 @@ class Reports implements Registerable {
 		);
 		if ( false === $inserted ) {
 			// A database error (a missing table, a read-only replica) is not a duplicate.
-			return new \WP_Error( 'ndvr_report_db', __( 'Your report could not be sent. Please try again.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_report_db', __( 'Your report could not be sent. Please try again.', 'rosette-reviews' ) );
 		}
 		if ( ! $inserted ) {
-			return new \WP_Error( 'ndvr_report_duplicate', __( 'You\'ve already reported this review.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_report_duplicate', __( 'You\'ve already reported this review.', 'rosette-reviews' ) );
 		}
 		$report_id = (int) $wpdb->insert_id;
 
@@ -484,7 +485,7 @@ class Reports implements Registerable {
 		 * @param int    $open_count Open reports on the review.
 		 * @param bool   $held       Whether this report held the review.
 		 */
-		do_action( 'ndv-reviews/review_reported', $id, $reason, $open, $held );
+		do_action( 'rosette_reviews_review_reported', $id, $reason, $open, $held );
 
 		return true;
 	}
@@ -498,7 +499,7 @@ class Reports implements Registerable {
 	private function sync_count( $comment_id ) {
 		global $wpdb;
 
-		$table = Db::table( 'review_reports' );
+		$table = esc_sql( Db::table( 'review_reports' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$open = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$table}` WHERE comment_id = %d AND status = 'open'", $comment_id ) );
 		if ( $open > 0 ) {
@@ -537,7 +538,7 @@ class Reports implements Registerable {
 		 *
 		 * @param int $max Default 20; 0 or less: no cap.
 		 */
-		$cap  = (int) apply_filters( 'ndv-reviews/report_emails_per_hour', 20 );
+		$cap  = (int) apply_filters( 'rosette_reviews_report_emails_per_hour', 20 );
 		$sent = (int) get_transient( self::MAIL_COUNTER );
 		if ( $cap > 0 && $sent >= $cap ) {
 			return;
@@ -559,7 +560,7 @@ class Reports implements Registerable {
 		}
 		$html .= '<blockquote>' . esc_html( wp_trim_words( wp_strip_all_tags( $comment->comment_content ), 40 ) ) . '</blockquote>';
 
-		$mailer = \NdvReviews\Plugin::instance()->container()->get( 'mailer' );
+		$mailer = \RosetteReviews\Plugin::instance()->container()->get( 'mailer' );
 		$mailer->send_notice(
 			$to,
 			$subject,
@@ -761,7 +762,7 @@ class Reports implements Registerable {
 		}
 
 		$out   = '';
-		$table = Db::table( 'review_reports' );
+		$table = esc_sql( Db::table( 'review_reports' ) );
 		if ( $count > 0 ) {
 			$reasons = self::reasons();
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -783,7 +784,7 @@ class Reports implements Registerable {
 			$notes = (array) $wpdb->get_col( $wpdb->prepare( "SELECT note FROM `{$table}` WHERE comment_id = %d AND status = 'open' AND note <> '' ORDER BY id DESC LIMIT 5", $id ) );
 			foreach ( $notes as $note ) {
 				$note = (string) $note;
-				$out .= '<br><span class="ndvr-report-note">“' . esc_html( mb_strlen( $note ) > 120 ? mb_substr( $note, 0, 119 ) . '…' : $note ) . '”</span>';
+				$out .= '<br><span class="rosette-reviews-report-note">“' . esc_html( mb_strlen( $note ) > 120 ? mb_substr( $note, 0, 119 ) . '…' : $note ) . '”</span>';
 			}
 		}
 		if ( '' !== $held ) {
@@ -800,12 +801,12 @@ class Reports implements Registerable {
 		$edit = add_query_arg(
 			array(
 				'page'        => ModerationPage::PAGE_SLUG,
-				'ndvr_action' => 'edit',
+				'rosette_reviews_action' => 'edit',
 				'review'      => $id,
 			),
 			admin_url( 'admin.php' )
 		);
-		$out .= '<br><a href="' . esc_url( $edit . '#ndvr-reports' ) . '">' . esc_html__( 'See all reports', 'rosette-reviews' ) . '</a>';
+		$out .= '<br><a href="' . esc_url( $edit . '#rosette-reviews-reports' ) . '">' . esc_html__( 'See all reports', 'rosette-reviews' ) . '</a>';
 
 		return $out;
 	}
@@ -823,7 +824,7 @@ class Reports implements Registerable {
 		if ( ! $comment instanceof \WP_Comment || ! Installer::is_current( Installer::V_REPORTS ) ) {
 			return;
 		}
-		$table = Db::table( 'review_reports' );
+		$table = esc_sql( Db::table( 'review_reports' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT reason, note, user_id, counts, status, created_at FROM `{$table}` WHERE comment_id = %d ORDER BY id DESC LIMIT 100", (int) $comment->comment_ID ) );
 		if ( ! $rows ) {
@@ -832,10 +833,10 @@ class Reports implements Registerable {
 		$reasons = self::reasons();
 		$format  = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 		?>
-		<tr id="ndvr-reports">
+		<tr id="rosette-reviews-reports">
 			<th scope="row"><?php esc_html_e( 'Reports', 'rosette-reviews' ); ?></th>
 			<td>
-				<ul class="ndvr-report-list" style="margin:0;">
+				<ul class="rosette-reviews-report-list" style="margin:0;">
 					<?php foreach ( $rows as $row ) : ?>
 						<li style="margin:0 0 10px;">
 							<strong><?php echo esc_html( $reasons[ $row->reason ] ?? (string) $row->reason ); ?></strong>
@@ -922,7 +923,7 @@ class Reports implements Registerable {
 			return;
 		}
 		printf(
-			'<p class="ndvr-dash-chips"><a class="ndvr-dash-chip is-alert" href="%1$s">%2$s</a></p>',
+			'<p class="rosette-reviews-dash-chips"><a class="rosette-reviews-dash-chip is-alert" href="%1$s">%2$s</a></p>',
 			esc_url( self::view_url() ),
 			esc_html(
 				sprintf(
@@ -966,7 +967,7 @@ class Reports implements Registerable {
 	 */
 	public function register_exporter( $exporters ) {
 		$exporters                        = (array) $exporters;
-		$exporters['ndv-reviews-reports'] = array(
+		$exporters['rosette-reviews-reports'] = array(
 			'exporter_friendly_name' => __( 'Rosette Reviews: review reports', 'rosette-reviews' ),
 			'callback'               => array( $this, 'export' ),
 		);
@@ -982,7 +983,7 @@ class Reports implements Registerable {
 	 */
 	public function register_eraser( $erasers ) {
 		$erasers                        = (array) $erasers;
-		$erasers['ndv-reviews-reports'] = array(
+		$erasers['rosette-reviews-reports'] = array(
 			'eraser_friendly_name' => __( 'Rosette Reviews: review reports', 'rosette-reviews' ),
 			'callback'             => array( $this, 'erase' ),
 		);
@@ -1003,7 +1004,7 @@ class Reports implements Registerable {
 		if ( ! $user || ! Installer::is_current( Installer::V_REPORTS ) ) {
 			return array();
 		}
-		$table = Db::table( 'review_reports' );
+		$table = esc_sql( Db::table( 'review_reports' ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, comment_id, reason, note, created_at FROM `{$table}` WHERE user_id = %d ORDER BY id ASC", (int) $user->ID ) );
@@ -1022,9 +1023,9 @@ class Reports implements Registerable {
 		$items   = array();
 		foreach ( $this->rows_for( $email ) as $row ) {
 			$items[] = array(
-				'group_id'    => 'ndvr_review_reports',
+				'group_id'    => 'rosette_reviews_review_reports',
 				'group_label' => __( 'Review reports you made', 'rosette-reviews' ),
-				'item_id'     => 'ndvr-report-' . (int) $row->id,
+				'item_id'     => 'rosette-reviews-report-' . (int) $row->id,
 				'data'        => array(
 					array(
 						'name'  => __( 'Review ID', 'rosette-reviews' ),
@@ -1065,7 +1066,7 @@ class Reports implements Registerable {
 		unset( $page );
 		$rows = $this->rows_for( $email );
 		if ( $rows ) {
-			$table = Db::table( 'review_reports' );
+			$table = esc_sql( Db::table( 'review_reports' ) );
 			$ids   = array_map( 'intval', wp_list_pluck( $rows, 'id' ) );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 			$wpdb->query( $wpdb->prepare( "DELETE FROM `{$table}` WHERE id IN (" . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')', $ids ) );

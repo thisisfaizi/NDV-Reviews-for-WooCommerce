@@ -10,11 +10,11 @@
 - **ReviewQuery.php** — filtered/sorted/paginated review querying (by star, verified, with-photos; sort recent/helpful/highest/lowest) with criteria + media enrichment.
 - **Html.php** — accessible star markup (full/half/empty).
 - **Renderer.php** — **takes over the WooCommerce reviews tab**: summary box + filter/sort bar + paginated list + the review form (Phase 1 field injection still applies). AJAX endpoint returns rendered list fragments — filtering/sorting/pagination happen without a reload.
-- **Templates** (theme-overridable via `yourtheme/ndv-reviews/…`): `summary.php`, `review-list.php`, `review-item.php` (criteria bars, photo thumbnails, verified badge, recommend, helpful button).
+- **Templates** (theme-overridable via `yourtheme/rosette-reviews/…`): `summary.php`, `review-list.php`, `review-item.php` (criteria bars, photo thumbnails, verified badge, recommend, helpful button).
 - **View.php** — template locator with theme-override resolution.
 
 ### Voting (`includes/Reviews/Votes.php`)
-- One helpful vote per user/IP (hashed), deduped via `INSERT IGNORE` on the unique key; cached count in `_ndvr_helpful_up`; AJAX endpoint.
+- One helpful vote per user/IP (hashed), deduped via `INSERT IGNORE` on the unique key; cached count in `_rosette_reviews_helpful_up`; AJAX endpoint.
 
 ### Schema (`includes/Schema/JsonLd.php`)
 - Single-product-only `Product` + `AggregateRating` + `Review` JSON-LD with a **duplicate-avoidance** strategy: in `auto` mode it **defers** when WooCommerce core or a known SEO plugin (Yoast/Rank Math/SEOPress/AIOSEO) already emits product schema — preventing the duplicate `AggregateRating` Google flags. Modes: `auto` (default) / `plugin` / `off`. Because reviews are stored as comments with synced `_wc_*` meta, **WooCommerce's own schema already reflects our reviews** — so the default `auto` mode correctly emits nothing extra on a standard store.
@@ -37,7 +37,7 @@ Status: **storefront runtime-verified** (product page renders summary + distribu
 - ☐ Helpful voting increments once per user/IP. *(click-test)*
 - ☐ Single product emits exactly one valid AggregateRating; loop grids emit none; validates in Google Rich Results.
 
-> Fixed during verification: the "Most helpful" sort excluded unvoted reviews (meta JOIN) — now seeds `_ndvr_helpful_up = 0` on create; and filter/helpful button text contrast on themes that force white button text.
+> Fixed during verification: the "Most helpful" sort excluded unvoted reviews (meta JOIN) — now seeds `_rosette_reviews_helpful_up = 0` on create; and filter/helpful button text contrast on themes that force white button text.
 
 ### How to verify
 

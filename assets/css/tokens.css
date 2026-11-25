@@ -3,7 +3,7 @@
  *
  * Single canonical source for the customer-facing "Trust Panel" design
  * system. Every front-end stylesheet in both plugins (free display/collect/
- * marquee/reviews + Pro qanda/widgets/elementor) depends on this handle
+ * marquee/reviews and add-on styles) depends on this handle
  * instead of hand-copying these custom properties — they used to each
  * declare their own near-identical copy, which drifted slightly out of
  * sync file to file. Declared at :root so it's available anywhere on the
@@ -14,27 +14,27 @@
  * separate token set — it's a different visual context, not customer-facing.
  */
 :root {
-	--ndvr-ink: #181a1f;
-	--ndvr-slate: #626b7a;
-	--ndvr-faint: #687180; /* 4.5:1 on --ndvr-haze, 4.9:1 on white */
-	--ndvr-paper: #ffffff;
-	--ndvr-haze: #f5f6f8;
-	--ndvr-line: #e8eaef;
-	--ndvr-gold: #d97706; /* filled stars: 3.2:1 on white (non-text minimum 3:1) */
-	--ndvr-star-empty: #c5cad3;
-	--ndvr-heart: #d6334f;
-	--ndvr-gold-soft: #fbe7c6;
-	--ndvr-verdant: #0f7d5b;
-	--ndvr-verdant-soft: #e7f3ee;
-	--ndvr-rose: #c0392b;
+	--rosette-reviews-ink: #181a1f;
+	--rosette-reviews-slate: #626b7a;
+	--rosette-reviews-faint: #687180; /* 4.5:1 on --rosette-reviews-haze, 4.9:1 on white */
+	--rosette-reviews-paper: #ffffff;
+	--rosette-reviews-haze: #f5f6f8;
+	--rosette-reviews-line: #e8eaef;
+	--rosette-reviews-gold: #d97706; /* filled stars: 3.2:1 on white (non-text minimum 3:1) */
+	--rosette-reviews-star-empty: #c5cad3;
+	--rosette-reviews-heart: #d6334f;
+	--rosette-reviews-gold-soft: #fbe7c6;
+	--rosette-reviews-verdant: #0f7d5b;
+	--rosette-reviews-verdant-soft: #e7f3ee;
+	--rosette-reviews-rose: #c0392b;
 	/* Accent defaults; Display\Design::inline_css() overrides both from the
 	   Design screen (accent-ink = readable text colour on the accent). */
-	--ndvr-accent: #181a1f;
-	--ndvr-accent-ink: #ffffff;
+	--rosette-reviews-accent: #181a1f;
+	--rosette-reviews-accent-ink: #ffffff;
 	/* Base text size every review surface scales from (Design > Text size). */
-	--ndvr-text: 15px;
-	--ndvr-r: 16px;
-	--ndvr-r-sm: 10px;
-	--ndvr-shadow: 0 1px 2px rgba(20,22,28,.05), 0 14px 30px -20px rgba(20,22,28,.25);
-	--ndvr-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--rosette-reviews-text: 15px;
+	--rosette-reviews-r: 16px;
+	--rosette-reviews-r-sm: 10px;
+	--rosette-reviews-shadow: 0 1px 2px rgba(20,22,28,.05), 0 14px 30px -20px rgba(20,22,28,.25);
+	--rosette-reviews-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }

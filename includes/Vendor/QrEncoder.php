@@ -9,11 +9,11 @@
  * The fixed-mask-0 approach keeps the encoder small and correct: the chosen mask
  * is written into the format information, so any conformant reader decodes it.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  * @license GPL-2.0-or-later
  */
 
-namespace NdvReviews\Vendor;
+namespace RosetteReviews\Vendor;
 
 defined( 'ABSPATH' ) || exit;
 

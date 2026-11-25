@@ -2,13 +2,13 @@
 /**
  * Tokenized review-collection links (sign, store, verify).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Collection;
+namespace RosetteReviews\Collection;
 
-use NdvReviews\Support\Db;
-use NdvReviews\Support\Settings;
+use RosetteReviews\Support\Db;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -147,7 +147,7 @@ class TokenRepository {
 			 *
 			 * @param int $days Default: the "Link expiry" setting.
 			 */
-			$expiry  = (int) apply_filters( 'ndv-reviews/token_expiry_days', $default );
+			$expiry  = (int) apply_filters( 'rosette_reviews_token_expiry_days', $default );
 			$expires = $expiry > 0 ? gmdate( 'Y-m-d H:i:s', time() + ( $expiry * DAY_IN_SECONDS ) ) : null;
 		}
 
@@ -203,7 +203,7 @@ class TokenRepository {
 	 */
 	public function create_edit_token( $comment_id, $email, $user_id = 0 ) {
 		global $wpdb;
-		$created = $this->create_row( 'edit', null, $user_id ? absint( $user_id ) : null, $email, array(), \NdvReviews\Reviews\Recovery::INVITE_TTL );
+		$created = $this->create_row( 'edit', null, $user_id ? absint( $user_id ) : null, $email, array(), \RosetteReviews\Reviews\Recovery::INVITE_TTL );
 		if ( $created['id'] ) {
 			$written = $wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				Db::table( 'review_tokens' ),
@@ -234,7 +234,7 @@ class TokenRepository {
 	 */
 	public function consume( $id ) {
 		global $wpdb;
-		$table = Db::table( 'review_tokens' );
+		$table = esc_sql( Db::table( 'review_tokens' ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return 1 === (int) $wpdb->query( $wpdb->prepare( "UPDATE `{$table}` SET status = 'used', used_at = %s WHERE id = %d AND status = 'active'", current_time( 'mysql', true ), absint( $id ) ) );
@@ -248,7 +248,7 @@ class TokenRepository {
 	 */
 	public function release( $id ) {
 		global $wpdb;
-		$table = Db::table( 'review_tokens' );
+		$table = esc_sql( Db::table( 'review_tokens' ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return 1 === (int) $wpdb->query( $wpdb->prepare( "UPDATE `{$table}` SET status = 'active', used_at = NULL WHERE id = %d AND status = 'used'", absint( $id ) ) );
@@ -291,7 +291,7 @@ class TokenRepository {
 			return null;
 		}
 
-		$table = Db::table( 'review_tokens' );
+		$table = esc_sql( Db::table( 'review_tokens' ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `{$table}` WHERE token_hash = %s", $this->hash_token( $raw ) ) );
@@ -333,7 +333,7 @@ class TokenRepository {
 	public function mark_product( $token_id, $product_id, $status = 'reviewed' ) {
 		global $wpdb;
 
-		$table    = Db::table( 'review_tokens' );
+		$table    = esc_sql( Db::table( 'review_tokens' ) );
 		$token_id = absint( $token_id );
 
 		for ( $attempt = 0; $attempt < 5; $attempt++ ) {
@@ -349,7 +349,7 @@ class TokenRepository {
 			$all_done    = true;
 
 			foreach ( $products as &$p ) {
-				if ( (int) $p['id'] === absint( $product_id ) ) {
+				if ( absint( $product_id ) === (int) $p['id'] ) {
 					$p['status'] = ( 'reviewed' === $status ) ? 'reviewed' : 'pending';
 				}
 				if ( 'reviewed' !== $p['status'] ) {
@@ -358,18 +358,28 @@ class TokenRepository {
 			}
 			unset( $p );
 
-			$used_at_sql = $all_done ? $wpdb->prepare( '%s', current_time( 'mysql', true ) ) : 'NULL';
-
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-			$updated = $wpdb->query(
-				$wpdb->prepare(
-					"UPDATE `{$table}` SET products = %s, status = %s, used_at = {$used_at_sql} WHERE id = %d AND products = %s",
-					wp_json_encode( $products ),
-					$all_done ? 'used' : 'active',
-					$token_id,
-					$before_json
-				)
-			);
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table is esc_sql()'d Db::table(); the compare-and-set UPDATE must hit the table directly.
+			if ( $all_done ) {
+				$updated = $wpdb->query(
+					$wpdb->prepare(
+						"UPDATE `{$table}` SET products = %s, status = 'used', used_at = %s WHERE id = %d AND products = %s",
+						wp_json_encode( $products ),
+						current_time( 'mysql', true ),
+						$token_id,
+						$before_json
+					)
+				);
+			} else {
+				$updated = $wpdb->query(
+					$wpdb->prepare(
+						"UPDATE `{$table}` SET products = %s, status = 'active', used_at = NULL WHERE id = %d AND products = %s",
+						wp_json_encode( $products ),
+						$token_id,
+						$before_json
+					)
+				);
+			}
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 			if ( $updated ) {
 				return;

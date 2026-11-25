@@ -2,19 +2,19 @@
 /**
  * Tokenized multi-product review-collection landing page.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Collection;
+namespace RosetteReviews\Collection;
 
-use NdvReviews\Support\Registerable;
-use NdvReviews\Support\Settings;
-use NdvReviews\Support\View;
-use NdvReviews\Reviews\CriteriaRepository;
-use NdvReviews\Reviews\ReviewRepository;
-use NdvReviews\Forms\AntiSpam;
-use NdvReviews\Forms\Upload;
-use NdvReviews\Requests\RequestRepository;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Support\Settings;
+use RosetteReviews\Support\View;
+use RosetteReviews\Reviews\CriteriaRepository;
+use RosetteReviews\Reviews\ReviewRepository;
+use RosetteReviews\Forms\AntiSpam;
+use RosetteReviews\Forms\Upload;
+use RosetteReviews\Requests\RequestRepository;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,8 +24,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class Landing implements Registerable {
 
-	const NONCE       = 'ndvr_collect';
-	const AJAX_ACTION = 'ndvr_collect_submit';
+	const NONCE       = 'rosette_reviews_collect';
+	const AJAX_ACTION = 'rosette_reviews_collect_submit';
 
 	/**
 	 * Settings.
@@ -131,11 +131,11 @@ class Landing implements Registerable {
 	 */
 	private function request_token() {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- public, token is the credential.
-		if ( ! empty( $_GET['ndvr_k'] ) ) {
-			return sanitize_text_field( wp_unslash( $_GET['ndvr_k'] ) );
+		if ( ! empty( $_GET['rosette_reviews_k'] ) ) {
+			return sanitize_text_field( wp_unslash( $_GET['rosette_reviews_k'] ) );
 		}
-		if ( ! empty( $_GET['ndvr_c'] ) ) {
-			return sanitize_text_field( wp_unslash( $_GET['ndvr_c'] ) );
+		if ( ! empty( $_GET['rosette_reviews_c'] ) ) {
+			return sanitize_text_field( wp_unslash( $_GET['rosette_reviews_c'] ) );
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
@@ -154,12 +154,16 @@ class Landing implements Registerable {
 		}
 
 		nocache_headers();
+		// The token in the URL is the credential: never pass it on in a Referer.
+		if ( ! headers_sent() ) {
+			header( 'Referrer-Policy: no-referrer' );
+		}
 
 		// RR-22: a link to update one review handles all its own states
 		// (active, used, expired) before resolve(), which hides used ones.
 		$any = $this->tokens->lookup( $raw );
 		if ( $any && 'edit' === $any->type ) {
-			$this->output_page( \NdvReviews\Plugin::instance()->container()->get( 'recovery' )->edit_page( $any, $raw ), __( 'Update your review', 'rosette-reviews' ) );
+			$this->output_page( \RosetteReviews\Plugin::instance()->container()->get( 'recovery' )->edit_page( $any, $raw ), __( 'Update your review', 'rosette-reviews' ) );
 			exit;
 		}
 
@@ -205,7 +209,7 @@ class Landing implements Registerable {
 					'ajax_action'    => self::AJAX_ACTION,
 					'default_author' => $row ? $this->default_author( $row, $request ) : '',
 					'is_test'        => $row && 'test' === $row->type,
-					'review_fields'  => \NdvReviews\Plugin::instance()->container()->get( 'review_fields' )->get_active(),
+					'review_fields'  => \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' )->get_active(),
 					'review_source'  => $row && 'list' === $row->type ? 'list_link' : 'magic_link',
 				) + array(
 					// RR-20: each product's own criteria.
@@ -214,7 +218,7 @@ class Landing implements Registerable {
 			);
 			$this->output_page( $html );
 		};
-		\NdvReviews\Plugin::instance()->container()->get( 'multilingual' )->with_locale( $lang['locale'], $build, $lang['code'] );
+		\RosetteReviews\Plugin::instance()->container()->get( 'multilingual' )->with_locale( $lang['locale'], $build, $lang['code'] );
 
 		exit;
 	}
@@ -235,7 +239,7 @@ class Landing implements Registerable {
 		}
 		$order = wc_get_order( (int) $row->order_id );
 
-		return $order instanceof \WC_Order ? \NdvReviews\Plugin::instance()->container()->get( 'multilingual' )->order_language( $order ) : $none;
+		return $order instanceof \WC_Order ? \RosetteReviews\Plugin::instance()->container()->get( 'multilingual' )->order_language( $order ) : $none;
 	}
 
 	/**
@@ -255,7 +259,7 @@ class Landing implements Registerable {
 		}
 
 		// Exclusions apply to links sent before they were set (RR-05).
-		return \NdvReviews\Plugin::instance()->container()->get( 'reviewable' )->filter_excluded( $out );
+		return \RosetteReviews\Plugin::instance()->container()->get( 'reviewable' )->filter_excluded( $out );
 	}
 
 	/**
@@ -275,7 +279,46 @@ class Landing implements Registerable {
 			}
 		}
 
-		return \NdvReviews\Plugin::instance()->container()->get( 'reviewable' )->filter_excluded( $out );
+		return $this->drop_reviewed( $row, \RosetteReviews\Plugin::instance()->container()->get( 'reviewable' )->filter_excluded( $out ) );
+	}
+
+	/**
+	 * Drop products the customer already reviewed some other way (another
+	 * link for the same order, the product page, My Account), using the one
+	 * "already reviewed" test (PRD-00 §6). Each dropped product is marked
+	 * reviewed on this token, so it can still flip to `used`.
+	 *
+	 * @param object $row Token row.
+	 * @param int[]  $ids Pending product ids.
+	 * @return int[]
+	 */
+	private function drop_reviewed( $row, array $ids ) {
+		// Test links preview the form only and are never submitted.
+		if ( ! $ids || 'test' === $row->type ) {
+			return $ids;
+		}
+
+		// The same identity handle_submit() stores the review under.
+		if ( 'list' === $row->type ) {
+			$request = $this->request_for( $row );
+			$email   = $request && is_email( $request->email ) ? (string) $request->email : '';
+			$user_id = 0;
+		} else {
+			$email   = $this->token_email( $row );
+			$user_id = (int) $row->customer_id;
+		}
+
+		$reviewable = \RosetteReviews\Plugin::instance()->container()->get( 'reviewable' );
+		$out        = array();
+		foreach ( $ids as $product_id ) {
+			if ( $reviewable->has_reviewed( $email, $product_id, $user_id ) ) {
+				$this->tokens->mark_product( (int) $row->id, $product_id, 'reviewed' );
+				continue;
+			}
+			$out[] = $product_id;
+		}
+
+		return $out;
 	}
 
 	/**
@@ -293,7 +336,10 @@ class Landing implements Registerable {
 		}
 
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified above.
-		$input = wp_unslash( $_POST );
+		// Sanitized at intake (plain text, arrays throughout; the review text below), then per field.
+		$input = map_deep( wp_unslash( $_POST ), 'sanitize_textarea_field' );
+		// The review text keeps the markup WordPress allows in comments (links, emphasis), as core comments do.
+		$input['comment'] = isset( $_POST['comment'] ) && is_string( $_POST['comment'] ) ? wp_kses_data( wp_unslash( $_POST['comment'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		$raw = isset( $input['token'] ) ? sanitize_text_field( $input['token'] ) : '';
@@ -329,7 +375,7 @@ class Landing implements Registerable {
 			wp_send_json_error( array( 'message' => $spam->get_error_message() ), 400 );
 		}
 
-		if ( empty( $input['ndvr_consent'] ) ) {
+		if ( empty( $input['rosette_reviews_consent'] ) ) {
 			wp_send_json_error( array( 'message' => __( 'Please confirm consent to submit your review.', 'rosette-reviews' ) ), 400 );
 		}
 
@@ -337,7 +383,7 @@ class Landing implements Registerable {
 		// WooCommerce product average, so at least one valid score is required.
 		// Values outside the star range get their own message instead of being
 		// dropped silently.
-		$raw_scores = isset( $input['ndvr_criteria'] ) && is_array( $input['ndvr_criteria'] ) ? $input['ndvr_criteria'] : array();
+		$raw_scores = isset( $input['rosette_reviews_criteria'] ) && is_array( $input['rosette_reviews_criteria'] ) ? $input['rosette_reviews_criteria'] : array();
 		foreach ( $raw_scores as $val ) {
 			if ( is_scalar( $val ) && '' !== $val && ( ! is_numeric( $val ) || (float) $val < 0.5 || (float) $val > 5 ) ) {
 				wp_send_json_error( array( 'message' => __( 'Please choose a rating between 1 and 5 stars.', 'rosette-reviews' ) ), 400 );
@@ -362,9 +408,9 @@ class Landing implements Registerable {
 
 		// Required questions before any upload. An old template override without
 		// the questions sends no marker, and its submissions skip the check.
-		$fields  = \NdvReviews\Plugin::instance()->container()->get( 'review_fields' );
-		$answers = $fields->sanitize( isset( $input['ndvr_answers'] ) && is_array( $input['ndvr_answers'] ) ? $input['ndvr_answers'] : array() );
-		$present = \NdvReviews\Reviews\ReviewFieldRepository::parse_present( isset( $input['ndvr_answers_present'] ) ? $input['ndvr_answers_present'] : '' );
+		$fields  = \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' );
+		$answers = $fields->sanitize( isset( $input['rosette_reviews_answers'] ) && is_array( $input['rosette_reviews_answers'] ) ? $input['rosette_reviews_answers'] : array() );
+		$present = \RosetteReviews\Reviews\ReviewFieldRepository::parse_present( isset( $input['rosette_reviews_answers_present'] ) ? $input['rosette_reviews_answers_present'] : '' );
 		$checked = $fields->validate( $answers, 'list' === $row->type ? 'list_link' : 'magic_link', $present );
 		if ( is_wp_error( $checked ) ) {
 			wp_send_json_error( array( 'message' => $checked->get_error_message() ), 400 );
@@ -382,7 +428,7 @@ class Landing implements Registerable {
 
 		$media = array();
 		if ( $this->settings->get( 'photo_uploads' ) ) {
-			$uploaded = $this->upload->handle( 'ndvr_photos', $product_id );
+			$uploaded = $this->upload->handle( 'rosette_reviews_photos', $product_id );
 			if ( is_wp_error( $uploaded ) ) {
 				wp_send_json_error( array( 'message' => $uploaded->get_error_message() ), 400 );
 			}
@@ -405,15 +451,15 @@ class Landing implements Registerable {
 				$switched = false;
 			}
 		};
-		add_action( 'ndv-reviews/review_created', $restore, PHP_INT_MIN );
+		add_action( 'rosette_reviews_review_created', $restore, PHP_INT_MIN );
 		$result = $this->reviews->create(
 			array(
 				'product_id'      => $product_id,
 				'author'          => mb_substr( $author, 0, 60 ),
 				'email'           => $email,
 				'content'         => isset( $input['comment'] ) ? $input['comment'] : '',
-				'title'           => isset( $input['ndvr_title'] ) ? $input['ndvr_title'] : '',
-				'recommend'       => isset( $input['ndvr_recommend'] ) ? $input['ndvr_recommend'] : 'neutral',
+				'title'           => isset( $input['rosette_reviews_title'] ) ? $input['rosette_reviews_title'] : '',
+				'recommend'       => isset( $input['rosette_reviews_recommend'] ) ? $input['rosette_reviews_recommend'] : 'neutral',
 				'criteria'        => $criteria,
 				'media'           => $media,
 				'user_id'         => $is_list ? 0 : (int) $row->customer_id,
@@ -422,11 +468,11 @@ class Landing implements Registerable {
 				'answers_present' => $present,
 				'order_id'        => $is_list ? 0 : (int) $row->order_id,
 				'token_id'        => (int) $row->id,
-				'consent'         => ! empty( $input['ndvr_consent'] ),
+				'consent'         => ! empty( $input['rosette_reviews_consent'] ),
 				'approved'        => 0,
 			)
 		);
-		remove_action( 'ndv-reviews/review_created', $restore, PHP_INT_MIN );
+		remove_action( 'rosette_reviews_review_created', $restore, PHP_INT_MIN );
 
 		if ( is_wp_error( $result ) ) {
 			// Delete orphaned uploads when body validation fails (no media flood),
@@ -441,7 +487,7 @@ class Landing implements Registerable {
 		// explicitly. A list token only proves the mailbox: create() already
 		// verified it if, and only if, that email bought the product.
 		if ( in_array( $row->type, array( 'order', 'customer' ), true ) ) {
-			update_comment_meta( $result, '_ndvr_verified', 1 );
+			update_comment_meta( $result, '_rosette_reviews_verified', 1 );
 			update_comment_meta( $result, 'verified', 1 );
 		}
 
@@ -456,11 +502,11 @@ class Landing implements Registerable {
 			 * @param int $request_id Request id.
 			 * @param int $comment_id The new review.
 			 */
-			do_action( 'ndv-reviews/request_converted', (int) $request->id, (int) $result );
+			do_action( 'rosette_reviews_request_converted', (int) $request->id, (int) $result );
 		}
 
 		$approved = 'approved' === wp_get_comment_status( $result );
-		$message  = \NdvReviews\Plugin::instance()->container()->get( 'multilingual' )->with_locale(
+		$message  = \RosetteReviews\Plugin::instance()->container()->get( 'multilingual' )->with_locale(
 			$lang['locale'],
 			static function () use ( $approved, $result, $is_list ) {
 				$message = $approved
@@ -468,7 +514,7 @@ class Landing implements Registerable {
 					: __( 'Thank you. Your review was submitted and is awaiting moderation.', 'rosette-reviews' );
 
 				/** This filter is documented in includes/Forms/ReviewForm.php */
-				return (string) apply_filters( 'ndv-reviews/submit_success_message', $message, (int) $result, array( 'source' => $is_list ? 'list_link' : 'magic_link' ) );
+				return (string) apply_filters( 'rosette_reviews_submit_success_message', $message, (int) $result, array( 'source' => $is_list ? 'list_link' : 'magic_link' ) );
 			}
 		);
 		wp_send_json_success( array( 'message' => wp_strip_all_tags( $message ) ) );
@@ -529,17 +575,13 @@ class Landing implements Registerable {
 	}
 
 	/**
-	 * Each pending product's criteria, for its categories (RR-20).
+	 * Each pending product's criteria (those that apply to it).
 	 *
 	 * @param int[] $product_ids Product ids.
-	 * @return array<int,\NdvReviews\Reviews\Criteria[]>
+	 * @return array<int,\RosetteReviews\Reviews\Criteria[]>
 	 */
 	private function criteria_by_product( $product_ids ) {
 		$out = array();
-		// One term query for every product, only when some criterion is scoped.
-		if ( $product_ids && $this->criteria->has_scoped() ) {
-			update_object_term_cache( array_map( 'absint', (array) $product_ids ), 'product' );
-		}
 		foreach ( (array) $product_ids as $product_id ) {
 			$out[ (int) $product_id ] = $this->criteria->get_active( (int) $product_id );
 		}
@@ -610,16 +652,17 @@ class Landing implements Registerable {
 	<meta charset="<?php bloginfo( 'charset' ); ?>" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<meta name="robots" content="noindex,nofollow" />
+	<meta name="referrer" content="no-referrer" />
 	<title><?php echo esc_html( '' !== $title ? $title : __( 'Write a review', 'rosette-reviews' ) ); ?> — <?php bloginfo( 'name' ); ?></title>
 		<?php
 		// This standalone page never calls wp_head()/wp_enqueue_scripts, so the
 		// shared tokens handle (normally registered by Support\Assets on that
 		// hook) must be registered directly here too.
-		if ( ! wp_style_is( 'ndvr-tokens', 'registered' ) ) {
-			wp_register_style( 'ndvr-tokens', NDVR_URL . 'assets/css/tokens.css', array(), NDVR_VERSION );
+		if ( ! wp_style_is( 'rosette-reviews-tokens', 'registered' ) ) {
+			wp_register_style( 'rosette-reviews-tokens', ROSETTE_REVIEWS_URL . 'assets/css/tokens.css', array(), ROSETTE_REVIEWS_VERSION );
 		}
-		wp_enqueue_style( 'ndvr-collect', NDVR_URL . 'assets/css/collect.css', array( 'ndvr-tokens' ), NDVR_VERSION );
-		wp_enqueue_style( 'ndvr-reviews', NDVR_URL . 'assets/css/reviews.css', array( 'ndvr-tokens' ), NDVR_VERSION );
+		wp_enqueue_style( 'rosette-reviews-collect', ROSETTE_REVIEWS_URL . 'assets/css/collect.css', array( 'rosette-reviews-tokens' ), ROSETTE_REVIEWS_VERSION );
+		wp_enqueue_style( 'rosette-reviews', ROSETTE_REVIEWS_URL . 'assets/css/reviews.css', array( 'rosette-reviews-tokens' ), ROSETTE_REVIEWS_VERSION );
 
 		/**
 		 * Filter the style handles this standalone page prints (RR-00b E7). The
@@ -628,16 +671,16 @@ class Landing implements Registerable {
 		 *
 		 * @param string[] $handles Style handles.
 		 */
-		$styles = self::registered_handles( (array) apply_filters( 'ndv-reviews/landing_style_handles', array( 'ndvr-collect', 'ndvr-reviews' ) ), 'style' );
+		$styles = self::registered_handles( (array) apply_filters( 'rosette_reviews_landing_style_handles', array( 'rosette-reviews-collect', 'rosette-reviews' ) ), 'style' );
 		wp_print_styles( $styles );
 		?>
 </head>
-<body class="ndvr-collect-body">
-	<main class="ndvr-collect-main">
-		<?php echo $inner; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+<body class="rosette-reviews-collect-body">
+	<main class="rosette-reviews-collect-main">
+		<?php echo wp_kses( $inner, \RosetteReviews\Display\Html::allowed_html() ); ?>
 	</main>
 		<?php
-		wp_enqueue_script( 'ndvr-collect', NDVR_URL . 'assets/js/collect.js', array(), NDVR_VERSION, true );
+		wp_enqueue_script( 'rosette-reviews-collect', ROSETTE_REVIEWS_URL . 'assets/js/collect.js', array(), ROSETTE_REVIEWS_VERSION, true );
 
 		/**
 		 * Filter the script handles this standalone page prints (RR-00b E7).
@@ -645,7 +688,7 @@ class Landing implements Registerable {
 		 *
 		 * @param string[] $handles Script handles.
 		 */
-		wp_print_scripts( self::registered_handles( (array) apply_filters( 'ndv-reviews/landing_script_handles', array( 'ndvr-collect' ) ), 'script' ) );
+		wp_print_scripts( self::registered_handles( (array) apply_filters( 'rosette_reviews_landing_script_handles', array( 'rosette-reviews-collect' ) ), 'script' ) );
 		?>
 </body>
 </html>

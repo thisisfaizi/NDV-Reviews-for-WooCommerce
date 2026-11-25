@@ -2,12 +2,12 @@
 /**
  * Review photo uploads.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Forms;
+namespace RosetteReviews\Forms;
 
-use NdvReviews\Support\Settings;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -95,7 +95,7 @@ class Upload {
 
 		$files    = $this->normalize_files( $field );
 		$max      = max( 0, (int) $this->settings->get( 'max_photos', 5 ) );
-		$max_size = (int) apply_filters( 'ndv-reviews/max_photo_bytes', 5 * MB_IN_BYTES );
+		$max_size = (int) apply_filters( 'rosette_reviews_max_photo_bytes', 5 * MB_IN_BYTES );
 		$accepted = array();
 
 		// Validate every file (type and size) before storing any, so a bad file
@@ -110,10 +110,10 @@ class Upload {
 
 			$check = wp_check_filetype_and_ext( $file['tmp_name'], $file['name'], $this->allowed );
 			if ( empty( $check['ext'] ) || ! in_array( $check['type'], $this->allowed, true ) ) {
-				return new \WP_Error( 'ndvr_upload_type', __( 'Only JPG, PNG, GIF, or WebP images are allowed.', 'rosette-reviews' ) );
+				return new \WP_Error( 'rosette_reviews_upload_type', __( 'Only JPG, PNG, GIF, or WebP images are allowed.', 'rosette-reviews' ) );
 			}
 			if ( (int) $file['size'] > $max_size ) {
-				return new \WP_Error( 'ndvr_upload_size', __( 'One of your images is too large.', 'rosette-reviews' ) );
+				return new \WP_Error( 'rosette_reviews_upload_size', __( 'One of your images is too large.', 'rosette-reviews' ) );
 			}
 
 			$accepted[] = $file;
@@ -126,7 +126,7 @@ class Upload {
 			// move_uploaded_file() and passes the is_uploaded_file() test. We expose
 			// the single file under a temporary $_FILES key it can read. test_form is
 			// disabled because this is our AJAX request, not a standard form post.
-			$_FILES['ndvr_photo_tmp'] = array(
+			$_FILES['rosette_reviews_photo_tmp'] = array(
 				'name'     => $file['name'],
 				'type'     => $file['type'],
 				'tmp_name' => $file['tmp_name'],
@@ -134,9 +134,9 @@ class Upload {
 				'size'     => (int) $file['size'],
 			);
 
-			$attachment_id = media_handle_upload( 'ndvr_photo_tmp', $post_id, array(), array( 'test_form' => false ) );
+			$attachment_id = media_handle_upload( 'rosette_reviews_photo_tmp', $post_id, array(), array( 'test_form' => false ) );
 
-			unset( $_FILES['ndvr_photo_tmp'] );
+			unset( $_FILES['rosette_reviews_photo_tmp'] );
 
 			if ( is_wp_error( $attachment_id ) ) {
 				// Roll back the files already stored in this batch.
@@ -162,7 +162,7 @@ class Upload {
 		// IMPORTANT: do NOT wp_unslash() $_FILES. WordPress does not slash $_FILES,
 		// and unslashing corrupts Windows temp paths (C:\...\php123.tmp), which makes
 		// is_uploaded_file() fail. Only the file name is sanitized.
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce checked by the caller; $_FILES must stay raw (see above): name is sanitized, file goes through wp_check_filetype_and_ext() + media_handle_upload().
 		$raw = isset( $_FILES[ $field ] ) ? $_FILES[ $field ] : array();
 
 		if ( empty( $raw ) || ! isset( $raw['name'] ) ) {

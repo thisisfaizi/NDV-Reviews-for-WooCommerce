@@ -3,13 +3,13 @@
  * Customer review edits: settings, the "Edited" label, transparency and
  * privacy (RR-15).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Reviews;
+namespace RosetteReviews\Reviews;
 
-use NdvReviews\Support\Registerable;
-use NdvReviews\Support\Settings;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -46,12 +46,12 @@ class ReviewEdits implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'ndv-reviews/settings_fields', array( $this, 'register_fields' ) );
+		add_filter( 'rosette_reviews_settings_fields', array( $this, 'register_fields' ) );
 		// The "Edited" label is registered by Plugin::boot(), outside the
 		// filterable services, so it can't be removed (F8.1).
 		add_action( 'transition_comment_status', array( __CLASS__, 'mark_published' ), 10, 3 );
 		add_action( 'wp_insert_comment', array( __CLASS__, 'mark_inserted' ), 10, 2 );
-		add_filter( 'ndv-reviews/transparency_sentences', array( $this, 'transparency' ), 10, 2 );
+		add_filter( 'rosette_reviews_transparency_sentences', array( $this, 'transparency' ), 10, 2 );
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporter' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'register_eraser' ) );
 	}
@@ -94,7 +94,7 @@ class ReviewEdits implements Registerable {
 	 */
 	public function render_myaccount( $value ) {
 		?>
-		<p class="ndvr-field">
+		<p class="rosette-reviews-field">
 			<label><input type="checkbox" name="myaccount_enabled" value="1" <?php checked( ! empty( $value ) ); ?> /> <?php esc_html_e( 'Show a Reviews page in My Account', 'rosette-reviews' ); ?></label>
 		</p>
 		<?php
@@ -109,10 +109,10 @@ class ReviewEdits implements Registerable {
 	public function render_window( $value ) {
 		$value = min( ReviewEditor::WINDOW_MAX, max( 0, (int) ( is_scalar( $value ) ? $value : 30 ) ) );
 		?>
-		<p class="ndvr-field">
-			<label for="ndvr-edit-window"><?php esc_html_e( 'Customers can edit their review for this many days', 'rosette-reviews' ); ?></label><br>
-			<input type="number" id="ndvr-edit-window" name="<?php echo esc_attr( ReviewEditor::WINDOW_SETTING ); ?>" min="0" max="<?php echo (int) ReviewEditor::WINDOW_MAX; ?>" class="small-text" value="<?php echo esc_attr( (string) $value ); ?>" aria-describedby="ndvr-edit-window-help" />
-			<span class="description" id="ndvr-edit-window-help"><?php esc_html_e( '0 turns editing off. A published review stays as it is until you apply the customer\'s change; changed reviews are marked "Edited".', 'rosette-reviews' ); ?></span>
+		<p class="rosette-reviews-field">
+			<label for="rosette-reviews-edit-window"><?php esc_html_e( 'Customers can edit their review for this many days', 'rosette-reviews' ); ?></label><br>
+			<input type="number" id="rosette-reviews-edit-window" name="<?php echo esc_attr( ReviewEditor::WINDOW_SETTING ); ?>" min="0" max="<?php echo (int) ReviewEditor::WINDOW_MAX; ?>" class="small-text" value="<?php echo esc_attr( (string) $value ); ?>" aria-describedby="rosette-reviews-edit-window-help" />
+			<span class="description" id="rosette-reviews-edit-window-help"><?php esc_html_e( '0 turns editing off. A published review stays as it is until you apply the customer\'s change; changed reviews are marked "Edited".', 'rosette-reviews' ); ?></span>
 		</p>
 		<?php
 	}
@@ -131,7 +131,7 @@ class ReviewEdits implements Registerable {
 			return;
 		}
 		printf(
-			'<span class="ndvr-review-edited">%s</span>',
+			'<span class="rosette-reviews-review-edited">%s</span>',
 			sprintf(
 				/* translators: %s: date the review was edited (a <time> element). */
 				esc_html__( 'Edited %s', 'rosette-reviews' ),
@@ -205,7 +205,7 @@ class ReviewEdits implements Registerable {
 	 */
 	public function register_exporter( $exporters ) {
 		$exporters                      = (array) $exporters;
-		$exporters['ndv-reviews-edits'] = array(
+		$exporters['rosette-reviews-edits'] = array(
 			'exporter_friendly_name' => __( 'Rosette Reviews: review edits', 'rosette-reviews' ),
 			'callback'               => array( $this, 'export' ),
 		);
@@ -221,7 +221,7 @@ class ReviewEdits implements Registerable {
 	 */
 	public function register_eraser( $erasers ) {
 		$erasers                      = (array) $erasers;
-		$erasers['ndv-reviews-edits'] = array(
+		$erasers['rosette-reviews-edits'] = array(
 			'eraser_friendly_name' => __( 'Rosette Reviews: review edits', 'rosette-reviews' ),
 			'callback'             => array( $this, 'erase' ),
 		);
@@ -300,9 +300,9 @@ class ReviewEdits implements Registerable {
 					)
 				);
 				$items[] = array(
-					'group_id'    => 'ndvr_review_edits',
+					'group_id'    => 'rosette_reviews_review_edits',
 					'group_label' => __( 'Review edits', 'rosette-reviews' ),
-					'item_id'     => 'ndvr-review-edit-' . $id,
+					'item_id'     => 'rosette-reviews-review-edit-' . $id,
 					'data'        => $data,
 				);
 			}

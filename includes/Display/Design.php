@@ -3,12 +3,12 @@
  * Storefront design resolver — turns the Design settings into CSS classes and
  * an accent custom property.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Display;
+namespace RosetteReviews\Display;
 
-use NdvReviews\Support\Settings;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,7 +45,7 @@ class Design {
 				continue;
 			}
 			$suffix = str_replace( 'design_', '', $key );
-			$classes[] = 'ndvr-' . $suffix . '-' . $value;
+			$classes[] = 'rosette-reviews-' . $suffix . '-' . $value;
 		}
 
 		return implode( ' ', $classes );
@@ -61,12 +61,12 @@ class Design {
 	public static function rating_class( Settings $settings ) {
 		$value = (string) $settings->get( 'design_rating' );
 
-		return in_array( $value, self::$allowed['design_rating'], true ) ? 'ndvr-rating-' . $value : 'ndvr-rating-stars';
+		return in_array( $value, self::$allowed['design_rating'], true ) ? 'rosette-reviews-rating-' . $value : 'rosette-reviews-rating-stars';
 	}
 
 	/**
 	 * Inline CSS: accent (+ a readable text colour on it), rating and bar
-	 * colours, font, and text size as custom properties on :root. Attached to the shared `ndvr-tokens`
+	 * colours, font, and text size as custom properties on :root. Attached to the shared `rosette-reviews-tokens`
 	 * handle so every surface that loads one of our stylesheets gets it.
 	 *
 	 * @param Settings $settings Settings.
@@ -77,33 +77,33 @@ class Design {
 
 		$accent = self::sanitize_color( (string) $settings->get( 'design_accent' ) );
 		if ( '' !== $accent ) {
-			$vars[] = '--ndvr-accent:' . $accent;
-			$vars[] = '--ndvr-accent-ink:' . self::ink_for( $accent );
+			$vars[] = '--rosette-reviews-accent:' . $accent;
+			$vars[] = '--rosette-reviews-accent-ink:' . self::ink_for( $accent );
 		}
 
-		// Rating icon colour: stars and hearts on every surface (Pro widgets read the same tokens).
+		// Rating icon colour: stars and hearts on every surface (add-on widgets read the same tokens).
 		$rating = self::sanitize_color( (string) $settings->get( 'design_rating_color' ) );
 		if ( '' !== $rating ) {
-			$vars[] = '--ndvr-gold:' . $rating;
-			$vars[] = '--ndvr-heart:' . $rating;
+			$vars[] = '--rosette-reviews-gold:' . $rating;
+			$vars[] = '--rosette-reviews-heart:' . $rating;
 		}
 
 		// Rating bars: the star distribution and the criteria breakdown.
 		$bar = self::sanitize_color( (string) $settings->get( 'design_bar_color' ) );
 		if ( '' !== $bar ) {
-			$vars[] = '--ndvr-bar:' . $bar;
+			$vars[] = '--rosette-reviews-bar:' . $bar;
 		}
 
 		$fonts = self::fonts();
 		$font  = (string) $settings->get( 'design_font', 'system' );
 		if ( isset( $fonts[ $font ] ) && 'system' !== $font ) {
-			$vars[] = '--ndvr-font:' . $fonts[ $font ];
+			$vars[] = '--rosette-reviews-font:' . $fonts[ $font ];
 		}
 
 		$scales = self::scales();
 		$scale  = (string) $settings->get( 'design_scale', 'normal' );
 		if ( isset( $scales[ $scale ] ) && 'normal' !== $scale ) {
-			$vars[] = '--ndvr-text:' . $scales[ $scale ];
+			$vars[] = '--rosette-reviews-text:' . $scales[ $scale ];
 		}
 
 		return empty( $vars ) ? '' : ':root{' . implode( ';', $vars ) . ';}';

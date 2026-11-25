@@ -16,8 +16,8 @@ The reliable, self-hosted WooCommerce reviews plugin — multi-criteria ratings,
 
 ## Two-plugin architecture
 
-- `ndv-reviews` {badge:free:FREE} — published on WordPress.org. Genuinely useful on its own.
-- `ndv-reviews-pro` {badge:pro:PRO} — a separate add-on for automation, scale, AI, and extra channels. Boots on the `ndv-reviews/loaded` hook and never edits free files.
+- `rosette-reviews` {badge:free:FREE} — published on WordPress.org. Genuinely useful on its own.
+- `rosette-reviews-pro` {badge:pro:PRO} — a separate add-on for automation, scale, AI, and extra channels. Boots on the `rosette_reviews_loaded` hook and never edits free files.
 
 ## How to read these docs
 

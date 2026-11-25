@@ -2,25 +2,25 @@
 /**
  * One follow-up reminder after a free request was sent (RR-06).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Requests;
+namespace RosetteReviews\Requests;
 
-use NdvReviews\Support\Registerable;
-use NdvReviews\Support\Settings;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Hangs off RR-09's `ndv-reviews/request_sent`: when a free step-1 request
+ * Hangs off RR-09's `rosette_reviews_request_sent`: when a free step-1 request
  * (automatic or manual) went out, one step-2 row is queued N days later,
  * through the same pipeline, so the log, cooldown, suppression, consent,
  * exclusions and tracking apply. The step-2 row is checked again at send
  * time (turned off, a site filter, another sender), and the products are
  * the ones still not reviewed.
  *
- * Never touches Pro rows: Pro's steps are `origin=pro` and pass through the
+ * Never touches add-on rows: their steps are `origin=pro` and pass through the
  * send-time listener unchanged.
  */
 class Followups implements Registerable {
@@ -65,15 +65,15 @@ class Followups implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_action( 'ndv-reviews/request_sent', array( $this, 'on_request_sent' ), 10, 2 );
-		add_filter( 'ndv-reviews/request_eligible', array( $this, 'at_send' ), 10, 3 );
-		add_filter( 'ndv-reviews/settings_fields', array( $this, 'register_fields' ) );
-		add_filter( 'ndv-reviews/transparency_facts', array( $this, 'transparency_fact' ) );
+		add_action( 'rosette_reviews_request_sent', array( $this, 'on_request_sent' ), 10, 2 );
+		add_filter( 'rosette_reviews_request_eligible', array( $this, 'at_send' ), 10, 3 );
+		add_filter( 'rosette_reviews_settings_fields', array( $this, 'register_fields' ) );
+		add_filter( 'rosette_reviews_transparency_facts', array( $this, 'transparency_fact' ) );
 	}
 
 	/**
 	 * The built-in follow-up copy (before translation). RR-06P reads it as the
-	 * default for its later steps (NDVR_API 6).
+	 * default for its later steps (ROSETTE_REVIEWS_API 6).
 	 *
 	 * @return array{subject:string,body:string}
 	 */
@@ -119,8 +119,8 @@ class Followups implements Registerable {
 		}
 
 		/** This filter is documented in includes/Requests/Scheduler.php */
-		if ( ! apply_filters( 'ndv-reviews/should_send_reminder', true, $order_id ) ) {
-			return; // Pro automation or an ESP owns the sequence.
+		if ( ! apply_filters( 'rosette_reviews_should_send_reminder', true, $order_id ) ) {
+			return; // Add-on automation or an ESP owns the sequence.
 		}
 		$order = wc_get_order( $order_id );
 		if ( ! $order instanceof \WC_Order || $this->scheduler->order_already_requested( $order ) ) {
@@ -146,7 +146,7 @@ class Followups implements Registerable {
 	}
 
 	/**
-	 * Send-time rules for free follow-ups only; every other row (Pro steps
+	 * Send-time rules for free follow-ups only; every other row (add-on steps
 	 * included, whatever their source) passes through unchanged.
 	 *
 	 * @param true|\WP_Error      $eligible Decision so far.
@@ -164,7 +164,7 @@ class Followups implements Registerable {
 		if ( 'free' === ( $context['origin'] ?? '' ) && 'auto' === ( $context['source'] ?? '' ) && 1 === (int) ( $context['step'] ?? 1 )
 			&& 'send' === ( $context['stage'] ?? '' ) && ! is_wp_error( $eligible )
 			&& $order instanceof \WC_Order && $this->requests->has_sent( $order->get_id(), 'followup', 'free' ) ) {
-			return new \WP_Error( 'ndvr_already_requested', __( 'The customer already got a review request and a reminder for this order.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_already_requested', __( 'The customer already got a review request and a reminder for this order.', 'rosette-reviews' ) );
 		}
 
 		if ( 'free' !== ( $context['origin'] ?? '' ) || 'followup' !== ( $context['source'] ?? '' ) ) {
@@ -175,7 +175,7 @@ class Followups implements Registerable {
 		}
 
 		if ( ! $this->settings->get( 'followup_enabled' ) ) {
-			return new \WP_Error( 'ndvr_followup_disabled', __( 'Follow-ups were turned off after this one was scheduled.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_followup_disabled', __( 'Follow-ups were turned off after this one was scheduled.', 'rosette-reviews' ) );
 		}
 
 		$order_id = $order instanceof \WC_Order ? (int) $order->get_id() : 0;
@@ -188,11 +188,11 @@ class Followups implements Registerable {
 		 * @param int         $order_id Order id.
 		 * @param object|null $request  The follow-up row.
 		 */
-		if ( ! apply_filters( 'ndv-reviews/should_send_followup', true, $order_id, $request ) ) {
-			return new \WP_Error( 'ndvr_followup_filtered', __( 'Skipped by a site filter.', 'rosette-reviews' ) );
+		if ( ! apply_filters( 'rosette_reviews_should_send_followup', true, $order_id, $request ) ) {
+			return new \WP_Error( 'rosette_reviews_followup_filtered', __( 'Skipped by a site filter.', 'rosette-reviews' ) );
 		}
 		if ( $order instanceof \WC_Order && $this->scheduler->order_already_requested( $order ) ) {
-			return new \WP_Error( 'ndvr_already_requested', __( 'Another sender already asked this customer.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_already_requested', __( 'Another sender already asked this customer.', 'rosette-reviews' ) );
 		}
 
 		return $eligible;

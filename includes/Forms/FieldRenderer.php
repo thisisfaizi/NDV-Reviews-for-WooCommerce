@@ -2,10 +2,10 @@
 /**
  * Renders review questions on the customer forms (RR-11).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Forms;
+namespace RosetteReviews\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 final class FieldRenderer {
 
 	/**
-	 * Markup for the questions plus the `ndvr_answers_present` marker, which
+	 * Markup for the questions plus the `rosette_reviews_answers_present` marker, which
 	 * lists the rendered question ids ("12,15"), so a cached page that predates a
 	 * newly required question isn't blocked by it.
 	 *
@@ -32,23 +32,23 @@ final class FieldRenderer {
 		}
 		$prefix = sanitize_html_class( (string) $id_prefix );
 		ob_start();
-		echo '<div class="ndvr-questions">';
+		echo '<div class="rosette-reviews-questions">';
 		foreach ( $fields as $id => $field ) {
 			$id       = (int) $id;
-			$name     = 'ndvr_answers[' . $id . ']';
+			$name     = 'rosette_reviews_answers[' . $id . ']';
 			$current  = isset( $values[ $id ] ) ? (string) $values[ $id ] : '';
 			$required = ! empty( $field['required'] );
 			$mark     = $required ? ' <span class="required" aria-hidden="true">*</span>' : '';
 			if ( 'text' === $field['type'] ) {
 				$el = $prefix . 'f' . $id;
 				printf(
-					'<p class="ndvr-field ndvr-question ndvr-question-text"><label for="%1$s">%2$s%3$s</label><input type="text" id="%1$s" name="%4$s" maxlength="120" value="%5$s"%6$s /></p>',
+					'<p class="rosette-reviews-field rosette-reviews-question rosette-reviews-question-text"><label for="%1$s">%2$s%3$s</label><input type="text" id="%1$s" name="%4$s" maxlength="120" value="%5$s"%6$s /></p>',
 					esc_attr( $el ),
 					esc_html( $field['label'] ),
-					$mark, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup.
+					wp_kses_post( $mark ),
 					esc_attr( $name ),
 					esc_attr( $current ),
-					$required ? ' required' : '' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute.
+					esc_attr( $required ? ' required' : '' )
 				);
 				continue;
 			}
@@ -58,7 +58,7 @@ final class FieldRenderer {
 					'no'  => __( 'No', 'rosette-reviews' ),
 				)
 				: array_combine( (array) $field['options'], (array) $field['options'] );
-			printf( '<fieldset class="ndvr-field ndvr-question ndvr-question-%1$s"><legend>%2$s%3$s</legend>', esc_attr( $field['type'] ), esc_html( $field['label'] ), $mark ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $mark is fixed markup.
+			printf( '<fieldset class="rosette-reviews-field rosette-reviews-question rosette-reviews-question-%1$s"><legend>%2$s%3$s</legend>', esc_attr( $field['type'] ), esc_html( $field['label'] ), wp_kses_post( $mark ) );
 			$n = 0;
 			foreach ( (array) $options as $value => $text ) {
 				++$n;
@@ -69,13 +69,13 @@ final class FieldRenderer {
 					esc_attr( $name ),
 					esc_attr( (string) $value ),
 					checked( (string) $value, $current, false ),
-					$required ? ' required' : '', // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute.
+					esc_attr( $required ? ' required' : '' ),
 					esc_html( (string) $text )
 				);
 			}
 			echo '</fieldset>';
 		}
-		echo '<input type="hidden" name="ndvr_answers_present" value="' . esc_attr( implode( ',', array_map( 'intval', array_keys( $fields ) ) ) ) . '" />';
+		echo '<input type="hidden" name="rosette_reviews_answers_present" value="' . esc_attr( implode( ',', array_map( 'intval', array_keys( $fields ) ) ) ) . '" />';
 		echo '</div>';
 
 		return (string) ob_get_clean();

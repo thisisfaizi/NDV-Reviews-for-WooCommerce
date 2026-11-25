@@ -2,18 +2,18 @@
 /**
  * Incentive disclosure pill on review cards (RR-00b E9).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Display;
+namespace RosetteReviews\Display;
 
-use NdvReviews\Support\Registerable;
+use RosetteReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Prints "Offered/Received an incentive for reviewing" on any review whose
- * `_ndvr_incentive_offered` meta is set, on full cards and marquee cards.
+ * `_rosette_reviews_incentive_offered` meta is set, on full cards and marquee cards.
  *
  * It is a listener on the author-badge actions, not a template block, so it
  * survives theme overrides that keep those actions, and it stays when the
@@ -30,8 +30,8 @@ class ReviewBadges implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_action( 'ndv-reviews/review_author_badges', array( $this, 'incentive_pill' ), 5 );
-		add_action( 'ndv-reviews/marquee_author_badges', array( $this, 'incentive_pill' ), 5 );
+		add_action( 'rosette_reviews_review_author_badges', array( $this, 'incentive_pill' ), 5 );
+		add_action( 'rosette_reviews_marquee_author_badges', array( $this, 'incentive_pill' ), 5 );
 	}
 
 	/**
@@ -44,7 +44,7 @@ class ReviewBadges implements Registerable {
 		$review = is_array( $review ) ? $review : array();
 		$value  = isset( $review['incentive'] ) ? (string) $review['incentive'] : '';
 		if ( '' === $value && ! empty( $review['id'] ) ) {
-			$value = \NdvReviews\Reviews\ReviewQuery::incentive( (int) $review['id'] );
+			$value = \RosetteReviews\Reviews\ReviewQuery::incentive( (int) $review['id'] );
 		}
 		if ( '' === $value ) {
 			return;
@@ -62,11 +62,11 @@ class ReviewBadges implements Registerable {
 		 * @param string              $label  Default text.
 		 * @param array<string,mixed> $review Review view-model.
 		 */
-		$label = apply_filters( 'ndv-reviews/incentive_label', $default, $review );
+		$label = apply_filters( 'rosette_reviews_incentive_label', $default, $review );
 		if ( ! is_string( $label ) || '' === trim( $label ) ) {
 			$label = $default;
 		}
 
-		echo '<span class="ndvr-pill ndvr-incentive-badge">' . esc_html( $label ) . '</span>';
+		echo '<span class="rosette-reviews-pill rosette-reviews-incentive-badge">' . esc_html( $label ) . '</span>';
 	}
 }

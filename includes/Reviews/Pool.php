@@ -2,16 +2,16 @@
 /**
  * Review pooling resolver (S3).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Reviews;
+namespace RosetteReviews\Reviews;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Resolves the post a review's aggregate belongs to. Default is identity (the
- * post reviews itself). Pro maps variations / grouped / bundle children and
+ * post reviews itself). Add-ons map variations / grouped / bundle children and
  * arbitrary product groups onto a parent pool via the filter, and because
  * every aggregate read/write funnels through here, pooling stays consistent.
  *
@@ -25,7 +25,7 @@ class Pool {
 	 * Comment meta: the top-level product a review was written for, stored only
 	 * when the review lives on a different (pool) post (RR-00b E5).
 	 */
-	const POOLED_FROM_META = '_ndvr_pooled_from';
+	const POOLED_FROM_META = '_rosette_reviews_pooled_from';
 
 	/**
 	 * Resolve the pool id for a post.
@@ -43,7 +43,7 @@ class Pool {
 		 * @param int $pool_id Default: the post itself.
 		 * @param int $post_id The original post id.
 		 */
-		$pool_id = (int) apply_filters( 'ndv-reviews/review_pool_id', $post_id, $post_id );
+		$pool_id = (int) apply_filters( 'rosette_reviews_review_pool_id', $post_id, $post_id );
 
 		return $pool_id > 0 ? $pool_id : $post_id;
 	}
@@ -104,7 +104,7 @@ class Pool {
 		$placeholders = implode( ', ', array_fill( 0, count( $origins ), '%s' ) );
 		$params       = array_merge( array( self::POOLED_FROM_META ), $origins, array( $limit ) );
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one %s per origin.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- one %s per origin, all values passed as the $params array.
 		$ids = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT c.comment_ID
@@ -115,7 +115,7 @@ class Pool {
 				$params
 			)
 		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 
 		return array_map( 'intval', (array) $ids );
 	}
@@ -155,7 +155,7 @@ class Pool {
 		}
 
 		if ( $touched ) {
-			$ratings = \NdvReviews\Plugin::instance()->container()->get( 'rating_cache' );
+			$ratings = \RosetteReviews\Plugin::instance()->container()->get( 'rating_cache' );
 			foreach ( array_keys( $touched ) as $post_id ) {
 				wp_update_comment_count( $post_id );
 				$ratings->recalc_product( $post_id );

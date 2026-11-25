@@ -3,12 +3,12 @@
  * Anti-spam stack: honeypot, per-IP rate limiting, optional captcha
  * (Google reCAPTCHA v3, Cloudflare Turnstile or hCaptcha).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Forms;
+namespace RosetteReviews\Forms;
 
-use NdvReviews\Support\Settings;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,7 +20,7 @@ class AntiSpam {
 	/**
 	 * Honeypot field name (must remain empty).
 	 */
-	const HONEYPOT = 'ndvr_hp_url';
+	const HONEYPOT = 'rosette_reviews_hp_url';
 
 	/**
 	 * Captcha providers (RR-13).
@@ -32,7 +32,7 @@ class AntiSpam {
 	 */
 	const VERIFY_URLS = array(
 		'recaptcha' => 'https://www.google.com/recaptcha/api/siteverify',
-		'turnstile' => 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+		'turnstile' => 'https://challenges.cloudflare.com/turnstile/v0/siteverify', // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Opt-in captcha server-side verify endpoint, disclosed in readme External services.
 		'hcaptcha'  => 'https://api.hcaptcha.com/siteverify',
 	);
 
@@ -41,16 +41,16 @@ class AntiSpam {
 	 * from the `onload` callback, once the API has read these options.
 	 */
 	const SCRIPT_URLS = array(
-		'turnstile' => 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=ndvrCaptchaReady',
+		'turnstile' => 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=rosetteReviewsCaptchaReady', // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Opt-in captcha provider script must load from the provider, disclosed in readme External services.
 		// recaptchacompat=off: no window.grecaptcha hook clashing with real reCAPTCHA plugins.
-		'hcaptcha'  => 'https://js.hcaptcha.com/1/api.js?render=explicit&recaptchacompat=off&onload=ndvrCaptchaReady',
+		'hcaptcha'  => 'https://js.hcaptcha.com/1/api.js?render=explicit&recaptchacompat=off&onload=rosetteReviewsCaptchaReady',
 	);
 
 	/**
 	 * Printed before the Turnstile / hCaptcha script: the `onload` callback that
 	 * runs the queued widget renders of reviews.js and collect.js.
 	 */
-	const READY_JS = 'window.ndvrCaptchaQueue=window.ndvrCaptchaQueue||[];window.ndvrCaptchaReady=function(){var q=window.ndvrCaptchaQueue;window.ndvrCaptchaLoaded=true;window.ndvrCaptchaQueue=[];for(var i=0;i<q.length;i++){try{q[i]();}catch(e){}}};';
+	const READY_JS = 'window.rosetteReviewsCaptchaQueue=window.rosetteReviewsCaptchaQueue||[];window.rosetteReviewsCaptchaReady=function(){var q=window.rosetteReviewsCaptchaQueue;window.rosetteReviewsCaptchaLoaded=true;window.rosetteReviewsCaptchaQueue=[];for(var i=0;i<q.length;i++){try{q[i]();}catch(e){}}};';
 
 	/**
 	 * Longest token sent for verification (Turnstile documents 2048 characters).
@@ -60,7 +60,7 @@ class AntiSpam {
 	/**
 	 * Transient recording the last time a provider couldn't be reached.
 	 */
-	const UNREACHABLE = 'ndvr_captcha_unreachable';
+	const UNREACHABLE = 'rosette_reviews_captcha_unreachable';
 
 	/**
 	 * Settings accessor.
@@ -95,7 +95,7 @@ class AntiSpam {
 	public function check( array $input, $authenticated = false ) {
 		// 1. Honeypot — bots fill hidden fields.
 		if ( ! $this->honeypot_ok( $input ) ) {
-			return new \WP_Error( 'ndvr_spam_honeypot', __( 'Your submission could not be processed.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_spam_honeypot', __( 'Your submission could not be processed.', 'rosette-reviews' ) );
 		}
 
 		if ( true === $authenticated ) {
@@ -113,7 +113,7 @@ class AntiSpam {
 		if ( 'none' !== $provider ) {
 			$token = '';
 			// Ours first, then the old reCAPTCHA field, then the widgets' own inputs.
-			foreach ( array( 'ndvr_captcha_token', 'ndvr_recaptcha_token', 'cf-turnstile-response', 'h-captcha-response' ) as $field ) {
+			foreach ( array( 'rosette_reviews_captcha_token', 'rosette_reviews_recaptcha_token', 'cf-turnstile-response', 'h-captcha-response' ) as $field ) {
 				if ( '' === $token && isset( $input[ $field ] ) && is_string( $input[ $field ] ) ) {
 					$token = sanitize_text_field( $input[ $field ] );
 				}
@@ -150,7 +150,7 @@ class AntiSpam {
 		 *
 		 * @param int $max Default ceiling.
 		 */
-		$max = (int) apply_filters( 'ndv-reviews/rate_limit_per_hour', 5 );
+		$max = (int) apply_filters( 'rosette_reviews_rate_limit_per_hour', 5 );
 
 		return $this->rate_limit( 'submit', $max );
 	}
@@ -171,8 +171,8 @@ class AntiSpam {
 	 *
 	 * Every attempt counts, pass or fail, so a stream of invalid requests can't
 	 * bypass the limit. Buckets are independent: `report` never touches
-	 * `submit`. Keys are `ndvr_rl_{bucket}_{hash}`; the `submit` bucket keeps
-	 * its original `ndvr_rl_{iphash}` key so existing counters carry over.
+	 * `submit`. Keys are `rosette_reviews_rl_{bucket}_{hash}`; the `submit` bucket keeps
+	 * its original `rosette_reviews_rl_{iphash}` key so existing counters carry over.
 	 *
 	 * @param string $bucket       Bucket slug (submit, report, edit, list, ...).
 	 * @param int    $max_per_hour Attempts allowed per hour; 0 or less disables.
@@ -193,7 +193,7 @@ class AntiSpam {
 			$message = 'submit' === $bucket
 				? __( 'You are submitting reviews too quickly. Please try again later.', 'rosette-reviews' )
 				: __( 'You are doing that too often. Please try again later.', 'rosette-reviews' );
-			return new \WP_Error( 'ndvr_spam_rate', $message );
+			return new \WP_Error( 'rosette_reviews_spam_rate', $message );
 		}
 
 		// Count this attempt now, before the caller's own validation can fail,
@@ -214,7 +214,7 @@ class AntiSpam {
 		if ( '' === $subject ) {
 			$hash = $this->ip_hash();
 			if ( 'submit' === $bucket ) {
-				return 'ndvr_rl_' . $hash;
+				return 'rosette_reviews_rl_' . $hash;
 			}
 		} else {
 			// A subject (for example "user:42") replaces the IP, so a per-user
@@ -223,7 +223,7 @@ class AntiSpam {
 		}
 
 		// Transient names are capped at 172 characters; keep the slug short.
-		return 'ndvr_rl_' . substr( $bucket, 0, 20 ) . '_' . $hash;
+		return 'rosette_reviews_rl_' . substr( $bucket, 0, 20 ) . '_' . $hash;
 	}
 
 	/**
@@ -249,7 +249,7 @@ class AntiSpam {
 	 * @return string none|recaptcha|turnstile|hcaptcha
 	 */
 	public static function provider() {
-		$raw = get_option( NDVR_OPTION_SETTINGS, array() );
+		$raw = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array() );
 		$raw = is_array( $raw ) ? $raw : array();
 		if ( isset( $raw['captcha_provider'] ) && in_array( $raw['captcha_provider'], self::PROVIDERS, true ) ) {
 			return (string) $raw['captcha_provider'];
@@ -269,7 +269,7 @@ class AntiSpam {
 			return '';
 		}
 
-		return (string) \NdvReviews\Plugin::instance()->container()->get( 'settings' )->get( $provider . '_site_key', '' );
+		return (string) \RosetteReviews\Plugin::instance()->container()->get( 'settings' )->get( $provider . '_site_key', '' );
 	}
 
 	/**
@@ -295,7 +295,7 @@ class AntiSpam {
 			return false;
 		}
 
-		return '' !== (string) \NdvReviews\Plugin::instance()->container()->get( 'settings' )->get( 'recaptcha' === $provider ? 'recaptcha_secret' : $provider . '_secret', '' );
+		return '' !== (string) \RosetteReviews\Plugin::instance()->container()->get( 'settings' )->get( 'recaptcha' === $provider ? 'recaptcha_secret' : $provider . '_secret', '' );
 	}
 
 	/**
@@ -309,7 +309,7 @@ class AntiSpam {
 		if ( 'none' === $provider ) {
 			return '';
 		}
-		$handle = 'ndvr-' . $provider;
+		$handle = 'rosette-reviews-' . $provider;
 		if ( ! wp_script_is( $handle, 'registered' ) ) {
 			$src = 'recaptcha' === $provider
 				? 'https://www.google.com/recaptcha/api.js?render=' . rawurlencode( self::site_key( 'recaptcha' ) )
@@ -363,7 +363,7 @@ class AntiSpam {
 
 		// Empty, or longer than any real token: refused without a request.
 		if ( '' === $token || strlen( $token ) > self::TOKEN_MAX ) {
-			return new \WP_Error( 'ndvr_spam_captcha', __( 'Captcha verification failed. Please try again.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_spam_captcha', __( 'Captcha verification failed. Please try again.', 'rosette-reviews' ) );
 		}
 
 		/**
@@ -372,7 +372,7 @@ class AntiSpam {
 		 * @param string $url      Endpoint.
 		 * @param string $provider recaptcha|turnstile|hcaptcha.
 		 */
-		$url = (string) apply_filters( 'ndv-reviews/captcha_verify_url', self::VERIFY_URLS[ $provider ], $provider );
+		$url = (string) apply_filters( 'rosette_reviews_captcha_verify_url', self::VERIFY_URLS[ $provider ], $provider );
 		// A filtered URL that isn't a valid public http(s) URL would fail open on
 		// every request; use the provider's own endpoint instead. Checked only
 		// when filtered, because the check resolves the host.
@@ -400,7 +400,7 @@ class AntiSpam {
 		// A transport error or a provider 5xx is an outage, not a verdict.
 		$code = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
 		if ( is_wp_error( $response ) || $code >= 500 ) {
-			$error = is_wp_error( $response ) ? $response : new \WP_Error( 'ndvr_captcha_http_' . $code, sprintf( 'HTTP %d', $code ) );
+			$error = is_wp_error( $response ) ? $response : new \WP_Error( 'rosette_reviews_captcha_http_' . $code, sprintf( 'HTTP %d', $code ) );
 			set_transient(
 				self::UNREACHABLE,
 				array(
@@ -420,14 +420,14 @@ class AntiSpam {
 			 * @param string    $provider Provider.
 			 * @param \WP_Error $error    The request error.
 			 */
-			do_action( 'ndv-reviews/captcha_unreachable', $provider, $error );
+			do_action( 'rosette_reviews_captcha_unreachable', $provider, $error );
 			return true;
 		}
 
 		$body = json_decode( wp_remote_retrieve_body( $response ), true );
 		$body = is_array( $body ) ? $body : array();
 		if ( true !== ( $body['success'] ?? null ) ) {
-			return new \WP_Error( 'ndvr_spam_captcha', __( 'Captcha verification failed. Please try again.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_spam_captcha', __( 'Captcha verification failed. Please try again.', 'rosette-reviews' ) );
 		}
 		// The provider answers again: clear the outage note.
 		if ( false !== get_transient( self::UNREACHABLE ) ) {
@@ -442,12 +442,12 @@ class AntiSpam {
 		 *
 		 * @param float $threshold Default 0.5.
 		 */
-		$threshold = (float) apply_filters( 'ndv-reviews/recaptcha_threshold', 0.5 );
+		$threshold = (float) apply_filters( 'rosette_reviews_recaptcha_threshold', 0.5 );
 
 		// v3 answers carry a score and the action the form sent; a response
 		// without a score (a v2 key) or for another action is refused.
 		if ( ! isset( $body['score'] ) || (float) $body['score'] < $threshold || ( isset( $body['action'] ) && 'review' !== $body['action'] ) ) {
-			return new \WP_Error( 'ndvr_spam_captcha', __( 'Captcha verification failed. Please try again.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_spam_captcha', __( 'Captcha verification failed. Please try again.', 'rosette-reviews' ) );
 		}
 
 		return true;

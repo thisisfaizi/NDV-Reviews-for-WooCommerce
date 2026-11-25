@@ -7,10 +7,10 @@
  * at load time (only the ABSPATH guard), uses no class but Installer, and its
  * registry is plain literals with no filters (no listener is loaded anyway).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews;
+namespace RosetteReviews;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -40,105 +40,120 @@ final class Uninstall {
 	public static function registry() {
 		return array(
 			'options'               => array(
-				'ndv_reviews_settings',
-				'ndv_reviews_consent_enabled_at',
-				'ndv_reviews_ml_strings_hash',
-				'ndv_reviews_db_version',
-				'ndv_reviews_unsubscribed',
-				'ndv_reviews_rewrite_flushed',
-				'ndv_reviews_upgrade_lock',
-				'ndv_reviews_upgrade_error',
-				'ndv_reviews_media_resweep_cursor',
-				'ndv_reviews_backfill_purchase_done', // RR-23.
-				'ndv_reviews_backfill_purchase_cursor',
-				'ndv_reviews_health', // RR-24.
+				'rosette_reviews_settings',
+				'rosette_reviews_consent_enabled_at',
+				'rosette_reviews_ml_strings_hash',
+				'rosette_reviews_db_version',
+				'rosette_reviews_unsubscribed',
+				'rosette_reviews_rewrite_flushed',
+				'rosette_reviews_upgrade_lock',
+				'rosette_reviews_upgrade_error',
+				'rosette_reviews_media_resweep_cursor',
+				'rosette_reviews_backfill_purchase_done', // RR-23.
+				'rosette_reviews_backfill_purchase_cursor',
+				'rosette_reviews_health', // RR-24.
+				'rosette_reviews_legacy_migrated', // 2026-10-16 rename (Support\LegacyMigration).
+				'rosette_reviews_legacy_lock',
+				'rosette_reviews_legacy_attempts',
+				'rosette_reviews_legacy_leftovers',
+				// Classic widget instances (WP_Widget stores them as widget_{id_base}).
+				'widget_rosette_reviews_marquee',
+				'widget_rosette_reviews_rating_badge',
+				'widget_rosette_reviews_recent_reviews',
+				'widget_rosette_reviews_summary',
+				'widget_rosette_reviews_top_rated',
 			),
 			'option_prefixes'       => array(
-				'ndv_reviews_invite_lock_', // RR-22.
+				'rosette_reviews_invite_lock_', // RR-22.
 			),
 			'transients'            => array(
-				'ndv_reviews_activated',
-				'ndvr_upgrade_backoff',
-				'ndvr_recover_checked',
-				'ndvr_tp_import',
-				'ndvr_risk_counts', // RR-21.
-				'ndvr_health_sales', // RR-24.
-				'ndvr_health_sales_partial',
+				'rosette_reviews_activated',
+				'rosette_reviews_upgrade_backoff',
+				'rosette_reviews_recover_checked',
+				'rosette_reviews_tp_import',
+				'rosette_reviews_risk_counts', // RR-21.
+				'rosette_reviews_health_sales', // RR-24.
+				'rosette_reviews_health_sales_partial',
+				'rosette_reviews_report_mails', // RR-14 Reports::MAIL_COUNTER.
+				'rosette_reviews_captcha_unreachable', // RR-13 AntiSpam::UNREACHABLE.
 			),
 			'transient_prefixes'    => array(
-				'ndvr_rl_',
-				'ndvr_request_stats_',
-				'ndvr_order_action_notice_',
-				'ndvr_edit_saved_', // RR-22.
-				'ndvr_recovery_notice_',
+				'rosette_reviews_rl_',
+				'rosette_reviews_request_stats_',
+				'rosette_reviews_order_action_notice_',
+				'rosette_reviews_edit_saved_', // RR-22.
+				'rosette_reviews_recovery_notice_',
+				'rosette_reviews_edit_mail_', // PendingEdits once-per-review mail guard.
+				'rosette_reviews_edit_draft_', // MyAccountReviews draft.
+				'rosette_reviews_sq_', // ReviewQuery search cache.
 			),
 			'comment_meta'          => array(
-				'_ndvr_risk',
-				'_ndvr_risk_reasons',
-				'_ndvr_risk_held',
-				'_ndvr_token_id',
-				'_ndvr_recovery_status',
-				'_ndvr_recovery_note',
-				'_ndvr_recovery_resolved_at',
-				'_ndvr_recovery_invited_at',
-				'_ndvr_purchased_at',
-				'_ndvr_overall_rating',
-				'_ndvr_source',
-				'_ndvr_verified',
-				'_ndvr_title',
-				'_ndvr_recommend',
-				'_ndvr_helpful_up',
-				'_ndvr_tag',
-				'_ndvr_order_id',
-				'_ndvr_consent',
-				'_ndvr_import_hash',
-				'_ndvr_pooled_from',
-				'_ndvr_incentive_offered',
-				'_ndvr_answers',
-				'_ndvr_report_count',
-				'_ndvr_report_held',
-				'_ndvr_report_held_n',
-				'_ndvr_pending_edit',
-				'_ndvr_edited_at',
-				'_ndvr_edit_discarded',
-				'_ndvr_published_once',
+				'_rosette_reviews_risk',
+				'_rosette_reviews_risk_reasons',
+				'_rosette_reviews_risk_held',
+				'_rosette_reviews_token_id',
+				'_rosette_reviews_recovery_status',
+				'_rosette_reviews_recovery_note',
+				'_rosette_reviews_recovery_resolved_at',
+				'_rosette_reviews_recovery_invited_at',
+				'_rosette_reviews_purchased_at',
+				'_rosette_reviews_overall_rating',
+				'_rosette_reviews_source',
+				'_rosette_reviews_verified',
+				'_rosette_reviews_title',
+				'_rosette_reviews_recommend',
+				'_rosette_reviews_helpful_up',
+				'_rosette_reviews_tag',
+				'_rosette_reviews_order_id',
+				'_rosette_reviews_consent',
+				'_rosette_reviews_import_hash',
+				'_rosette_reviews_pooled_from',
+				'_rosette_reviews_incentive_offered',
+				'_rosette_reviews_answers',
+				'_rosette_reviews_report_count',
+				'_rosette_reviews_report_held',
+				'_rosette_reviews_report_held_n',
+				'_rosette_reviews_pending_edit',
+				'_rosette_reviews_edited_at',
+				'_rosette_reviews_edit_discarded',
+				'_rosette_reviews_published_once',
 			),
 			'comment_meta_prefixes' => array(
-				'_ndvr_ans_',
+				'_rosette_reviews_ans_',
 			),
 			'post_meta'             => array(
-				'_ndvr_average_rating',
-				'_ndvr_review_count',
-				'_ndvr_rating_count',
+				'_rosette_reviews_average_rating',
+				'_rosette_reviews_review_count',
+				'_rosette_reviews_rating_count',
 			),
 			'order_meta'            => array(
-				'_ndvr_review_consent',
-				'_ndvr_review_consent_at',
-				'_ndvr_review_consent_text',
-				'_ndvr_review_consent_via',
-				'_wc_other/ndv-reviews/review-email-consent',
+				'_rosette_reviews_review_consent',
+				'_rosette_reviews_review_consent_at',
+				'_rosette_reviews_review_consent_text',
+				'_rosette_reviews_review_consent_via',
+				'_wc_other/rosette-reviews/review-email-consent',
 			),
 			'user_meta'             => array(
-				'ndvr_setup_dismissed',
-				'ndvr_health_notice_dismissed',
-				'ndvr_transparency_notice_dismissed',
-				'_wc_other/ndv-reviews/review-email-consent',
+				'rosette_reviews_setup_dismissed',
+				'rosette_reviews_health_notice_dismissed',
+				'rosette_reviews_transparency_notice_dismissed',
+				'_wc_other/rosette-reviews/review-email-consent',
 			),
 			'scheduler_hooks'       => array(
-				'ndvr_review_field_reindex',
-				'ndvr_send_request',
-				'ndvr_requests_recover',
-				'ndvr_media_cleanup',
-				'ndvr_backfill_purchase_dates', // RR-23.
-				'ndvr_health_recompute', // RR-24.
-				'ndvr_health_recent_sales',
+				'rosette_reviews_review_field_reindex',
+				'rosette_reviews_send_request',
+				'rosette_reviews_requests_recover',
+				'rosette_reviews_media_cleanup',
+				'rosette_reviews_backfill_purchase_dates', // RR-23.
+				'rosette_reviews_health_recompute', // RR-24.
+				'rosette_reviews_health_recent_sales',
 			),
 		);
 	}
 
 	/**
 	 * Remove the plugin's data. Order matters: the review-id query reads
-	 * `_ndvr_*` meta and the review_media table, so it runs before anything is
+	 * `_rosette_reviews_*` meta and the review_media table, so it runs before anything is
 	 * deleted, and the comment-meta sweep runs after the reviews are gone.
 	 *
 	 * @param bool $dry_run When true, nothing is changed; the log lists what would be.
@@ -149,7 +164,7 @@ final class Uninstall {
 
 		$log      = array();
 		$registry = self::registry();
-		wp_cache_delete( 'review_fields', 'ndvr' );
+		wp_cache_delete( 'review_fields', 'rosette_reviews' );
 
 		// 1. Capture the reviews this plugin created, and their uploads.
 		$review_ids     = self::review_ids();
@@ -171,11 +186,17 @@ final class Uninstall {
 			}
 		}
 
-		// 3. Drop the tables.
-		foreach ( Installer::table_names() as $table ) {
-			$log[] = 'table: ' . $table;
+		// 3. Drop the tables: ours, plus any other table under our prefix (1.0.0
+		// created a few more, and an add-on may keep its own there).
+		$tables = Installer::table_names();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$extra  = (array) $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX ) . '%' ) );
+		$tables = array_values( array_unique( array_merge( $tables, array_map( 'strval', $extra ) ) ) );
+		foreach ( $tables as $name ) {
+			$log[] = 'table: ' . $name;
 			if ( ! $dry_run ) {
-				// Table name is $wpdb->prefix + a hardcoded list; not user input.
+				// Table name is $wpdb->prefix + our prefix (a hardcoded list or SHOW TABLES); not user input.
+				$table = esc_sql( $name );
 				$wpdb->query( "DROP TABLE IF EXISTS `{$table}`" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange
 			}
 		}
@@ -254,11 +275,11 @@ final class Uninstall {
 	/**
 	 * Reviews this plugin created.
 	 *
-	 * `_ndvr_overall_rating`/`_ndvr_source` alone are not enough: RatingCache and
+	 * `_rosette_reviews_overall_rating`/`_rosette_reviews_source` alone are not enough: RatingCache and
 	 * the WooCommerce backfill also write them onto the store's native reviews
 	 * (source 'import', or 'erased' after a GDPR erasure), and those must
 	 * survive. ReviewRepository::create() is the only writer of
-	 * `_ndvr_recommend`; reviews created outside it never carry
+	 * `_rosette_reviews_recommend`; reviews created outside it never carry
 	 * 'import'/'erased'.
 	 *
 	 * @return int[]
@@ -269,8 +290,8 @@ final class Uninstall {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$ids = $wpdb->get_col(
 			"SELECT DISTINCT comment_id FROM {$wpdb->commentmeta}
-			WHERE meta_key = '_ndvr_recommend'
-			OR ( meta_key = '_ndvr_source' AND meta_value NOT IN ( 'import', 'erased' ) )"
+			WHERE meta_key = '_rosette_reviews_recommend'
+			OR ( meta_key = '_rosette_reviews_source' AND meta_value NOT IN ( 'import', 'erased' ) )"
 		);
 
 		return array_map( 'intval', (array) $ids );
@@ -279,7 +300,7 @@ final class Uninstall {
 	/**
 	 * Photos uploaded with the given reviews (read before the media table is
 	 * dropped). Reviews a merchant wrote in the admin reference existing
-	 * media-library items (`_ndvr_admin_created`), so those are left alone, as
+	 * media-library items (`_rosette_reviews_admin_created`), so those are left alone, as
 	 * is any attachment another surviving review still uses.
 	 *
 	 * @param int[] $review_ids Reviews being deleted.
@@ -292,7 +313,7 @@ final class Uninstall {
 			return array();
 		}
 
-		$table = $wpdb->prefix . NDVR_TABLE_PREFIX . 'review_media';
+		$table = esc_sql( $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'review_media' );
 		if ( ! self::table_exists( $table ) ) {
 			return array();
 		}
@@ -305,7 +326,7 @@ final class Uninstall {
 		foreach ( (array) $rows as $row ) {
 			$comment_id    = (int) $row->comment_id;
 			$attachment_id = (int) $row->attachment_id;
-			if ( ! isset( $deleting[ $comment_id ] ) || get_comment_meta( $comment_id, '_ndvr_admin_created', true ) ) {
+			if ( ! isset( $deleting[ $comment_id ] ) || get_comment_meta( $comment_id, '_rosette_reviews_admin_created', true ) ) {
 				$keep[ $attachment_id ] = true;
 			} else {
 				$drop[ $attachment_id ] = true;
@@ -326,7 +347,7 @@ final class Uninstall {
 
 		$placeholders = implode( ', ', array_fill( 0, count( $keys ), '%s' ) );
 
-		$hpos = $wpdb->prefix . 'wc_orders_meta';
+		$hpos = esc_sql( $wpdb->prefix . 'wc_orders_meta' );
 		if ( self::table_exists( $hpos ) ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table from prefix + literal; one %s per key.
 			$wpdb->query( $wpdb->prepare( "DELETE FROM `{$hpos}` WHERE meta_key IN ( {$placeholders} )", $keys ) );
@@ -356,7 +377,7 @@ final class Uninstall {
 			return;
 		}
 
-		$table = $wpdb->prefix . 'actionscheduler_actions';
+		$table = esc_sql( $wpdb->prefix . 'actionscheduler_actions' );
 		if ( ! self::table_exists( $table ) ) {
 			return;
 		}

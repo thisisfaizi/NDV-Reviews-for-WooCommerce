@@ -2,13 +2,13 @@
 /**
  * Helpful voting on reviews.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Reviews;
+namespace RosetteReviews\Reviews;
 
-use NdvReviews\Support\Registerable;
-use NdvReviews\Support\Db;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,8 +17,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class Votes implements Registerable {
 
-	const NONCE_ACTION = 'ndvr_vote';
-	const AJAX_ACTION  = 'ndvr_vote';
+	const NONCE_ACTION = 'rosette_reviews_vote';
+	const AJAX_ACTION  = 'rosette_reviews_vote';
 
 	/**
 	 * Register hooks.
@@ -50,7 +50,7 @@ class Votes implements Registerable {
 		$result = $this->vote( $comment_id );
 
 		if ( is_wp_error( $result ) ) {
-			wp_send_json_error( array( 'message' => $result->get_error_message() ), 409 );
+			wp_send_json_error( array( 'message' => $result->get_error_message() ), 'rosette_reviews_already_voted' === $result->get_error_code() ? 409 : 500 );
 		}
 
 		wp_send_json_success(
@@ -72,9 +72,10 @@ class Votes implements Registerable {
 
 		$user_id = get_current_user_id();
 		$ip_hash = $user_id ? null : $this->ip_hash();
-		$table   = Db::table( 'review_votes' );
+		$table   = esc_sql( Db::table( 'review_votes' ) );
 
-		$inserted = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table is esc_sql()'d Db::table(); INSERT IGNORE on the unique key is the vote dedup.
+		$inserted = $wpdb->query(
 			$wpdb->prepare(
 				"INSERT IGNORE INTO {$table} (comment_id, user_id, ip_hash, vote, created_at) VALUES (%d, %d, %s, 1, %s)",
 				$comment_id,
@@ -83,15 +84,33 @@ class Votes implements Registerable {
 				current_time( 'mysql', true )
 			)
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
+		if ( false === $inserted ) {
+			// A database error (a missing table, a read-only replica) is not a duplicate.
+			return new \WP_Error( 'rosette_reviews_vote_db', __( 'Your vote could not be saved. Please try again.', 'rosette-reviews' ) );
+		}
 		if ( ! $inserted ) {
-			return new \WP_Error( 'ndvr_already_voted', __( 'You have already marked this review as helpful.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_already_voted', __( 'You have already marked this review as helpful.', 'rosette-reviews' ) );
 		}
 
+		return self::recount( $comment_id );
+	}
+
+	/**
+	 * Set a review's cached helpful count from its vote rows.
+	 *
+	 * @param int $comment_id Comment id.
+	 * @return int The count.
+	 */
+	public static function recount( $comment_id ) {
+		global $wpdb;
+
+		$table = esc_sql( Db::table( 'review_votes' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$table}` WHERE comment_id = %d AND vote = 1", $comment_id ) );
 
-		update_comment_meta( $comment_id, '_ndvr_helpful_up', $count );
+		update_comment_meta( $comment_id, '_rosette_reviews_helpful_up', $count );
 
 		return $count;
 	}

@@ -8,7 +8,7 @@
  *
  * Only for the throwaway QA site: it deletes options and queued jobs.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
 // phpcs:disable WordPress.PHP.DevelopmentFunctions, WordPress.DB.DirectDatabaseQuery -- QA script, never shipped.
@@ -19,7 +19,7 @@ global $wpdb;
 $log = array();
 
 // Pro settings and the "coupon wording" flag that rr-01/rr-02 set.
-foreach ( array( 'ndv_reviews_pro_settings', 'ndv_reviews_pro_incentive_used' ) as $option ) {
+foreach ( array( 'rosette_reviews_pro_settings', 'rosette_reviews_pro_incentive_used' ) as $option ) {
 	if ( false !== get_option( $option, false ) ) {
 		delete_option( $option );
 		$log[] = "deleted option {$option}";
@@ -27,7 +27,7 @@ foreach ( array( 'ndv_reviews_pro_settings', 'ndv_reviews_pro_incentive_used' ) 
 }
 
 // Free settings the suites switch on (back to their defaults).
-$settings = get_option( NDVR_OPTION_SETTINGS );
+$settings = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
 if ( is_array( $settings ) ) {
 	$defaults = array(
 		'transparency_enabled' => null,
@@ -47,14 +47,14 @@ if ( is_array( $settings ) ) {
 			$log[] = "reset setting {$key}";
 		}
 	}
-	update_option( NDVR_OPTION_SETTINGS, $settings );
+	update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $settings );
 }
 
 // Queued test webhook deliveries (they crowd rr-01 AC7's first page).
 if ( function_exists( 'as_get_scheduled_actions' ) ) {
 	$ids = as_get_scheduled_actions(
 		array(
-			'hook'     => 'ndvr_webhook_deliver',
+			'hook'     => 'rosette_reviews_webhook_deliver',
 			'status'   => \ActionScheduler_Store::STATUS_PENDING,
 			'per_page' => -1,
 		),
@@ -67,7 +67,7 @@ if ( function_exists( 'as_get_scheduled_actions' ) ) {
 }
 
 // Rate-limit buckets and email caps.
-$n     = (int) $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_ndvr\\_rl\\_%' OR option_name LIKE '\\_transient\\_timeout\\_ndvr\\_rl\\_%' OR option_name LIKE '\\_transient%ndvr\\_report\\_mails' OR option_name LIKE '\\_transient%ndvr\\_edit\\_mail\\_%'" );
+$n     = (int) $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_rosette\\_reviews\\_rl\\_%' OR option_name LIKE '\\_transient\\_timeout\\_rosette\\_reviews\\_rl\\_%' OR option_name LIKE '\\_transient%rosette\\_reviews\\_report\\_mails' OR option_name LIKE '\\_transient%rosette\\_reviews\\_edit\\_mail\\_%'" );
 $log[] = "deleted {$n} rate-limit / email-cap transient rows";
 wp_cache_flush();
 

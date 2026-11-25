@@ -2,14 +2,14 @@
 /**
  * Reminder-reliability health check.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Requests;
+namespace RosetteReviews\Requests;
 
-use NdvReviews\Support\Caps;
-use NdvReviews\Support\Registerable;
-use NdvReviews\Support\Settings;
+use RosetteReviews\Support\Caps;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,8 +21,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class HealthCheck implements Registerable {
 
-	const DISMISS_META = 'ndvr_health_notice_dismissed';
-	const NONCE        = 'ndvr_health_dismiss';
+	const DISMISS_META = 'rosette_reviews_health_notice_dismissed';
+	const NONCE        = 'rosette_reviews_health_dismiss';
 
 	/**
 	 * How late a pending reminder must be before it counts as stuck.
@@ -67,7 +67,7 @@ class HealthCheck implements Registerable {
 			return;
 		}
 
-		$error = get_option( \NdvReviews\Installer::ERROR_OPTION, '' );
+		$error = get_option( \RosetteReviews\Installer::ERROR_OPTION, '' );
 		if ( ! is_string( $error ) || '' === $error ) {
 			return;
 		}
@@ -95,7 +95,7 @@ class HealthCheck implements Registerable {
 			return false;
 		}
 
-		return 'plugins' === $screen->id || false !== strpos( (string) $screen->id, 'ndv-reviews' );
+		return 'plugins' === $screen->id || false !== strpos( (string) $screen->id, 'rosette-reviews' );
 	}
 
 	/**
@@ -119,13 +119,13 @@ class HealthCheck implements Registerable {
 			return;
 		}
 
-		$dismiss = wp_nonce_url( add_query_arg( 'ndvr_health_dismiss', $signature ), self::NONCE );
+		$dismiss = wp_nonce_url( add_query_arg( 'rosette_reviews_health_dismiss', $signature ), self::NONCE );
 
 		echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'Rosette Reviews: review reminders are not being sent on time.', 'rosette-reviews' ) . '</strong></p><ul style="list-style:disc;margin-left:20px;">';
 		foreach ( $issues as $issue ) {
 			echo '<li>' . esc_html( $issue ) . '</li>';
 		}
-		echo '</ul><p><a href="' . esc_url( admin_url( 'admin.php?page=ndv-reviews-reminders' ) ) . '">' . esc_html__( 'Open the reminder log', 'rosette-reviews' ) . '</a> · <a href="' . esc_url( $dismiss ) . '">' . esc_html__( 'Dismiss', 'rosette-reviews' ) . '</a></p></div>';
+		echo '</ul><p><a href="' . esc_url( admin_url( 'admin.php?page=rosette-reviews-reminders' ) ) . '">' . esc_html__( 'Open the reminder log', 'rosette-reviews' ) . '</a> · <a href="' . esc_url( $dismiss ) . '">' . esc_html__( 'Dismiss', 'rosette-reviews' ) . '</a></p></div>';
 	}
 
 	/**
@@ -135,7 +135,7 @@ class HealthCheck implements Registerable {
 	 */
 	public function maybe_dismiss() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified below.
-		if ( empty( $_GET['ndvr_health_dismiss'] ) ) {
+		if ( empty( $_GET['rosette_reviews_health_dismiss'] ) ) {
 			return;
 		}
 		check_admin_referer( self::NONCE );
@@ -143,8 +143,8 @@ class HealthCheck implements Registerable {
 			return;
 		}
 
-		update_user_meta( get_current_user_id(), self::DISMISS_META, sanitize_key( wp_unslash( $_GET['ndvr_health_dismiss'] ) ) );
-		wp_safe_redirect( remove_query_arg( array( 'ndvr_health_dismiss', '_wpnonce' ) ) );
+		update_user_meta( get_current_user_id(), self::DISMISS_META, sanitize_key( wp_unslash( $_GET['rosette_reviews_health_dismiss'] ) ) );
+		wp_safe_redirect( remove_query_arg( array( 'rosette_reviews_health_dismiss', '_wpnonce' ) ) );
 		exit;
 	}
 

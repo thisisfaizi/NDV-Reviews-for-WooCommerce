@@ -2,13 +2,13 @@
 /**
  * Review emails and pages in the order's language (RR-08).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Integrations;
+namespace RosetteReviews\Integrations;
 
-use NdvReviews\Support\Registerable;
-use NdvReviews\Support\Settings;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,9 +20,9 @@ defined( 'ABSPATH' ) || exit;
  * - order_language(): the language the customer ordered in;
  * - with_locale():    build something in that locale, always restored;
  * - translate():      the merchant's own texts through the plugin's string
- *                     translation (hooked on `ndv-reviews/translate_setting`);
+ *                     translation (hooked on `rosette_reviews_translate_setting`);
  * - home_url():       the review link in that language;
- * - string registration (WPML context `ndv-reviews`, Polylang group
+ * - string registration (WPML context `rosette-reviews`, Polylang group
  *   `Rosette Reviews`).
  *
  * Every call checks for the plugin at run time (WPML or Polylang may load
@@ -30,9 +30,9 @@ defined( 'ABSPATH' ) || exit;
  */
 class Multilingual implements Registerable {
 
-	const CONTEXT     = 'ndv-reviews';
+	const CONTEXT     = 'rosette-reviews';
 	const PLL_GROUP   = 'Rosette Reviews';
-	const HASH_OPTION = 'ndv_reviews_ml_strings_hash';
+	const HASH_OPTION = 'rosette_reviews_ml_strings_hash';
 
 	/**
 	 * Translatable setting keys => multiline.
@@ -71,11 +71,10 @@ class Multilingual implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'ndv-reviews/translate_setting', array( $this, 'translate_filter' ), 10, 3 );
-		add_filter( 'ndv-reviews/criteria_term_ids', array( $this, 'default_language_terms' ) );
+		add_filter( 'rosette_reviews_translate_setting', array( $this, 'translate_filter' ), 10, 3 );
 		add_action( 'admin_init', array( $this, 'register_strings' ) );
-		add_action( 'update_option_' . NDVR_OPTION_SETTINGS, array( $this, 'on_settings_updated' ), 10, 2 );
-		add_action( 'ndv-reviews/reminders_settings_after', array( $this, 'render_note' ) );
+		add_action( 'update_option_' . ROSETTE_REVIEWS_OPTION_SETTINGS, array( $this, 'on_settings_updated' ), 10, 2 );
+		add_action( 'rosette_reviews_reminders_settings_after', array( $this, 'render_note' ) );
 
 		// Before WordPress 6.1 a locale switch unloads plugin text domains for
 		// the rest of the request, and before 6.2 a reload in admin or AJAX
@@ -93,20 +92,20 @@ class Multilingual implements Registerable {
 	 */
 	public function reload_textdomain( $locale ) {
 		global $l10n_unloaded;
-		unload_textdomain( NDVR_TEXTDOMAIN );
+		unload_textdomain( ROSETTE_REVIEWS_TEXTDOMAIN );
 		$file = '';
-		foreach ( array( WP_LANG_DIR . '/plugins/', NDVR_DIR . 'languages/' ) as $dir ) {
-			if ( is_readable( $dir . NDVR_TEXTDOMAIN . '-' . $locale . '.mo' ) ) {
-				$file = $dir . NDVR_TEXTDOMAIN . '-' . $locale . '.mo';
+		foreach ( array( WP_LANG_DIR . '/plugins/', ROSETTE_REVIEWS_DIR . 'languages/' ) as $dir ) {
+			if ( is_readable( $dir . ROSETTE_REVIEWS_TEXTDOMAIN . '-' . $locale . '.mo' ) ) {
+				$file = $dir . ROSETTE_REVIEWS_TEXTDOMAIN . '-' . $locale . '.mo';
 				break;
 			}
 		}
 		if ( '' !== $file ) {
-			load_textdomain( NDVR_TEXTDOMAIN, $file );
+			load_textdomain( ROSETTE_REVIEWS_TEXTDOMAIN, $file );
 		}
 		// No file (English): leave nothing that blocks a later load.
 		if ( is_array( $l10n_unloaded ) ) {
-			unset( $l10n_unloaded[ NDVR_TEXTDOMAIN ] );
+			unset( $l10n_unloaded[ ROSETTE_REVIEWS_TEXTDOMAIN ] );
 		}
 	}
 
@@ -166,7 +165,7 @@ class Multilingual implements Registerable {
 		 * @param array{code:string,locale:string} $lang  Language.
 		 * @param \WC_Order                        $order Order.
 		 */
-		$filtered = apply_filters( 'ndv-reviews/order_language', $lang, $order );
+		$filtered = apply_filters( 'rosette_reviews_order_language', $lang, $order );
 		if ( is_array( $filtered ) ) {
 			$lang = array(
 				'code'   => isset( $filtered['code'] ) ? sanitize_key( (string) $filtered['code'] ) : '',
@@ -175,35 +174,6 @@ class Multilingual implements Registerable {
 		}
 
 		return $lang;
-	}
-
-	/**
-	 * Map product category ids to their default-language term, so criteria
-	 * scoped to a category also apply to its translations (RR-20).
-	 *
-	 * @param int[] $ids Term ids.
-	 * @return int[]
-	 */
-	public function default_language_terms( $ids ) {
-		$plugin = $this->active();
-		if ( '' === $plugin || ! is_array( $ids ) ) {
-			return $ids;
-		}
-		$code = $this->default_language()['code'];
-		$out  = array();
-		foreach ( $ids as $id ) {
-			$id = absint( $id );
-			if ( 'wpml' === $plugin ) {
-				$mapped = (int) apply_filters( 'wpml_object_id', $id, 'product_cat', true, $code );
-			} elseif ( function_exists( 'pll_get_term' ) ) {
-				$mapped = (int) pll_get_term( $id, $code );
-			} else {
-				$mapped = 0;
-			}
-			$out[] = $mapped > 0 ? $mapped : $id;
-		}
-
-		return $out;
 	}
 
 	/**
@@ -332,7 +302,7 @@ class Multilingual implements Registerable {
 	}
 
 	/**
-	 * The `ndv-reviews/translate_setting` listener.
+	 * The `rosette_reviews_translate_setting` listener.
 	 *
 	 * @param mixed  $value Value.
 	 * @param string $key   Key.
@@ -364,7 +334,7 @@ class Multilingual implements Registerable {
 		 * @param string $code   Language code.
 		 * @param string $plugin wpml|polylang.
 		 */
-		if ( '' === $code || '' === $plugin || ! apply_filters( 'ndv-reviews/language_review_links', false, $code, $plugin ) ) {
+		if ( '' === $code || '' === $plugin || ! apply_filters( 'rosette_reviews_language_review_links', false, $code, $plugin ) ) {
 			return home_url( '/' );
 		}
 		if ( '' !== $code && 'wpml' === $plugin ) {
@@ -474,12 +444,12 @@ class Multilingual implements Registerable {
 	public function render_note() {
 		$plugin = $this->active();
 		if ( 'wpml' === $plugin ) {
-			$text = __( 'WPML detected. Review emails go out in the language of the order. Translate your own subject and text in WPML → String Translation, domain \'ndv-reviews\'.', 'rosette-reviews' );
+			$text = __( 'WPML detected. Review emails go out in the language of the order. Translate your own subject and text in WPML → String Translation, domain \'rosette-reviews\'.', 'rosette-reviews' );
 		} elseif ( 'polylang' === $plugin ) {
 			$text = __( 'Polylang detected. Review emails go out in the language of the order. Translate your own subject and text in Languages → Translations, group \'Rosette Reviews\'.', 'rosette-reviews' );
 		} else {
 			return;
 		}
-		echo '<p class="description ndvr-multilingual-note">' . esc_html( $text ) . '</p>';
+		echo '<p class="description rosette-reviews-multilingual-note">' . esc_html( $text ) . '</p>';
 	}
 }

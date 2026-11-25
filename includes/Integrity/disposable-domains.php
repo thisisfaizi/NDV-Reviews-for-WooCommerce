@@ -1,11 +1,11 @@
 <?php
 /**
  * Well-known disposable email domains (RR-21), written for this plugin
- * (GPL). Merchants extend it with the `ndv-reviews/disposable_domains`
+ * (GPL). Merchants extend it with the `rosette_reviews_disposable_domains`
  * filter. Lower-case, no subdomains. Forwarding and alias services that real
  * customers use for privacy are deliberately not listed.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
 defined( 'ABSPATH' ) || exit;

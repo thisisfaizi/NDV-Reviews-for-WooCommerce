@@ -2,7 +2,7 @@
 /**
  * Review-request email.
  *
- * Override: copy to yourtheme/ndv-reviews/email-request.php
+ * Override: copy to yourtheme/rosette-reviews/email-request.php
  *
  * @var \WC_Order $order         Order (unsaved sample order in previews without orders).
  * @var int[]     $products      Reviewable product ids.
@@ -18,18 +18,18 @@
  * @var bool      $is_followup   Whether this is the follow-up reminder (RR-06). A follow-up always
  *                               passes a non-empty $intro_html, so overrides that don't read this still work.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$ndvr_name    = $order->get_billing_first_name();
-$ndvr_store   = isset( $store_name ) ? $store_name : get_bloginfo( 'name' );
-$ndvr_accent  = ! empty( $accent ) ? $accent : '#181a1f';
-$ndvr_btn_txt = ! empty( $accent_text ) ? $accent_text : '#ffffff';
-$ndvr_intro   = isset( $intro_html ) ? $intro_html : '';
+$rosette_reviews_name    = $order->get_billing_first_name();
+$rosette_reviews_store   = isset( $store_name ) ? $store_name : get_bloginfo( 'name' );
+$rosette_reviews_accent  = ! empty( $accent ) ? $accent : '#181a1f';
+$rosette_reviews_btn_txt = ! empty( $accent_text ) ? $accent_text : '#ffffff';
+$rosette_reviews_intro   = isset( $intro_html ) ? $intro_html : '';
 /* translators: %s: store name. */
-$ndvr_preheader = sprintf( __( 'Review the items from your recent %s order.', 'rosette-reviews' ), $ndvr_store );
+$rosette_reviews_preheader = sprintf( __( 'Review the items from your recent %s order.', 'rosette-reviews' ), $rosette_reviews_store );
 ?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -37,10 +37,10 @@ $ndvr_preheader = sprintf( __( 'Review the items from your recent %s order.', 'r
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<meta name="x-apple-disable-message-reformatting" />
-	<title><?php echo esc_html( $ndvr_store ); ?></title>
+	<title><?php echo esc_html( $rosette_reviews_store ); ?></title>
 </head>
 <body style="margin:0;padding:0;background:#f6f6f6;font-family:Arial,Helvetica,sans-serif;color:#333;">
-	<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;"><?php echo esc_html( $ndvr_preheader ); ?></div>
+	<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;"><?php echo esc_html( $rosette_reviews_preheader ); ?></div>
 	<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f6f6;padding:24px 0;">
 		<tr>
 			<td align="center">
@@ -48,31 +48,31 @@ $ndvr_preheader = sprintf( __( 'Review the items from your recent %s order.', 'r
 					<tr>
 						<td align="center" style="padding:24px 32px 4px;">
 							<?php if ( ! empty( $logo_url ) ) : ?>
-								<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( $ndvr_store ); ?>" style="max-width:200px;max-height:80px;height:auto;display:block;border:0;" />
+								<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( $rosette_reviews_store ); ?>" style="max-width:200px;max-height:80px;height:auto;display:block;border:0;" />
 							<?php else : ?>
-								<p style="margin:0;font-size:16px;font-weight:bold;color:#111;"><?php echo esc_html( $ndvr_store ); ?></p>
+								<p style="margin:0;font-size:16px;font-weight:bold;color:#111;"><?php echo esc_html( $rosette_reviews_store ); ?></p>
 							<?php endif; ?>
 						</td>
 					</tr>
 					<tr>
 						<td style="padding:20px 32px 8px;font-size:15px;line-height:1.6;color:#333;">
-							<?php if ( '' !== $ndvr_intro ) : ?>
-								<?php echo wp_kses_post( $ndvr_intro ); ?>
+							<?php if ( '' !== $rosette_reviews_intro ) : ?>
+								<?php echo wp_kses_post( $rosette_reviews_intro ); ?>
 							<?php else : ?>
 								<h1 style="margin:0 0 8px;font-size:22px;color:#111;">
 									<?php
 									/* translators: %s: customer first name. */
-									echo esc_html( '' !== $ndvr_name ? sprintf( __( 'Hi %s,', 'rosette-reviews' ), $ndvr_name ) : __( 'Hello,', 'rosette-reviews' ) );
+									echo esc_html( '' !== $rosette_reviews_name ? sprintf( __( 'Hi %s,', 'rosette-reviews' ), $rosette_reviews_name ) : __( 'Hello,', 'rosette-reviews' ) );
 									?>
 								</h1>
 								<p style="margin:0 0 16px;">
 									<?php
 									if ( isset( $context ) && 'list' === $context ) {
 										/* translators: %s: store name. */
-										echo esc_html( sprintf( __( '%s would like to hear what you think of the products below. Your review helps other shoppers choose.', 'rosette-reviews' ), $ndvr_store ) );
+										echo esc_html( sprintf( __( '%s would like to hear what you think of the products below. Your review helps other shoppers choose.', 'rosette-reviews' ), $rosette_reviews_store ) );
 									} else {
 										/* translators: %s: store name. */
-										echo esc_html( sprintf( __( 'Thank you for your order from %s. Could you tell other shoppers what you think of it? Your review helps them choose.', 'rosette-reviews' ), $ndvr_store ) );
+										echo esc_html( sprintf( __( 'Thank you for your order from %s. Could you tell other shoppers what you think of it? Your review helps them choose.', 'rosette-reviews' ), $rosette_reviews_store ) );
 									}
 									?>
 								</p>
@@ -82,22 +82,22 @@ $ndvr_preheader = sprintf( __( 'Review the items from your recent %s order.', 'r
 
 					<tr>
 						<td style="padding:0 32px;">
-							<?php foreach ( $products as $ndvr_pid ) : ?>
+							<?php foreach ( $products as $rosette_reviews_pid ) : ?>
 								<?php
-								$ndvr_product = wc_get_product( $ndvr_pid );
-								if ( ! $ndvr_product ) {
+								$rosette_reviews_product = wc_get_product( $rosette_reviews_pid );
+								if ( ! $rosette_reviews_product ) {
 									continue;
 								}
-								$ndvr_img = wp_get_attachment_image_url( $ndvr_product->get_image_id(), 'thumbnail' );
+								$rosette_reviews_img = wp_get_attachment_image_url( $rosette_reviews_product->get_image_id(), 'thumbnail' );
 								?>
 								<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0;">
 									<tr>
-										<?php if ( $ndvr_img ) : ?>
+										<?php if ( $rosette_reviews_img ) : ?>
 											<td width="64" style="padding:6px 12px 6px 0;">
-												<img src="<?php echo esc_url( $ndvr_img ); ?>" width="56" height="56" alt="" style="border-radius:6px;display:block;" />
+												<img src="<?php echo esc_url( $rosette_reviews_img ); ?>" width="56" height="56" alt="" style="border-radius:6px;display:block;" />
 											</td>
 										<?php endif; ?>
-										<td style="font-size:14px;color:#333;"><?php echo esc_html( $ndvr_product->get_name() ); ?></td>
+										<td style="font-size:14px;color:#333;"><?php echo esc_html( $rosette_reviews_product->get_name() ); ?></td>
 									</tr>
 								</table>
 							<?php endforeach; ?>
@@ -106,7 +106,7 @@ $ndvr_preheader = sprintf( __( 'Review the items from your recent %s order.', 'r
 
 					<tr>
 						<td align="center" style="padding:22px 32px 28px;">
-							<a href="<?php echo esc_url( $review_link ); ?>" style="background:<?php echo esc_attr( $ndvr_accent ); ?>;color:<?php echo esc_attr( $ndvr_btn_txt ); ?>;text-decoration:none;padding:13px 28px;border-radius:8px;font-size:15px;font-weight:bold;display:inline-block;">
+							<a href="<?php echo esc_url( $review_link ); ?>" style="background:<?php echo esc_attr( $rosette_reviews_accent ); ?>;color:<?php echo esc_attr( $rosette_reviews_btn_txt ); ?>;text-decoration:none;padding:13px 28px;border-radius:8px;font-size:15px;font-weight:bold;display:inline-block;">
 								<?php esc_html_e( 'Write your review', 'rosette-reviews' ); ?>
 							</a>
 						</td>
@@ -115,13 +115,13 @@ $ndvr_preheader = sprintf( __( 'Review the items from your recent %s order.', 'r
 					<tr>
 						<td style="padding:0 32px 26px;border-top:1px solid #eee;">
 							<?php if ( ! empty( $store_address ) ) : ?>
-								<p style="margin:14px 0 0;font-size:11px;line-height:1.5;color:#999;"><?php echo esc_html( $ndvr_store . ' · ' . $store_address ); ?></p>
+								<p style="margin:14px 0 0;font-size:11px;line-height:1.5;color:#999;"><?php echo esc_html( $rosette_reviews_store . ' · ' . $store_address ); ?></p>
 							<?php endif; ?>
 							<p style="margin:14px 0 0;font-size:11px;color:#999;">
 								<?php
 								if ( isset( $context ) && 'list' === $context ) {
 									/* translators: %s: store name. */
-									echo esc_html( sprintf( __( 'You\'re receiving this because %s asked for your review.', 'rosette-reviews' ), $ndvr_store ) );
+									echo esc_html( sprintf( __( 'You\'re receiving this because %s asked for your review.', 'rosette-reviews' ), $rosette_reviews_store ) );
 								} else {
 									esc_html_e( 'You received this email because you placed an order with us.', 'rosette-reviews' );
 								}

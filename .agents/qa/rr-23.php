@@ -7,25 +7,25 @@
  * Reviews go through the real handlers (landing, product form) where the PRD
  * asks for it; orders are made with wc_create_order() and dated explicitly.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
 // phpcs:disable WordPress.PHP.DevelopmentFunctions, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.Security.NonceVerification -- QA script, never shipped.
 
-use NdvReviews\Display\Ownership;
-use NdvReviews\Reviews\PurchaseDates;
+use RosetteReviews\Display\Ownership;
+use RosetteReviews\Reviews\PurchaseDates;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Stops an AJAX handler.
  */
-final class NDVR_QA_23_Die extends \Exception {}
+final class ROSETTE_REVIEWS_QA_23_Die extends \Exception {}
 
 /**
  * The harness.
  */
-final class NDVR_QA_RR23 {
+final class ROSETTE_REVIEWS_QA_RR23 {
 
 	/**
 	 * Counts.
@@ -69,8 +69,8 @@ final class NDVR_QA_RR23 {
 	 * @return bool
 	 */
 	public function run() {
-		if ( ! class_exists( Ownership::class ) || ! defined( 'NDVR_API' ) || NDVR_API < 14 ) {
-			$this->line( 'ABORT: free with RR-23 (NDVR_API 14) must be active.' );
+		if ( ! class_exists( Ownership::class ) || ! defined( 'ROSETTE_REVIEWS_API' ) || ROSETTE_REVIEWS_API < 14 ) {
+			$this->line( 'ABORT: free with RR-23 (ROSETTE_REVIEWS_API 14) must be active.' );
 			return false;
 		}
 		ob_start();
@@ -104,7 +104,7 @@ final class NDVR_QA_RR23 {
 	 * @return object
 	 */
 	private function c() {
-		return \NdvReviews\Plugin::instance()->container();
+		return \RosetteReviews\Plugin::instance()->container();
 	}
 
 	/**
@@ -117,7 +117,7 @@ final class NDVR_QA_RR23 {
 		add_filter( 'pre_wp_mail', '__return_true' );
 		$this->net = wp_rand( 24, 250 );
 		// Deactivation (AC9) deletes the My Account rewrite flag; it is put back.
-		foreach ( array( NDVR_OPTION_SETTINGS, PurchaseDates::DONE_OPTION, PurchaseDates::CURSOR_OPTION, 'woocommerce_review_rating_verification_required', \NdvReviews\Account\MyAccountReviews::FLAG ) as $option ) {
+		foreach ( array( ROSETTE_REVIEWS_OPTION_SETTINGS, PurchaseDates::DONE_OPTION, PurchaseDates::CURSOR_OPTION, 'woocommerce_review_rating_verification_required', \RosetteReviews\Account\MyAccountReviews::FLAG ) as $option ) {
 			$this->saved[ $option ] = get_option( $option, null );
 		}
 		$this->set(
@@ -188,13 +188,13 @@ final class NDVR_QA_RR23 {
 			array( $this->c()->get( 'landing' ), 'handle_submit' ),
 			$this->fx['p1'],
 			array(
-				'nonce' => \NdvReviews\Collection\Landing::NONCE,
+				'nonce' => \RosetteReviews\Collection\Landing::NONCE,
 				'token' => $raw,
 			)
 		);
 		$id    = $res['id'];
 		$meta  = $this->meta_line( $id );
-		$this->ok( $id && gmdate( 'Y-m-d H:i:s', $paid ) === get_comment_meta( $id, PurchaseDates::META, true ) && false !== strpos( $meta, '<span class="ndvr-ownership">Reviewed 3 weeks after purchase</span>' ), 'AC1: a landing review for an order paid 21 days earlier stores that date and shows "Reviewed 3 weeks after purchase" in the meta line' . $this->why( $res ) );
+		$this->ok( $id && gmdate( 'Y-m-d H:i:s', $paid ) === get_comment_meta( $id, PurchaseDates::META, true ) && false !== strpos( $meta, '<span class="rosette-reviews-ownership">Reviewed 3 weeks after purchase</span>' ), 'AC1: a landing review for an order paid 21 days earlier stores that date and shows "Reviewed 3 weeks after purchase" in the meta line' . $this->why( $res ) );
 	}
 
 	/**
@@ -215,7 +215,7 @@ final class NDVR_QA_RR23 {
 			array( $this->c()->get( 'review_form' ), 'handle_submit' ),
 			$this->fx['p2'],
 			array(
-				'ndvr_nonce' => \NdvReviews\Forms\ReviewForm::NONCE_ACTION,
+				'rosette_reviews_nonce' => \RosetteReviews\Forms\ReviewForm::NONCE_ACTION,
 				'author'     => 'Buyer',
 				'email'      => $email,
 			),
@@ -228,12 +228,12 @@ final class NDVR_QA_RR23 {
 			array( $this->c()->get( 'review_form' ), 'handle_submit' ),
 			$this->fx['p2'],
 			array(
-				'ndvr_nonce' => \NdvReviews\Forms\ReviewForm::NONCE_ACTION,
+				'rosette_reviews_nonce' => \RosetteReviews\Forms\ReviewForm::NONCE_ACTION,
 				'author'     => 'Guest',
 				'email'      => $email,
 			)
 		);
-		$this->ok( $guest['id'] && '' === (string) get_comment_meta( $guest['id'], PurchaseDates::META, true ) && false === strpos( $this->card( $guest['id'] ), 'ndvr-ownership' ), 'AC3: a guest review typing a real buyer\'s email gets no date and no label' . $this->why( $guest ) );
+		$this->ok( $guest['id'] && '' === (string) get_comment_meta( $guest['id'], PurchaseDates::META, true ) && false === strpos( $this->card( $guest['id'] ), 'rosette-reviews-ownership' ), 'AC3: a guest review typing a real buyer\'s email gets no date and no label' . $this->why( $guest ) );
 
 		// A signed-in buyer typing someone else's email: only their own orders count.
 		$other = 'rr23-x-' . wp_generate_password( 5, false, false ) . '@example.invalid';
@@ -244,7 +244,7 @@ final class NDVR_QA_RR23 {
 			array( $this->c()->get( 'review_form' ), 'handle_submit' ),
 			$this->fx['p4'],
 			array(
-				'ndvr_nonce' => \NdvReviews\Forms\ReviewForm::NONCE_ACTION,
+				'rosette_reviews_nonce' => \RosetteReviews\Forms\ReviewForm::NONCE_ACTION,
 				'author'     => 'Buyer two',
 				'email'      => $other,
 			),
@@ -267,7 +267,7 @@ final class NDVR_QA_RR23 {
 			array( $this->c()->get( 'landing' ), 'handle_submit' ),
 			$this->fx['p3'],
 			array(
-				'nonce' => \NdvReviews\Collection\Landing::NONCE,
+				'nonce' => \RosetteReviews\Collection\Landing::NONCE,
 				'token' => $raw,
 			)
 		);
@@ -359,11 +359,11 @@ final class NDVR_QA_RR23 {
 		$hide = static function ( $show, $review ) use ( $id ) {
 			return (int) $review['id'] === $id ? false : $show;
 		};
-		add_filter( 'ndv-reviews/show_ownership_time', $hide, 10, 2 );
+		add_filter( 'rosette_reviews_show_ownership_time', $hide, 10, 2 );
 		$filtered = $this->card( $id );
-		remove_filter( 'ndv-reviews/show_ownership_time', $hide, 10 );
+		remove_filter( 'rosette_reviews_show_ownership_time', $hide, 10 );
 		$on = $this->card( $id );
-		$this->ok( $id && false === strpos( $off, 'ndvr-ownership' ) && false === strpos( $filtered, 'ndvr-ownership' ) && false !== strpos( $on, 'ndvr-ownership' ), 'AC7: with the setting off, or the filter returning false for the review, no .ndvr-ownership renders' );
+		$this->ok( $id && false === strpos( $off, 'rosette-reviews-ownership' ) && false === strpos( $filtered, 'rosette-reviews-ownership' ) && false !== strpos( $on, 'rosette-reviews-ownership' ), 'AC7: with the setting off, or the filter returning false for the review, no .rosette-reviews-ownership renders' );
 	}
 
 	/**
@@ -386,8 +386,8 @@ final class NDVR_QA_RR23 {
 					'comment_approved' => 1,
 				)
 			);
-			add_comment_meta( $id, '_ndvr_order_id', $order );
-			add_comment_meta( $id, '_ndvr_verified', 1 );
+			add_comment_meta( $id, '_rosette_reviews_order_id', $order );
+			add_comment_meta( $id, '_rosette_reviews_verified', 1 );
 			$ids[]                  = $id;
 			$this->fx['comments'][] = $id;
 		}
@@ -400,8 +400,8 @@ final class NDVR_QA_RR23 {
 				'comment_approved' => 1,
 			)
 		);
-		add_comment_meta( $unverified, '_ndvr_order_id', $order );
-		add_comment_meta( $unverified, '_ndvr_verified', 0 );
+		add_comment_meta( $unverified, '_rosette_reviews_order_id', $order );
+		add_comment_meta( $unverified, '_rosette_reviews_verified', 0 );
 		$this->fx['comments'][] = $unverified;
 		delete_option( PurchaseDates::DONE_OPTION );
 		delete_option( PurchaseDates::CURSOR_OPTION );
@@ -414,7 +414,7 @@ final class NDVR_QA_RR23 {
 			$s->backfill( (int) get_option( PurchaseDates::CURSOR_OPTION, 0 ) );
 			++$runs;
 		}
-		$missing = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . $wpdb->comments . ' c LEFT JOIN ' . $wpdb->commentmeta . " m ON m.comment_id = c.comment_ID AND m.meta_key = '_ndvr_purchased_at' WHERE m.meta_id IS NULL AND c.comment_ID IN (" . implode( ',', array_map( 'intval', $ids ) ) . ')' );
+		$missing = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . $wpdb->comments . ' c LEFT JOIN ' . $wpdb->commentmeta . " m ON m.comment_id = c.comment_ID AND m.meta_key = '_rosette_reviews_purchased_at' WHERE m.meta_id IS NULL AND c.comment_ID IN (" . implode( ',', array_map( 'intval', $ids ) ) . ')' );
 		$this->ok( 0 === $missing && $runs >= 3 && gmdate( 'Y-m-d H:i:s', $paid ) === get_comment_meta( $ids[249], PurchaseDates::META, true ) && get_option( PurchaseDates::DONE_OPTION ) && '' === (string) get_comment_meta( $unverified, PurchaseDates::META, true ), 'AC8: the backfill fills all 250 seeded reviews in batches of 100 (' . $runs . ' runs), skips an unverified one, and sets the done flag' );
 
 		as_unschedule_all_actions( PurchaseDates::HOOK );
@@ -441,12 +441,12 @@ final class NDVR_QA_RR23 {
 	 * @return void
 	 */
 	private function ac9() {
-		as_enqueue_async_action( PurchaseDates::HOOK, array( 0 ), 'ndv-reviews' );
+		as_enqueue_async_action( PurchaseDates::HOOK, array( 0 ), 'rosette-reviews' );
 		$before = as_has_scheduled_action( PurchaseDates::HOOK );
-		\NdvReviews\Deactivator::deactivate();
+		\RosetteReviews\Deactivator::deactivate();
 		$after = as_has_scheduled_action( PurchaseDates::HOOK );
-		$log   = implode( "\n", \NdvReviews\Uninstall::run( true ) );
-		$this->ok( $before && ! $after && false !== strpos( $log, 'option: ' . PurchaseDates::DONE_OPTION ) && false !== strpos( $log, 'option: ' . PurchaseDates::CURSOR_OPTION ) && in_array( PurchaseDates::HOOK, \NdvReviews\Uninstall::registry()['scheduler_hooks'], true ) && in_array( PurchaseDates::META, \NdvReviews\Uninstall::registry()['comment_meta'], true ), 'AC9: deactivation unschedules the backfill; the uninstall dry run lists both options; the hook and the meta key are registered' );
+		$log   = implode( "\n", \RosetteReviews\Uninstall::run( true ) );
+		$this->ok( $before && ! $after && false !== strpos( $log, 'option: ' . PurchaseDates::DONE_OPTION ) && false !== strpos( $log, 'option: ' . PurchaseDates::CURSOR_OPTION ) && in_array( PurchaseDates::HOOK, \RosetteReviews\Uninstall::registry()['scheduler_hooks'], true ) && in_array( PurchaseDates::META, \RosetteReviews\Uninstall::registry()['comment_meta'], true ), 'AC9: deactivation unschedules the backfill; the uninstall dry run lists both options; the hook and the meta key are registered' );
 	}
 
 	/**
@@ -460,7 +460,7 @@ final class NDVR_QA_RR23 {
 		$out   = $this->c()->get( 'privacy' )->export( $email, 1 );
 		$text  = (string) wp_json_encode( $out['data'] );
 		$erasers = apply_filters( 'wp_privacy_personal_data_erasers', array() );
-		call_user_func( $erasers['ndv-reviews']['callback'], $email, 1 );
+		call_user_func( $erasers['rosette-reviews']['callback'], $email, 1 );
 		$this->ok( false !== strpos( $text, 'Purchase date used for this review' ) && ! metadata_exists( 'comment', $id, PurchaseDates::META ), 'AC10: the export includes the purchase date and erasure removes it' );
 	}
 
@@ -470,13 +470,13 @@ final class NDVR_QA_RR23 {
 	 * @return void
 	 */
 	private function settings_card() {
-		$marker = \NdvReviews\Admin\SettingsFields::MARKER;
+		$marker = \RosetteReviews\Admin\SettingsFields::MARKER;
 		$this->set( array( 'ownership_time' => false ) );
 		ob_start();
-		\NdvReviews\Admin\SettingsFields::render_card_fields( 'settings', 'trust', (array) get_option( NDVR_OPTION_SETTINGS, array() ) );
+		\RosetteReviews\Admin\SettingsFields::render_card_fields( 'settings', 'trust', (array) get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array() ) );
 		$html = (string) ob_get_clean();
 		preg_match_all( '#name="' . preg_quote( $marker, '#' ) . '\[\]" value="([a-z0-9_]+)"#', $html, $m );
-		$saved = \NdvReviews\Admin\SettingsFields::sanitize_page( 'settings', array( $marker => $m[1], 'ownership_time' => '1' ) );
+		$saved = \RosetteReviews\Admin\SettingsFields::sanitize_page( 'settings', array( $marker => $m[1], 'ownership_time' => '1' ) );
 		$this->set( array( 'ownership_time' => true ) );
 		$this->ok( in_array( 'ownership_time', $m[1], true ) && ! preg_match( '#name="ownership_time" value="1"\s+checked#', $html ) && true === ( $saved['ownership_time'] ?? null ), 'Settings: the card shows the stored value (off), marks the field and saves a ticked box as on' );
 	}
@@ -502,9 +502,9 @@ final class NDVR_QA_RR23 {
 		$this->set( array( 'ownership_time' => false ) );
 		$off = $q->to_view( get_comment( $id ) );
 		$this->set( array( 'ownership_time' => true ) );
-		update_comment_meta( $id, '_ndvr_verified', 0 );
+		update_comment_meta( $id, '_rosette_reviews_verified', 0 );
 		$unverified = $q->to_view( get_comment( $id ) );
-		update_comment_meta( $id, '_ndvr_verified', 1 );
+		update_comment_meta( $id, '_rosette_reviews_verified', 1 );
 		$this->ok( '' !== $on['purchased_at'] && '' === $off['purchased_at'] && '' === $unverified['purchased_at'], 'M1: the view model carries the purchase time only while the label is on and the review is verified' );
 
 		// T1 + m1: a list link's proven email finds that account's orders; an unverified one gets nothing.
@@ -561,8 +561,8 @@ final class NDVR_QA_RR23 {
 		// T4: the backfill's upper bound is the review's own date.
 		$late  = $this->order( array( $this->fx['p3'] ), time() - 30 * DAY_IN_SECONDS );
 		$early = $this->seed( $this->fx['p3'], time() - 40 * DAY_IN_SECONDS );
-		add_comment_meta( $early, '_ndvr_order_id', $late );
-		add_comment_meta( $early, '_ndvr_verified', 1 );
+		add_comment_meta( $early, '_rosette_reviews_order_id', $late );
+		add_comment_meta( $early, '_rosette_reviews_verified', 1 );
 		delete_option( PurchaseDates::DONE_OPTION );
 		delete_option( PurchaseDates::CURSOR_OPTION );
 		update_option( PurchaseDates::CURSOR_OPTION, $early - 1, false );
@@ -587,13 +587,13 @@ final class NDVR_QA_RR23 {
 		$batch = array();
 		for ( $i = 0; $i < PurchaseDates::BATCH; $i++ ) {
 			$c = $this->seed( $this->fx['p4'] );
-			add_comment_meta( $c, '_ndvr_order_id', $late );
-			add_comment_meta( $c, '_ndvr_verified', 1 );
+			add_comment_meta( $c, '_rosette_reviews_order_id', $late );
+			add_comment_meta( $c, '_rosette_reviews_verified', 1 );
 			$batch[] = $c;
 		}
 		update_option( PurchaseDates::CURSOR_OPTION, $batch[0] - 1, false );
 		$s->backfill( 0 );
-		$next = as_has_scheduled_action( PurchaseDates::HOOK, array( end( $batch ) ), 'ndv-reviews' );
+		$next = as_has_scheduled_action( PurchaseDates::HOOK, array( end( $batch ) ), 'rosette-reviews' );
 		as_unschedule_all_actions( PurchaseDates::HOOK );
 		update_option( PurchaseDates::DONE_OPTION, 1, true );
 		$this->ok( ! $on_ajax && 1 === $queued && $next, 'T5: the backfill is not queued on AJAX, is queued once on an admin load (twice called), and a full batch queues the next with its last id' );
@@ -618,9 +618,9 @@ final class NDVR_QA_RR23 {
 		$one = static function () {
 			return 1;
 		};
-		add_filter( 'ndv-reviews/purchase_date_order_limit', $one );
+		add_filter( 'rosette_reviews_purchase_date_order_limit', $one );
 		$limited = $s->lookup( array( 'product_id' => $this->fx['p1'], 'user_id' => $u2 ) );
-		remove_filter( 'ndv-reviews/purchase_date_order_limit', $one );
+		remove_filter( 'rosette_reviews_purchase_date_order_limit', $one );
 		$full = $s->lookup( array( 'product_id' => $this->fx['p1'], 'user_id' => $u2 ) );
 		$this->ok( '' === $limited && '' !== $full, 'T8: with the limit at 1 only the newest order is checked; with the default the older matching one is found' );
 	}
@@ -738,7 +738,7 @@ final class NDVR_QA_RR23 {
 			$scores[ (int) $c->id ] = '4';
 		}
 		wp_set_current_user( (int) $user );
-		foreach ( array( 'nonce', 'ndvr_nonce' ) as $field ) {
+		foreach ( array( 'nonce', 'rosette_reviews_nonce' ) as $field ) {
 			if ( isset( $post[ $field ] ) ) {
 				$post[ $field ] = wp_create_nonce( $post[ $field ] );
 			}
@@ -746,8 +746,8 @@ final class NDVR_QA_RR23 {
 		$_SERVER['REMOTE_ADDR'] = '10.' . $this->net . '.' . wp_rand( 1, 250 ) . '.' . wp_rand( 1, 250 );
 		$_POST                  = $post + array(
 			'product_id'    => (string) $product,
-			'ndvr_consent'  => '1',
-			'ndvr_criteria' => $scores,
+			'rosette_reviews_consent'  => '1',
+			'rosette_reviews_criteria' => $scores,
 			'comment'       => 'A review for the purchase-date tests, long enough to pass.',
 		);
 		$_REQUEST               = $_POST;
@@ -757,7 +757,7 @@ final class NDVR_QA_RR23 {
 		};
 		$die                    = static function () {
 			return static function () {
-				throw new NDVR_QA_23_Die();
+				throw new ROSETTE_REVIEWS_QA_23_Die();
 			};
 		};
 		add_filter( 'wp_doing_ajax', $ajax );
@@ -765,7 +765,7 @@ final class NDVR_QA_RR23 {
 		ob_start();
 		try {
 			call_user_func( $handler );
-		} catch ( NDVR_QA_23_Die $e ) {
+		} catch ( ROSETTE_REVIEWS_QA_23_Die $e ) {
 			unset( $e );
 		}
 		$out = (string) ob_get_clean();
@@ -821,7 +821,7 @@ final class NDVR_QA_RR23 {
 	private function card( $id ) {
 		clean_comment_cache( $id );
 
-		return (string) \NdvReviews\Support\View::render(
+		return (string) \RosetteReviews\Support\View::render(
 			'review-item.php',
 			array(
 				'review'     => $this->c()->get( 'review_query' )->to_view( get_comment( $id ) ),
@@ -839,7 +839,7 @@ final class NDVR_QA_RR23 {
 	private function meta_line( $id ) {
 		$card = $this->card( $id );
 
-		return preg_match( '/<div class="ndvr-review-meta">(.*?)<\/div>/s', $card, $m ) ? $m[1] : '';
+		return preg_match( '/<div class="rosette-reviews-review-meta">(.*?)<\/div>/s', $card, $m ) ? $m[1] : '';
 	}
 
 	/**
@@ -865,4 +865,4 @@ final class NDVR_QA_RR23 {
 	}
 }
 
-( new NDVR_QA_RR23() )->run();
+( new ROSETTE_REVIEWS_QA_RR23() )->run();

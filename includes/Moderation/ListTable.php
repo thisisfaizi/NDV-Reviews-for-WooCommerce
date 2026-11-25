@@ -2,10 +2,10 @@
 /**
  * Reviews moderation list table.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Moderation;
+namespace RosetteReviews\Moderation;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -40,8 +40,8 @@ class ListTable extends \WP_List_Table {
 
 		parent::__construct(
 			array(
-				'singular' => 'ndvr_review',
-				'plural'   => 'ndvr_reviews',
+				'singular' => 'rosette_reviews_review',
+				'plural'   => 'rosette_reviews_reviews',
 				'ajax'     => false,
 			)
 		);
@@ -55,7 +55,7 @@ class ListTable extends \WP_List_Table {
 	private $extra_views = null;
 
 	/**
-	 * Extra views from `ndv-reviews/moderation_views` (RR-00 F4).
+	 * Extra views from `rosette_reviews_moderation_views` (RR-00 F4).
 	 *
 	 * Each entry is slug => array( 'label' => string, 'count' => int|callable|null,
 	 * 'query_args' => callable( array $args ): array ). A view lists every
@@ -74,7 +74,7 @@ class ListTable extends \WP_List_Table {
 		 *
 		 * @param array<string,array<string,mixed>> $views slug => {label, count, query_args}.
 		 */
-		$raw = apply_filters( 'ndv-reviews/moderation_views', array() );
+		$raw = apply_filters( 'rosette_reviews_moderation_views', array() );
 
 		$this->extra_views = array();
 		foreach ( (array) $raw as $slug => $view ) {
@@ -155,11 +155,11 @@ class ListTable extends \WP_List_Table {
 
 		/**
 		 * Filter the All Reviews columns (RR-00 F4). Render an added column with
-		 * the `ndv-reviews/moderation_column_{name}` filter.
+		 * the `rosette_reviews_moderation_column_{name}` filter.
 		 *
 		 * @param array<string,string> $columns Column id => label.
 		 */
-		$filtered = apply_filters( 'ndv-reviews/moderation_columns', $columns );
+		$filtered = apply_filters( 'rosette_reviews_moderation_columns', $columns );
 
 		// The checkbox and the author column (which carries the row actions) stay.
 		return is_array( $filtered ) && isset( $filtered['cb'], $filtered['author'] ) ? $filtered : $columns;
@@ -231,7 +231,7 @@ class ListTable extends \WP_List_Table {
 
 	/**
 	 * Bulk actions added by features (RR-00 F4). They're handled by the
-	 * `ndv-reviews/moderation_handle_action` action after the nonce and
+	 * `rosette_reviews_moderation_handle_action` action after the nonce and
 	 * capability checks; built-in keys can't be replaced.
 	 *
 	 * @param string $view Current view.
@@ -244,7 +244,7 @@ class ListTable extends \WP_List_Table {
 		 * @param array<string,string> $actions Action key => label.
 		 * @param string               $view    Current view.
 		 */
-		$raw = apply_filters( 'ndv-reviews/moderation_bulk_actions', array(), (string) $view );
+		$raw = apply_filters( 'rosette_reviews_moderation_bulk_actions', array(), (string) $view );
 
 		$out = array();
 		foreach ( (array) $raw as $key => $label ) {
@@ -307,7 +307,7 @@ class ListTable extends \WP_List_Table {
 		$view = $this->current_status();
 		$args = array(
 			'type__in'  => array( 'review', 'comment' ),
-			'post_type' => \NdvReviews\Reviews\PostTypes::all(),
+			'post_type' => \RosetteReviews\Reviews\PostTypes::all(),
 			'status'    => $this->status_arg( $view ),
 			'number'    => $per_page,
 			'offset'    => ( $paged - 1 ) * $per_page,
@@ -391,7 +391,7 @@ class ListTable extends \WP_List_Table {
 			}
 			$actions['delete'] = $this->action_link( 'delete', $id, __( 'Delete permanently', 'rosette-reviews' ) );
 
-			return '<strong>' . esc_html( $name ) . '</strong><br><span class="ndvr-email">' . esc_html( $item->comment_author_email ) . '</span>' . $this->row_actions( $this->filter_row_actions( $actions, $item ) );
+			return '<strong>' . esc_html( $name ) . '</strong><br><span class="rosette-reviews-email">' . esc_html( $item->comment_author_email ) . '</span>' . $this->row_actions( $this->filter_row_actions( $actions, $item ) );
 		}
 
 		if ( '1' !== $status ) {
@@ -403,13 +403,13 @@ class ListTable extends \WP_List_Table {
 		$actions['spam']  = $this->action_link( 'spam', $id, __( 'Spam', 'rosette-reviews' ) );
 		$actions['trash'] = $this->action_link( 'trash', $id, __( 'Trash', 'rosette-reviews' ) );
 
-		return '<strong>' . esc_html( $name ) . '</strong><br><span class="ndvr-email">' . esc_html( $item->comment_author_email ) . '</span>' . $this->row_actions( $this->filter_row_actions( $actions, $item ) );
+		return '<strong>' . esc_html( $name ) . '</strong><br><span class="rosette-reviews-email">' . esc_html( $item->comment_author_email ) . '</span>' . $this->row_actions( $this->filter_row_actions( $actions, $item ) );
 	}
 
 	/**
 	 * Let features add row actions (RR-00 F4). Build the link URL with
 	 * Page::row_action_url(); the handler runs on
-	 * `ndv-reviews/moderation_handle_action` after the nonce and capability
+	 * `rosette_reviews_moderation_handle_action` after the nonce and capability
 	 * checks. Added values are link HTML, passed through wp_kses_post().
 	 *
 	 * @param array<string,string> $actions Row actions.
@@ -423,7 +423,7 @@ class ListTable extends \WP_List_Table {
 		 * @param array<string,string> $actions Action key => link HTML.
 		 * @param \WP_Comment          $item    The review.
 		 */
-		$filtered = apply_filters( 'ndv-reviews/moderation_row_actions', $actions, $item );
+		$filtered = apply_filters( 'rosette_reviews_moderation_row_actions', $actions, $item );
 		if ( ! is_array( $filtered ) ) {
 			return $actions;
 		}
@@ -444,7 +444,7 @@ class ListTable extends \WP_List_Table {
 	 * @return string
 	 */
 	public function column_rating( $item ) {
-		$rating = (float) get_comment_meta( $item->comment_ID, '_ndvr_overall_rating', true );
+		$rating = (float) get_comment_meta( $item->comment_ID, '_rosette_reviews_overall_rating', true );
 		if ( $rating <= 0 ) {
 			$rating = (float) get_comment_meta( $item->comment_ID, 'rating', true );
 		}
@@ -459,7 +459,7 @@ class ListTable extends \WP_List_Table {
 	 * @return string
 	 */
 	public function column_review( $item ) {
-		$title = (string) get_comment_meta( $item->comment_ID, '_ndvr_title', true );
+		$title = (string) get_comment_meta( $item->comment_ID, '_rosette_reviews_title', true );
 		$out   = '';
 		if ( '' !== $title ) {
 			$out .= '<strong>' . esc_html( $title ) . '</strong><br>';
@@ -490,7 +490,7 @@ class ListTable extends \WP_List_Table {
 	 */
 	public function column_media( $item ) {
 		global $wpdb;
-		$table = \NdvReviews\Support\Db::table( 'review_media' );
+		$table = esc_sql( \RosetteReviews\Support\Db::table( 'review_media' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT type, COUNT(*) AS n FROM `{$table}` WHERE comment_id = %d GROUP BY type", (int) $item->comment_ID ) );
 
@@ -537,12 +537,12 @@ class ListTable extends \WP_List_Table {
 	public function column_default( $item, $column ) {
 		/**
 		 * Filter the HTML of a column added through
-		 * `ndv-reviews/moderation_columns` (RR-00 F4). Passed through wp_kses_post().
+		 * `rosette_reviews_moderation_columns` (RR-00 F4). Passed through wp_kses_post().
 		 *
 		 * @param string      $html Column HTML.
 		 * @param \WP_Comment $item The review.
 		 */
-		return wp_kses_post( (string) apply_filters( 'ndv-reviews/moderation_column_' . sanitize_key( (string) $column ), '', $item ) );
+		return wp_kses_post( (string) apply_filters( 'rosette_reviews_moderation_column_' . sanitize_key( (string) $column ), '', $item ) );
 	}
 
 	/**
@@ -556,7 +556,7 @@ class ListTable extends \WP_List_Table {
 	private function action_link( $action, $id, $label ) {
 		$args = array(
 			'page'        => $this->page_slug,
-			'ndvr_action' => $action,
+			'rosette_reviews_action' => $action,
 			'review'      => $id,
 		);
 		// Return to the same view (e.g. Trash) after the action.
@@ -566,7 +566,7 @@ class ListTable extends \WP_List_Table {
 
 		$url = wp_nonce_url(
 			add_query_arg( $args, admin_url( 'admin.php' ) ),
-			'ndvr_review_action'
+			'rosette_reviews_review_action'
 		);
 
 		return sprintf( '<a href="%s">%s</a>', esc_url( $url ), esc_html( $label ) );
@@ -582,7 +582,7 @@ class ListTable extends \WP_List_Table {
 		return add_query_arg(
 			array(
 				'page'        => $this->page_slug,
-				'ndvr_action' => 'edit',
+				'rosette_reviews_action' => 'edit',
 				'review'      => $id,
 			),
 			admin_url( 'admin.php' )

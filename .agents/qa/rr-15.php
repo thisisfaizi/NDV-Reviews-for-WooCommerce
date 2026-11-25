@@ -4,26 +4,26 @@
  *
  *     php boot.php run .agents/qa/rr-15.php 1   (QA site, D:/.devcache/qa-site)
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
 // phpcs:disable WordPress.PHP.DevelopmentFunctions, WordPress.Security.NonceVerification, WordPress.WP.AlternativeFunctions, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.WP.GlobalVariablesOverride.Prohibited -- QA script, never shipped.
 
-use NdvReviews\Account\MyAccountReviews;
-use NdvReviews\Moderation\PendingEdits;
-use NdvReviews\Reviews\ReviewEditor;
+use RosetteReviews\Account\MyAccountReviews;
+use RosetteReviews\Moderation\PendingEdits;
+use RosetteReviews\Reviews\ReviewEditor;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Thrown by the die and redirect handlers.
  */
-final class NDVR_QA_15_Stop extends \Exception {}
+final class ROSETTE_REVIEWS_QA_15_Stop extends \Exception {}
 
 /**
  * The harness.
  */
-final class NDVR_QA_RR15 {
+final class ROSETTE_REVIEWS_QA_RR15 {
 
 	/**
 	 * Counts.
@@ -115,7 +115,7 @@ final class NDVR_QA_RR15 {
 	 * @return object
 	 */
 	private function c() {
-		return \NdvReviews\Plugin::instance()->container();
+		return \RosetteReviews\Plugin::instance()->container();
 	}
 
 	/**
@@ -134,7 +134,7 @@ final class NDVR_QA_RR15 {
 	 * @return void
 	 */
 	private function setup() {
-		$this->saved['free'] = get_option( NDVR_OPTION_SETTINGS, null );
+		$this->saved['free'] = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, null );
 		$this->set(
 			array(
 				'myaccount_enabled' => true,
@@ -144,15 +144,15 @@ final class NDVR_QA_RR15 {
 			)
 		);
 		add_filter( 'pre_wp_mail', '__return_true', 1 );
-		add_filter( 'ndv-reviews/max_review_fields', '__return_zero' );
+		add_filter( 'rosette_reviews_max_review_fields', '__return_zero' );
 		add_action(
-			'ndv-reviews/review_created',
+			'rosette_reviews_review_created',
 			function () {
 				++$this->fired['created'];
 			}
 		);
 		add_action(
-			'ndv-reviews/review_updated',
+			'rosette_reviews_review_updated',
 			function () {
 				++$this->fired['updated'];
 			}
@@ -305,11 +305,11 @@ final class NDVR_QA_RR15 {
 		$this->redirect = '';
 		$redir          = function ( $location ) {
 			$this->redirect = (string) $location;
-			throw new NDVR_QA_15_Stop( 'redirect' );
+			throw new ROSETTE_REVIEWS_QA_15_Stop( 'redirect' );
 		};
 		$die            = static function () {
 			return static function () {
-				throw new NDVR_QA_15_Stop( 'die' );
+				throw new ROSETTE_REVIEWS_QA_15_Stop( 'die' );
 			};
 		};
 		add_filter( 'wp_redirect', $redir, 1 );
@@ -317,7 +317,7 @@ final class NDVR_QA_RR15 {
 		$why = 'none';
 		try {
 			call_user_func( $fn );
-		} catch ( NDVR_QA_15_Stop $e ) {
+		} catch ( ROSETTE_REVIEWS_QA_15_Stop $e ) {
 			$why = $e->getMessage();
 		}
 		remove_filter( 'wp_redirect', $redir, 1 );
@@ -346,10 +346,10 @@ final class NDVR_QA_RR15 {
 			$keep[ $cid ] = 4;
 		}
 		$_POST    = $post + array(
-			'_wpnonce'                   => wp_create_nonce( 'ndvr_edit_review_' . $id ),
+			'_wpnonce'                   => wp_create_nonce( 'rosette_reviews_edit_review_' . $id ),
 			'review_id'                  => (string) $id,
 			MyAccountReviews::SAVE_FIELD => '1',
-			'ndvr_criteria'              => $keep,
+			'rosette_reviews_criteria'              => $keep,
 		);
 		$_REQUEST                                        = $_POST;
 		wc_clear_notices();
@@ -388,7 +388,7 @@ final class NDVR_QA_RR15 {
 			'review'               => (string) $id,
 		);
 		if ( $nonce ) {
-			$_POST['_wpnonce'] = wp_create_nonce( 'ndvr_pending_edit_' . $id );
+			$_POST['_wpnonce'] = wp_create_nonce( 'rosette_reviews_pending_edit_' . $id );
 		}
 		$_REQUEST = $_POST;
 		$why      = $this->stop( array( $this->c()->get( 'pending_edits' ), 'handle' ) );
@@ -409,7 +409,7 @@ final class NDVR_QA_RR15 {
 		clean_comment_cache( $id );
 		$view = $this->c()->get( 'review_query' )->to_view( get_comment( $id ) );
 
-		return (string) \NdvReviews\Support\View::render(
+		return (string) \RosetteReviews\Support\View::render(
 			'review-item.php',
 			array(
 				'review'     => $view,
@@ -441,9 +441,9 @@ final class NDVR_QA_RR15 {
 			$s[] = 'wc-processing';
 			return $s;
 		};
-		add_filter( 'ndv-reviews/myaccount_order_statuses', $proc );
+		add_filter( 'rosette_reviews_myaccount_order_statuses', $proc );
 		$with = $this->c()->get( 'reviewable' )->for_account( $u );
-		remove_filter( 'ndv-reviews/myaccount_order_statuses', $proc );
+		remove_filter( 'rosette_reviews_myaccount_order_statuses', $proc );
 		$this->ok( isset( $with[ $d ] ), 'AC1: adding processing through the filter lists D' );
 
 		// AC2: a pooled pair, and a review under another email.
@@ -453,27 +453,27 @@ final class NDVR_QA_RR15 {
 		$pool = static function ( $id ) use ( $q, $r ) {
 			return (int) $id === $q ? $r : $id;
 		};
-		add_filter( 'ndv-reviews/review_pool_id', $pool, 10, 1 );
+		add_filter( 'rosette_reviews_review_pool_id', $pool, 10, 1 );
 		$this->order( $u, array( $q, $e ) );
 		$this->review( $r, $u );
 		$this->review( $e, $u, array( 'email' => 'other-' . wp_generate_password( 4, false, false ) . '@example.invalid' ) );
 		$list = $this->c()->get( 'reviewable' )->for_account( $u );
-		remove_filter( 'ndv-reviews/review_pool_id', $pool, 10 );
+		remove_filter( 'rosette_reviews_review_pool_id', $pool, 10 );
 		$this->ok( ! isset( $list[ $q ] ) && ! isset( $list[ $e ] ), 'AC2: a product whose pool holds the user\'s review isn\'t listed; a review under another email counts by user_id' );
 
 		// AC3.
 		$drop = static function ( $ids ) use ( $c ) {
 			return array_values( array_diff( $ids, array( $c ) ) );
 		};
-		add_filter( 'ndv-reviews/reviewable_order_products', $drop );
+		add_filter( 'rosette_reviews_reviewable_order_products', $drop );
 		$list = $this->c()->get( 'reviewable' )->for_account( $u );
-		remove_filter( 'ndv-reviews/reviewable_order_products', $drop );
+		remove_filter( 'rosette_reviews_reviewable_order_products', $drop );
 		$this->ok( ! isset( $list[ $c ] ) && isset( $list[ $b ] ), 'AC3: the reviewable_order_products filter removes C' );
 
 		// AC4.
 		$html = $this->account( $u );
-		$href = add_query_arg( 'ndvr_review', '1', get_permalink( $b ) ) . '#ndvr-review-form-wrap';
-		$this->ok( false !== strpos( $html, esc_url( $href ) ) && false !== strpos( $html, 'Waiting for your review' ) && false !== strpos( $html, 'Your reviews' ), 'AC4: "Write a review" links to {permalink}?ndvr_review=1#ndvr-review-form-wrap' );
+		$href = add_query_arg( 'rosette_reviews_review', '1', get_permalink( $b ) ) . '#rosette-reviews-review-form-wrap';
+		$this->ok( false !== strpos( $html, esc_url( $href ) ) && false !== strpos( $html, 'Waiting for your review' ) && false !== strpos( $html, 'Your reviews' ), 'AC4: "Write a review" links to {permalink}?rosette_reviews_review=1#rosette-reviews-review-form-wrap' );
 		$this->fx['u1'] = array( $u );
 		$this->fx['pa'] = array( $a );
 	}
@@ -496,17 +496,17 @@ final class NDVR_QA_RR15 {
 			$u,
 			$id,
 			array(
-				'ndvr_content'  => 'The changed review text, also long enough.',
-				'ndvr_title'    => 'Changed',
-				'ndvr_criteria' => $scores,
+				'rosette_reviews_content'  => 'The changed review text, also long enough.',
+				'rosette_reviews_title'    => 'Changed',
+				'rosette_reviews_criteria' => $scores,
 			)
 		);
 		clean_comment_cache( $id );
 		$c       = get_comment( $id );
 		$pending = get_comment_meta( $id, ReviewEditor::PENDING_META, true );
 		$card    = $this->card( $id );
-		$this->ok( is_array( $pending ) && 'The changed review text, also long enough.' === $pending['content'] && 'The original review text, long enough to pass.' === $c->comment_content && '1' === (string) $c->comment_approved && (string) get_post_meta( $p, '_wc_average_rating', true ) === $avg && false !== strpos( $notice, 'will show after we check them' ), 'AC5: editing a published review stores _ndvr_pending_edit; text, status and the average are unchanged (' . $notice . ')' );
-		$this->ok( false !== strpos( $card, 'The original review text' ) && false === strpos( $card, 'The changed review' ) && false === strpos( $card, 'ndvr-review-edited' ), 'AC5: the card shows the original text and no "Edited" label' );
+		$this->ok( is_array( $pending ) && 'The changed review text, also long enough.' === $pending['content'] && 'The original review text, long enough to pass.' === $c->comment_content && '1' === (string) $c->comment_approved && (string) get_post_meta( $p, '_wc_average_rating', true ) === $avg && false !== strpos( $notice, 'will show after we check them' ), 'AC5: editing a published review stores _rosette_reviews_pending_edit; text, status and the average are unchanged (' . $notice . ')' );
+		$this->ok( false !== strpos( $card, 'The original review text' ) && false === strpos( $card, 'The changed review' ) && false === strpos( $card, 'rosette-reviews-review-edited' ), 'AC5: the card shows the original text and no "Edited" label' );
 
 		$this->fired = array(
 			'created' => 0,
@@ -517,8 +517,8 @@ final class NDVR_QA_RR15 {
 		$c    = get_comment( $id );
 		$card = $this->card( $id );
 		$this->ok( 'redirect' === $why && false !== strpos( $this->redirect, PendingEdits::NOTICE . '=applied' ) && 'The changed review text, also long enough.' === $c->comment_content && count( $this->rows( $id ) ) === count( $scores ) && 2.0 === (float) get_post_meta( $p, '_wc_average_rating', true ) && '' !== (string) get_comment_meta( $id, ReviewEditor::EDITED_META, true ) && ! is_array( get_comment_meta( $id, ReviewEditor::PENDING_META, true ) ), 'AC6: Apply updates the text, replaces the criteria rows and recalculates the average without a status change (' . get_post_meta( $p, '_wc_average_rating', true ) . ')' );
-		$meta = preg_match( '/<div class="ndvr-review-meta">(.*?)<\/div>/s', $card, $m ) ? $m[1] : $card;
-		$this->ok( false !== strpos( $meta, 'class="ndvr-review-edited"' ) && 1 === $this->fired['updated'] && 0 === $this->fired['created'], 'AC6: the card shows .ndvr-review-edited inside the meta; review_updated fired once, review_created never (' . wp_json_encode( $this->fired ) . ')' );
+		$meta = preg_match( '/<div class="rosette-reviews-review-meta">(.*?)<\/div>/s', $card, $m ) ? $m[1] : $card;
+		$this->ok( false !== strpos( $meta, 'class="rosette-reviews-review-edited"' ) && 1 === $this->fired['updated'] && 0 === $this->fired['created'], 'AC6: the card shows .rosette-reviews-review-edited inside the meta; review_updated fired once, review_created never (' . wp_json_encode( $this->fired ) . ')' );
 	}
 
 	/**
@@ -530,20 +530,20 @@ final class NDVR_QA_RR15 {
 		$u  = $this->fx['u1'][0];
 		$p  = $this->product( 'Discard' );
 		$id = $this->review( $p, $u );
-		$this->customer_post( $u, $id, array( 'ndvr_content' => 'Proposal one, long enough to count.' ) );
+		$this->customer_post( $u, $id, array( 'rosette_reviews_content' => 'Proposal one, long enough to count.' ) );
 		$pending = get_comment_meta( $id, ReviewEditor::PENDING_META, true );
 
 		$this->admin_post( $id, 'discard', array( PendingEdits::AT_FIELD => $pending['submitted_at'] ) );
 		$no_reason = is_array( get_comment_meta( $id, ReviewEditor::PENDING_META, true ) ) && false !== strpos( $this->redirect, '=reason' );
-		$no_nonce  = $this->admin_post( $id, 'discard', array( PendingEdits::AT_FIELD => $pending['submitted_at'], 'ndvr_discard_reason' => 'spam' ), false );
+		$no_nonce  = $this->admin_post( $id, 'discard', array( PendingEdits::AT_FIELD => $pending['submitted_at'], 'rosette_reviews_discard_reason' => 'spam' ), false );
 		$customer  = $this->user();
 		$no_cap    = $this->admin_post( $id, 'apply', array( PendingEdits::AT_FIELD => $pending['submitted_at'] ), true, $customer );
 		$this->ok( $no_reason && 'die' === $no_nonce && 'die' === $no_cap && is_array( get_comment_meta( $id, ReviewEditor::PENDING_META, true ) ), 'AC7: Discard without a reason, without a nonce, or by a user without moderate_comments changes nothing' );
 
 		// The rendered edit screen: no nested forms; Apply posts only its own nonce.
 		$_GET     = array(
-			'page'        => \NdvReviews\Moderation\Page::PAGE_SLUG,
-			'ndvr_action' => 'edit',
+			'page'        => \RosetteReviews\Moderation\Page::PAGE_SLUG,
+			'rosette_reviews_action' => 'edit',
 			'review'      => (string) $id,
 		);
 		$_REQUEST = $_GET;
@@ -569,19 +569,19 @@ final class NDVR_QA_RR15 {
 				$fields[] = $in->getAttribute( 'name' );
 			}
 		}
-		$nonce_ok = $form && in_array( '_wpnonce', $fields, true ) && ! in_array( 'ndvr_edit_save', $fields, true ) && wp_verify_nonce( $x->query( './/input[@name="_wpnonce"]', $form )->item( 0 )->getAttribute( 'value' ), 'ndvr_pending_edit_' . $id );
-		$this->ok( 0 === $nested && $form && $nonce_ok && false !== strpos( $screen, 'Customer edit waiting' ) && 6 === $x->query( '//select[@name="ndvr_discard_reason"]/option' )->length, 'AC7: the edit screen has no nested <form>; Apply posts only the ndvr_pending_edit nonce; the reason select lists the five reasons' );
+		$nonce_ok = $form && in_array( '_wpnonce', $fields, true ) && ! in_array( 'rosette_reviews_edit_save', $fields, true ) && wp_verify_nonce( $x->query( './/input[@name="_wpnonce"]', $form )->item( 0 )->getAttribute( 'value' ), 'rosette_reviews_pending_edit_' . $id );
+		$this->ok( 0 === $nested && $form && $nonce_ok && false !== strpos( $screen, 'Customer edit waiting' ) && 6 === $x->query( '//select[@name="rosette_reviews_discard_reason"]/option' )->length, 'AC7: the edit screen has no nested <form>; Apply posts only the rosette_reviews_pending_edit nonce; the reason select lists the five reasons' );
 
 		// AC7b: A is shown, B is saved, then Apply/Discard with A's submitted_at.
 		$a_at = $pending['submitted_at'];
 		usleep( 2000 );
-		$this->customer_post( $u, $id, array( 'ndvr_content' => 'Proposal two, newer than the first.' ) );
+		$this->customer_post( $u, $id, array( 'rosette_reviews_content' => 'Proposal two, newer than the first.' ) );
 		$b = get_comment_meta( $id, ReviewEditor::PENDING_META, true );
 		$r1 = $this->c()->get( 'reviews' )->apply_pending_edit( $id, $a_at );
 		$r2 = $this->c()->get( 'reviews' )->discard_pending_edit( $id, 'spam', $a_at );
 		clean_comment_cache( $id );
 		$still = get_comment_meta( $id, ReviewEditor::PENDING_META, true );
-		$this->ok( is_wp_error( $r1 ) && 'ndvr_edit_changed' === $r1->get_error_code() && is_wp_error( $r2 ) && 'ndvr_edit_changed' === $r2->get_error_code() && $a_at !== $b['submitted_at'] && is_array( $still ) && 'Proposal two, newer than the first.' === $still['content'] && 'The original review text, long enough to pass.' === get_comment( $id )->comment_content, 'AC7b: a stale submitted_at refuses Apply and Discard; the newer edit stays pending, the text is unchanged' );
+		$this->ok( is_wp_error( $r1 ) && 'rosette_reviews_edit_changed' === $r1->get_error_code() && is_wp_error( $r2 ) && 'rosette_reviews_edit_changed' === $r2->get_error_code() && $a_at !== $b['submitted_at'] && is_array( $still ) && 'Proposal two, newer than the first.' === $still['content'] && 'The original review text, long enough to pass.' === get_comment( $id )->comment_content, 'AC7b: a stale submitted_at refuses Apply and Discard; the newer edit stays pending, the text is unchanged' );
 
 		$ok = $this->c()->get( 'reviews' )->discard_pending_edit( $id, 'spam', $still['submitted_at'] );
 		clean_comment_cache( $id );
@@ -597,13 +597,13 @@ final class NDVR_QA_RR15 {
 		$u  = $this->fx['u1'][0];
 		$p  = $this->product( 'Pending' );
 		$id = $this->review( $p, $u, array( 'approved' => false ) );
-		$n  = $this->customer_post( $u, $id, array( 'ndvr_content' => 'Updated while still waiting for approval.' ) );
+		$n  = $this->customer_post( $u, $id, array( 'rosette_reviews_content' => 'Updated while still waiting for approval.' ) );
 		clean_comment_cache( $id );
 		$c = get_comment( $id );
 		$this->ok( 'Updated while still waiting for approval.' === $c->comment_content && '0' === (string) $c->comment_approved && ! is_array( get_comment_meta( $id, ReviewEditor::PENDING_META, true ) ) && '' === (string) get_comment_meta( $id, ReviewEditor::EDITED_META, true ) && false !== strpos( $n, 'still waiting for approval' ), 'AC8: a pending review is updated directly, stays pending, gets no pending edit and no "Edited" mark' );
 
 		$other = $this->user();
-		$this->customer_post( $other, $id, array( 'ndvr_content' => 'Someone else trying to change it.' ) );
+		$this->customer_post( $other, $id, array( 'rosette_reviews_content' => 'Someone else trying to change it.' ) );
 		clean_comment_cache( $id );
 		$this->ok( 'Updated while still waiting for approval.' === get_comment( $id )->comment_content, 'AC10: a POST with another user\'s review id changes nothing' );
 	}
@@ -622,7 +622,7 @@ final class NDVR_QA_RR15 {
 		clean_comment_cache( $id );
 		$html = $this->account( $u );
 		$edit = esc_url( MyAccountReviews::url( $id ) );
-		$this->customer_post( $u, $id, array( 'ndvr_content' => 'Too late to change this one.' ) );
+		$this->customer_post( $u, $id, array( 'rosette_reviews_content' => 'Too late to change this one.' ) );
 		$repo    = $this->c()->get( 'reviews' );
 		$account = $repo->update( $id, array( 'content' => 'Via account after the window closed.' ), array( 'user_id' => $u ) );
 		$invite  = $repo->update(
@@ -635,13 +635,13 @@ final class NDVR_QA_RR15 {
 			array( 'user_id' => $u )
 		);
 		$pending = get_comment_meta( $id, ReviewEditor::PENDING_META, true );
-		$this->ok( false === strpos( $html, $edit ) && false !== strpos( $html, 'Editing closed on' ) && is_wp_error( $account ) && 'ndvr_edit_closed' === $account->get_error_code() && true === $invite && is_array( $pending ) && 'invite' === $pending['via'], 'AC9: after 31 days there is no Edit link and account edits are refused; via=invite is allowed and stored as pending' );
+		$this->ok( false === strpos( $html, $edit ) && false !== strpos( $html, 'Editing closed on' ) && is_wp_error( $account ) && 'rosette_reviews_edit_closed' === $account->get_error_code() && true === $invite && is_array( $pending ) && 'invite' === $pending['via'], 'AC9: after 31 days there is no Edit link and account edits are refused; via=invite is allowed and stored as pending' );
 
 		$this->set( array( 'edit_window_days' => 0 ) );
 		$fresh = $this->review( $p, $u );
 		$zero  = $repo->update( $fresh, array( 'content' => 'Editing is turned off here.' ), array( 'user_id' => $u ) );
 		$this->set( array( 'edit_window_days' => 30 ) );
-		$this->ok( is_wp_error( $zero ) && 'ndvr_edit_closed' === $zero->get_error_code(), 'AC9: with edit_window_days 0, an account edit of a review posted today is refused' );
+		$this->ok( is_wp_error( $zero ) && 'rosette_reviews_edit_closed' === $zero->get_error_code(), 'AC9: with edit_window_days 0, an account edit of a review posted today is refused' );
 	}
 
 	/**
@@ -655,17 +655,17 @@ final class NDVR_QA_RR15 {
 		$imp  = $this->review( $p, $u, array( 'source' => 'import' ) );
 		$adm  = $this->review( $p, $u, array( 'source' => 'admin' ) );
 		$adm2 = $this->review( $p, $u, array( 'source' => 'admin' ) );
-		update_comment_meta( $adm2, '_ndvr_admin_created', 1 );
+		update_comment_meta( $adm2, '_rosette_reviews_admin_created', 1 );
 		$ext = $this->review( $p, $u, array( 'source' => 'onsite' ) );
-		update_comment_meta( $ext, '_ndvr_source', 'google' );
-		update_comment_meta( $ext, '_ndvr_external_id', 'g-1' );
+		update_comment_meta( $ext, '_rosette_reviews_source', 'google' );
+		update_comment_meta( $ext, '_rosette_reviews_external_id', 'g-1' );
 		$html = $this->account( $u );
 		$ok   = true;
 		foreach ( array( $imp, $adm, $adm2, $ext ) as $id ) {
 			$r  = $this->c()->get( 'reviews' )->update( $id, array( 'content' => 'An attempted change of a protected review.' ), array( 'user_id' => $u ) );
 			$ok = $ok && is_wp_error( $r ) && false === strpos( $html, esc_url( MyAccountReviews::url( $id ) ) );
 		}
-		$this->ok( $ok, 'AC11: import, admin (with and without _ndvr_admin_created) and google + external id reviews have no Edit link and update() refuses them' );
+		$this->ok( $ok, 'AC11: import, admin (with and without _rosette_reviews_admin_created) and google + external id reviews have no Edit link and update() refuses them' );
 	}
 
 	/**
@@ -690,8 +690,8 @@ final class NDVR_QA_RR15 {
 		);
 		$this->fx['files'][] = $att;
 		$this->c()->get( 'reviews' )->attach_media( $id, array( $att ) );
-		$this->customer_post( $u, $id, array( 'ndvr_content' => 'Removing the photo from this review now.', 'ndvr_remove_media' => array( $att ) ) );
-		$t      = $wpdb->prefix . NDVR_TABLE_PREFIX . 'review_media';
+		$this->customer_post( $u, $id, array( 'rosette_reviews_content' => 'Removing the photo from this review now.', 'rosette_reviews_remove_media' => array( $att ) ) );
+		$t      = $wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'review_media';
 		$before = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$t}` WHERE comment_id = %d", $id ) );
 		$alive  = (bool) get_post( $att );
 		$pending = get_comment_meta( $id, ReviewEditor::PENDING_META, true );
@@ -716,7 +716,7 @@ final class NDVR_QA_RR15 {
 		$this->fx['criteria'] = array_merge( $this->fx['criteria'], array( (int) $old, (int) $none ) );
 		$id2                  = $this->review( $p, $u );
 		$wpdb->insert(
-			$wpdb->prefix . NDVR_TABLE_PREFIX . 'review_criteria',
+			$wpdb->prefix . ROSETTE_REVIEWS_TABLE_PREFIX . 'review_criteria',
 			array(
 				'comment_id'  => $id2,
 				'criteria_id' => (int) $old,
@@ -731,9 +731,9 @@ final class NDVR_QA_RR15 {
 		foreach ( $this->active() as $cid ) {
 			$scores[ $cid ] = 3;
 		}
-		$this->customer_post( $u, $id2, array( 'ndvr_content' => 'Rescoring with an old criterion as well.', 'ndvr_criteria' => $scores ) );
+		$this->customer_post( $u, $id2, array( 'rosette_reviews_content' => 'Rescoring with an old criterion as well.', 'rosette_reviews_criteria' => $scores ) );
 		$pending = get_comment_meta( $id2, ReviewEditor::PENDING_META, true );
-		$this->ok( false !== strpos( $form, 'name="ndvr_criteria[' . (int) $old . ']"' ) && isset( $pending['criteria'][ (int) $old ] ) && 5.0 === (float) $pending['criteria'][ (int) $old ] && ! isset( $pending['criteria'][ (int) $none ] ), 'AC13: a score for a criterion deactivated since is shown and kept; an unrelated inactive criterion is dropped' );
+		$this->ok( false !== strpos( $form, 'name="rosette_reviews_criteria[' . (int) $old . ']"' ) && isset( $pending['criteria'][ (int) $old ] ) && 5.0 === (float) $pending['criteria'][ (int) $old ] && ! isset( $pending['criteria'][ (int) $none ] ), 'AC13: a score for a criterion deactivated since is shown and kept; an unrelated inactive criterion is dropped' );
 	}
 
 	/**
@@ -746,25 +746,25 @@ final class NDVR_QA_RR15 {
 		$p  = $this->product( 'Rules' );
 		$id = $this->review( $p, $u );
 		$this->set( array( 'min_review_length' => 40 ) );
-		$short = $this->customer_post( $u, $id, array( 'ndvr_content' => 'Too short.' ) );
+		$short = $this->customer_post( $u, $id, array( 'rosette_reviews_content' => 'Too short.' ) );
 		$this->set( array( 'min_review_length' => 0 ) );
 		$stub = static function ( $ok, $data ) {
 			return isset( $data['context'] ) && 'edit' === $data['context'] ? new \WP_Error( 'banned', 'Banned word.' ) : $ok;
 		};
-		add_filter( 'ndv-reviews/validate_review', $stub, 10, 2 );
-		$banned = $this->customer_post( $u, $id, array( 'ndvr_content' => 'Long enough but contains a banned word.' ) );
-		remove_filter( 'ndv-reviews/validate_review', $stub, 10 );
+		add_filter( 'rosette_reviews_validate_review', $stub, 10, 2 );
+		$banned = $this->customer_post( $u, $id, array( 'rosette_reviews_content' => 'Long enough but contains a banned word.' ) );
+		remove_filter( 'rosette_reviews_validate_review', $stub, 10 );
 		$this->ok( false !== strpos( $short, 'error:Please write at least 40 characters' ) && false !== strpos( $banned, 'error:Banned word.' ) && ! is_array( get_comment_meta( $id, ReviewEditor::PENDING_META, true ) ), 'AC14: an edit below the RR-12 minimum and one a validate_review stub refuses are both refused with their message' );
 
 		// AC16.
 		$_SERVER['REMOTE_ADDR'] = '10.15.16.16';
 		$last                   = '';
 		for ( $i = 0; $i < 21; $i++ ) {
-			$last = $this->customer_post( $u, $id, array( 'ndvr_content' => 'Edit number ' . $i . ' of a quick series.' ) );
+			$last = $this->customer_post( $u, $id, array( 'rosette_reviews_content' => 'Edit number ' . $i . ' of a quick series.' ) );
 		}
 		$this->ok( false !== strpos( $last, 'error:You are doing that too often' ), 'AC16: the 21st edit POST within an hour returns the rate-limit message (' . $last . ')' );
 		// The bucket key (AntiSpam::rate_key()): through the API, so the option cache agrees.
-		delete_transient( 'ndvr_rl_' . substr( 'edit_u' . $u, 0, 20 ) . '_' . $this->c()->get( 'antispam' )->ip_hash() );
+		delete_transient( 'rosette_reviews_rl_' . substr( 'edit_u' . $u, 0, 20 ) . '_' . $this->c()->get( 'antispam' )->ip_hash() );
 	}
 
 	/**
@@ -793,7 +793,7 @@ final class NDVR_QA_RR15 {
 		$id = $this->review( $p, $u );
 		update_comment_meta( $id, ReviewEditor::EDITED_META, '2026-03-12 10:00:00' );
 		update_comment_meta( $id, ReviewEditor::DISCARDED_META, array( 'at' => 'x', 'reason' => 'spam' ) );
-		$this->customer_post( $u, $id, array( 'ndvr_content' => 'A proposed edit for the privacy test.', 'ndvr_title' => 'Proposal' ) );
+		$this->customer_post( $u, $id, array( 'rosette_reviews_content' => 'A proposed edit for the privacy test.', 'rosette_reviews_title' => 'Proposal' ) );
 		$email = get_userdata( $u )->user_email;
 		$edits = $this->c()->get( 'review_edits' );
 		$ex    = $edits->export( $email );
@@ -809,11 +809,11 @@ final class NDVR_QA_RR15 {
 			$f['edit_invites'] = true;
 			return $f;
 		};
-		add_filter( 'ndv-reviews/transparency_facts', $facts );
+		add_filter( 'rosette_reviews_transparency_facts', $facts );
 		$s2 = (array) $t->sentences( $p );
 		$this->set( array( 'edit_window_days' => 0 ) );
 		$s3 = (array) $t->sentences( $p );
-		remove_filter( 'ndv-reviews/transparency_facts', $facts );
+		remove_filter( 'rosette_reviews_transparency_facts', $facts );
 		$s4 = (array) $t->sentences( $p );
 		$this->set( array( 'edit_window_days' => 30 ) );
 		$this->ok(
@@ -841,7 +841,7 @@ final class NDVR_QA_RR15 {
 				'rating'   => 5,
 			)
 		);
-		$this->customer_post( $u, $id, array( 'ndvr_content' => 'Changing my plain rating to two stars.', 'ndvr_rating' => '2' ) );
+		$this->customer_post( $u, $id, array( 'rosette_reviews_content' => 'Changing my plain rating to two stars.', 'rosette_reviews_rating' => '2' ) );
 		$pending = get_comment_meta( $id, ReviewEditor::PENDING_META, true );
 		$live    = (int) get_comment_meta( $id, 'rating', true );
 		$this->c()->get( 'reviews' )->apply_pending_edit( $id, $pending['submitted_at'] );
@@ -850,17 +850,17 @@ final class NDVR_QA_RR15 {
 		$repo = $this->c()->get( 'reviews' );
 		foreach ( array( '0', '6', 'x' ) as $v ) {
 			$r   = $repo->update( $id, array( 'content' => 'Trying an invalid plain rating value.', 'rating' => $v ), array( 'user_id' => $u ) );
-			$bad = $bad && is_wp_error( $r ) && 'ndvr_missing_rating' === $r->get_error_code();
+			$bad = $bad && is_wp_error( $r ) && 'rosette_reviews_missing_rating' === $r->get_error_code();
 		}
 		$scored = $this->review( $p, $u );
 		$repo->update( $scored, array( 'content' => 'Posting a rating on a scored review.', 'rating' => '1', 'criteria' => array_fill_keys( $this->active(), 4 ) ), array( 'user_id' => $u ) );
 		$sp = get_comment_meta( $scored, ReviewEditor::PENDING_META, true );
-		$this->ok( $bad && is_array( $sp ) && null === $sp['rating'], 'AC19: rating 0, 6 or "x" → ndvr_missing_rating; on a review with score rows a posted rating is ignored' );
+		$this->ok( $bad && is_array( $sp ) && null === $sp['rating'], 'AC19: rating 0, 6 or "x" → rosette_reviews_missing_rating; on a review with score rows a posted rating is ignored' );
 
 		// AC20.
-		$this->customer_post( $u, $scored, array( 'ndvr_content' => 'Second try', 'ndvr_criteria' => array_fill_keys( $this->active(), 4 ) ) );
+		$this->customer_post( $u, $scored, array( 'rosette_reviews_content' => 'Second try', 'rosette_reviews_criteria' => array_fill_keys( $this->active(), 4 ) ) );
 		$form = $this->account( $u, $scored );
-		$this->ok( 1 === preg_match( '/<textarea[^>]*name="ndvr_content"[^>]*>Second try<\/textarea>/', $form ) && false !== strpos( $form, 'changing the edit that is waiting' ), 'AC20: the edit form is prefilled with the pending revision' );
+		$this->ok( 1 === preg_match( '/<textarea[^>]*name="rosette_reviews_content"[^>]*>Second try<\/textarea>/', $form ) && false !== strpos( $form, 'changing the edit that is waiting' ), 'AC20: the edit form is prefilled with the pending revision' );
 	}
 
 	/**
@@ -876,10 +876,10 @@ final class NDVR_QA_RR15 {
 			$r['duplicate'] = 'Duplicate review';
 			return $r;
 		};
-		add_filter( 'ndv-reviews/non_rating_reasons', $f );
+		add_filter( 'rosette_reviews_non_rating_reasons', $f );
 		$with = $repo->non_rating_reasons();
-		remove_filter( 'ndv-reviews/non_rating_reasons', $f );
-		$this->ok( array( 'spam', 'offensive', 'personal_info', 'off_topic', 'policy' ) === array_keys( $base ) && 'Offensive or abusive' === $base['offensive'] && array( 'spam', 'offensive', 'personal_info', 'off_topic', 'policy', 'duplicate' ) === array_keys( $with ) && (int) NDVR_API >= 9, 'AC21: the five frozen reasons in order; a filter can\'t remove spam and adds duplicate after them; NDVR_API is 9' );
+		remove_filter( 'rosette_reviews_non_rating_reasons', $f );
+		$this->ok( array( 'spam', 'offensive', 'personal_info', 'off_topic', 'policy' ) === array_keys( $base ) && 'Offensive or abusive' === $base['offensive'] && array( 'spam', 'offensive', 'personal_info', 'off_topic', 'policy', 'duplicate' ) === array_keys( $with ) && (int) ROSETTE_REVIEWS_API >= 9, 'AC21: the five frozen reasons in order; a filter can\'t remove spam and adds duplicate after them; ROSETTE_REVIEWS_API is 9' );
 	}
 
 	/**
@@ -894,10 +894,10 @@ final class NDVR_QA_RR15 {
 
 		// M1: activation and deactivation drop the rewrite flag.
 		update_option( MyAccountReviews::FLAG, 'reviews', true );
-		\NdvReviews\Deactivator::deactivate();
+		\RosetteReviews\Deactivator::deactivate();
 		$off = get_option( MyAccountReviews::FLAG, 'gone' );
 		update_option( MyAccountReviews::FLAG, 'reviews', true );
-		\NdvReviews\Activator::activate();
+		\RosetteReviews\Activator::activate();
 		$on = get_option( MyAccountReviews::FLAG, 'gone' );
 		$this->c()->get( 'myaccount_reviews' )->maybe_flush();
 		$this->ok( 'gone' === $off && 'gone' === $on && 'reviews' === get_option( MyAccountReviews::FLAG ), 'M1: deactivation and activation drop the flag, so the next booted request flushes and sets it again' );
@@ -906,21 +906,21 @@ final class NDVR_QA_RR15 {
 		$p  = $this->product( 'Held' );
 		$id = $this->review( $p, $u );
 		wp_set_comment_status( $id, 'hold' );
-		$this->customer_post( $u, $id, array( 'ndvr_content' => 'Changed while the review was held for checking.' ) );
+		$this->customer_post( $u, $id, array( 'rosette_reviews_content' => 'Changed while the review was held for checking.' ) );
 		clean_comment_cache( $id );
 		$pending = get_comment_meta( $id, ReviewEditor::PENDING_META, true );
 		$live    = get_comment( $id )->comment_content;
 		$repo->apply_pending_edit( $id, is_array( $pending ) ? $pending['submitted_at'] : '' );
 		wp_set_comment_status( $id, 'approve' );
-		$this->ok( is_array( $pending ) && 'The original review text, long enough to pass.' === $live && false !== strpos( $this->card( $id ), 'ndvr-review-edited' ), 'M2: a held review that was published gets a pending revision (live text unchanged), and is marked Edited after Apply' );
+		$this->ok( is_array( $pending ) && 'The original review text, long enough to pass.' === $live && false !== strpos( $this->card( $id ), 'rosette-reviews-review-edited' ), 'M2: a held review that was published gets a pending revision (live text unchanged), and is marked Edited after Apply' );
 
 		// M3: the comment allowlist; the box shows the markup and flags a new link.
 		$id = $this->review( $p, $u );
-		$this->customer_post( $u, $id, array( 'ndvr_content' => 'See <a href="https://spam.example/">this deal</a> <img src="x.png"> <script>x()</script> ok.' ) );
+		$this->customer_post( $u, $id, array( 'rosette_reviews_content' => 'See <a href="https://spam.example/">this deal</a> <img src="x.png"> <script>x()</script> ok.' ) );
 		$pending = get_comment_meta( $id, ReviewEditor::PENDING_META, true );
 		$_GET    = array(
-			'page'        => \NdvReviews\Moderation\Page::PAGE_SLUG,
-			'ndvr_action' => 'edit',
+			'page'        => \RosetteReviews\Moderation\Page::PAGE_SLUG,
+			'rosette_reviews_action' => 'edit',
 			'review'      => (string) $id,
 		);
 		ob_start();
@@ -931,7 +931,7 @@ final class NDVR_QA_RR15 {
 		$this->ok( false !== strpos( $stored, '<a href="https://spam.example/">' ) && false === strpos( $stored, '<img' ) && false === strpos( $stored, '<script' ) && false !== strpos( $screen, '&lt;a href=&quot;https://spam.example/&quot;&gt;' ) && false !== strpos( $screen, 'The edit adds a link.' ), 'M3: the edit keeps only comment markup (no img/script); the box shows the link as written and warns about it' );
 
 		// M4: the label isn't one of the filterable services.
-		$this->ok( false !== has_action( 'ndv-reviews/review_meta_after', array( \NdvReviews\Reviews\ReviewEdits::class, 'render_edited' ) ), 'M4: the "Edited" label is hooked by Plugin::boot(), outside ndv-reviews/services' );
+		$this->ok( false !== has_action( 'rosette_reviews_review_meta_after', array( \RosetteReviews\Reviews\ReviewEdits::class, 'render_edited' ) ), 'M4: the "Edited" label is hooked by Plugin::boot(), outside rosette_reviews_services' );
 
 		// M5, m16: only reviewable products; an empty status filter doesn't mean "any".
 		$draft  = $this->product( 'Draft' );
@@ -954,19 +954,19 @@ final class NDVR_QA_RR15 {
 		$empty = static function () {
 			return array();
 		};
-		add_filter( 'ndv-reviews/myaccount_order_statuses', $empty );
+		add_filter( 'rosette_reviews_myaccount_order_statuses', $empty );
 		$list = $this->c()->get( 'reviewable' )->for_account( $u );
-		remove_filter( 'ndv-reviews/myaccount_order_statuses', $empty );
+		remove_filter( 'rosette_reviews_myaccount_order_statuses', $empty );
 		$this->ok( isset( $list[ $open ] ) && ! isset( $list[ $draft ] ) && ! isset( $list[ $closed ] ) && 1 === count( $list ), 'M5/m16: drafts and products with reviews closed aren\'t listed; an empty status filter falls back to completed orders' );
 
 		// M6: a slug from a theme binds the endpoint hooks on init.
 		$slug = static function () {
 			return 'my-reviews';
 		};
-		add_filter( 'ndv-reviews/myaccount_endpoint', $slug );
+		add_filter( 'rosette_reviews_myaccount_endpoint', $slug );
 		$this->c()->get( 'myaccount_reviews' )->bind_endpoint();
 		$bound = has_action( 'woocommerce_account_my-reviews_endpoint' ) && has_filter( 'woocommerce_endpoint_my-reviews_title' );
-		remove_filter( 'ndv-reviews/myaccount_endpoint', $slug );
+		remove_filter( 'rosette_reviews_myaccount_endpoint', $slug );
 		$this->ok( $bound && false !== has_action( 'init', array( $this->c()->get( 'myaccount_reviews' ), 'bind_endpoint' ) ), 'M6: the slug-named hooks are bound on init, after a theme could change the slug' );
 
 		// Email auth (invites) and the guest case.
@@ -988,16 +988,16 @@ final class NDVR_QA_RR15 {
 		// m2: caps; m15: no Apply in the trash.
 		$id   = $this->review( $p, $u );
 		$long = $repo->update( $id, array( 'content' => str_repeat( 'a', ReviewEditor::CONTENT_MAX + 1 ), 'criteria' => array_fill_keys( array_keys( $this->rows( $id ) ), 4 ) ), array( 'user_id' => $u ) );
-		$this->customer_post( $u, $id, array( 'ndvr_content' => 'A fine edit that will meet the trash.' ) );
+		$this->customer_post( $u, $id, array( 'rosette_reviews_content' => 'A fine edit that will meet the trash.' ) );
 		$pend = get_comment_meta( $id, ReviewEditor::PENDING_META, true );
 		wp_trash_comment( $id );
 		$trashed = $repo->apply_pending_edit( $id, is_array( $pend ) ? $pend['submitted_at'] : '' );
 		wp_untrash_comment( $id );
-		$this->ok( is_wp_error( $long ) && 'ndvr_too_long' === $long->get_error_code() && is_wp_error( $trashed ) && 'ndvr_edit_closed' === $trashed->get_error_code(), 'm2/m15: an over-long text is refused; an edit can\'t be applied to a trashed review' );
+		$this->ok( is_wp_error( $long ) && 'rosette_reviews_too_long' === $long->get_error_code() && is_wp_error( $trashed ) && 'rosette_reviews_edit_closed' === $trashed->get_error_code(), 'm2/m15: an over-long text is refused; an edit can\'t be applied to a trashed review' );
 
 		// m6: a failed save keeps what was typed.
 		$this->set( array( 'min_review_length' => 60 ) );
-		$this->customer_post( $u, $id, array( 'ndvr_content' => 'Short but precious words.' ) );
+		$this->customer_post( $u, $id, array( 'rosette_reviews_content' => 'Short but precious words.' ) );
 		$this->set( array( 'min_review_length' => 0 ) );
 		$form = $this->account( $u, $id );
 		$this->ok( false !== strpos( $form, 'Short but precious words.' ) && false !== strpos( $form, 'Edit your review of' ), 'm6/m13: after a refused save the form shows what the customer typed, under a heading naming the product' );
@@ -1010,8 +1010,8 @@ final class NDVR_QA_RR15 {
 		};
 		add_filter( 'pre_wp_mail', $spy, 0 );
 		$id2 = $this->review( $p, $u );
-		$this->customer_post( $u, $id2, array( 'ndvr_content' => 'First save of an edit for the email test.' ) );
-		$this->customer_post( $u, $id2, array( 'ndvr_content' => 'Second save of an edit for the email test.' ) );
+		$this->customer_post( $u, $id2, array( 'rosette_reviews_content' => 'First save of an edit for the email test.' ) );
+		$this->customer_post( $u, $id2, array( 'rosette_reviews_content' => 'Second save of an edit for the email test.' ) );
 		remove_filter( 'pre_wp_mail', $spy, 0 );
 		$this->ok( 1 === $mails, 'm7: two saves of an edit send the store one email (' . $mails . ')' );
 
@@ -1022,7 +1022,7 @@ final class NDVR_QA_RR15 {
 		$this->ok( false !== strpos( $this->redirect, PendingEdits::NOTICE . '=applied' ), 'm14: a double-clicked Apply still reports "applied"' );
 
 		// Answers path (RR-11) with a question on; m9: inactive questions stay.
-		remove_filter( 'ndv-reviews/max_review_fields', '__return_zero' );
+		remove_filter( 'rosette_reviews_max_review_fields', '__return_zero' );
 		$fields = $this->c()->get( 'review_fields' );
 		$q1     = $fields->insert(
 			array(
@@ -1043,12 +1043,12 @@ final class NDVR_QA_RR15 {
 			$u,
 			$id3,
 			array(
-				'ndvr_content'         => 'Answering the fit question in my edit.',
-				'ndvr_answers'         => array(
+				'rosette_reviews_content'         => 'Answering the fit question in my edit.',
+				'rosette_reviews_answers'         => array(
 					(int) $q1 => 'Runs small',
 					(int) $q2 => 'changed?',
 				),
-				'ndvr_answers_present' => (int) $q1 . ',' . (int) $q2,
+				'rosette_reviews_answers_present' => (int) $q1 . ',' . (int) $q2,
 			)
 		);
 		$pend = get_comment_meta( $id3, ReviewEditor::PENDING_META, true );
@@ -1056,7 +1056,7 @@ final class NDVR_QA_RR15 {
 		$stored = $fields->stored( $id3 );
 		$fields->delete( (int) $q1 );
 		$fields->delete( (int) $q2 );
-		add_filter( 'ndv-reviews/max_review_fields', '__return_zero' );
+		add_filter( 'rosette_reviews_max_review_fields', '__return_zero' );
 		$this->ok( 'Runs small' === ( $stored[ (int) $q1 ] ?? '' ) && 'kept answer' === ( $stored[ (int) $q2 ] ?? '' ), 'Answers: an edit answers an active question on Apply; an inactive question\'s answer is untouched (m9)' );
 
 		// m3: the window sentence in the singular.
@@ -1095,9 +1095,9 @@ final class NDVR_QA_RR15 {
 			wp_delete_user( $id );
 		}
 		if ( null === $this->saved['free'] ) {
-			delete_option( NDVR_OPTION_SETTINGS );
+			delete_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
 		} else {
-			update_option( NDVR_OPTION_SETTINGS, $this->saved['free'] );
+			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $this->saved['free'] );
 		}
 		$this->line( 'cleanup: fixtures removed, settings restored' );
 	}
@@ -1125,4 +1125,4 @@ final class NDVR_QA_RR15 {
 	}
 }
 
-( new NDVR_QA_RR15() )->run();
+( new ROSETTE_REVIEWS_QA_RR15() )->run();

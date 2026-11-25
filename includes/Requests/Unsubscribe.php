@@ -2,12 +2,12 @@
 /**
  * Review-request unsubscribe endpoint.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Requests;
+namespace RosetteReviews\Requests;
 
-use NdvReviews\Support\Registerable;
+use RosetteReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -53,12 +53,12 @@ class Unsubscribe implements Registerable {
 	 */
 	public function maybe_handle() {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- the HMAC key in the URL is the credential; one-click POSTs from mail clients (RFC 8058) cannot carry a nonce.
-		if ( empty( $_GET['ndvr_unsub'] ) || empty( $_GET['ndvr_key'] ) ) {
+		if ( empty( $_GET['rosette_reviews_unsub'] ) || empty( $_GET['rosette_reviews_key'] ) ) {
 			return;
 		}
 
-		$email = sanitize_email( wp_unslash( $_GET['ndvr_unsub'] ) );
-		$key   = sanitize_text_field( wp_unslash( $_GET['ndvr_key'] ) );
+		$email = sanitize_email( wp_unslash( $_GET['rosette_reviews_unsub'] ) );
+		$key   = sanitize_text_field( wp_unslash( $_GET['rosette_reviews_key'] ) );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		$ok      = is_email( $email ) && hash_equals( $this->mailer->unsub_key( $email ), $key );
@@ -81,6 +81,8 @@ class Unsubscribe implements Registerable {
 			/* translators: %s: email address. */
 			$message = sprintf( __( 'Stop sending review request emails to %s?', 'rosette-reviews' ), $email );
 		}
+		// A standalone page: print our one registered stylesheet in its head.
+		wp_register_style( 'rosette-reviews-unsubscribe', ROSETTE_REVIEWS_URL . 'assets/css/unsubscribe.css', array(), ROSETTE_REVIEWS_VERSION );
 		?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -89,7 +91,7 @@ class Unsubscribe implements Registerable {
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<meta name="robots" content="noindex,nofollow" />
 	<title><?php esc_html_e( 'Unsubscribe', 'rosette-reviews' ); ?></title>
-	<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f6f7f9;color:#1f2430;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:16px;box-sizing:border-box;}div{background:#fff;border:1px solid #e6e8ec;border-radius:14px;padding:32px 36px;max-width:460px;text-align:center;}a{color:#2563eb;}button{font:inherit;background:#1f2430;color:#fff;border:0;border-radius:8px;padding:11px 22px;cursor:pointer;}</style>
+		<?php wp_print_styles( 'rosette-reviews-unsubscribe' ); ?>
 </head>
 <body>
 	<div>

@@ -1,32 +1,22 @@
 <?php
 /**
- * Criteria repository (CRUD + seeding + free cap).
+ * Criteria repository (CRUD + seeding).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Reviews;
+namespace RosetteReviews\Reviews;
 
-use NdvReviews\Installer;
-use NdvReviews\Support\Db;
+use RosetteReviews\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Reads and writes rating criteria. Free tier caps at 3 active criteria;
- * Pro raises the cap via the `ndv-reviews/max_criteria` filter.
+ * Reads and writes rating criteria. No limit by default; a site can set one
+ * with the `rosette_reviews_max_criteria` filter. Which criteria apply to a
+ * product can be narrowed with `rosette_reviews_criterion_applies`.
  */
 class CriteriaRepository {
-
-	/**
-	 * Default free-tier active-criteria cap.
-	 */
-	const FREE_MAX = 3;
-
-	/**
-	 * Scope of a criterion limited to product categories (RR-20).
-	 */
-	const SCOPE_CATEGORY = 'category';
 
 	/**
 	 * Active criterion rows for this request (raw rows, so translated names
@@ -52,13 +42,6 @@ class CriteriaRepository {
 	private static $all_rows = null;
 
 	/**
-	 * Category ids (with ancestors, in the default language) per post id.
-	 *
-	 * @var array<int,int[]>
-	 */
-	private static $terms = array();
-
-	/**
 	 * Forget every cached read (after any write, a category change or a
 	 * blog switch).
 	 *
@@ -68,77 +51,39 @@ class CriteriaRepository {
 		self::$active_rows = null;
 		self::$built       = array();
 		self::$all_rows    = null;
-		self::$terms       = array();
 	}
 
 	/**
-	 * Clear the caches whenever categories or the site change (once per
-	 * request, from Plugin::boot()).
+	 * Clear the caches when the site changes (once per request, from
+	 * Plugin::boot()).
 	 *
 	 * @return void
 	 */
 	public static function listen() {
-		foreach ( array( 'set_object_terms', 'edited_product_cat', 'delete_product_cat', 'created_product_cat', 'switch_blog' ) as $hook ) {
-			add_action( $hook, array( __CLASS__, 'flush' ) );
-		}
+		add_action( 'switch_blog', array( __CLASS__, 'flush' ) );
 	}
 
 	/**
-	 * Whether any active criterion is limited to categories.
-	 *
-	 * @return bool
-	 */
-	public function has_scoped() {
-		foreach ( $this->active_rows() as $row ) {
-			if ( isset( $row->scope ) && self::SCOPE_CATEGORY === $row->scope ) {
-				return true;
-			}
-		}
-
-		return false;
-	}
-
-	/**
-	 * Category ids in the site's default language, so a criterion scoped in
-	 * one language applies to the translations too (Integrations\Multilingual
-	 * maps them; ids are unchanged without a multilingual plugin).
-	 *
-	 * @param int[] $ids product_cat term ids.
-	 * @return int[]
-	 */
-	public static function canonical_terms( array $ids ) {
-		/**
-		 * Filter product category ids before criteria scopes are stored or
-		 * compared (free maps WPML / Polylang translations to the default language).
-		 *
-		 * @param int[] $ids Term ids.
-		 */
-		$mapped = apply_filters( 'ndv-reviews/criteria_term_ids', array_map( 'absint', $ids ) );
-
-		return array_values( array_unique( array_filter( array_map( 'absint', is_array( $mapped ) ? $mapped : $ids ) ) ) );
-	}
-
-	/**
-	 * The maximum number of active criteria allowed (filterable for Pro).
+	 * The maximum number of active criteria. No limit unless a site sets one.
 	 *
 	 * @return int
 	 */
 	public function max_active() {
 		/**
-		 * Filter the maximum number of active criteria. Pro raises this.
+		 * Filter the maximum number of active criteria, for a site that wants
+		 * to keep its review form short. No limit by default.
 		 *
-		 * @param int $max Default free cap.
+		 * @param int $max Maximum active criteria (default PHP_INT_MAX).
 		 */
-		return (int) apply_filters( 'ndv-reviews/max_criteria', self::FREE_MAX );
+		return max( 0, (int) apply_filters( 'rosette_reviews_max_criteria', PHP_INT_MAX ) );
 	}
 
 	/**
-	 * Get active criteria.
+	 * Get active criteria, by position.
 	 *
-	 * With no product (null or 0): every active criterion, as before RR-20.
-	 * With a product: the active global criteria, then the active criteria
-	 * scoped to any of its pool's categories (ancestors included), each group
-	 * by position, capped at the active cap.
+	 * With no product (null or 0): every active criterion. With a product:
+	 * those that apply to its review pool (`rosette_reviews_criterion_applies`),
+	 * then the `rosette_reviews_active_criteria` filter, capped at the limit.
 	 *
 	 * @param int|null $product_id Product id (resolved to its review pool).
 	 * @return Criteria[]
@@ -147,39 +92,65 @@ class CriteriaRepository {
 		$all = $this->built_active();
 
 		$product_id = absint( $product_id );
-		if ( ! $product_id || ! self::scoping_ready() ) {
-			// Enforce the active cap defensively at read time.
+		if ( ! $product_id ) {
+			// Respect a site-set limit at read time too.
 			return array_slice( $all, 0, $this->max_active() );
 		}
 
 		$pool    = Pool::resolve_id( $product_id );
-		$terms   = null;
-		$globals = array();
-		$scoped  = array();
+		$applies = array();
 		foreach ( $all as $criterion ) {
-			if ( ! self::is_scoped( $criterion ) ) {
-				$globals[] = $criterion;
-				continue;
-			}
-			if ( null === $terms ) {
-				// Variations have no categories of their own: the parent's.
-				$terms = self::pool_terms( Pool::origin_id( $pool ) );
-			}
-			if ( $criterion->scope_ids && array_intersect( $criterion->scope_ids, $terms ) ) {
-				$scoped[] = $criterion;
+			if ( self::applies( $criterion, $pool ) ) {
+				$applies[] = $criterion;
 			}
 		}
 
 		/**
-		 * Filter the criteria a product's reviews are rated on (RR-20).
+		 * Filter the criteria a product's reviews are rated on.
 		 *
-		 * @param Criteria[] $criteria   Globals first, then the product's category criteria.
+		 * @param Criteria[] $criteria   The active criteria that apply, by position.
 		 * @param int        $product_id The review pool id.
 		 */
-		$criteria = apply_filters( 'ndv-reviews/active_criteria', array_merge( $globals, $scoped ), $pool );
-		$criteria = is_array( $criteria ) ? array_values( array_filter( $criteria, array( __CLASS__, 'is_criteria' ) ) ) : array_merge( $globals, $scoped );
+		$criteria = apply_filters( 'rosette_reviews_active_criteria', $applies, $pool );
+		$criteria = is_array( $criteria ) ? array_values( array_filter( $criteria, array( __CLASS__, 'is_criteria' ) ) ) : $applies;
 
 		return array_slice( $criteria, 0, $this->max_active() );
+	}
+
+	/**
+	 * Whether a criterion applies to a product's reviews (every one does,
+	 * unless a filter narrows it). ROSETTE_REVIEWS_API 17.
+	 *
+	 * @param Criteria $criterion  Criterion.
+	 * @param int      $product_id Product or review pool id.
+	 * @return bool
+	 */
+	public static function applies( Criteria $criterion, $product_id ) {
+		/**
+		 * Filter whether a criterion applies to a product.
+		 *
+		 * @param bool     $applies    Default true.
+		 * @param Criteria $criterion  Criterion.
+		 * @param int      $product_id Product or review pool id.
+		 */
+		return (bool) apply_filters( 'rosette_reviews_criterion_applies', true, $criterion, absint( $product_id ) );
+	}
+
+	/**
+	 * Whether a criterion applies to every product. At least one active
+	 * criterion must, so every product has a star rating. ROSETTE_REVIEWS_API 17.
+	 *
+	 * @param Criteria $criterion Criterion.
+	 * @return bool
+	 */
+	public static function covers_all( Criteria $criterion ) {
+		/**
+		 * Filter whether a criterion applies to every product.
+		 *
+		 * @param bool     $covers_all Default true.
+		 * @param Criteria $criterion  Criterion.
+		 */
+		return (bool) apply_filters( 'rosette_reviews_criterion_covers_all', true, $criterion );
 	}
 
 	/**
@@ -217,7 +188,7 @@ class CriteriaRepository {
 	private function active_rows() {
 		if ( null === self::$active_rows ) {
 			global $wpdb;
-			$table = Db::table( 'criteria' );
+			$table = esc_sql( Db::table( 'criteria' ) );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			self::$active_rows = (array) $wpdb->get_results( "SELECT * FROM `{$table}` WHERE status = 'active' ORDER BY position ASC, id ASC" );
 		}
@@ -226,181 +197,21 @@ class CriteriaRepository {
 	}
 
 	/**
-	 * Whether the scope column exists (the upgrade to V_CRITERIA_SCOPE ran).
-	 *
-	 * @return bool
-	 */
-	public static function scoping_ready() {
-		return Installer::is_current( Installer::V_CRITERIA_SCOPE );
-	}
-
-	/**
-	 * Whether a criterion is limited to categories (otherwise it is global).
-	 *
-	 * @param Criteria $criterion Criterion.
-	 * @return bool
-	 */
-	public static function is_scoped( Criteria $criterion ) {
-		return self::SCOPE_CATEGORY === $criterion->scope;
-	}
-
-	/**
-	 * Whether a criterion applies to a product's reviews.
-	 *
-	 * @param Criteria $criterion  Criterion.
-	 * @param int      $product_id Product id (resolved to its review pool).
-	 * @return bool
-	 */
-	public function applies_to( Criteria $criterion, $product_id ) {
-		if ( ! self::is_scoped( $criterion ) || ! self::scoping_ready() ) {
-			return true;
-		}
-		if ( ! $criterion->scope_ids ) {
-			return false; // Every chosen category was deleted.
-		}
-
-		// Variations have no categories of their own: use the parent's.
-		return (bool) array_intersect( $criterion->scope_ids, self::pool_terms( Pool::origin_id( Pool::resolve_id( absint( $product_id ) ) ) ) );
-	}
-
-	/**
-	 * A pool's product categories with all their ancestors.
-	 *
-	 * @param int $pool_id Pool id.
-	 * @return int[]
-	 */
-	private static function pool_terms( $pool_id ) {
-		if ( ! isset( self::$terms[ $pool_id ] ) ) {
-			$ids = array();
-			if ( $pool_id && taxonomy_exists( 'product_cat' ) ) {
-				$direct = function_exists( 'wc_get_product_term_ids' ) ? wc_get_product_term_ids( $pool_id, 'product_cat' ) : wp_get_post_terms( $pool_id, 'product_cat', array( 'fields' => 'ids' ) );
-				foreach ( is_array( $direct ) ? $direct : array() as $term_id ) {
-					$ids[] = (int) $term_id;
-					foreach ( get_ancestors( (int) $term_id, 'product_cat', 'taxonomy' ) as $ancestor ) {
-						$ids[] = (int) $ancestor;
-					}
-				}
-			}
-			self::$terms[ $pool_id ] = self::canonical_terms( $ids );
-		}
-
-		return self::$terms[ $pool_id ];
-	}
-
-	/**
-	 * Limit a criterion to product categories, or make it global again.
-	 *
-	 * @param int   $id       Criterion id.
-	 * @param int[] $term_ids product_cat term ids; empty means all products.
-	 * @return true|\WP_Error
-	 */
-	public function set_scope( $id, array $term_ids ) {
-		global $wpdb;
-
-		if ( ! self::scoping_ready() ) {
-			return new \WP_Error( 'ndvr_criteria_upgrade', __( 'Finish the Rosette Reviews database update first.', 'rosette-reviews' ) );
-		}
-		$existing = $this->find( $id );
-		if ( ! $existing ) {
-			return new \WP_Error( 'ndvr_criteria_missing', __( 'Criterion not found.', 'rosette-reviews' ) );
-		}
-
-		$ids = array();
-		foreach ( $term_ids as $term_id ) {
-			$term_id = absint( $term_id );
-			if ( $term_id && term_exists( $term_id, 'product_cat' ) ) {
-				$ids[] = $term_id;
-			}
-		}
-		// Categories were chosen but none exist (deleted meanwhile, or not
-		// product categories): never fall back to "all products".
-		if ( $term_ids && ! $ids ) {
-			return new \WP_Error( 'ndvr_criteria_terms', __( 'None of the chosen categories exist any more. Choose again.', 'rosette-reviews' ) );
-		}
-		$ids = self::canonical_terms( $ids );
-		sort( $ids );
-
-		if ( $ids && ! self::is_scoped( $existing ) && $this->is_last_active( $existing ) ) {
-			return new \WP_Error( 'ndvr_criteria_last_global', __( 'At least one criterion must show for all products, so every product has a star rating.', 'rosette-reviews' ) );
-		}
-
-		$updated = $wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			Db::table( 'criteria' ),
-			array(
-				'scope'     => $ids ? self::SCOPE_CATEGORY : 'global',
-				'scope_id'  => null,
-				'scope_ids' => $ids ? implode( ',', $ids ) : null,
-			),
-			array( 'id' => absint( $id ) ),
-			array( '%s', '%d', '%s' ),
-			array( '%d' )
-		);
-		self::flush();
-		if ( false === $updated ) {
-			return new \WP_Error( 'ndvr_criteria_db', __( 'Could not save the criterion.', 'rosette-reviews' ) );
-		}
-		// Two saves at once could each see another global left: check again
-		// and undo this one if none remain.
-		if ( $ids && 0 === $this->active_global_count() ) {
-			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				Db::table( 'criteria' ),
-				array(
-					'scope'     => $existing->scope,
-					'scope_ids' => $existing->scope_ids ? implode( ',', $existing->scope_ids ) : null,
-				),
-				array( 'id' => absint( $id ) ),
-				array( '%s', '%s' ),
-				array( '%d' )
-			);
-			self::flush();
-			return new \WP_Error( 'ndvr_criteria_last_global', __( 'At least one criterion must show for all products, so every product has a star rating.', 'rosette-reviews' ) );
-		}
-
-		self::saved( $id, 'scoped' );
-
-		return true;
-	}
-
-	/**
-	 * "Shows for" text for the admin list.
-	 *
-	 * @param Criteria $criterion Criterion.
-	 * @return string
-	 */
-	public static function scope_label( Criteria $criterion ) {
-		if ( ! self::is_scoped( $criterion ) ) {
-			return __( 'Shows for: All products', 'rosette-reviews' );
-		}
-		$names = array();
-		foreach ( $criterion->scope_ids as $term_id ) {
-			$term = get_term( $term_id, 'product_cat' );
-			if ( $term instanceof \WP_Term ) {
-				$names[] = $term->name;
-			}
-		}
-		if ( ! $names ) {
-			return __( 'Shows for: no categories (hidden)', 'rosette-reviews' );
-		}
-
-		/* translators: %s: comma-separated product category names. */
-		return sprintf( __( 'Shows for: %s', 'rosette-reviews' ), wp_sprintf_l( '%l', $names ) );
-	}
-
-	/**
 	 * Fire `criteria_saved` after any change through this repository.
 	 *
 	 * @param int    $id     Criterion id.
-	 * @param string $change added|toggled|deleted|scoped.
+	 * @param string $change added|toggled|deleted, or an add-on's own word (e.g. scoped).
 	 * @return void
 	 */
 	public static function saved( $id, $change ) {
 		/**
-		 * Fires after a criterion is added, toggled, deleted or scoped (RR-20).
+		 * Fires after a criterion is added, toggled or deleted (add-ons fire it
+		 * for their own changes too).
 		 *
 		 * @param int    $id     Criterion id.
-		 * @param string $change added|toggled|deleted|scoped.
+		 * @param string $change added|toggled|deleted, or an add-on's word.
 		 */
-		do_action( 'ndv-reviews/criteria_saved', absint( $id ), (string) $change );
+		do_action( 'rosette_reviews_criteria_saved', absint( $id ), (string) $change );
 	}
 
 	/**
@@ -411,7 +222,7 @@ class CriteriaRepository {
 	public function get_all() {
 		if ( null === self::$all_rows ) {
 			global $wpdb;
-			$table = Db::table( 'criteria' );
+			$table = esc_sql( Db::table( 'criteria' ) );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			self::$all_rows = (array) $wpdb->get_results( "SELECT * FROM `{$table}` ORDER BY position ASC, id ASC" );
 		}
@@ -433,7 +244,7 @@ class CriteriaRepository {
 	public function find( $id ) {
 		global $wpdb;
 
-		$table = Db::table( 'criteria' );
+		$table = esc_sql( Db::table( 'criteria' ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `{$table}` WHERE id = %d", $id ) );
@@ -449,7 +260,7 @@ class CriteriaRepository {
 	public function count_active() {
 		global $wpdb;
 
-		$table = Db::table( 'criteria' );
+		$table = esc_sql( Db::table( 'criteria' ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$table}` WHERE status = 'active'" );
@@ -458,7 +269,7 @@ class CriteriaRepository {
 	/**
 	 * Insert a criterion. Refuses to add an active one beyond the cap.
 	 *
-	 * @param array<string,mixed> $data name, status, position, scope, scope_id.
+	 * @param array<string,mixed> $data name, status, position.
 	 * @return int|\WP_Error New id, or WP_Error on cap/validation failure.
 	 */
 	public function insert( array $data ) {
@@ -466,16 +277,16 @@ class CriteriaRepository {
 
 		$name = isset( $data['name'] ) ? sanitize_text_field( $data['name'] ) : '';
 		if ( '' === $name ) {
-			return new \WP_Error( 'ndvr_criteria_name', __( 'Criterion name is required.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_criteria_name', __( 'Criterion name is required.', 'rosette-reviews' ) );
 		}
 
 		$status = ( isset( $data['status'] ) && 'inactive' === $data['status'] ) ? 'inactive' : 'active';
 
 		if ( 'active' === $status && $this->count_active() >= $this->max_active() ) {
 			return new \WP_Error(
-				'ndvr_criteria_cap',
+				'rosette_reviews_criteria_cap',
 				/* translators: %d: maximum number of active criteria. */
-				sprintf( __( 'The free version supports up to %d active criteria. Upgrade to Pro for unlimited criteria.', 'rosette-reviews' ), $this->max_active() )
+				sprintf( __( 'This site allows up to %d active criteria.', 'rosette-reviews' ), $this->max_active() )
 			);
 		}
 
@@ -484,17 +295,15 @@ class CriteriaRepository {
 			array(
 				'name'     => $name,
 				'slug'     => $this->unique_slug( $name ),
-				'scope'    => isset( $data['scope'] ) ? sanitize_key( $data['scope'] ) : 'global',
-				'scope_id' => isset( $data['scope_id'] ) ? absint( $data['scope_id'] ) : null,
 				'position' => isset( $data['position'] ) ? (int) $data['position'] : $this->count_active(),
 				'status'   => $status,
 			),
-			array( '%s', '%s', '%s', '%d', '%d', '%s' )
+			array( '%s', '%s', '%d', '%s' )
 		);
 
 		self::flush();
 		if ( ! $inserted ) {
-			return new \WP_Error( 'ndvr_criteria_db', __( 'Could not save the criterion.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_criteria_db', __( 'Could not save the criterion.', 'rosette-reviews' ) );
 		}
 		$new_id = (int) $wpdb->insert_id;
 		self::saved( $new_id, 'added' );
@@ -514,7 +323,7 @@ class CriteriaRepository {
 
 		$existing = $this->find( $id );
 		if ( ! $existing ) {
-			return new \WP_Error( 'ndvr_criteria_missing', __( 'Criterion not found.', 'rosette-reviews' ) );
+			return new \WP_Error( 'rosette_reviews_criteria_missing', __( 'Criterion not found.', 'rosette-reviews' ) );
 		}
 
 		$fields = array();
@@ -523,7 +332,7 @@ class CriteriaRepository {
 		if ( isset( $data['name'] ) ) {
 			$name = sanitize_text_field( $data['name'] );
 			if ( '' === $name ) {
-				return new \WP_Error( 'ndvr_criteria_name', __( 'Criterion name is required.', 'rosette-reviews' ) );
+				return new \WP_Error( 'rosette_reviews_criteria_name', __( 'Criterion name is required.', 'rosette-reviews' ) );
 			}
 			$fields['name'] = $name;
 			$format[]       = '%s';
@@ -534,12 +343,12 @@ class CriteriaRepository {
 			if ( 'inactive' === $status && 'active' === $existing->status && $this->is_last_active( $existing ) ) {
 				return $this->last_active_error();
 			}
-			// Re-activating must respect the cap.
+			// Re-activating must respect a site-set limit.
 			if ( 'active' === $status && 'active' !== $existing->status && $this->count_active() >= $this->max_active() ) {
 				return new \WP_Error(
-					'ndvr_criteria_cap',
+					'rosette_reviews_criteria_cap',
 					/* translators: %d: maximum number of active criteria. */
-					sprintf( __( 'The free version supports up to %d active criteria.', 'rosette-reviews' ), $this->max_active() )
+					sprintf( __( 'This site allows up to %d active criteria.', 'rosette-reviews' ), $this->max_active() )
 				);
 			}
 			$fields['status'] = $status;
@@ -560,7 +369,7 @@ class CriteriaRepository {
 		if ( false === $updated ) {
 			return false;
 		}
-		if ( isset( $fields['status'] ) && 'inactive' === $fields['status'] && ! self::is_scoped( $existing ) && 0 === $this->active_global_count() ) {
+		if ( isset( $fields['status'] ) && 'inactive' === $fields['status'] && self::covers_all( $existing ) && 0 === $this->active_global_count() ) {
 			// Two deactivations at once: undo this one.
 			$wpdb->update( Db::table( 'criteria' ), array( 'status' => 'active' ), array( 'id' => $id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			self::flush();
@@ -595,7 +404,7 @@ class CriteriaRepository {
 			return $this->last_active_error();
 		}
 
-		$scores = Db::table( 'review_criteria' );
+		$scores = esc_sql( Db::table( 'review_criteria' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$comment_ids = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT comment_id FROM `{$scores}` WHERE criteria_id = %d", $id ) );
 
@@ -625,35 +434,38 @@ class CriteriaRepository {
 	}
 
 	/**
-	 * Whether a criterion is the only active global one left (removing it
-	 * would leave some products with no rating field, so their submissions
-	 * would fail). A scoped criterion can always be deactivated (RR-20).
+	 * Whether a criterion is the only active one left that applies to every
+	 * product (removing it would leave some products with no rating field, so
+	 * their submissions would fail). Narrower criteria can always go.
 	 *
 	 * @param Criteria $criterion Criterion.
 	 * @return bool
 	 */
-	private function is_last_active( Criteria $criterion ) {
-		if ( 'active' !== $criterion->status || self::is_scoped( $criterion ) ) {
+	public function is_last_active( Criteria $criterion ) {
+		if ( 'active' !== $criterion->status || ! self::covers_all( $criterion ) ) {
 			return false;
 		}
 		return $this->active_global_count() <= 1;
 	}
 
 	/**
-	 * Active global criteria, counted fresh (write paths only).
+	 * Active criteria that apply to every product, counted fresh (write paths).
 	 *
 	 * @return int
 	 */
-	private function active_global_count() {
+	public function active_global_count() {
 		global $wpdb;
-		$table = Db::table( 'criteria' );
-		if ( ! self::scoping_ready() ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			return (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$table}` WHERE status = 'active'" );
+		$table = esc_sql( Db::table( 'criteria' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = (array) $wpdb->get_results( "SELECT * FROM `{$table}` WHERE status = 'active'" );
+		$n    = 0;
+		foreach ( $rows as $row ) {
+			if ( self::covers_all( Criteria::from_row( $row ) ) ) {
+				++$n;
+			}
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$table}` WHERE status = 'active' AND scope <> 'category'" );
+		return $n;
 	}
 
 	/**
@@ -663,7 +475,7 @@ class CriteriaRepository {
 	 */
 	private function last_active_error() {
 		return new \WP_Error(
-			'ndvr_criteria_last_active',
+			'rosette_reviews_criteria_last_active',
 			__( 'At least one criterion must stay active: reviews need a star rating. Add or activate another criterion first.', 'rosette-reviews' )
 		);
 	}
@@ -708,7 +520,7 @@ class CriteriaRepository {
 		$base  = sanitize_title( $name );
 		$base  = '' !== $base ? $base : 'criterion';
 		$slug  = $base;
-		$table = Db::table( 'criteria' );
+		$table = esc_sql( Db::table( 'criteria' ) );
 		$i     = 2;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared

@@ -3,15 +3,15 @@
  * Review integrity signals (RR-21): a local, explainable fake-review risk
  * score. Nothing is sent anywhere and the star rating is never read.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Integrity;
+namespace RosetteReviews\Integrity;
 
-use NdvReviews\Moderation\Page as ModerationPage;
-use NdvReviews\Reviews\ReviewLength;
-use NdvReviews\Support\Registerable;
-use NdvReviews\Support\Settings;
+use RosetteReviews\Moderation\Page as ModerationPage;
+use RosetteReviews\Reviews\ReviewLength;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,15 +22,15 @@ defined( 'ABSPATH' ) || exit;
  */
 class Scorer implements Registerable {
 
-	const META_SCORE       = '_ndvr_risk';
-	const META_REASONS     = '_ndvr_risk_reasons';
-	const META_HELD        = '_ndvr_risk_held';
-	const META_TOKEN       = '_ndvr_token_id';
+	const META_SCORE       = '_rosette_reviews_risk';
+	const META_REASONS     = '_rosette_reviews_risk_reasons';
+	const META_HELD        = '_rosette_reviews_risk_held';
+	const META_TOKEN       = '_rosette_reviews_token_id';
 	const VIEW             = 'high_risk';
-	const RT_FIELD         = 'ndvr_rt';
+	const RT_FIELD         = 'rosette_reviews_rt';
 	const CANDIDATES       = 50;
 	const MIN_WORDS        = 8;
-	const COUNTS_TRANSIENT = 'ndvr_risk_counts';
+	const COUNTS_TRANSIENT = 'rosette_reviews_risk_counts';
 
 	/**
 	 * Settings accessor.
@@ -54,15 +54,15 @@ class Scorer implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'ndv-reviews/settings_fields', array( $this, 'register_fields' ) );
-		add_filter( 'ndv-reviews/moderation_views', array( $this, 'moderation_view' ) );
-		add_filter( 'ndv-reviews/moderation_columns', array( $this, 'moderation_column' ) );
-		add_filter( 'ndv-reviews/moderation_column_risk', array( $this, 'column_html' ), 10, 2 );
-		add_action( 'ndv-reviews/moderation_edit_fields', array( $this, 'edit_screen' ) );
-		add_action( 'ndv-reviews/dashboard/after_kpis', array( $this, 'dashboard_chip' ) );
-		add_filter( 'ndv-reviews/transparency_sentences', array( $this, 'transparency' ) );
+		add_filter( 'rosette_reviews_settings_fields', array( $this, 'register_fields' ) );
+		add_filter( 'rosette_reviews_moderation_views', array( $this, 'moderation_view' ) );
+		add_filter( 'rosette_reviews_moderation_columns', array( $this, 'moderation_column' ) );
+		add_filter( 'rosette_reviews_moderation_column_risk', array( $this, 'column_html' ), 10, 2 );
+		add_action( 'rosette_reviews_moderation_edit_fields', array( $this, 'edit_screen' ) );
+		add_action( 'rosette_reviews_dashboard/after_kpis', array( $this, 'dashboard_chip' ) );
+		add_filter( 'rosette_reviews_transparency_sentences', array( $this, 'transparency' ) );
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporter' ) );
-		add_action( 'ndv-reviews/review_risk_scored', array( __CLASS__, 'forget_counts' ) );
+		add_action( 'rosette_reviews_review_risk_scored', array( __CLASS__, 'forget_counts' ) );
 		add_action( 'transition_comment_status', array( __CLASS__, 'forget_counts' ) );
 		add_action( 'deleted_comment', array( __CLASS__, 'forget_counts' ) );
 	}
@@ -110,13 +110,13 @@ class Scorer implements Registerable {
 		$hold = (bool) $this->settings->get( 'integrity_hold_high', true );
 		// integrity_hold_high has no render callback of its own (it is printed
 		// here), so its "rendered on this form" marker is printed here too.
-		\NdvReviews\Admin\SettingsFields::marker( 'integrity_hold_high' );
+		\RosetteReviews\Admin\SettingsFields::marker( 'integrity_hold_high' );
 		?>
-		<fieldset class="ndvr-settings-group" aria-describedby="ndvr-integrity-note">
+		<fieldset class="rosette-reviews-settings-group" aria-describedby="rosette-reviews-integrity-note">
 			<legend><strong><?php esc_html_e( 'Integrity', 'rosette-reviews' ); ?></strong></legend>
 			<p><label><input type="checkbox" name="integrity_enabled" value="1" <?php checked( $on ); ?> /> <?php esc_html_e( 'Check new reviews for signs of fake reviews', 'rosette-reviews' ); ?></label></p>
 			<p><label><input type="checkbox" name="integrity_hold_high" value="1" <?php checked( $hold ); ?> /> <?php esc_html_e( 'Hold high-risk reviews for checking, even when a rule would publish them', 'rosette-reviews' ); ?></label></p>
-			<p class="description" id="ndvr-integrity-note"><?php esc_html_e( 'Checks run on your server and nothing is sent anywhere. The star rating is never part of the check. A high score is a reason to look, not proof.', 'rosette-reviews' ); ?></p>
+			<p class="description" id="rosette-reviews-integrity-note"><?php esc_html_e( 'Checks run on your server and nothing is sent anywhere. The star rating is never part of the check. A high score is a reason to look, not proof.', 'rosette-reviews' ); ?></p>
 			<p class="description"><?php esc_html_e( 'If your site is behind a proxy or CDN, make sure WordPress sees each visitor\'s own IP address, or many customers will look like one connection.', 'rosette-reviews' ); ?></p>
 		</fieldset>
 		<?php
@@ -165,7 +165,7 @@ class Scorer implements Registerable {
 		 *
 		 * @param array<string,int> $signals Slug => points.
 		 */
-		$signals = apply_filters( 'ndv-reviews/risk_signals', $default );
+		$signals = apply_filters( 'rosette_reviews_risk_signals', $default );
 
 		return is_array( $signals ) ? array_map( 'intval', $signals ) : $default;
 	}
@@ -182,7 +182,7 @@ class Scorer implements Registerable {
 		 * @param array{medium:int,high:int} $levels Default 30 and 60.
 		 */
 		$levels = apply_filters(
-			'ndv-reviews/risk_levels',
+			'rosette_reviews_risk_levels',
 			array(
 				'medium' => 30,
 				'high'   => 60,
@@ -292,7 +292,7 @@ class Scorer implements Registerable {
 		 * @param array              $context The submission (no rating keys).
 		 * @param array<string,int>  $reasons Slug => detail.
 		 */
-		$score = max( 0, min( 100, (int) apply_filters( 'ndv-reviews/risk_score', $score, $context, $reasons ) ) );
+		$score = max( 0, min( 100, (int) apply_filters( 'rosette_reviews_risk_score', $score, $context, $reasons ) ) );
 
 		return array(
 			'score'   => $score,
@@ -337,7 +337,7 @@ class Scorer implements Registerable {
 	 */
 	private function burst( $column, $value, array $me ) {
 		global $wpdb;
-		$column = 'comment_author_IP' === $column ? 'comment_author_IP' : 'comment_author_email';
+		$column = esc_sql( 'comment_author_IP' === $column ? 'comment_author_IP' : 'comment_author_email' );
 		$since  = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- the column is one of two literals.
 		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT comment_ID, user_id FROM {$wpdb->comments} WHERE comment_date_gmt > %s AND comment_type = 'review' AND {$column} = %s LIMIT 50", $since, $value ) );
@@ -364,13 +364,13 @@ class Scorer implements Registerable {
 		$out = array();
 		foreach ( $rows as $row ) {
 			$id = (int) $row->comment_ID;
-			if ( $me['order_id'] && (int) get_comment_meta( $id, '_ndvr_order_id', true ) === $me['order_id'] ) {
+			if ( $me['order_id'] && (int) get_comment_meta( $id, '_rosette_reviews_order_id', true ) === $me['order_id'] ) {
 				continue;
 			}
 			if ( $me['token_id'] && (int) get_comment_meta( $id, self::META_TOKEN, true ) === $me['token_id'] ) {
 				continue;
 			}
-			if ( $me['user_id'] && $me['verified'] && (int) $row->user_id === $me['user_id'] && (int) get_comment_meta( $id, '_ndvr_verified', true ) ) {
+			if ( $me['user_id'] && $me['verified'] && (int) $row->user_id === $me['user_id'] && (int) get_comment_meta( $id, '_rosette_reviews_verified', true ) ) {
 				continue;
 			}
 			$out[] = $row;
@@ -411,7 +411,7 @@ class Scorer implements Registerable {
 		 *
 		 * @param float $threshold Default 0.8.
 		 */
-		$threshold = (float) apply_filters( 'ndv-reviews/similarity_threshold', 0.8 );
+		$threshold = (float) apply_filters( 'rosette_reviews_similarity_threshold', 0.8 );
 		foreach ( $this->without_siblings( array_values( $seen ), $me ) as $row ) {
 			$theirs = self::shingles( (string) $row->comment_content );
 			if ( ! $theirs ) {
@@ -487,7 +487,7 @@ class Scorer implements Registerable {
 			 *
 			 * @param string[] $domains Lower-case domains.
 			 */
-			$list    = apply_filters( 'ndv-reviews/disposable_domains', is_array( $list ) ? $list : array() );
+			$list    = apply_filters( 'rosette_reviews_disposable_domains', is_array( $list ) ? $list : array() );
 			$domains = array_flip( array_map( 'strtolower', (array) $list ) );
 		}
 
@@ -505,7 +505,7 @@ class Scorer implements Registerable {
 	public static function rt_value( $time = null ) {
 		$time = null === $time ? time() : (int) $time;
 
-		return $time . '.' . substr( hash_hmac( 'sha256', 'ndvr_rt|' . $time, wp_salt( 'nonce' ) ), 0, 20 );
+		return $time . '.' . substr( hash_hmac( 'sha256', 'rosette_reviews_rt|' . $time, wp_salt( 'nonce' ) ), 0, 20 );
 	}
 
 	/**
@@ -528,7 +528,7 @@ class Scorer implements Registerable {
 		if ( ! is_string( $raw ) || ! preg_match( '/^(\d{9,12})\.([0-9a-f]{20})$/', $raw, $m ) ) {
 			return null;
 		}
-		if ( ! hash_equals( substr( hash_hmac( 'sha256', 'ndvr_rt|' . $m[1], wp_salt( 'nonce' ) ), 0, 20 ), $m[2] ) ) {
+		if ( ! hash_equals( substr( hash_hmac( 'sha256', 'rosette_reviews_rt|' . $m[1], wp_salt( 'nonce' ) ), 0, 20 ), $m[2] ) ) {
 			return null;
 		}
 		$age = time() - (int) $m[1];
@@ -561,19 +561,19 @@ class Scorer implements Registerable {
 		 * @param array<string,int> $reasons    Slug => detail.
 		 * @param bool              $held       Whether it was held because of the score.
 		 */
-		do_action( 'ndv-reviews/review_risk_scored', (int) $comment_id, (int) $result['score'], (array) $result['reasons'], (bool) $held );
+		do_action( 'rosette_reviews_review_risk_scored', (int) $comment_id, (int) $result['score'], (array) $result['reasons'], (bool) $held );
 	}
 
 	/**
 	 * Whether a review must wait for a person because of its risk: the hold
-	 * is on and the stored score is High (Pro AI auto-publish asks this,
-	 * NDVR_API 12).
+	 * is on and the stored score is High (an add-on's auto-publish asks this,
+	 * ROSETTE_REVIEWS_API 12).
 	 *
 	 * @param int $comment_id Review.
 	 * @return bool
 	 */
 	public static function holds( $comment_id ) {
-		$scorer = \NdvReviews\Plugin::instance()->container()->get( 'integrity' );
+		$scorer = \RosetteReviews\Plugin::instance()->container()->get( 'integrity' );
 		if ( ! $scorer->hold_high() ) {
 			return false;
 		}
@@ -647,7 +647,7 @@ class Scorer implements Registerable {
 		return add_query_arg(
 			array(
 				'page'        => ModerationPage::PAGE_SLUG,
-				'ndvr_action' => 'edit',
+				'rosette_reviews_action' => 'edit',
 				'review'      => absint( $id ),
 			),
 			admin_url( 'admin.php' )
@@ -723,9 +723,10 @@ class Scorer implements Registerable {
 		$counts = get_transient( self::COUNTS_TRANSIENT );
 		$counts = is_array( $counts ) ? $counts : array();
 		if ( ! isset( $counts[ $key ] ) ) {
-			$approved = $pending_only ? " AND c.comment_approved = '0'" : " AND c.comment_approved IN ('0','1')";
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $approved is a literal.
-			$counts[ $key ] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->commentmeta} m INNER JOIN {$wpdb->comments} c ON c.comment_ID = m.comment_id WHERE m.meta_key = %s AND CAST(m.meta_value AS SIGNED) >= %d{$approved}", self::META_SCORE, self::levels()['high'] ) );
+			// Pending only matches status 0 twice; otherwise status 0 or 1.
+			$approved = $pending_only ? '0' : '1';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one aggregate count, cached in a transient below.
+			$counts[ $key ] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->commentmeta} m INNER JOIN {$wpdb->comments} c ON c.comment_ID = m.comment_id WHERE m.meta_key = %s AND CAST(m.meta_value AS SIGNED) >= %d AND c.comment_approved IN ( '0', %s )", self::META_SCORE, self::levels()['high'], $approved ) );
 			set_transient( self::COUNTS_TRANSIENT, $counts, 5 * MINUTE_IN_SECONDS );
 		}
 
@@ -782,7 +783,7 @@ class Scorer implements Registerable {
 		$level   = self::level( (int) $score );
 		$reasons = (array) get_comment_meta( $id, self::META_REASONS, true );
 		/* translators: 1: risk level, 2: score. */
-		$pill = '<span class="ndvr-risk-pill is-' . esc_attr( $level ) . '">' . esc_html( sprintf( __( '%1$s (%2$s)', 'rosette-reviews' ), self::level_label( $level ), number_format_i18n( (int) $score ) ) ) . '</span>';
+		$pill = '<span class="rosette-reviews-risk-pill is-' . esc_attr( $level ) . '">' . esc_html( sprintf( __( '%1$s (%2$s)', 'rosette-reviews' ), self::level_label( $level ), number_format_i18n( (int) $score ) ) ) . '</span>';
 		if ( ! $reasons ) {
 			return $pill;
 		}
@@ -790,7 +791,7 @@ class Scorer implements Registerable {
 		/* translators: %s: reviewer's name. */
 		$who = '<span class="screen-reader-text"> ' . esc_html( sprintf( __( '(risk signals for the review by %s)', 'rosette-reviews' ), (string) $item->comment_author ) ) . '</span>';
 
-		return $pill . '<details class="ndvr-risk-reasons"><summary>' . esc_html__( 'Why', 'rosette-reviews' ) . $who . '</summary><ul><li>' . implode( '</li><li>', self::reason_lines( $reasons ) ) . '</li></ul></details>';
+		return $pill . '<details class="rosette-reviews-risk-reasons"><summary>' . esc_html__( 'Why', 'rosette-reviews' ) . $who . '</summary><ul><li>' . implode( '</li><li>', self::reason_lines( $reasons ) ) . '</li></ul></details>';
 	}
 
 	/**
@@ -811,17 +812,17 @@ class Scorer implements Registerable {
 		$reasons = (array) get_comment_meta( (int) $comment->comment_ID, self::META_REASONS, true );
 		$held    = (bool) get_comment_meta( (int) $comment->comment_ID, self::META_HELD, true );
 		?>
-		<tr id="ndvr-risk">
+		<tr id="rosette-reviews-risk">
 			<th scope="row"><?php esc_html_e( 'Risk signals', 'rosette-reviews' ); ?></th>
 			<td>
-				<span class="ndvr-risk-pill is-<?php echo esc_attr( $level ); ?>">
+				<span class="rosette-reviews-risk-pill is-<?php echo esc_attr( $level ); ?>">
 					<?php
 					/* translators: 1: risk level, 2: score. */
 					echo esc_html( sprintf( __( '%1$s (%2$s)', 'rosette-reviews' ), self::level_label( $level ), number_format_i18n( (int) $score ) ) );
 					?>
 				</span>
 				<?php if ( $reasons ) : ?>
-					<ul style="margin:6px 0 0;"><li><?php echo implode( '</li><li>', self::reason_lines( $reasons ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in reason_lines(). ?></li></ul>
+					<ul style="margin:6px 0 0;"><li><?php echo wp_kses( implode( '</li><li>', self::reason_lines( $reasons ) ), \RosetteReviews\Display\Html::allowed_html() ); ?></li></ul>
 				<?php endif; ?>
 				<?php if ( $held ) : ?>
 					<p class="description"><?php esc_html_e( 'Held for checking because of this score, although a rule would have published it.', 'rosette-reviews' ); ?></p>
@@ -846,7 +847,7 @@ class Scorer implements Registerable {
 			return;
 		}
 		printf(
-			'<p class="ndvr-dash-chips"><a class="ndvr-dash-chip is-alert" href="%1$s">%2$s</a></p>',
+			'<p class="rosette-reviews-dash-chips"><a class="rosette-reviews-dash-chip is-alert" href="%1$s">%2$s</a></p>',
 			esc_url(
 				add_query_arg(
 					array(
@@ -892,7 +893,7 @@ class Scorer implements Registerable {
 	 */
 	public function register_exporter( $exporters ) {
 		$exporters                          = (array) $exporters;
-		$exporters['ndv-reviews-integrity'] = array(
+		$exporters['rosette-reviews-integrity'] = array(
 			'exporter_friendly_name' => __( 'Rosette Reviews: review checks', 'rosette-reviews' ),
 			'callback'               => array( $this, 'export' ),
 		);
@@ -917,7 +918,7 @@ class Scorer implements Registerable {
 				'number'       => $number,
 				'offset'       => ( max( 1, (int) $page ) - 1 ) * $number,
 				'meta_key'     => self::META_SCORE, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-				'post_type'    => \NdvReviews\Reviews\PostTypes::all(),
+				'post_type'    => \RosetteReviews\Reviews\PostTypes::all(),
 			)
 		);
 		$items    = array();
@@ -926,9 +927,9 @@ class Scorer implements Registerable {
 			$score   = (int) get_comment_meta( $id, self::META_SCORE, true );
 			$reasons = wp_strip_all_tags( implode( '; ', self::reason_lines( (array) get_comment_meta( $id, self::META_REASONS, true ), false ) ) );
 			$items[] = array(
-				'group_id'    => 'ndvr_review_checks',
+				'group_id'    => 'rosette_reviews_review_checks',
 				'group_label' => __( 'Review checks', 'rosette-reviews' ),
-				'item_id'     => 'ndvr-risk-' . $id,
+				'item_id'     => 'rosette-reviews-risk-' . $id,
 				'data'        => array(
 					array(
 						'name'  => __( 'Review check', 'rosette-reviews' ),

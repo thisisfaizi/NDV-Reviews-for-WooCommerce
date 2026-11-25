@@ -2,17 +2,17 @@
 /**
  * Shareable review links (QR codes) land on the review form.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Collection;
+namespace RosetteReviews\Collection;
 
-use NdvReviews\Support\Registerable;
+use RosetteReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The QR / shareable link is `{product}?ndvr_review=1#reviews`. WooCommerce
+ * The QR / shareable link is `{product}?rosette_reviews_review=1#reviews`. WooCommerce
  * opens its Reviews tab for the `#reviews` hash; this then scrolls the review
  * form into view and focuses its first field, so a customer who scanned a QR
  * code does not have to find the form under the existing reviews.
@@ -35,11 +35,11 @@ class ReviewLinkFocus implements Registerable {
 	 */
 	public function print_script() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only UI flag.
-		if ( empty( $_GET['ndvr_review'] ) || ! function_exists( 'is_product' ) || ! is_product() ) {
+		if ( empty( $_GET['rosette_reviews_review'] ) || ! function_exists( 'is_product' ) || ! is_product() ) {
 			return;
 		}
 
-		$js = "(function(){function go(){var w=document.getElementById('ndvr-review-form-wrap')||document.getElementById('review_form_wrapper');if(!w){return;}"
+		$js = "(function(){function go(){var w=document.getElementById('rosette-reviews-review-form-wrap')||document.getElementById('review_form_wrapper');if(!w){return;}"
 			. "var t=document.querySelector('.reviews_tab a');if(t&&w.offsetParent===null){t.click();}"
 			. "w.scrollIntoView({behavior:'smooth',block:'start'});"
 			. "var f=w.querySelector('input:not([type=hidden]):not([tabindex=\"-1\"]),textarea');if(f){try{f.focus({preventScroll:true});}catch(e){f.focus();}}}"

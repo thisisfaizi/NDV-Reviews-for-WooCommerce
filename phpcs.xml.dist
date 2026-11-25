@@ -38,12 +38,9 @@
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="ndv_reviews"/>
-				<element value="ndvr"/>
-				<element value="NDVR"/>
-				<element value="NdvReviews"/>
-				<!-- Frozen hook prefix: ndv-reviews/{name} (AGENTS.md, CONTRACTS.md). -->
-				<element value="ndv-reviews"/>
+				<element value="rosette_reviews"/>
+				<element value="ROSETTE_REVIEWS"/>
+				<element value="RosetteReviews"/>
 			</property>
 		</properties>
 	</rule>

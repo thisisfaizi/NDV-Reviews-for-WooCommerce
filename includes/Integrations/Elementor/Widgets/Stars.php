@@ -2,13 +2,13 @@
 /**
  * Elementor widget: aggregate star rating.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Integrations\Elementor\Widgets;
+namespace RosetteReviews\Integrations\Elementor\Widgets;
 
-use NdvReviews\Plugin;
-use NdvReviews\Integrations\Elementor\Module;
+use RosetteReviews\Plugin;
+use RosetteReviews\Integrations\Elementor\Module;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,7 +25,7 @@ class Stars extends \Elementor\Widget_Base {
 	 * @return string
 	 */
 	public function get_name() {
-		return 'ndvr-stars';
+		return 'rosette-reviews-stars';
 	}
 
 	/**
@@ -52,7 +52,7 @@ class Stars extends \Elementor\Widget_Base {
 	 * @return string[]
 	 */
 	public function get_categories() {
-		return array( 'ndv-reviews' );
+		return array( 'rosette-reviews' );
 	}
 
 	/**
@@ -62,7 +62,7 @@ class Stars extends \Elementor\Widget_Base {
 	 * @return string[]
 	 */
 	public function get_style_depends() {
-		return array( 'ndvr-display' );
+		return array( 'rosette-reviews-display' );
 	}
 
 	/**
@@ -115,13 +115,13 @@ class Stars extends \Elementor\Widget_Base {
 				'type'       => \Elementor\Controls_Manager::SLIDER,
 				'size_units' => array( 'px' ),
 				'range'      => array( 'px' => array( 'min' => 10, 'max' => 48 ) ),
-				'selectors'  => array( '{{WRAPPER}} .ndvr-stars-display' => 'font-size: {{SIZE}}{{UNIT}};' ),
+				'selectors'  => array( '{{WRAPPER}} .rosette-reviews-stars-display' => 'font-size: {{SIZE}}{{UNIT}};' ),
 			)
 		);
-		$this->add_color_control( 'star_filled_color', __( 'Filled star color', 'rosette-reviews' ), array( '.ndvr-star-full', '.ndvr-star-half::after' ) );
-		$this->add_color_control( 'star_empty_color', __( 'Empty star color', 'rosette-reviews' ), array( '.ndvr-star-empty', '.ndvr-star-half' ) );
-		$this->add_color_control( 'count_color', __( 'Count text color', 'rosette-reviews' ), '.ndvr-stars-count' );
-		$this->add_typography_control( 'count_typography', '.ndvr-stars-count' );
+		$this->add_color_control( 'star_filled_color', __( 'Filled star color', 'rosette-reviews' ), array( '.rosette-reviews-star-full', '.rosette-reviews-star-half::after' ) );
+		$this->add_color_control( 'star_empty_color', __( 'Empty star color', 'rosette-reviews' ), array( '.rosette-reviews-star-empty', '.rosette-reviews-star-half' ) );
+		$this->add_color_control( 'count_color', __( 'Count text color', 'rosette-reviews' ), '.rosette-reviews-stars-count' );
+		$this->add_typography_control( 'count_typography', '.rosette-reviews-stars-count' );
 		$this->end_controls_section();
 	}
 
@@ -133,6 +133,6 @@ class Stars extends \Elementor\Widget_Base {
 	protected function render() {
 		$settings = $this->get_settings_for_display();
 		$product  = ! empty( $settings['product_id'] ) ? (int) $settings['product_id'] : Module::current_product_id();
-		echo Plugin::instance()->container()->get( 'widgets' )->stars( $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo wp_kses( Plugin::instance()->container()->get( 'widgets' )->stars( $product ), \RosetteReviews\Display\Html::allowed_html() );
 	}
 }

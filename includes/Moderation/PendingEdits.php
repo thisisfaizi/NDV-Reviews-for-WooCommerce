@@ -2,16 +2,16 @@
 /**
  * Moderating customer edits (RR-15).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Moderation;
+namespace RosetteReviews\Moderation;
 
-use NdvReviews\Reviews\PostTypes;
-use NdvReviews\Reviews\ReviewEditor;
-use NdvReviews\Reviews\ReviewRepository;
-use NdvReviews\Support\Registerable;
-use NdvReviews\Support\Settings;
+use RosetteReviews\Reviews\PostTypes;
+use RosetteReviews\Reviews\ReviewEditor;
+use RosetteReviews\Reviews\ReviewRepository;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,9 +24,9 @@ class PendingEdits implements Registerable {
 
 	const VIEW     = 'edits_pending';
 	const ACTION   = 'check_edit';
-	const DO_FIELD = 'ndvr_pending_edit_do';
-	const AT_FIELD = 'ndvr_pending_submitted_at';
-	const NOTICE   = 'ndvr_edit_notice';
+	const DO_FIELD = 'rosette_reviews_pending_edit_do';
+	const AT_FIELD = 'rosette_reviews_pending_submitted_at';
+	const NOTICE   = 'rosette_reviews_edit_notice';
 
 	/**
 	 * Reviews.
@@ -66,12 +66,12 @@ class PendingEdits implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'ndv-reviews/moderation_views', array( $this, 'view' ) );
-		add_filter( 'ndv-reviews/moderation_row_actions', array( $this, 'row_action' ), 10, 2 );
-		add_action( 'ndv-reviews/moderation_edit_before_form', array( $this, 'render_box' ) );
+		add_filter( 'rosette_reviews_moderation_views', array( $this, 'view' ) );
+		add_filter( 'rosette_reviews_moderation_row_actions', array( $this, 'row_action' ), 10, 2 );
+		add_action( 'rosette_reviews_moderation_edit_before_form', array( $this, 'render_box' ) );
 		add_action( 'admin_init', array( $this, 'handle' ), 5 );
-		add_action( 'ndv-reviews/dashboard/after_kpis', array( $this, 'chip' ) );
-		add_action( 'ndv-reviews/review_edit_submitted', array( $this, 'notify' ), 10, 2 );
+		add_action( 'rosette_reviews_dashboard/after_kpis', array( $this, 'chip' ) );
+		add_action( 'rosette_reviews_review_edit_submitted', array( $this, 'notify' ), 10, 2 );
 	}
 
 	/**
@@ -119,7 +119,7 @@ class PendingEdits implements Registerable {
 			array_merge(
 				array(
 					'page'        => Page::PAGE_SLUG,
-					'ndvr_action' => 'edit',
+					'rosette_reviews_action' => 'edit',
 					'review'      => absint( $id ),
 				),
 				$extra
@@ -186,11 +186,11 @@ class PendingEdits implements Registerable {
 
 		$editor   = $this->reviews->editor();
 		$names    = array();
-		$criteria = \NdvReviews\Plugin::instance()->container()->get( 'criteria' );
+		$criteria = \RosetteReviews\Plugin::instance()->container()->get( 'criteria' );
 		foreach ( (array) $criteria->get_all() as $criterion ) {
 			$names[ (int) $criterion->id ] = (string) $criterion->name;
 		}
-		$fields = \NdvReviews\Plugin::instance()->container()->get( 'review_fields' );
+		$fields = \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' );
 		$labels = array();
 		foreach ( (array) $fields->get_all() as $field_id => $field ) {
 			$labels[ (int) $field_id ] = (string) $field['label'];
@@ -199,7 +199,7 @@ class PendingEdits implements Registerable {
 		$rows        = array(
 			array(
 				__( 'Title', 'rosette-reviews' ),
-				(string) get_comment_meta( $id, '_ndvr_title', true ),
+				(string) get_comment_meta( $id, '_rosette_reviews_title', true ),
 				isset( $pending['title'] ) ? (string) $pending['title'] : '',
 			),
 			array(
@@ -219,7 +219,7 @@ class PendingEdits implements Registerable {
 		$remove = array();
 		if ( ! empty( $pending['remove_media'] ) ) {
 			$ids = array_map( 'intval', (array) $pending['remove_media'] );
-			foreach ( \NdvReviews\Plugin::instance()->container()->get( 'review_query' )->media( $id, 'any' ) as $m ) {
+			foreach ( \RosetteReviews\Plugin::instance()->container()->get( 'review_query' )->media( $id, 'any' ) as $m ) {
 				if ( in_array( (int) $m['id'], $ids, true ) ) {
 					$remove[] = $m;
 				}
@@ -229,7 +229,7 @@ class PendingEdits implements Registerable {
 		$submitted = isset( $pending['submitted_at'] ) ? (string) $pending['submitted_at'] : '';
 		$time      = strtotime( substr( $submitted, 0, 19 ) . ' UTC' );
 		?>
-		<div class="ndvr-card ndvr-pending-edit" style="margin:16px 0;padding:16px 20px;background:#fff;border:1px solid #c3c4c7;border-left:4px solid #dba617;">
+		<div class="rosette-reviews-card rosette-reviews-pending-edit" style="margin:16px 0;padding:16px 20px;background:#fff;border:1px solid #c3c4c7;border-left:4px solid #dba617;">
 			<h2 style="margin-top:0;"><?php esc_html_e( 'Customer edit waiting', 'rosette-reviews' ); ?></h2>
 			<?php if ( $time ) : ?>
 				<p class="description">
@@ -269,7 +269,7 @@ class PendingEdits implements Registerable {
 				</tbody>
 			</table>
 			<form method="post" action="<?php echo esc_url( self::edit_url( $id ) ); ?>">
-				<?php wp_nonce_field( 'ndvr_pending_edit_' . $id ); ?>
+				<?php wp_nonce_field( 'rosette_reviews_pending_edit_' . $id ); ?>
 				<input type="hidden" name="review" value="<?php echo esc_attr( (string) $id ); ?>" />
 				<input type="hidden" name="<?php echo esc_attr( self::AT_FIELD ); ?>" value="<?php echo esc_attr( $submitted ); ?>" />
 				<p class="description"><?php esc_html_e( 'Apply or discard an edit by the same rules you use for new reviews. A change of rating is not a reason to discard it.', 'rosette-reviews' ); ?></p>
@@ -278,8 +278,8 @@ class PendingEdits implements Registerable {
 					<button type="submit" class="button button-primary" name="<?php echo esc_attr( self::DO_FIELD ); ?>" value="apply"><?php esc_html_e( 'Apply edit', 'rosette-reviews' ); ?></button>
 				</p>
 				<p>
-					<label for="ndvr-discard-reason-<?php echo esc_attr( (string) $id ); ?>"><?php esc_html_e( 'Reason for discarding', 'rosette-reviews' ); ?></label>
-					<select id="ndvr-discard-reason-<?php echo esc_attr( (string) $id ); ?>" name="ndvr_discard_reason">
+					<label for="rosette-reviews-discard-reason-<?php echo esc_attr( (string) $id ); ?>"><?php esc_html_e( 'Reason for discarding', 'rosette-reviews' ); ?></label>
+					<select id="rosette-reviews-discard-reason-<?php echo esc_attr( (string) $id ); ?>" name="rosette_reviews_discard_reason">
 						<option value=""><?php esc_html_e( 'Choose a reason', 'rosette-reviews' ); ?></option>
 						<?php foreach ( $this->reviews->non_rating_reasons() as $slug => $label ) : ?>
 							<option value="<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( $label ); ?></option>
@@ -357,24 +357,24 @@ class PendingEdits implements Registerable {
 			return;
 		}
 		$id = absint( wp_unslash( $_POST['review'] ) );
-		check_admin_referer( 'ndvr_pending_edit_' . $id );
+		check_admin_referer( 'rosette_reviews_pending_edit_' . $id );
 		if ( ! $id || ! current_user_can( 'moderate_comments' ) ) {
 			wp_die( esc_html__( 'You are not allowed to moderate reviews.', 'rosette-reviews' ), '', array( 'response' => 403 ) );
 		}
 		$do       = sanitize_key( wp_unslash( $_POST[ self::DO_FIELD ] ) );
 		$expected = isset( $_POST[ self::AT_FIELD ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::AT_FIELD ] ) ) : '';
-		$reason   = isset( $_POST['ndvr_discard_reason'] ) ? sanitize_key( wp_unslash( $_POST['ndvr_discard_reason'] ) ) : '';
+		$reason   = isset( $_POST['rosette_reviews_discard_reason'] ) ? sanitize_key( wp_unslash( $_POST['rosette_reviews_discard_reason'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		$result = 'discard' === $do
 			? $this->reviews->discard_pending_edit( $id, $reason, $expected )
-			: ( 'apply' === $do ? $this->reviews->apply_pending_edit( $id, $expected ) : new \WP_Error( 'ndvr_unknown' ) );
+			: ( 'apply' === $do ? $this->reviews->apply_pending_edit( $id, $expected ) : new \WP_Error( 'rosette_reviews_unknown' ) );
 
 		$codes = array(
-			'ndvr_edit_changed'    => 'changed',
-			'ndvr_discard_reason'  => 'reason',
-			'ndvr_no_pending_edit' => 'gone',
-			'ndvr_edit_closed'     => 'closed',
+			'rosette_reviews_edit_changed'    => 'changed',
+			'rosette_reviews_discard_reason'  => 'reason',
+			'rosette_reviews_no_pending_edit' => 'gone',
+			'rosette_reviews_edit_closed'     => 'closed',
 		);
 		$code  = is_wp_error( $result ) ? ( $codes[ $result->get_error_code() ] ?? 'failed' ) : ( 'discard' === $do ? 'discarded' : 'applied' );
 		// A second click on Apply: the first one just published the edit.
@@ -400,7 +400,7 @@ class PendingEdits implements Registerable {
 			return;
 		}
 		printf(
-			'<p class="ndvr-dash-chips"><a class="ndvr-dash-chip" href="%1$s">%2$s</a></p>',
+			'<p class="rosette-reviews-dash-chips"><a class="rosette-reviews-dash-chip" href="%1$s">%2$s</a></p>',
 			esc_url(
 				add_query_arg(
 					array(
@@ -434,7 +434,7 @@ class PendingEdits implements Registerable {
 			return;
 		}
 		// One email per review an hour, however often the customer saves.
-		$once = 'ndvr_edit_mail_' . absint( $comment_id );
+		$once = 'rosette_reviews_edit_mail_' . absint( $comment_id );
 		if ( false !== get_transient( $once ) ) {
 			return;
 		}
@@ -454,7 +454,7 @@ class PendingEdits implements Registerable {
 			'<strong>' . esc_html( get_the_title( (int) $comment->comment_post_ID ) ) . '</strong>'
 		) . '</p>';
 
-		\NdvReviews\Plugin::instance()->container()->get( 'mailer' )->send_notice(
+		\RosetteReviews\Plugin::instance()->container()->get( 'mailer' )->send_notice(
 			$to,
 			/* translators: %s: store name. */
 			sprintf( __( '[%s] A customer edited a review', 'rosette-reviews' ), $store ),

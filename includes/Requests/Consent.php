@@ -2,13 +2,13 @@
 /**
  * Consent for review emails at checkout (RR-07).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Requests;
+namespace RosetteReviews\Requests;
 
-use NdvReviews\Support\Registerable;
-use NdvReviews\Support\Settings;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  * An optional checkbox on classic checkout and the Checkout block, in
  * opt-in or opt-out mode, recorded on the order with the time and the
  * wording shown. `allows()` is the gate RR-09's eligibility check calls, so
- * every sender (automatic, manual, follow-up, Pro) respects it.
+ * every sender (automatic, manual, follow-up, add-on) respects it.
  *
  * Silence isn't consent: an unticked opt-out box is `not_objected`, never
  * `yes`, and opt-in sends only on an explicit `yes`. A recorded refusal (or
@@ -28,14 +28,14 @@ defined( 'ABSPATH' ) || exit;
  */
 class Consent implements Registerable {
 
-	const FIELD_ID       = 'ndv-reviews/review-email-consent';
-	const WC_META        = '_wc_other/ndv-reviews/review-email-consent';
-	const META           = '_ndvr_review_consent';
-	const META_AT        = '_ndvr_review_consent_at';
-	const META_TEXT      = '_ndvr_review_consent_text';
-	const META_VIA       = '_ndvr_review_consent_via';
-	const ENABLED_OPTION = 'ndv_reviews_consent_enabled_at';
-	const SESSION_KEY    = 'ndvr_consent_draft';
+	const FIELD_ID       = 'rosette-reviews/review-email-consent';
+	const WC_META        = '_wc_other/rosette-reviews/review-email-consent';
+	const META           = '_rosette_reviews_review_consent';
+	const META_AT        = '_rosette_reviews_review_consent_at';
+	const META_TEXT      = '_rosette_reviews_review_consent_text';
+	const META_VIA       = '_rosette_reviews_review_consent_via';
+	const ENABLED_OPTION = 'rosette_reviews_consent_enabled_at';
+	const SESSION_KEY    = 'rosette_reviews_consent_draft';
 	const MODES          = array( 'off', 'optin', 'optout' );
 
 	/**
@@ -74,10 +74,10 @@ class Consent implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'ndv-reviews/settings_fields', array( $this, 'register_fields' ) );
-		add_action( 'update_option_' . NDVR_OPTION_SETTINGS, array( $this, 'on_settings_updated' ), 10, 2 );
-		add_action( 'add_option_' . NDVR_OPTION_SETTINGS, array( $this, 'on_settings_added' ), 10, 2 );
-		add_filter( 'ndv-reviews/transparency_facts', array( $this, 'transparency_facts' ) );
+		add_filter( 'rosette_reviews_settings_fields', array( $this, 'register_fields' ) );
+		add_action( 'update_option_' . ROSETTE_REVIEWS_OPTION_SETTINGS, array( $this, 'on_settings_updated' ), 10, 2 );
+		add_action( 'add_option_' . ROSETTE_REVIEWS_OPTION_SETTINGS, array( $this, 'on_settings_added' ), 10, 2 );
+		add_filter( 'rosette_reviews_transparency_facts', array( $this, 'transparency_facts' ) );
 
 		// Classic checkout: outside the fragments checkout.js replaces.
 		add_action( 'woocommerce_after_order_notes', array( $this, 'render_classic' ) );
@@ -172,12 +172,12 @@ class Consent implements Registerable {
 		 * @param bool      $allowed Decision.
 		 * @param \WC_Order $order   Order.
 		 */
-		return (bool) apply_filters( 'ndv-reviews/review_consent_allows', $allowed, $order );
+		return (bool) apply_filters( 'rosette_reviews_review_consent_allows', $allowed, $order );
 	}
 
 	/**
 	 * The checkbox text for a mode, read once per request through
-	 * `ndv-reviews/translate_setting` (RR-08).
+	 * `rosette_reviews_translate_setting` (RR-08).
 	 *
 	 * @param string $mode optin|optout.
 	 * @return string
@@ -191,7 +191,7 @@ class Consent implements Registerable {
 		$value = trim( (string) $this->settings->get( $key, '' ) );
 
 		/** This filter is documented in includes/Display/Transparency.php */
-		$value = trim( (string) apply_filters( 'ndv-reviews/translate_setting', $value, $key, '' ) );
+		$value = trim( (string) apply_filters( 'rosette_reviews_translate_setting', $value, $key, '' ) );
 		if ( '' === $value ) {
 			$value = 'optout' === $mode
 				? __( 'Don\'t email me a link to review my purchase', 'rosette-reviews' )
@@ -217,7 +217,7 @@ class Consent implements Registerable {
 		 * @param bool   $supported  Default: WooCommerce 8.9 or later.
 		 * @param string $wc_version WooCommerce version.
 		 */
-		return (bool) apply_filters( 'ndv-reviews/consent_block_supported', $supported, (string) $wc_version );
+		return (bool) apply_filters( 'rosette_reviews_consent_block_supported', $supported, (string) $wc_version );
 	}
 
 	/**
@@ -259,16 +259,16 @@ class Consent implements Registerable {
 			return;
 		}
 		woocommerce_form_field(
-			'ndvr_review_consent',
+			'rosette_reviews_review_consent',
 			array(
 				'type'     => 'checkbox',
-				'class'    => array( 'form-row-wide', 'ndvr-review-consent' ),
+				'class'    => array( 'form-row-wide', 'rosette-reviews-review-consent' ),
 				'label'    => esc_html( $this->label( $mode ) ),
 				'required' => false,
 			),
 			0
 		);
-		echo '<input type="hidden" name="ndvr_review_consent_shown" value="1" />';
+		echo '<input type="hidden" name="rosette_reviews_review_consent_shown" value="1" />';
 	}
 
 	/**
@@ -282,10 +282,10 @@ class Consent implements Registerable {
 	public function save_classic( $order, $data = array() ) {
 		unset( $data );
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified by WC_Checkout::process_checkout().
-		if ( ! $order instanceof \WC_Order || 'off' === $this->mode() || ! isset( $_POST['ndvr_review_consent_shown'] ) || '1' !== sanitize_text_field( wp_unslash( $_POST['ndvr_review_consent_shown'] ) ) ) {
+		if ( ! $order instanceof \WC_Order || 'off' === $this->mode() || ! isset( $_POST['rosette_reviews_review_consent_shown'] ) || '1' !== sanitize_text_field( wp_unslash( $_POST['rosette_reviews_review_consent_shown'] ) ) ) {
 			return; // The form didn't show the box (express flows): record nothing.
 		}
-		$ticked = isset( $_POST['ndvr_review_consent'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['ndvr_review_consent'] ) );
+		$ticked = isset( $_POST['rosette_reviews_review_consent'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['rosette_reviews_review_consent'] ) );
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		$this->record( $order, $ticked, $this->label( $this->mode() ), 'classic' );
 	}
@@ -447,7 +447,7 @@ class Consent implements Registerable {
 	 * @return string
 	 */
 	public function strip_optional( $field, $key ) {
-		if ( 'ndvr_review_consent' !== $key ) {
+		if ( 'rosette_reviews_review_consent' !== $key ) {
 			return $field;
 		}
 
@@ -512,7 +512,7 @@ class Consent implements Registerable {
 				$text = __( 'No answer recorded', 'rosette-reviews' );
 		}
 		printf(
-			'<p class="ndvr-review-consent-line"><strong>%1$s</strong> %2$s</p>',
+			'<p class="rosette-reviews-review-consent-line"><strong>%1$s</strong> %2$s</p>',
 			esc_html__( 'Review emails:', 'rosette-reviews' ),
 			esc_html( $text )
 		);
@@ -735,7 +735,7 @@ class Consent implements Registerable {
 	 * @return array<string,array>
 	 */
 	public function register_exporter( $exporters ) {
-		$exporters['ndv-reviews-consent'] = array(
+		$exporters['rosette-reviews-consent'] = array(
 			'exporter_friendly_name' => __( 'Rosette Reviews: review email consent', 'rosette-reviews' ),
 			'callback'               => array( $this, 'export' ),
 		);
@@ -750,7 +750,7 @@ class Consent implements Registerable {
 	 * @return array<string,array>
 	 */
 	public function register_eraser( $erasers ) {
-		$erasers['ndv-reviews-consent'] = array(
+		$erasers['rosette-reviews-consent'] = array(
 			'eraser_friendly_name' => __( 'Rosette Reviews: review email consent', 'rosette-reviews' ),
 			'callback'             => array( $this, 'erase' ),
 		);
@@ -817,9 +817,9 @@ class Consent implements Registerable {
 				continue;
 			}
 			$data[] = array(
-				'group_id'    => 'ndvr_review_consent',
+				'group_id'    => 'rosette_reviews_review_consent',
 				'group_label' => __( 'Review email consent', 'rosette-reviews' ),
-				'item_id'     => 'ndvr-consent-' . $order->get_id(),
+				'item_id'     => 'rosette-reviews-consent-' . $order->get_id(),
 				'data'        => array(
 					array(
 						'name'  => __( 'Order number', 'rosette-reviews' ),

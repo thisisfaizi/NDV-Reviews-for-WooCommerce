@@ -2,14 +2,14 @@
 /**
  * Review health on the Overview (RR-24).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Admin;
+namespace RosetteReviews\Admin;
 
-use NdvReviews\Reviews\Pool;
-use NdvReviews\Support\Caps;
-use NdvReviews\Support\Registerable;
+use RosetteReviews\Reviews\Pool;
+use RosetteReviews\Support\Caps;
+use RosetteReviews\Support\Registerable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,11 +21,11 @@ defined( 'ABSPATH' ) || exit;
  */
 class Health implements Registerable {
 
-	const OPTION          = 'ndv_reviews_health';
-	const SALES_TRANSIENT = 'ndvr_health_sales';
-	const SALES_PARTIAL   = 'ndvr_health_sales_partial';
-	const RECOMPUTE_HOOK  = 'ndvr_health_recompute';
-	const SALES_HOOK      = 'ndvr_health_recent_sales';
+	const OPTION          = 'rosette_reviews_health';
+	const SALES_TRANSIENT = 'rosette_reviews_health_sales';
+	const SALES_PARTIAL   = 'rosette_reviews_health_sales_partial';
+	const RECOMPUTE_HOOK  = 'rosette_reviews_health_recompute';
+	const SALES_HOOK      = 'rosette_reviews_health_recent_sales';
 	const LIST_MAX        = 20;
 	const CHUNK           = 500;
 	const SALES_PAGE      = 200;
@@ -45,11 +45,11 @@ class Health implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_action( 'ndv-reviews/dashboard/after_kpis', array( $this, 'render' ), 5 );
+		add_action( 'rosette_reviews_dashboard/after_kpis', array( $this, 'render' ), 5 );
 		add_action( self::RECOMPUTE_HOOK, array( $this, 'recompute' ) );
 		add_action( self::SALES_HOOK, array( $this, 'sales_job' ) );
 		add_action( 'transition_comment_status', array( $this, 'on_comment_status' ), 10, 3 );
-		add_action( 'ndv-reviews/review_created', array( $this, 'mark_stale' ), 10, 0 );
+		add_action( 'rosette_reviews_review_created', array( $this, 'mark_stale' ), 10, 0 );
 		add_action( 'wp_insert_comment', array( $this, 'on_insert_comment' ), 10, 2 );
 		add_action( 'transition_post_status', array( $this, 'on_post_status' ), 10, 3 );
 		add_action( 'pre_get_posts', array( $this, 'filter_products' ) );
@@ -134,7 +134,7 @@ class Health implements Registerable {
 		if ( ! function_exists( 'as_schedule_single_action' ) || as_has_scheduled_action( self::RECOMPUTE_HOOK ) ) {
 			return;
 		}
-		as_schedule_single_action( max( time(), (int) $last + HOUR_IN_SECONDS ), self::RECOMPUTE_HOOK, array(), 'ndv-reviews', true );
+		as_schedule_single_action( max( time(), (int) $last + HOUR_IN_SECONDS ), self::RECOMPUTE_HOOK, array(), 'rosette-reviews', true );
 	}
 
 	/**
@@ -186,7 +186,7 @@ class Health implements Registerable {
 		 *
 		 * @param array<int,array<string,mixed>> $measures Rows.
 		 */
-		$measures = (array) apply_filters( 'ndv-reviews/health_measures', $measures );
+		$measures = (array) apply_filters( 'rosette_reviews_health_measures', $measures );
 
 		return array(
 			'measures'      => array_values( array_filter( $measures, 'is_array' ) ),
@@ -228,7 +228,7 @@ class Health implements Registerable {
 		 *
 		 * @param array<string,mixed> $args WP_Query args.
 		 */
-		return (array) apply_filters( 'ndv-reviews/health_catalog_args', $args );
+		return (array) apply_filters( 'rosette_reviews_health_catalog_args', $args );
 	}
 
 	/**
@@ -244,7 +244,6 @@ class Health implements Registerable {
 				'no_found_rows'          => true,
 				'update_post_meta_cache' => false,
 				'update_post_term_cache' => false,
-				'suppress_filters'       => true,
 			)
 		);
 
@@ -282,7 +281,7 @@ class Health implements Registerable {
 			number_format_i18n( $without )
 		);
 		if ( $without > 0 ) {
-			$row['url']  = admin_url( 'edit.php?post_type=product&ndvr_unreviewed=1' );
+			$row['url']  = admin_url( 'edit.php?post_type=product&rosette_reviews_unreviewed=1' );
 			$row['link'] = __( 'Show products without reviews', 'rosette-reviews' );
 		}
 
@@ -301,7 +300,7 @@ class Health implements Registerable {
 		 *
 		 * @param int $days Default 365.
 		 */
-		return max( 1, (int) apply_filters( 'ndv-reviews/health_stale_days', 365 ) );
+		return max( 1, (int) apply_filters( 'rosette_reviews_health_stale_days', 365 ) );
 	}
 
 	/**
@@ -315,7 +314,7 @@ class Health implements Registerable {
 		 *
 		 * @param int $days Default 90.
 		 */
-		return max( 1, (int) apply_filters( 'ndv-reviews/health_recent_days', 90 ) );
+		return max( 1, (int) apply_filters( 'rosette_reviews_health_recent_days', 90 ) );
 	}
 
 	/**
@@ -406,7 +405,7 @@ class Health implements Registerable {
 		);
 		$row['names'] = $names;
 		$row['more']  = max( 0, $count - self::LIST_MAX );
-		$row['url']   = admin_url( 'edit.php?post_type=product&ndvr_stale=1' );
+		$row['url']   = admin_url( 'edit.php?post_type=product&rosette_reviews_stale=1' );
 		$row['link']  = __( 'Show them', 'rosette-reviews' );
 
 		return $row;
@@ -434,15 +433,15 @@ class Health implements Registerable {
 
 		/**
 		 * Filter the comment meta key that marks a review as answered by the
-		 * store (RR-24; Pro returns `_ndvr_admin_reply`).
+		 * store (RR-24; an add-on may return its own meta key).
 		 *
 		 * @param string $key Default '' (only native threaded replies count).
 		 */
-		$meta    = sanitize_key( (string) apply_filters( 'ndv-reviews/health_response_meta', '' ) );
+		$meta    = sanitize_key( (string) apply_filters( 'rosette_reviews_health_response_meta', '' ) );
 		$replied = array();
 		$staff   = array();
 		foreach ( array_chunk( $low, self::CHUNK ) as $chunk ) {
-			$in = implode( ',', $chunk );
+			$in = implode( ',', array_map( 'intval', $chunk ) );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is integers.
 			$children = (array) $wpdb->get_results( "SELECT comment_parent, user_id FROM {$wpdb->comments} WHERE comment_approved = '1' AND user_id > 0 AND comment_parent IN ({$in})" );
 			foreach ( $children as $child ) {
@@ -471,7 +470,7 @@ class Health implements Registerable {
 			'text'  => sprintf( _n( 'You replied to %1$s of %2$s low review', 'You replied to %1$s of %2$s low reviews', $total, 'rosette-reviews' ), number_format_i18n( $done ), number_format_i18n( $total ) ),
 			'url'   => add_query_arg(
 				array(
-					'page' => \NdvReviews\Moderation\Page::PAGE_SLUG,
+					'page' => \RosetteReviews\Moderation\Page::PAGE_SLUG,
 					'star' => 'low',
 				),
 				admin_url( 'admin.php' )
@@ -550,7 +549,7 @@ class Health implements Registerable {
 		$cached = get_transient( self::SALES_TRANSIENT );
 		$fresh  = is_array( $cached ) && isset( $cached['ids'], $cached['at'] ) && time() - (int) $cached['at'] < self::REFRESH_AFTER;
 		if ( ! $fresh && function_exists( 'as_enqueue_async_action' ) && ! as_has_scheduled_action( self::SALES_HOOK ) ) {
-			as_enqueue_async_action( self::SALES_HOOK, array( 1 ), 'ndv-reviews', true );
+			as_enqueue_async_action( self::SALES_HOOK, array( 1 ), 'rosette-reviews', true );
 		}
 		// The last complete set stays in use while a new one is built.
 
@@ -569,8 +568,8 @@ class Health implements Registerable {
 		if ( ! function_exists( 'wc_get_orders' ) || 'no' === get_option( 'woocommerce_analytics_enabled', 'yes' ) ) {
 			return null;
 		}
-		$lookup = $wpdb->prefix . 'wc_order_product_lookup';
-		$stats  = $wpdb->prefix . 'wc_order_stats';
+		$lookup = esc_sql( $wpdb->prefix . 'wc_order_product_lookup' );
+		$stats  = esc_sql( $wpdb->prefix . 'wc_order_stats' );
 		foreach ( array( $lookup, $stats ) as $table ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			if ( 0 !== strcasecmp( $table, (string) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) ) {
@@ -629,14 +628,14 @@ class Health implements Registerable {
 		) : array();
 		$ids     = array_map( 'intval', (array) $ids );
 		if ( $ids ) {
-			$in = implode( ',', $ids );
+			$in = implode( ',', array_map( 'intval', $ids ) );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- WooCommerce tables (not ours); $in is integers.
 			$found   = (array) $wpdb->get_col( "SELECT DISTINCT im.meta_value FROM {$wpdb->prefix}woocommerce_order_items i INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta im ON im.order_item_id = i.order_item_id AND im.meta_key = '_product_id' WHERE i.order_item_type = 'line_item' AND i.order_id IN ({$in})" );
 			$partial = array_values( array_unique( array_merge( $partial, array_map( 'intval', $found ) ) ) );
 		}
 		if ( self::SALES_PAGE === count( $ids ) && function_exists( 'as_enqueue_async_action' ) ) {
 			set_transient( self::SALES_PARTIAL, $partial, DAY_IN_SECONDS );
-			as_enqueue_async_action( self::SALES_HOOK, array( $page + 1 ), 'ndv-reviews', true );
+			as_enqueue_async_action( self::SALES_HOOK, array( $page + 1 ), 'rosette-reviews', true );
 			return;
 		}
 		set_transient(
@@ -677,36 +676,36 @@ class Health implements Registerable {
 			$this->schedule( (int) ( $data['computed_ts'] ?? 0 ) );
 		}
 		?>
-		<section class="ndvr-card ndvr-health" aria-labelledby="ndvr-health-title">
-			<div class="ndvr-card-header"><h2 id="ndvr-health-title"><?php esc_html_e( 'Review health', 'rosette-reviews' ); ?></h2></div>
+		<section class="rosette-reviews-card rosette-reviews-health" aria-labelledby="rosette-reviews-health-title">
+			<div class="rosette-reviews-card-header"><h2 id="rosette-reviews-health-title"><?php esc_html_e( 'Review health', 'rosette-reviews' ); ?></h2></div>
 			<?php if ( ! is_array( $data ) ) : ?>
-				<p class="ndvr-empty"><?php esc_html_e( 'Working out your review health. Check back in a few minutes.', 'rosette-reviews' ); ?></p>
+				<p class="rosette-reviews-empty"><?php esc_html_e( 'Working out your review health. Check back in a few minutes.', 'rosette-reviews' ); ?></p>
 			<?php else : ?>
-				<p class="description ndvr-health-updated">
+				<p class="description rosette-reviews-health-updated">
 					<?php
 					/* translators: %s: time since the figures were worked out, such as "5 mins". */
 					echo esc_html( sprintf( __( 'Updated %s ago.', 'rosette-reviews' ), human_time_diff( (int) ( $data['computed_ts'] ?? time() ), time() ) ) );
 					?>
 				</p>
-				<dl class="ndvr-health-rows">
+				<dl class="rosette-reviews-health-rows">
 					<?php foreach ( (array) ( $data['measures'] ?? array() ) as $row ) : ?>
 						<?php
 						if ( ! is_array( $row ) || empty( $row['label'] ) ) {
 							continue;
 						}
 						?>
-						<div class="ndvr-health-row ndvr-health-<?php echo esc_attr( sanitize_key( (string) ( $row['key'] ?? '' ) ) ); ?>">
+						<div class="rosette-reviews-health-row rosette-reviews-health-<?php echo esc_attr( sanitize_key( (string) ( $row['key'] ?? '' ) ) ); ?>">
 							<dt><?php echo esc_html( (string) $row['label'] ); ?></dt>
 							<dd>
 								<?php echo esc_html( (string) ( $row['text'] ?? '' ) ); ?>
 								<?php if ( ! empty( $row['arrow'] ) ) : ?>
-									<span class="ndvr-health-arrow" aria-hidden="true">↓</span>
+									<span class="rosette-reviews-health-arrow" aria-hidden="true">↓</span>
 								<?php endif; ?>
 								<?php if ( ! empty( $row['sr'] ) ) : ?>
 									<span class="screen-reader-text"><?php echo esc_html( (string) $row['sr'] ); ?></span>
 								<?php endif; ?>
 								<?php if ( ! empty( $row['names'] ) ) : ?>
-									<span class="ndvr-health-names">
+									<span class="rosette-reviews-health-names">
 										<?php
 										echo esc_html( implode( ', ', array_map( 'strval', (array) $row['names'] ) ) );
 										if ( ! empty( $row['more'] ) ) {
@@ -743,7 +742,7 @@ class Health implements Registerable {
 	}
 
 	/**
-	 * `ndvr_unreviewed=1` and `ndvr_stale=1` on the product list.
+	 * `rosette_reviews_unreviewed=1` and `rosette_reviews_stale=1` on the product list.
 	 *
 	 * @param \WP_Query $query Query.
 	 * @return void
@@ -753,8 +752,8 @@ class Health implements Registerable {
 			return;
 		}
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- list filters.
-		$unreviewed = isset( $_GET['ndvr_unreviewed'] ) && '1' === sanitize_key( wp_unslash( $_GET['ndvr_unreviewed'] ) );
-		$stale      = isset( $_GET['ndvr_stale'] ) && '1' === sanitize_key( wp_unslash( $_GET['ndvr_stale'] ) );
+		$unreviewed = isset( $_GET['rosette_reviews_unreviewed'] ) && '1' === sanitize_key( wp_unslash( $_GET['rosette_reviews_unreviewed'] ) );
+		$stale      = isset( $_GET['rosette_reviews_stale'] ) && '1' === sanitize_key( wp_unslash( $_GET['rosette_reviews_stale'] ) );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		if ( $unreviewed ) {
 			$catalog = self::catalog_args();
@@ -806,9 +805,9 @@ class Health implements Registerable {
 			return;
 		}
 		$text = '';
-		if ( isset( $_GET['ndvr_unreviewed'] ) && '1' === sanitize_key( wp_unslash( $_GET['ndvr_unreviewed'] ) ) ) {
+		if ( isset( $_GET['rosette_reviews_unreviewed'] ) && '1' === sanitize_key( wp_unslash( $_GET['rosette_reviews_unreviewed'] ) ) ) {
 			$text = __( 'Showing catalog products without reviews.', 'rosette-reviews' );
-		} elseif ( isset( $_GET['ndvr_stale'] ) && '1' === sanitize_key( wp_unslash( $_GET['ndvr_stale'] ) ) ) {
+		} elseif ( isset( $_GET['rosette_reviews_stale'] ) && '1' === sanitize_key( wp_unslash( $_GET['rosette_reviews_stale'] ) ) ) {
 			$text = __( 'Showing products that sold recently but have no recent review.', 'rosette-reviews' );
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended

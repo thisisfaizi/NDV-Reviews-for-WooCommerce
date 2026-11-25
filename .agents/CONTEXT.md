@@ -7,30 +7,28 @@ re-proposes it.
 - **Public name is Rosette Reviews (2026-10-09, was NDV Reviews).** Display name, WP.org slug and text
   domain are now `rosette-reviews` (Pro: `rosette-reviews-pro`, `Requires Plugins: rosette-reviews`); main
   files are `rosette-reviews.php` / `rosette-reviews-pro.php`; release zips/folders use the new slug.
-  **Everything else that says `ndv-reviews` stays on purpose:** hooks `ndv-reviews/*`, admin menu/screen
-  slugs (`ndv-reviews`, `ndv-reviews-*`), Action Scheduler group `ndv-reviews`, Elementor category,
-  privacy exporter/eraser keys, theme-override dir `yourtheme/ndv-reviews/`, block names `ndv-reviews/*`,
-  WP-CLI command, WPML context, the `ndvr_`/`ndv_reviews_` prefixes and the `NdvReviews\` namespace.
-  Don't "finish" the rename on those; don't revert the text domain either.
+  **2026-10-16: the internal names followed (owner decision, full rebrand, no aliases).** hooks `rosette_reviews_*` (Pro `rosette_reviews_pro_*`); options/transients/tables/meta/AJAX/nonces `rosette_reviews_*` (meta `_rosette_reviews_*`); constants `ROSETTE_REVIEWS_*`; namespace `RosetteReviews\`; CSS classes, script/style handles, shortcodes and Elementor widgets `rosette-reviews-*` (the main reviews element/shortcode/widget is just `rosette-reviews`); blocks, REST namespace and theme-override dir `rosette-reviews/…`; admin
+  slugs `rosette-reviews[-*]`, Action Scheduler group `rosette-reviews`, WP-CLI `wp rosette-reviews`. A one-time
+  `Support\LegacyMigration` moves an existing install's data; old shortcodes/blocks/Elementor widgets in saved content and
+  links in already-sent emails are not migrated.
 - **Brand colours (2026-10-09).** Rose `#D6334F` = brand accent, Prize Gold `#F6A93B` = the star (on ink only),
-  Ink `#181A1F` = primary actions. Rose is never a status colour (errors `--ndvr-danger`, success `--ndvr-verdant`)
+  Ink `#181A1F` = primary actions. Rose is never a status colour (errors `--rosette-reviews-danger`, success `--rosette-reviews-verdant`)
   and ratings on light surfaces use amber `#D97706`. Only the wp-admin skin is branded; the storefront stays
   neutral (accent defaults to ink) because it belongs to the merchant. Source of truth: `../brand/palette.json`
   (outside the repo, with the logo kit and generators).
 - **Nothing is published yet** (not free on WP.org, not Pro). All versions are internal/pre-release —
   reserve **1.0.0** for first public launch, don't inflate. Pro was realigned 1.9.1 → 0.9.9 (2026-07) to
   pair with free; both march to a shared 1.0.0. Next feature bump: prefer `0.9.9 → 0.10.0` over `0.9.10`.
-- **`ndvr_`/`ndv_reviews_`/`ndv-reviews/` prefixes are frozen.** The rebrand deliberately did not rename
-  the internal prefix — options, tables, meta, nonces, hooks, CSS classes and Pro all key off it. Renaming
-  = data loss + Pro breakage. Not a cleanup.
+- **The `rosette_reviews` prefix is frozen** (since the 2026-10-16 rename). Options, tables, meta, nonces, hooks, CSS classes
+  and Pro all key off it. Renaming again = data loss + Pro breakage. Not a cleanup.
 - **Reviews are `WP_Comment` rows** (type `review`/`comment`), not a CPT. Aggregates are Woo product meta
   (`_wc_average_rating`/`_wc_review_count`) synced by `RatingCache`/`AggregateStore`.
-- **Free ↔ Pro:** Pro boots on `ndv-reviews/loaded`, extends via documented hooks only, never edits free
+- **Free ↔ Pro:** Pro boots on `rosette_reviews_loaded`, extends via documented hooks only, never edits free
   files; removing Pro leaves free fully working. New Pro needs = new free hooks in `CONTRACTS.md`.
 - **Licensing deferred by user brief.** The gate is a single choke point (`License::is_pro_active()`
   defaults `true`; `License::can()` + `FeatureFlags`). Do not wire license checks into feature code —
   flipping those two methods is the entire enforcement surface later.
-- **Elementor grid/loop is folded into the free `ndvr-reviews` (Review Section) widget**, NOT a separate
+- **Elementor grid/loop is folded into the free `rosette-reviews` (Review Section) widget**, NOT a separate
   widget — per user (2026-07). Pro injects controls + filters `render_content`. The standalone `ReviewGrid`
   widget was built then **removed**; don't reintroduce it.
 - **Google review TEXT cannot be fetched server-side from just a link** — the review endpoint needs a

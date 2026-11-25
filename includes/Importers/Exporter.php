@@ -2,13 +2,13 @@
 /**
  * Exporter: reviews to CSV / JSON (no lock-in).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Importers;
+namespace RosetteReviews\Importers;
 
-use NdvReviews\Reviews\PostTypes;
-use NdvReviews\Reviews\ReviewQuery;
+use RosetteReviews\Reviews\PostTypes;
+use RosetteReviews\Reviews\ReviewQuery;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -57,7 +57,7 @@ class Exporter {
 	 */
 	private function question_columns() {
 		$out = array();
-		foreach ( \NdvReviews\Plugin::instance()->container()->get( 'review_fields' )->get_all() as $id => $field ) {
+		foreach ( \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' )->get_all() as $id => $field ) {
 			$out[ 'q_' . $field['slug'] ] = (int) $id;
 		}
 
@@ -72,7 +72,7 @@ class Exporter {
 	private function rows() {
 		$page      = 1;
 		$questions = $this->question_columns();
-		$fields    = \NdvReviews\Plugin::instance()->container()->get( 'review_fields' );
+		$fields    = \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' );
 
 		do {
 			$comments = (array) get_comments(
@@ -154,7 +154,7 @@ class Exporter {
 	public function stream_csv() {
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename="ndv-reviews-export-' . gmdate( 'Ymd' ) . '.csv"' );
+		header( 'Content-Disposition: attachment; filename="rosette-reviews-export-' . gmdate( 'Ymd' ) . '.csv"' );
 
 		$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
 		$this->write_csv( $out );
@@ -191,12 +191,12 @@ class Exporter {
 	public function stream_json() {
 		nocache_headers();
 		header( 'Content-Type: application/json; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename="ndv-reviews-export-' . gmdate( 'Ymd' ) . '.json"' );
+		header( 'Content-Disposition: attachment; filename="rosette-reviews-export-' . gmdate( 'Ymd' ) . '.json"' );
 
 		$first = true;
 		echo '[';
 		foreach ( $this->rows() as $row ) {
-			echo ( $first ? "\n" : ",\n" ) . wp_json_encode( $row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON download, not HTML.
+			echo ( $first ? "\n" : ",\n" ) . wp_json_encode( $row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON file download (Content-Type: application/json), not HTML.
 			$first = false;
 		}
 		echo "\n]";

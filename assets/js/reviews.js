@@ -6,17 +6,17 @@
 ( function () {
 	'use strict';
 
-	var cfg = window.ndvrReviews || {};
-	var form = document.getElementById( 'ndvr-review-form' );
+	var cfg = window.rosetteReviewsReviews || {};
+	var form = document.getElementById( 'rosette-reviews-review-form' );
 
 	if ( ! form ) {
 		return;
 	}
 
-	var messageEl = form.querySelector( '.ndvr-form-message' );
+	var messageEl = form.querySelector( '.rosette-reviews-form-message' );
 
 	// ── Recommend pills ── JS fallback for browsers without CSS :has() ──────
-	var recommendLabels = form.querySelectorAll( '.ndvr-field-recommend label' );
+	var recommendLabels = form.querySelectorAll( '.rosette-reviews-field-recommend label' );
 	function syncRecommendPills() {
 		recommendLabels.forEach( function ( label ) {
 			var radio = label.querySelector( 'input[type="radio"]' );
@@ -54,10 +54,10 @@
 	} );
 
 	// ── Upload zone enhancements ─────────────────────────────────────────────
-	var uploadWrappers = form.querySelectorAll( '.ndvr-upload-wrapper' );
+	var uploadWrappers = form.querySelectorAll( '.rosette-reviews-upload-wrapper' );
 	uploadWrappers.forEach( function ( wrapper ) {
 		var fileInput = wrapper.querySelector( 'input[type="file"]' );
-		var countEl   = wrapper.querySelector( '.ndvr-upload-count' );
+		var countEl   = wrapper.querySelector( '.rosette-reviews-upload-count' );
 
 		if ( ! fileInput ) return;
 
@@ -67,9 +67,12 @@
 			if ( n === 0 ) {
 				countEl.textContent = '';
 			} else {
+				// Translated formats come from rosetteReviewsReviews.i18n (photoOne /
+				// photoMany, "%d" = count), with an English fallback.
+				var i18n = cfg.i18n || {};
 				countEl.textContent = n === 1
-					? '1 photo selected'
-					: n + ' photos selected';
+					? ( i18n.photoOne || '1 photo selected' )
+					: ( i18n.photoMany || '%d photos selected' ).replace( '%d', String( n ) );
 			}
 		}
 
@@ -106,16 +109,16 @@
 		if ( ! area ) {
 			return;
 		}
-		var min    = parseInt( area.getAttribute( 'data-ndvr-min-length' ) || '0', 10 );
+		var min    = parseInt( area.getAttribute( 'data-rosette-reviews-min-length' ) || '0', 10 );
 		var hintId = area.getAttribute( 'aria-describedby' ) || '';
 		var count  = hintId ? document.getElementById( hintId + '-count' ) : null;
 		var status = hintId ? document.getElementById( hintId + '-status' ) : null;
 		if ( ! min || ! count || ! status ) {
 			return;
 		}
-		var countFormat = area.getAttribute( 'data-ndvr-count-format' ) || '%1$d / %2$d';
-		var reachedText = area.getAttribute( 'data-ndvr-status-reached' ) || '';
-		var belowFormat = area.getAttribute( 'data-ndvr-status-format' ) || '';
+		var countFormat = area.getAttribute( 'data-rosette-reviews-count-format' ) || '%1$d / %2$d';
+		var reachedText = area.getAttribute( 'data-rosette-reviews-status-reached' ) || '';
+		var belowFormat = area.getAttribute( 'data-rosette-reviews-status-format' ) || '';
 		var reached     = false;
 		var last        = '';
 		var timer       = null;
@@ -193,19 +196,19 @@
 			update( false );
 		} );
 	}
-	lengthCounter( form.querySelector( 'textarea[data-ndvr-min-length]' ) );
+	lengthCounter( form.querySelector( 'textarea[data-rosette-reviews-min-length]' ) );
 
 	function setMessage( text, type ) {
 		if ( ! messageEl ) {
 			return;
 		}
 		messageEl.textContent = text;
-		messageEl.className = 'ndvr-form-message' + ( type ? ' is-' + type : '' );
+		messageEl.className = 'rosette-reviews-form-message' + ( type ? ' is-' + type : '' );
 	}
 
 	// Captcha (RR-13): reCAPTCHA v3, Cloudflare Turnstile or hCaptcha. The
 	// provider script is enqueued before this one; Turnstile and hCaptcha
-	// widgets render from the provider's onload callback (ndvrCaptchaReady,
+	// widgets render from the provider's onload callback (rosetteReviewsCaptchaReady,
 	// AntiSpam::READY_JS), once the API has read its options. Tokens are
 	// single-use: the request is sent only with one, and the widget resets
 	// after every response.
@@ -214,8 +217,8 @@
 		// A page cached before RR-13 carries only the old reCAPTCHA key.
 		captcha = cfg.siteKey ? { provider: 'recaptcha', siteKey: cfg.siteKey } : { provider: 'none', siteKey: '' };
 	}
-	var tokenInput = form.querySelector( 'input[name="ndvr_captcha_token"], input[name="ndvr_recaptcha_token"]' );
-	var widgetEl   = form.querySelector( '.ndvr-captcha' );
+	var tokenInput = form.querySelector( 'input[name="rosette_reviews_captcha_token"], input[name="rosette_reviews_recaptcha_token"]' );
+	var widgetEl   = form.querySelector( '.rosette-reviews-captcha' );
 	var widgetId   = null;
 	var token      = '';
 	var waiters    = [];
@@ -284,10 +287,10 @@
 	}
 
 	if ( widgetEl ) {
-		if ( window.ndvrCaptchaLoaded ) {
+		if ( window.rosetteReviewsCaptchaLoaded ) {
 			renderWidget();
 		} else {
-			( window.ndvrCaptchaQueue = window.ndvrCaptchaQueue || [] ).push( renderWidget );
+			( window.rosetteReviewsCaptchaQueue = window.rosetteReviewsCaptchaQueue || [] ).push( renderWidget );
 			// Without the callback (an optimiser that strips it), the API is
 			// initialised by the time the page has loaded.
 			window.addEventListener( 'load', function () {
@@ -399,7 +402,7 @@
 					form.reset();
 					// Reset upload count displays
 					uploadWrappers.forEach( function ( wrapper ) {
-						var c = wrapper.querySelector( '.ndvr-upload-count' );
+						var c = wrapper.querySelector( '.rosette-reviews-upload-count' );
 						if ( c ) c.textContent = '';
 					} );
 					// Reset recommend pills
@@ -425,7 +428,7 @@
 		// Require at least one star rating before anything else (and before a
 		// captcha challenge): a rating-less review would be excluded from the
 		// product average.
-		var ratingChecked = form.querySelector( 'input[name^="ndvr_criteria"]:checked' );
+		var ratingChecked = form.querySelector( 'input[name^="rosette_reviews_criteria"]:checked' );
 		if ( ! ratingChecked || parseFloat( ratingChecked.value ) <= 0 ) {
 			setMessage( ( cfg.i18n && cfg.i18n.rating ) || 'Please give a star rating before submitting.', 'error' );
 			return;

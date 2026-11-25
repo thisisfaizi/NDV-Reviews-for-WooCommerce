@@ -2,14 +2,14 @@
 /**
  * Shared Style-tab control helpers for the free Elementor widgets.
  *
- * Mirrors the Pro Parts\PartBase::add_align_control() pattern (small, reusable
+ * A small add_align_control() pattern (small, reusable
  * control registration) — these widgets extend \Elementor\Widget_Base directly,
  * so a trait is used instead of a shared base class.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Integrations\Elementor\Widgets;
+namespace RosetteReviews\Integrations\Elementor\Widgets;
 
 defined( 'ABSPATH' ) || exit;
 

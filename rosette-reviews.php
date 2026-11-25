@@ -3,7 +3,7 @@
  * Plugin Name:       Rosette Reviews
  * Plugin URI:        https://rosettereviews.com
  * Description:        Reliable, self-hosted reviews for WooCommerce — multi-criteria ratings, photo reviews, working reminders, and rich schema. No account or external service required.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Nowdigiverse
@@ -20,7 +20,7 @@
  * the terms of the GNU General Public License as published by the Free Software
  * Foundation, either version 2 of the License, or (at your option) any later version.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -31,34 +31,34 @@ defined( 'ABSPATH' ) || exit;
  * Renaming the brand = change these (plus slug folder + readme).
  * ---------------------------------------------------------------------------
  */
-define( 'NDVR_VERSION', '1.0.0' );
-define( 'NDVR_DB_VERSION', '8' );
+define( 'ROSETTE_REVIEWS_VERSION', '1.0.1' );
+define( 'ROSETTE_REVIEWS_DB_VERSION', '8' );
 // Public API level for add-ons (RR-00 F3b). Raised by each release that adds
 // API an add-on may use; add-ons check it instead of method_exists()/versions.
-define( 'NDVR_API', 16 );
-define( 'NDVR_SLUG', 'rosette-reviews' );
-define( 'NDVR_NAME', 'Rosette Reviews' );
-define( 'NDVR_TEXTDOMAIN', 'rosette-reviews' );
-define( 'NDVR_TABLE_PREFIX', 'ndvr_' );
-define( 'NDVR_OPTION_SETTINGS', 'ndv_reviews_settings' );
-define( 'NDVR_OPTION_DB_VERSION', 'ndv_reviews_db_version' );
-define( 'NDVR_FILE', __FILE__ );
-define( 'NDVR_DIR', plugin_dir_path( __FILE__ ) );
-define( 'NDVR_URL', plugin_dir_url( __FILE__ ) );
-define( 'NDVR_BASENAME', plugin_basename( __FILE__ ) );
+define( 'ROSETTE_REVIEWS_API', 17 );
+define( 'ROSETTE_REVIEWS_SLUG', 'rosette-reviews' );
+define( 'ROSETTE_REVIEWS_NAME', 'Rosette Reviews' );
+define( 'ROSETTE_REVIEWS_TEXTDOMAIN', 'rosette-reviews' );
+define( 'ROSETTE_REVIEWS_TABLE_PREFIX', 'rosette_reviews_' );
+define( 'ROSETTE_REVIEWS_OPTION_SETTINGS', 'rosette_reviews_settings' );
+define( 'ROSETTE_REVIEWS_OPTION_DB_VERSION', 'rosette_reviews_db_version' );
+define( 'ROSETTE_REVIEWS_FILE', __FILE__ );
+define( 'ROSETTE_REVIEWS_DIR', plugin_dir_path( __FILE__ ) );
+define( 'ROSETTE_REVIEWS_URL', plugin_dir_url( __FILE__ ) );
+define( 'ROSETTE_REVIEWS_BASENAME', plugin_basename( __FILE__ ) );
 
 /*
  * ---------------------------------------------------------------------------
  * PSR-4 autoloader.
- * Mirrors the "NdvReviews\\" => "includes/" map in composer.json so the plugin
+ * Mirrors the "RosetteReviews\\" => "includes/" map in composer.json so the plugin
  * runs without `composer install`. If a Composer autoload is present, it wins.
  * ---------------------------------------------------------------------------
  */
-if ( file_exists( NDVR_DIR . 'vendor/autoload.php' ) ) {
-	require NDVR_DIR . 'vendor/autoload.php';
+if ( file_exists( ROSETTE_REVIEWS_DIR . 'vendor/autoload.php' ) ) {
+	require ROSETTE_REVIEWS_DIR . 'vendor/autoload.php';
 } else {
-	require NDVR_DIR . 'includes/Support/Autoloader.php';
-	NdvReviews\Support\Autoloader::register( 'NdvReviews\\', NDVR_DIR . 'includes/' );
+	require ROSETTE_REVIEWS_DIR . 'includes/Support/Autoloader.php';
+	RosetteReviews\Support\Autoloader::register( 'RosetteReviews\\', ROSETTE_REVIEWS_DIR . 'includes/' );
 }
 
 /*
@@ -66,8 +66,8 @@ if ( file_exists( NDVR_DIR . 'vendor/autoload.php' ) ) {
  * Activation / Deactivation — registered at top level (never inside a hook).
  * ---------------------------------------------------------------------------
  */
-register_activation_hook( __FILE__, array( 'NdvReviews\\Activator', 'activate' ) );
-register_deactivation_hook( __FILE__, array( 'NdvReviews\\Deactivator', 'deactivate' ) );
+register_activation_hook( __FILE__, array( 'RosetteReviews\\Activator', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'RosetteReviews\\Deactivator', 'deactivate' ) );
 
 /*
  * ---------------------------------------------------------------------------
@@ -79,11 +79,19 @@ add_action(
 	'before_woocommerce_init',
 	static function () {
 		if ( class_exists( '\\Automattic\\WooCommerce\\Utilities\\FeaturesUtil' ) ) {
-			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', NDVR_FILE, true );
-			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', NDVR_FILE, true );
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', ROSETTE_REVIEWS_FILE, true );
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', ROSETTE_REVIEWS_FILE, true );
 		}
 	}
 );
+
+/*
+ * ---------------------------------------------------------------------------
+ * One-time move of a pre-rename install's data (ndv/ndvr → rosette_reviews),
+ * before add-ons load (priority 5), the plugin boots and the Installer runs.
+ * ---------------------------------------------------------------------------
+ */
+add_action( 'plugins_loaded', array( 'RosetteReviews\\Support\\LegacyMigration', 'maybe_run' ), 1 );
 
 /*
  * ---------------------------------------------------------------------------
@@ -95,10 +103,10 @@ add_action(
 	'plugins_loaded',
 	static function () {
 		if ( ! class_exists( 'WooCommerce' ) ) {
-			add_action( 'admin_notices', array( 'NdvReviews\\Plugin', 'render_woocommerce_missing_notice' ) );
+			add_action( 'admin_notices', array( 'RosetteReviews\\Plugin', 'render_woocommerce_missing_notice' ) );
 			return;
 		}
 
-		NdvReviews\Plugin::instance()->boot();
+		RosetteReviews\Plugin::instance()->boot();
 	}
 );

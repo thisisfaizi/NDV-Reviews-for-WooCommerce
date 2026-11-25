@@ -10,7 +10,7 @@
  *
  * Not shipped: `.agents` is in .distignore.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DevelopmentFunctions, WordPress.Security.NonceVerification, WordPress.WP.AlternativeFunctions -- QA script, never shipped.
@@ -20,12 +20,12 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Thrown by die handlers so handlers that exit return here.
  */
-final class NDVR_QA_03_Die extends \Exception {}
+final class ROSETTE_REVIEWS_QA_03_Die extends \Exception {}
 
 /**
  * The harness.
  */
-final class NDVR_QA_RR03 {
+final class ROSETTE_REVIEWS_QA_RR03 {
 
 	/**
 	 * Counts.
@@ -65,7 +65,7 @@ final class NDVR_QA_RR03 {
 	/**
 	 * Transparency service.
 	 *
-	 * @var \NdvReviews\Display\Transparency
+	 * @var \RosetteReviews\Display\Transparency
 	 */
 	private $t;
 
@@ -75,19 +75,19 @@ final class NDVR_QA_RR03 {
 	 * @return bool
 	 */
 	public function run() {
-		if ( ! defined( 'NDVR_API' ) || (int) NDVR_API < 5 ) {
-			$this->line( 'ABORT: Rosette Reviews with RR-03 (NDVR_API 5) must be active.' );
+		if ( ! defined( 'ROSETTE_REVIEWS_API' ) || (int) ROSETTE_REVIEWS_API < 5 ) {
+			$this->line( 'ABORT: Rosette Reviews with RR-03 (ROSETTE_REVIEWS_API 5) must be active.' );
 			return false;
 		}
-		$this->c = \NdvReviews\Plugin::instance()->container();
+		$this->c = \RosetteReviews\Plugin::instance()->container();
 		$this->t = $this->c->get( 'transparency' );
-		foreach ( array( NDVR_OPTION_SETTINGS, 'woocommerce_review_rating_verification_required', 'comment_moderation', 'comment_previously_approved' ) as $option ) {
+		foreach ( array( ROSETTE_REVIEWS_OPTION_SETTINGS, 'woocommerce_review_rating_verification_required', 'comment_moderation', 'comment_previously_approved' ) as $option ) {
 			$this->saved[ $option ] = get_option( $option, null );
 		}
-		$this->saved['dismissed'] = get_user_meta( 1, \NdvReviews\Display\Transparency::DISMISS_META, true );
+		$this->saved['dismissed'] = get_user_meta( 1, \RosetteReviews\Display\Transparency::DISMISS_META, true );
 
 		try {
-			$this->ok( (int) NDVR_API >= 5, 'API: NDVR_API is at least 5 (RR-03)' );
+			$this->ok( (int) ROSETTE_REVIEWS_API >= 5, 'API: ROSETTE_REVIEWS_API is at least 5 (RR-03)' );
 			$product = $this->product();
 			$this->ac1_ac3_defaults_and_notice( $product );
 			$this->ac2_tab_order( $product );
@@ -121,25 +121,25 @@ final class NDVR_QA_RR03 {
 	 * @return void
 	 */
 	private function ac1_ac3_defaults_and_notice( $product ) {
-		$raw = get_option( NDVR_OPTION_SETTINGS, array() );
+		$raw = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array() );
 		unset( $raw['transparency_enabled'] );
-		update_option( NDVR_OPTION_SETTINGS, $raw );
+		update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $raw );
 		$this->settings_reload();
 
 		$this->ok( false === (bool) $this->settings()->get( 'transparency_enabled' ), 'AC1/AC3: transparency_enabled is false without a stored key' );
-		$this->ok( false === strpos( do_shortcode( '[ndvr-summary product_id="' . $product . '"]' ), 'ndvr-transparency' ), 'AC1/AC3: no notice on the storefront' );
+		$this->ok( false === strpos( do_shortcode( '[rosette-reviews-summary product_id="' . $product . '"]' ), 'rosette-reviews-transparency' ), 'AC1/AC3: no notice on the storefront' );
 
-		delete_user_meta( 1, \NdvReviews\Display\Transparency::DISMISS_META );
-		$this->ok( false !== strpos( $this->notices( 'toplevel_page_ndv-reviews' ), 'How reviews work' ), 'AC1/AC3: the admin notice shows on our screens' );
+		delete_user_meta( 1, \RosetteReviews\Display\Transparency::DISMISS_META );
+		$this->ok( false !== strpos( $this->notices( 'toplevel_page_rosette-reviews' ), 'How reviews work' ), 'AC1/AC3: the admin notice shows on our screens' );
 		$this->ok( false === strpos( $this->notices( 'dashboard' ), 'How reviews work' ), 'AC3: and not on the WordPress dashboard' );
 
 		$this->enable();
-		$html = do_shortcode( '[ndvr-summary product_id="' . $product . '"]' );
-		$this->ok( 1 === substr_count( $html, '<details class="ndvr-transparency"' ) && (bool) preg_match( '/<details class="ndvr-transparency"[^>]*>\s*<summary>/', $html ), 'AC1: switched on, exactly one <details> whose first child is <summary>' );
+		$html = do_shortcode( '[rosette-reviews-summary product_id="' . $product . '"]' );
+		$this->ok( 1 === substr_count( $html, '<details class="rosette-reviews-transparency"' ) && (bool) preg_match( '/<details class="rosette-reviews-transparency"[^>]*>\s*<summary>/', $html ), 'AC1: switched on, exactly one <details> whose first child is <summary>' );
 		// The reviews shortcode's own summary carries the notice too (show_summary).
-		$list = do_shortcode( '[ndvr-reviews product_id="' . $product . '" show_summary="1"]' );
-		$bare = do_shortcode( '[ndvr-reviews product_id="' . $product . '"]' );
-		$this->ok( 1 === substr_count( $list, '<details class="ndvr-transparency"' ) && false === strpos( $bare, 'ndvr-transparency' ), 'AC1: [ndvr-reviews show_summary="1"] shows its summary with the notice once; without it, no summary and no notice' );
+		$list = do_shortcode( '[rosette-reviews product_id="' . $product . '" show_summary="1"]' );
+		$bare = do_shortcode( '[rosette-reviews product_id="' . $product . '"]' );
+		$this->ok( 1 === substr_count( $list, '<details class="rosette-reviews-transparency"' ) && false === strpos( $bare, 'rosette-reviews-transparency' ), 'AC1: [rosette-reviews show_summary="1"] shows its summary with the notice once; without it, no summary and no notice' );
 	}
 
 	/**
@@ -152,17 +152,17 @@ final class NDVR_QA_RR03 {
 		$mark = function () {
 			echo 'QA_MARK_AFTER_SUMMARY';
 		};
-		add_action( 'ndv-reviews/after_summary', $mark );
+		add_action( 'rosette_reviews_after_summary', $mark );
 		$GLOBALS['post'] = get_post( $product ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the tab reads the current post.
 		setup_postdata( $GLOBALS['post'] );
 		ob_start();
 		$this->c->get( 'renderer' )->render_reviews_tab();
 		$html = (string) ob_get_clean();
 		wp_reset_postdata();
-		remove_action( 'ndv-reviews/after_summary', $mark );
+		remove_action( 'rosette_reviews_after_summary', $mark );
 
-		$s = strpos( $html, 'ndvr-summary' );
-		$t = strpos( $html, 'ndvr-transparency' );
+		$s = strpos( $html, 'rosette-reviews-summary' );
+		$t = strpos( $html, 'rosette-reviews-transparency' );
 		$m = strpos( $html, 'QA_MARK_AFTER_SUMMARY' );
 		$this->ok( false !== $s && false !== $t && false !== $m && $s < $t && $t < $m, 'AC2: summary, then the notice, then after_summary', "s={$s} t={$t} m={$m}" );
 	}
@@ -173,34 +173,34 @@ final class NDVR_QA_RR03 {
 	 * @return void
 	 */
 	private function ac4_dismiss() {
-		delete_user_meta( 1, \NdvReviews\Display\Transparency::DISMISS_META );
+		delete_user_meta( 1, \RosetteReviews\Display\Transparency::DISMISS_META );
 		$die = function () {
 			return function () {
-				throw new NDVR_QA_03_Die();
+				throw new ROSETTE_REVIEWS_QA_03_Die();
 			};
 		};
 		$stop = function () {
-			throw new NDVR_QA_03_Die();
+			throw new ROSETTE_REVIEWS_QA_03_Die();
 		};
 		add_filter( 'wp_die_handler', $die );
 		add_filter( 'wp_redirect', $stop );
 
-		$_GET     = array( \NdvReviews\Display\Transparency::NONCE => '1' );
+		$_GET     = array( \RosetteReviews\Display\Transparency::NONCE => '1' );
 		$_REQUEST = array_merge( $_GET, array( '_wpnonce' => 'bad' ) );
 		try {
 			$this->t->maybe_dismiss();
-		} catch ( NDVR_QA_03_Die $e ) {
+		} catch ( ROSETTE_REVIEWS_QA_03_Die $e ) {
 			unset( $e );
 		}
-		$this->ok( ! get_user_meta( 1, \NdvReviews\Display\Transparency::DISMISS_META, true ), 'AC4: a request without the nonce changes nothing' );
+		$this->ok( ! get_user_meta( 1, \RosetteReviews\Display\Transparency::DISMISS_META, true ), 'AC4: a request without the nonce changes nothing' );
 
-		$_REQUEST['_wpnonce'] = wp_create_nonce( \NdvReviews\Display\Transparency::NONCE );
+		$_REQUEST['_wpnonce'] = wp_create_nonce( \RosetteReviews\Display\Transparency::NONCE );
 		try {
 			$this->t->maybe_dismiss();
-		} catch ( NDVR_QA_03_Die $e ) {
+		} catch ( ROSETTE_REVIEWS_QA_03_Die $e ) {
 			unset( $e );
 		}
-		$this->ok( (bool) get_user_meta( 1, \NdvReviews\Display\Transparency::DISMISS_META, true ), 'AC4: a valid nonce dismisses the notice' );
+		$this->ok( (bool) get_user_meta( 1, \RosetteReviews\Display\Transparency::DISMISS_META, true ), 'AC4: a valid nonce dismisses the notice' );
 
 		remove_filter( 'wp_die_handler', $die );
 		remove_filter( 'wp_redirect', $stop );
@@ -249,9 +249,9 @@ final class NDVR_QA_RR03 {
 				)
 			);
 		};
-		add_filter( 'ndv-reviews/transparency_facts', $both );
+		add_filter( 'rosette_reviews_transparency_facts', $both );
 		$s = $this->t->sentences( $product );
-		remove_filter( 'ndv-reviews/transparency_facts', $both );
+		remove_filter( 'rosette_reviews_transparency_facts', $both );
 		$this->ok( false !== strpos( $s['requests'], 'who agreed to this at checkout' ) && false !== strpos( $s['requests'], 'one reminder' ), 'AC6: opt-in + follow-up gives the both-clauses variant' );
 
 		$send = function ( $f ) {
@@ -264,9 +264,9 @@ final class NDVR_QA_RR03 {
 				)
 			);
 		};
-		add_filter( 'ndv-reviews/transparency_facts', $send );
+		add_filter( 'rosette_reviews_transparency_facts', $send );
 		$s = $this->t->sentences( $product );
-		remove_filter( 'ndv-reviews/transparency_facts', $send );
+		remove_filter( 'rosette_reviews_transparency_facts', $send );
 		$this->ok( false === strpos( $s['requests'], 'who agreed' ) && false !== strpos( $s['requests'], 'one reminder' ), 'AC6: with older orders sent, no "who agreed"' );
 	}
 
@@ -277,13 +277,13 @@ final class NDVR_QA_RR03 {
 	 */
 	private function ac7_imports() {
 		global $wpdb;
-		$had = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->commentmeta} WHERE meta_key = '_ndvr_import_hash'" );
+		$had = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->commentmeta} WHERE meta_key = '_rosette_reviews_import_hash'" );
 		if ( $had > 0 ) {
 			$this->line( 'SKIP: AC7 needs a site without earlier CSV imports.' );
 			return;
 		}
 
-		\NdvReviews\Display\Transparency::forget_import();
+		\RosetteReviews\Display\Transparency::forget_import();
 		$s = $this->t->sentences( 0 );
 		$this->ok( ! isset( $s['imported'] ) && false === strpos( $s['verified'], 'imported' ), 'AC7: no import: no imported key, base verified variant' );
 
@@ -291,21 +291,21 @@ final class NDVR_QA_RR03 {
 		$hook = function ( $importer ) use ( &$spy ) {
 			$spy[] = $importer;
 		};
-		add_action( 'ndv-reviews/third_party_import_done', $hook );
+		add_action( 'rosette_reviews_third_party_import_done', $hook );
 		$product = $this->product( 'CSV P' );
-		$file    = wp_tempnam( 'ndvr-qa.csv' );
+		$file    = wp_tempnam( 'rosette-reviews-qa.csv' );
 		file_put_contents( $file, "product_id,author,email,rating,content,status\n{$product},CSV Person,csv@example.invalid,4,Imported review text,approved\n" );
 		$this->c->get( 'csv_importer' )->import( $file );
 		unlink( $file );
-		remove_action( 'ndv-reviews/third_party_import_done', $hook );
+		remove_action( 'rosette_reviews_third_party_import_done', $hook );
 
 		$s = $this->t->sentences( 0 );
 		$this->ok( isset( $s['imported'] ) && false !== strpos( $s['verified'], 'On imported reviews' ), 'AC7: after a CSV import, imported + the import verified variant (same request)' );
 		$this->ok( array( 'csv' ) === $spy, 'AC7b: third_party_import_done fired once with "csv"' );
 
-		set_transient( \NdvReviews\Display\Transparency::IMPORT_TRANSIENT, '1', HOUR_IN_SECONDS );
-		do_action( 'ndv-reviews/third_party_import_done', 'other' );
-		$this->ok( false === get_transient( \NdvReviews\Display\Transparency::IMPORT_TRANSIENT ), 'AC7b: any importer slug clears the cache' );
+		set_transient( \RosetteReviews\Display\Transparency::IMPORT_TRANSIENT, '1', HOUR_IN_SECONDS );
+		do_action( 'rosette_reviews_third_party_import_done', 'other' );
+		$this->ok( false === get_transient( \RosetteReviews\Display\Transparency::IMPORT_TRANSIENT ), 'AC7b: any importer slug clears the cache' );
 	}
 
 	/**
@@ -321,7 +321,7 @@ final class NDVR_QA_RR03 {
 		$this->fx['products'][] = $id;
 
 		$this->ok( false !== strpos( $this->t->sentences( $id )['average'], 'across all its options' ), 'AC8: a variable product says "across all its options"' );
-		$this->ok( false !== strpos( do_shortcode( '[ndvr-transparency]' ), 'Each product' ), 'AC8: [ndvr-transparency] with no product uses the store-wide variant' );
+		$this->ok( false !== strpos( do_shortcode( '[rosette-reviews-transparency]' ), 'Each product' ), 'AC8: [rosette-reviews-transparency] with no product uses the store-wide variant' );
 	}
 
 	/**
@@ -337,26 +337,26 @@ final class NDVR_QA_RR03 {
 			$s['moderation'] = 'X';
 			return $s;
 		};
-		add_filter( 'ndv-reviews/transparency_sentences', $x );
+		add_filter( 'rosette_reviews_transparency_sentences', $x );
 		$html = $this->t->render( $product );
-		remove_filter( 'ndv-reviews/transparency_sentences', $x );
+		remove_filter( 'rosette_reviews_transparency_sentences', $x );
 		$this->ok( substr_count( $html, '<p>' ) === $base && false !== strpos( $html, '<p>X</p>' ), 'AC9: replacing a key keeps the paragraph count' );
 
 		$rm = function ( $s ) {
 			$s['moderation'] = '';
 			return $s;
 		};
-		add_filter( 'ndv-reviews/transparency_sentences', $rm );
+		add_filter( 'rosette_reviews_transparency_sentences', $rm );
 		$this->ok( substr_count( $this->t->render( $product ), '<p>' ) === $base - 1, 'AC9: an empty string removes it' );
-		remove_filter( 'ndv-reviews/transparency_sentences', $rm );
+		remove_filter( 'rosette_reviews_transparency_sentences', $rm );
 
 		$add = function ( $s ) {
 			$s['addon_test'] = 'Y';
 			return $s;
 		};
-		add_filter( 'ndv-reviews/transparency_sentences', $add );
+		add_filter( 'rosette_reviews_transparency_sentences', $add );
 		$html = $this->t->render( $product );
-		remove_filter( 'ndv-reviews/transparency_sentences', $add );
+		remove_filter( 'rosette_reviews_transparency_sentences', $add );
 		preg_match_all( '/<p>(.*?)<\/p>/s', $html, $m );
 		$this->ok( count( $m[1] ) === $base + 1 && 'Y' === end( $m[1] ), 'AC9b: an added key is the last sentence paragraph' );
 
@@ -364,9 +364,9 @@ final class NDVR_QA_RR03 {
 			$f['external'] = true;
 			return $f;
 		};
-		add_filter( 'ndv-reviews/transparency_facts', $ext );
+		add_filter( 'rosette_reviews_transparency_facts', $ext );
 		$this->ok( false !== strpos( $this->t->sentences( $product )['source'], 'profiles on other sites' ), 'AC10: external=true changes the source sentence' );
-		remove_filter( 'ndv-reviews/transparency_facts', $ext );
+		remove_filter( 'rosette_reviews_transparency_facts', $ext );
 	}
 
 	/**
@@ -376,29 +376,29 @@ final class NDVR_QA_RR03 {
 	 * @return void
 	 */
 	private function ac11_ac12_ac13_surfaces( $product ) {
-		wp_dequeue_style( 'ndvr-display' );
-		$page = do_shortcode( '[ndvr-transparency]' );
-		$this->ok( false !== strpos( $page, '<p>' ) && false === strpos( $page, '<details' ), 'AC11: [ndvr-transparency] gives paragraphs, no <details>' );
-		$this->ok( wp_style_is( 'ndvr-display', 'enqueued' ), 'AC11: and enqueues the display styles' );
+		wp_dequeue_style( 'rosette-reviews-display' );
+		$page = do_shortcode( '[rosette-reviews-transparency]' );
+		$this->ok( false !== strpos( $page, '<p>' ) && false === strpos( $page, '<details' ), 'AC11: [rosette-reviews-transparency] gives paragraphs, no <details>' );
+		$this->ok( wp_style_is( 'rosette-reviews-display', 'enqueued' ), 'AC11: and enqueues the display styles' );
 		$block = $this->c->get( 'blocks' )->render_transparency( array( 'product_id' => 0 ) );
 		$this->ok( false !== strpos( $block, $page ), 'AC11: the block renders the shortcode output inside its wrapper' );
 
-		$w = new \NdvReviews\Integrations\Widgets\SummaryWidget();
-		$this->ok( false === strpos( $this->widget_html( $w, $product ), 'ndvr-transparency' ), 'AC12: the classic sidebar widget shows no notice by default' );
+		$w = new \RosetteReviews\Integrations\Widgets\SummaryWidget();
+		$this->ok( false === strpos( $this->widget_html( $w, $product ), 'rosette-reviews-transparency' ), 'AC12: the classic sidebar widget shows no notice by default' );
 		$add = function ( $s ) {
 			$s[] = 'widget';
 			return $s;
 		};
-		add_filter( 'ndv-reviews/transparency_surfaces', $add );
-		$this->ok( false !== strpos( $this->widget_html( $w, $product ), 'ndvr-transparency' ), 'AC12: adding "widget" makes it appear' );
-		remove_filter( 'ndv-reviews/transparency_surfaces', $add );
+		add_filter( 'rosette_reviews_transparency_surfaces', $add );
+		$this->ok( false !== strpos( $this->widget_html( $w, $product ), 'rosette-reviews-transparency' ), 'AC12: adding "widget" makes it appear' );
+		remove_filter( 'rosette_reviews_transparency_surfaces', $add );
 
-		$before = did_action( 'ndv-reviews/after_summary' );
+		$before = did_action( 'rosette_reviews_after_summary' );
 		$this->c->get( 'widgets' )->summary( $product );
-		$this->ok( did_action( 'ndv-reviews/after_summary' ) === $before, 'AC13: Widgets::summary() never fires after_summary' );
+		$this->ok( did_action( 'rosette_reviews_after_summary' ) === $before, 'AC13: Widgets::summary() never fires after_summary' );
 
-		$crit = do_shortcode( '[ndvr-criteria-graph product_id="' . $product . '"]' );
-		$this->ok( 1 === substr_count( $crit, 'ndvr-transparency"' ), 'Surfaces: [ndvr-criteria-graph] shows the notice once' );
+		$crit = do_shortcode( '[rosette-reviews-criteria-graph product_id="' . $product . '"]' );
+		$this->ok( 1 === substr_count( $crit, 'rosette-reviews-transparency"' ), 'Surfaces: [rosette-reviews-criteria-graph] shows the notice once' );
 	}
 
 	/**
@@ -409,7 +409,7 @@ final class NDVR_QA_RR03 {
 	 */
 	private function ac14_testimonial( $product ) {
 		// Back-to-back runs share the hourly submit bucket of this IP.
-		delete_transient( 'ndvr_rl_' . $this->c->get( 'antispam' )->ip_hash() );
+		delete_transient( 'rosette_reviews_rl_' . $this->c->get( 'antispam' )->ip_hash() );
 		update_option( 'woocommerce_review_rating_verification_required', 'yes' );
 		wp_set_current_user( 0 );
 		$before = (int) get_comments(
@@ -424,10 +424,10 @@ final class NDVR_QA_RR03 {
 			$criteria[ (int) $c->id ] = '5';
 		}
 		$_POST    = array(
-			'nonce'         => wp_create_nonce( \NdvReviews\Forms\TestimonialForm::NONCE ),
+			'nonce'         => wp_create_nonce( \RosetteReviews\Forms\TestimonialForm::NONCE ),
 			'product_id'    => (string) $product,
-			'ndvr_consent'  => '1',
-			'ndvr_criteria' => $criteria,
+			'rosette_reviews_consent'  => '1',
+			'rosette_reviews_criteria' => $criteria,
 			'author'        => 'Guest',
 			'email'         => 'guest-t@example.invalid',
 			'comment'       => 'Testimonial text.',
@@ -455,7 +455,7 @@ final class NDVR_QA_RR03 {
 	 * @return void
 	 */
 	private function ac15_extra( $product ) {
-		$clean = \NdvReviews\Display\Transparency::sanitize_extra( '<script>x</script><strong>ok</strong>' );
+		$clean = \RosetteReviews\Display\Transparency::sanitize_extra( '<script>x</script><strong>ok</strong>' );
 		$this->settings()->update( array( 'transparency_extra' => $clean ) );
 		$html = $this->t->render( $product );
 		$this->ok( false === strpos( $clean, '<script' ) && false !== strpos( $html, '<strong>ok</strong>' ) && false === strpos( $html, '<script' ), 'AC15: only <strong>ok</strong> is stored and rendered' );
@@ -469,26 +469,26 @@ final class NDVR_QA_RR03 {
 	 * @return void
 	 */
 	private function ac16_ac17_ac18_guards( $product ) {
-		add_filter( 'ndv-reviews/should_send_reminder', '__return_false' );
+		add_filter( 'rosette_reviews_should_send_reminder', '__return_false' );
 		$this->ok( ! isset( $this->t->sentences( $product )['requests'] ), 'AC16: a should_send_reminder=false listener removes requests' );
-		remove_filter( 'ndv-reviews/should_send_reminder', '__return_false' );
+		remove_filter( 'rosette_reviews_should_send_reminder', '__return_false' );
 
 		$approve = function ( $a ) {
 			return $a;
 		};
-		add_filter( 'ndv-reviews/should_approve', $approve );
+		add_filter( 'rosette_reviews_should_approve', $approve );
 		$this->ok( 0 === strpos( $this->t->sentences( $product )['moderation'], 'We don' ), 'AC16: a should_approve listener switches moderation to the short sentence' );
-		remove_filter( 'ndv-reviews/should_approve', $approve );
+		remove_filter( 'rosette_reviews_should_approve', $approve );
 
 		$gate = function ( $ok ) {
 			return $ok;
 		};
-		add_filter( 'ndv-reviews/validate_review', $gate );
+		add_filter( 'rosette_reviews_validate_review', $gate );
 		update_option( 'woocommerce_review_rating_verification_required', 'no' );
 		$this->ok( ! isset( $this->t->sentences( $product )['access'] ), 'AC16: a validate_review listener removes the open access variant' );
 		update_option( 'woocommerce_review_rating_verification_required', 'yes' );
 		$this->ok( 0 === strpos( (string) ( $this->t->sentences( $product )['access'] ?? '' ), 'Only customers who bought' ), 'AC16: with verification required the "Only customers" sentence stays' );
-		remove_filter( 'ndv-reviews/validate_review', $gate );
+		remove_filter( 'rosette_reviews_validate_review', $gate );
 		update_option( 'woocommerce_review_rating_verification_required', 'no' );
 
 		$closed = $this->product( 'Closed P' );
@@ -503,13 +503,13 @@ final class NDVR_QA_RR03 {
 		$bought = function () {
 			return 'Bought here';
 		};
-		add_filter( 'ndv-reviews/verified_badge_text', $bought );
+		add_filter( 'rosette_reviews_verified_badge_text', $bought );
 		$v = $this->t->sentences( $product )['verified'];
-		remove_filter( 'ndv-reviews/verified_badge_text', $bought );
+		remove_filter( 'rosette_reviews_verified_badge_text', $bought );
 		$this->ok( false !== strpos( $v, 'Bought here' ) && false === strpos( $v, 'Verified buyer' ), 'AC18: the verified sentence quotes the filtered badge text' );
-		add_filter( 'ndv-reviews/verified_badge_text', '__return_empty_string' );
+		add_filter( 'rosette_reviews_verified_badge_text', '__return_empty_string' );
 		$this->ok( ! isset( $this->t->sentences( $product )['verified'] ), 'AC18: an empty badge text removes the key' );
-		remove_filter( 'ndv-reviews/verified_badge_text', '__return_empty_string' );
+		remove_filter( 'rosette_reviews_verified_badge_text', '__return_empty_string' );
 	}
 
 	/**
@@ -656,7 +656,7 @@ final class NDVR_QA_RR03 {
 			$t[] = 'page';
 			return $t;
 		};
-		add_filter( 'ndv-reviews/reviewable_post_types', $types );
+		add_filter( 'rosette_reviews_reviewable_post_types', $types );
 		$rpage               = (int) wp_insert_post(
 			array(
 				'post_type'      => 'page',
@@ -691,8 +691,8 @@ final class NDVR_QA_RR03 {
 		update_comment_meta( $rid, 'rating', 1 );
 		$this->fx['comments'][] = (int) $rid;
 		$this->c->get( 'rating_cache' )->recalc_product( $rpage );
-		$after = (float) get_post_meta( $rpage, '_ndvr_average_rating', true );
-		remove_filter( 'ndv-reviews/reviewable_post_types', $types );
+		$after = (float) get_post_meta( $rpage, '_rosette_reviews_average_rating', true );
+		remove_filter( 'rosette_reviews_reviewable_post_types', $types );
 		$this->ok( abs( 4.0 - $after ) < 0.001, 'M2: a rated reply does not count in the average', '4 -> ' . $after );
 
 		// M3: "verified owners only" is a product fact.
@@ -717,21 +717,21 @@ final class NDVR_QA_RR03 {
 			$types[] = 'page';
 			return $types;
 		};
-		add_filter( 'ndv-reviews/reviewable_post_types', $pages );
+		add_filter( 'rosette_reviews_reviewable_post_types', $pages );
 		$s = $this->t->sentences( $page );
 		$this->ok( ! isset( $s['access'] ) || $only !== $s['access'], 'M3: a reviewable page never claims "verified owners only"' );
 		$this->ok( isset( $s['average'] ) && false === strpos( $s['average'], 'product' ), 'M3: a reviewable page\'s average sentence does not say "product"' );
 		$s = $this->t->sentences( 0 );
 		$this->ok( ! isset( $s['access'] ) || $only !== $s['access'], 'M3: store-wide with other reviewable types, it is not stated' );
-		remove_filter( 'ndv-reviews/reviewable_post_types', $pages );
+		remove_filter( 'rosette_reviews_reviewable_post_types', $pages );
 
 		// M4: shared reviews switch the average to neutral wording.
 		$pool = static function ( $id ) use ( $product ) {
 			return (int) $id === (int) $product ? (int) $product + 1 : $id;
 		};
-		add_filter( 'ndv-reviews/review_pool_id', $pool, 10, 1 );
+		add_filter( 'rosette_reviews_review_pool_id', $pool, 10, 1 );
 		$s = $this->t->sentences( $product );
-		remove_filter( 'ndv-reviews/review_pool_id', $pool, 10 );
+		remove_filter( 'rosette_reviews_review_pool_id', $pool, 10 );
 		$this->ok( isset( $s['average'] ) && false !== strpos( $s['average'], 'share their reviews' ), 'M4: with shared reviews the average sentence says so' );
 	}
 
@@ -740,7 +740,7 @@ final class NDVR_QA_RR03 {
 	/**
 	 * The settings service.
 	 *
-	 * @return \NdvReviews\Support\Settings
+	 * @return \RosetteReviews\Support\Settings
 	 */
 	private function settings() {
 		return $this->c->get( 'settings' );
@@ -817,7 +817,7 @@ final class NDVR_QA_RR03 {
 		};
 		$die  = function () {
 			return function () {
-				throw new NDVR_QA_03_Die();
+				throw new ROSETTE_REVIEWS_QA_03_Die();
 			};
 		};
 		add_filter( 'wp_doing_ajax', $ajax );
@@ -825,7 +825,7 @@ final class NDVR_QA_RR03 {
 		ob_start();
 		try {
 			call_user_func( $handler );
-		} catch ( NDVR_QA_03_Die $e ) {
+		} catch ( ROSETTE_REVIEWS_QA_03_Die $e ) {
 			unset( $e );
 		}
 		$out = (string) ob_get_clean();
@@ -891,9 +891,9 @@ final class NDVR_QA_RR03 {
 		foreach ( $this->saved as $key => $value ) {
 			if ( 'dismissed' === $key ) {
 				if ( $value ) {
-					update_user_meta( 1, \NdvReviews\Display\Transparency::DISMISS_META, $value );
+					update_user_meta( 1, \RosetteReviews\Display\Transparency::DISMISS_META, $value );
 				} else {
-					delete_user_meta( 1, \NdvReviews\Display\Transparency::DISMISS_META );
+					delete_user_meta( 1, \RosetteReviews\Display\Transparency::DISMISS_META );
 				}
 				continue;
 			}
@@ -903,7 +903,7 @@ final class NDVR_QA_RR03 {
 				update_option( $key, $value );
 			}
 		}
-		\NdvReviews\Display\Transparency::forget_import();
+		\RosetteReviews\Display\Transparency::forget_import();
 		$this->line( 'cleanup: fixtures removed, settings restored' );
 	}
 
@@ -935,7 +935,7 @@ final class NDVR_QA_RR03 {
 	}
 }
 
-$ndvr_qa_ok = ( new NDVR_QA_RR03() )->run();
-if ( defined( 'WP_CLI' ) && WP_CLI && ! $ndvr_qa_ok ) {
+$rosette_reviews_qa_ok = ( new ROSETTE_REVIEWS_QA_RR03() )->run();
+if ( defined( 'WP_CLI' ) && WP_CLI && ! $rosette_reviews_qa_ok ) {
 	\WP_CLI::halt( 1 );
 }

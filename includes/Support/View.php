@@ -2,16 +2,16 @@
 /**
  * Template locator/renderer with theme override support.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Support;
+namespace RosetteReviews\Support;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Resolves templates, preferring a theme override at
- * `yourtheme/ndv-reviews/<name>` before the plugin's own `templates/`.
+ * `yourtheme/rosette-reviews/<name>` before the plugin's own `templates/`.
  */
 class View {
 
@@ -23,14 +23,14 @@ class View {
 	 */
 	public static function locate( $name ) {
 		$name      = ltrim( $name, '/' );
-		$overrides = trailingslashit( 'ndv-reviews' ) . $name;
+		$overrides = trailingslashit( 'rosette-reviews' ) . $name;
 
 		$theme = locate_template( array( $overrides ) );
 		if ( $theme ) {
 			return $theme;
 		}
 
-		$plugin = NDVR_DIR . 'templates/' . $name;
+		$plugin = ROSETTE_REVIEWS_DIR . 'templates/' . $name;
 
 		/**
 		 * Filter the resolved template path.
@@ -38,7 +38,7 @@ class View {
 		 * @param string $plugin Plugin template path.
 		 * @param string $name   Template name.
 		 */
-		$plugin = apply_filters( 'ndv-reviews/template_path', $plugin, $name );
+		$plugin = apply_filters( 'rosette_reviews_template_path', $plugin, $name );
 
 		return is_readable( $plugin ) ? $plugin : '';
 	}
@@ -56,10 +56,10 @@ class View {
 			return '';
 		}
 
-		foreach ( $vars as $__ndvr_key => $__ndvr_value ) {
-			$$__ndvr_key = $__ndvr_value;
+		foreach ( $vars as $__rosette_reviews_key => $__rosette_reviews_value ) {
+			$$__rosette_reviews_key = $__rosette_reviews_value;
 		}
-		unset( $__ndvr_key, $__ndvr_value );
+		unset( $__rosette_reviews_key, $__rosette_reviews_value );
 
 		ob_start();
 		include $file;

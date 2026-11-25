@@ -8,7 +8,7 @@
 - **Display/Widgets.php** — one renderer (stars, summary, criteria graph, reviews list, marquee, recent) reused by every surface so markup never diverges; conditional, idempotent asset enqueue.
 
 ### Shortcodes (`Integrations/Shortcodes.php`)
-`[ndvr-reviews]`, `[ndvr-summary]`, `[ndvr-criteria-graph]`, `[ndvr-stars]`, `[ndvr-marquee]` — plus `[ndvr-testimonial]` / `[ndvr-form]` from the testimonial module. All accept `product_id`/`post_id`, so they work on **any post type** (CPT support).
+`[rosette-reviews]`, `[rosette-reviews-summary]`, `[rosette-reviews-criteria-graph]`, `[rosette-reviews-stars]`, `[rosette-reviews-marquee]` — plus `[rosette-reviews-testimonial]` / `[rosette-reviews-form]` from the testimonial module. All accept `product_id`/`post_id`, so they work on **any post type** (CPT support).
 
 ### Gutenberg blocks (`Integrations/Blocks.php`)
 Server-rendered (no build step): **Rosette Reviews: Summary / Stars / Reviews / Reviews Marquee**, previewed in the editor via `wp.serverSideRender` with inspector controls.
@@ -57,4 +57,4 @@ This completes the **free v1.0 feature surface**. Tagging **v1.0.0** for WordPre
 
 ## Next
 
-**Phase 5 — Pro foundation:** the `ndv-reviews-pro` add-on (license gate intentionally **open** during development), unlimited criteria, video reviews, rating styles, anonymous/highlight/country, admin reply + saved replies.
+**Phase 5 — Pro foundation:** the `rosette-reviews-pro` add-on (license gate intentionally **open** during development), unlimited criteria, video reviews, rating styles, anonymous/highlight/country, admin reply + saved replies.

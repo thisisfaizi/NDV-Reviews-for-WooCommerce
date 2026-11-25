@@ -2,16 +2,16 @@
 /**
  * Capability used by the Rosette Reviews admin screens.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Support;
+namespace RosetteReviews\Support;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * One filterable capability for every Rosette Reviews admin screen, so a role can
- * manage reviews without full WooCommerce settings access (Pro's Review Manager).
+ * manage reviews without full WooCommerce settings access (e.g. a Review Manager role).
  * Review moderation itself stays on core's `moderate_comments`.
  */
 class Caps {
@@ -29,6 +29,6 @@ class Caps {
 		 * @param string $capability Default 'manage_woocommerce'.
 		 * @param string $context    Screen: overview|criteria|questions|design|reminders|settings|tools.
 		 */
-		return (string) apply_filters( 'ndv-reviews/manage_capability', 'manage_woocommerce', $context );
+		return (string) apply_filters( 'rosette_reviews_manage_capability', 'manage_woocommerce', $context );
 	}
 }

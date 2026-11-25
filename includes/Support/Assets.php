@@ -2,16 +2,16 @@
 /**
  * Serve minified assets in production.
  *
- * Rewrites the src of any `ndvr-*` style/script handle to its `.min` sibling
+ * Rewrites the src of any `rosette-reviews-*` style/script handle to its `.min` sibling
  * when that file exists and SCRIPT_DEBUG is off. One filter covers every enqueue
- * across the free plugin AND the Pro add-on (all handles share the `ndvr-`
+ * across this plugin and its add-ons (all handles share the `rosette-reviews-`
  * prefix), so no per-enqueue edits are needed. Falls back to the source file
  * when a `.min` is absent, so nothing 404s.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Support;
+namespace RosetteReviews\Support;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,9 +21,9 @@ defined( 'ABSPATH' ) || exit;
 class Assets implements Registerable {
 
 	/**
-	 * Handle prefix we own (free + Pro).
+	 * Handle prefix we own (this plugin and its add-ons).
 	 */
-	const PREFIX = 'ndvr-';
+	const PREFIX = 'rosette-reviews-';
 
 	/**
 	 * Cache of resolved src rewrites (keyed by original src).
@@ -52,14 +52,14 @@ class Assets implements Registerable {
 
 	/**
 	 * Register the shared front-end design-token stylesheet (idempotent) so
-	 * every `ndvr-*` front-end handle, in either plugin, can depend on it
+	 * every `rosette-reviews-*` front-end handle, in either plugin, can depend on it
 	 * instead of hand-copying the same custom properties.
 	 *
 	 * @return void
 	 */
 	public function register_tokens() {
-		if ( ! wp_style_is( 'ndvr-tokens', 'registered' ) ) {
-			wp_register_style( 'ndvr-tokens', NDVR_URL . 'assets/css/tokens.css', array(), NDVR_VERSION );
+		if ( ! wp_style_is( 'rosette-reviews-tokens', 'registered' ) ) {
+			wp_register_style( 'rosette-reviews-tokens', ROSETTE_REVIEWS_URL . 'assets/css/tokens.css', array(), ROSETTE_REVIEWS_VERSION );
 		}
 	}
 
@@ -71,7 +71,8 @@ class Assets implements Registerable {
 	 * @return string
 	 */
 	public function minify( $src, $handle ) {
-		if ( 0 !== strpos( (string) $handle, self::PREFIX ) || ! is_string( $src ) || '' === $src ) {
+		// The review form's own handle is the bare slug, `rosette-reviews`.
+		if ( ( 0 !== strpos( (string) $handle, self::PREFIX ) && rtrim( self::PREFIX, '-' ) !== $handle ) || ! is_string( $src ) || '' === $src ) {
 			return $src;
 		}
 		if ( isset( $this->cache[ $src ] ) ) {

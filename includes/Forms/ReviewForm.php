@@ -3,15 +3,15 @@
  * Front-end review form: injects multi-criteria fields into the WooCommerce
  * reviews area and handles AJAX submission.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Forms;
+namespace RosetteReviews\Forms;
 
-use NdvReviews\Support\Registerable;
-use NdvReviews\Support\Settings;
-use NdvReviews\Reviews\CriteriaRepository;
-use NdvReviews\Reviews\ReviewRepository;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Support\Settings;
+use RosetteReviews\Reviews\CriteriaRepository;
+use RosetteReviews\Reviews\ReviewRepository;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,8 +20,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class ReviewForm implements Registerable {
 
-	const NONCE_ACTION = 'ndvr_submit_review';
-	const AJAX_ACTION  = 'ndvr_submit_review';
+	const NONCE_ACTION = 'rosette_reviews_submit_review';
+	const AJAX_ACTION  = 'rosette_reviews_submit_review';
 
 	/**
 	 * Settings.
@@ -133,7 +133,7 @@ class ReviewForm implements Registerable {
 		}
 
 		$post_id = isset( $commentdata['comment_post_ID'] ) ? absint( $commentdata['comment_post_ID'] ) : 0;
-		if ( ! $post_id || ! \NdvReviews\Reviews\PostTypes::is_reviewable( $post_id ) ) {
+		if ( ! $post_id || ! \RosetteReviews\Reviews\PostTypes::is_reviewable( $post_id ) ) {
 			return $approved;
 		}
 
@@ -186,10 +186,10 @@ class ReviewForm implements Registerable {
 			return $commentdata;
 		}
 
-		$pool_id = \NdvReviews\Reviews\Pool::resolve_id( $post_id );
+		$pool_id = \RosetteReviews\Reviews\Pool::resolve_id( $post_id );
 		if ( $pool_id && $pool_id !== $post_id && 'product' === get_post_type( $pool_id ) ) {
 			$commentdata['comment_post_ID'] = $pool_id;
-			$this->native_origin            = \NdvReviews\Reviews\Pool::origin_id( $post_id );
+			$this->native_origin            = \RosetteReviews\Reviews\Pool::origin_id( $post_id );
 		}
 
 		return $commentdata;
@@ -213,7 +213,7 @@ class ReviewForm implements Registerable {
 			return;
 		}
 
-		update_comment_meta( $comment_id, \NdvReviews\Reviews\Pool::POOLED_FROM_META, $this->native_origin );
+		update_comment_meta( $comment_id, \RosetteReviews\Reviews\Pool::POOLED_FROM_META, $this->native_origin );
 
 		// WooCommerce checked "verified owner" against the post the review is
 		// stored on (the pool); the buyer bought the product they reviewed.
@@ -222,7 +222,7 @@ class ReviewForm implements Registerable {
 			update_comment_meta( $comment_id, 'verified', $bought ? 1 : 0 );
 		}
 
-		\NdvReviews\Plugin::instance()->container()->get( 'rating_cache' )->recalc_product( (int) $comment->comment_post_ID );
+		\RosetteReviews\Plugin::instance()->container()->get( 'rating_cache' )->recalc_product( (int) $comment->comment_post_ID );
 	}
 
 	/**
@@ -321,10 +321,12 @@ class ReviewForm implements Registerable {
 		if ( ! $this->is_active_context() ) {
 			return $html;
 		}
-		return '<p class="must-log-in">' . sprintf(
-			/* translators: %s: login URL */
-			__( 'You must be <a href="%s">logged in</a> to post a review.', 'rosette-reviews' ),
-			esc_url( wp_login_url( (string) apply_filters( 'the_permalink', get_permalink() ) ) )
+		return '<p class="must-log-in">' . wp_kses_post(
+			sprintf(
+				/* translators: %s: login URL */
+				__( 'You must be <a href="%s">logged in</a> to post a review.', 'rosette-reviews' ),
+				esc_url( wp_login_url( (string) apply_filters( 'the_permalink', get_permalink() ) ) ) // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter, applied as core does for the permalink.
+			)
 		) . '</p>';
 	}
 
@@ -338,13 +340,14 @@ class ReviewForm implements Registerable {
 	}
 
 	/**
-	 * Whether this visitor sees the review form on the current product (the
-	 * rules of Renderer::render_form() and the login setting).
+	 * Whether this visitor sees the review form on a product (the rules of
+	 * Renderer::render_form() and the login setting).
 	 *
+	 * @param int $product_id Product id; 0 = the queried product.
 	 * @return bool
 	 */
-	private function form_renders() {
-		$product_id = (int) get_queried_object_id();
+	private function form_renders( $product_id = 0 ) {
+		$product_id = $product_id ? (int) $product_id : (int) get_queried_object_id();
 		if ( ! $product_id || ! comments_open( $product_id ) ) {
 			return false;
 		}
@@ -366,18 +369,44 @@ class ReviewForm implements Registerable {
 			return;
 		}
 
-		wp_enqueue_style( 'ndvr-reviews', NDVR_URL . 'assets/css/reviews.css', array( 'ndvr-tokens' ), NDVR_VERSION );
+		$this->enqueue();
+	}
+
+	/**
+	 * Enqueue the form assets where a reviews tab renders outside a product
+	 * page ([product_page], the Single Product block, Elementor product tabs),
+	 * which the is_product() check in enqueue_assets() doesn't see. Once per page.
+	 *
+	 * @param int $product_id Product the form is for.
+	 * @return void
+	 */
+	public function enqueue_for( $product_id ) {
+		if ( wp_script_is( 'rosette-reviews', 'enqueued' ) || ! $this->settings->get( 'enable_reviews', true ) ) {
+			return;
+		}
+
+		$this->enqueue( (int) $product_id );
+	}
+
+	/**
+	 * Enqueue the form style, script, captcha and the localized config.
+	 *
+	 * @param int $product_id Product id; 0 = the queried product.
+	 * @return void
+	 */
+	private function enqueue( $product_id = 0 ) {
+		wp_enqueue_style( 'rosette-reviews', ROSETTE_REVIEWS_URL . 'assets/css/reviews.css', array( 'rosette-reviews-tokens' ), ROSETTE_REVIEWS_VERSION );
 		// The captcha provider's script loads first (RR-13); none by default,
 		// and none where this visitor gets no form (the browser would contact
 		// the provider for nothing).
-		$form     = $this->form_renders();
+		$form     = $this->form_renders( $product_id );
 		$captcha  = $form ? AntiSpam::register_script() : '';
 		$provider = $captcha ? AntiSpam::active() : 'none';
-		wp_enqueue_script( 'ndvr-reviews', NDVR_URL . 'assets/js/reviews.js', $captcha ? array( $captcha ) : array(), NDVR_VERSION, true );
+		wp_enqueue_script( 'rosette-reviews', ROSETTE_REVIEWS_URL . 'assets/js/reviews.js', $captcha ? array( $captcha ) : array(), ROSETTE_REVIEWS_VERSION, true );
 
 		wp_localize_script(
-			'ndvr-reviews',
-			'ndvrReviews',
+			'rosette-reviews',
+			'rosetteReviewsReviews',
 			array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'action'  => self::AJAX_ACTION,
@@ -394,6 +423,9 @@ class ReviewForm implements Registerable {
 					'error'      => __( 'Something went wrong. Please try again.', 'rosette-reviews' ),
 					'rating'     => __( 'Please give a star rating before submitting your review.', 'rosette-reviews' ),
 					'captcha'    => AntiSpam::wait_message(),
+					'photoOne'   => __( '1 photo selected', 'rosette-reviews' ),
+					/* translators: %d: number of photos selected (2 or more). */
+					'photoMany'  => __( '%d photos selected', 'rosette-reviews' ),
 				),
 			)
 		);
@@ -416,10 +448,11 @@ class ReviewForm implements Registerable {
 			return $args;
 		}
 
-		$args['comment_field'] = $this->render_fields();
+		// comment_form() prints this field as given: escape it here.
+		$args['comment_field'] = wp_kses( $this->render_fields(), \RosetteReviews\Display\Html::allowed_html() );
 
 		// Mark the form so our JS can take over submission.
-		$args['id_form'] = 'ndvr-review-form';
+		$args['id_form'] = 'rosette-reviews-review-form';
 
 		return $args;
 	}
@@ -436,23 +469,23 @@ class ReviewForm implements Registerable {
 
 		ob_start();
 		?>
-		<div class="ndvr-fields">
+		<div class="rosette-reviews-fields">
 			<?php if ( ! empty( $criteria ) ) : ?>
-				<div class="ndvr-criteria-group">
+				<div class="rosette-reviews-criteria-group">
 					<?php foreach ( $criteria as $criterion ) : ?>
-						<fieldset class="ndvr-criterion" data-criteria-id="<?php echo esc_attr( $criterion->id ); ?>">
-							<legend class="ndvr-criterion-label"><?php echo esc_html( $criterion->name ); ?></legend>
-							<div class="ndvr-stars" role="radiogroup" aria-label="<?php echo esc_attr( $criterion->name ); ?>">
+						<fieldset class="rosette-reviews-criterion" data-criteria-id="<?php echo esc_attr( $criterion->id ); ?>">
+							<legend class="rosette-reviews-criterion-label"><?php echo esc_html( $criterion->name ); ?></legend>
+							<div class="rosette-reviews-stars" role="radiogroup" aria-label="<?php echo esc_attr( $criterion->name ); ?>">
 								<?php for ( $star = 5; $star >= 1; $star-- ) : ?>
-									<?php $field_id = 'ndvr-c' . (int) $criterion->id . '-s' . $star; ?>
+									<?php $field_id = 'rosette-reviews-c' . (int) $criterion->id . '-s' . $star; ?>
 									<input
-										class="ndvr-star-input"
+										class="rosette-reviews-star-input"
 										type="radio"
 										id="<?php echo esc_attr( $field_id ); ?>"
-										name="ndvr_criteria[<?php echo esc_attr( $criterion->id ); ?>]"
+										name="rosette_reviews_criteria[<?php echo esc_attr( $criterion->id ); ?>]"
 										value="<?php echo esc_attr( $star ); ?>"
 									/>
-									<label class="ndvr-star-label" for="<?php echo esc_attr( $field_id ); ?>">
+									<label class="rosette-reviews-star-label" for="<?php echo esc_attr( $field_id ); ?>">
 										<span class="screen-reader-text">
 											<?php
 											/* translators: %d: number of stars. */
@@ -467,45 +500,45 @@ class ReviewForm implements Registerable {
 				</div>
 			<?php endif; ?>
 
-			<p class="ndvr-field ndvr-field-title comment-form-title">
-				<label for="ndvr-title"><?php esc_html_e( 'Review title (optional)', 'rosette-reviews' ); ?></label>
-				<input id="ndvr-title" name="ndvr_title" type="text" maxlength="150" />
+			<p class="rosette-reviews-field rosette-reviews-field-title comment-form-title">
+				<label for="rosette-reviews-title"><?php esc_html_e( 'Review title (optional)', 'rosette-reviews' ); ?></label>
+				<input id="rosette-reviews-title" name="rosette_reviews_title" type="text" maxlength="150" />
 			</p>
 
-			<p class="ndvr-field ndvr-field-comment comment-form-comment">
+			<p class="rosette-reviews-field rosette-reviews-field-comment comment-form-comment">
 				<label for="comment"><?php esc_html_e( 'Your review', 'rosette-reviews' ); ?>&nbsp;<span class="required">*</span></label>
 				<?php
-				$ndvr_min  = \NdvReviews\Reviews\ReviewLength::min(
+				$rosette_reviews_min  = \RosetteReviews\Reviews\ReviewLength::min(
 					array(
 						'source'     => 'onsite',
 						'product_id' => (int) get_the_ID(),
 					)
 				);
-				$ndvr_hint = wp_unique_id( 'ndvr-length-' );
+				$rosette_reviews_hint = wp_unique_id( 'rosette-reviews-length-' );
 				?>
-				<textarea id="comment" name="comment" cols="45" rows="6" required<?php echo \NdvReviews\Reviews\ReviewLength::textarea_attrs( $ndvr_hint, $ndvr_min ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>></textarea>
-				<?php echo \NdvReviews\Reviews\ReviewLength::after_textarea( $ndvr_hint, $ndvr_min ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>
+				<textarea id="comment" name="comment" cols="45" rows="6" required<?php \RosetteReviews\Reviews\ReviewLength::print_textarea_attrs( $rosette_reviews_hint, $rosette_reviews_min ); ?>></textarea>
+				<?php echo wp_kses( \RosetteReviews\Reviews\ReviewLength::after_textarea( $rosette_reviews_hint, $rosette_reviews_min ), \RosetteReviews\Display\Html::allowed_html() ); ?>
 			</p>
 
-			<?php echo FieldRenderer::render( \NdvReviews\Plugin::instance()->container()->get( 'review_fields' )->get_active(), wp_unique_id( 'ndvr-q' ) . '-' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the renderer. ?>
+			<?php echo wp_kses( FieldRenderer::render( \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' )->get_active(), wp_unique_id( 'rosette-reviews-q' ) . '-' ), \RosetteReviews\Display\Html::allowed_html() ); ?>
 
-			<fieldset class="ndvr-field ndvr-field-recommend">
+			<fieldset class="rosette-reviews-field rosette-reviews-field-recommend">
 				<legend><?php esc_html_e( 'Would you recommend this product?', 'rosette-reviews' ); ?></legend>
-				<label><input type="radio" name="ndvr_recommend" value="yes" /> <?php esc_html_e( 'Yes', 'rosette-reviews' ); ?></label>
-				<label><input type="radio" name="ndvr_recommend" value="neutral" checked="checked" /> <?php esc_html_e( 'Neutral', 'rosette-reviews' ); ?></label>
-				<label><input type="radio" name="ndvr_recommend" value="no" /> <?php esc_html_e( 'No', 'rosette-reviews' ); ?></label>
+				<label><input type="radio" name="rosette_reviews_recommend" value="yes" /> <?php esc_html_e( 'Yes', 'rosette-reviews' ); ?></label>
+				<label><input type="radio" name="rosette_reviews_recommend" value="neutral" checked="checked" /> <?php esc_html_e( 'Neutral', 'rosette-reviews' ); ?></label>
+				<label><input type="radio" name="rosette_reviews_recommend" value="no" /> <?php esc_html_e( 'No', 'rosette-reviews' ); ?></label>
 			</fieldset>
 
 			<?php if ( $this->settings->get( 'photo_uploads' ) ) : ?>
-				<div class="ndvr-field ndvr-field-photos">
-					<label for="ndvr-photos"><?php esc_html_e( 'Add photos (optional)', 'rosette-reviews' ); ?></label>
-					<div class="ndvr-upload-wrapper">
-						<input id="ndvr-photos" name="ndvr_photos[]" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple="multiple" />
-						<div class="ndvr-upload-zone" aria-hidden="true">
+				<div class="rosette-reviews-field rosette-reviews-field-photos">
+					<label for="rosette-reviews-photos"><?php esc_html_e( 'Add photos (optional)', 'rosette-reviews' ); ?></label>
+					<div class="rosette-reviews-upload-wrapper">
+						<input id="rosette-reviews-photos" name="rosette_reviews_photos[]" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple="multiple" />
+						<div class="rosette-reviews-upload-zone" aria-hidden="true">
 							<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" ry="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-							<span class="ndvr-upload-text"><?php esc_html_e( 'Click or drag photos here', 'rosette-reviews' ); ?></span>
-							<span class="ndvr-upload-hint"><?php esc_html_e( 'JPEG · PNG · WEBP', 'rosette-reviews' ); ?></span>
-							<span class="ndvr-upload-count"></span>
+							<span class="rosette-reviews-upload-text"><?php esc_html_e( 'Click or drag photos here', 'rosette-reviews' ); ?></span>
+							<span class="rosette-reviews-upload-hint"><?php esc_html_e( 'JPEG · PNG · WEBP', 'rosette-reviews' ); ?></span>
+							<span class="rosette-reviews-upload-count"></span>
 						</div>
 					</div>
 				</div>
@@ -513,37 +546,37 @@ class ReviewForm implements Registerable {
 
 			<?php
 			/**
-			 * Fires inside the review form before the consent field (Pro adds the
+			 * Fires inside the review form before the consent field (add-ons add the
 			 * video field, anonymous toggle, etc.).
 			 *
-			 * @param \NdvReviews\Reviews\Criteria[] $criteria Active criteria.
+			 * @param \RosetteReviews\Reviews\Criteria[] $criteria Active criteria.
 			 */
-			do_action( 'ndv-reviews/review_form_fields', $criteria );
+			do_action( 'rosette_reviews_review_form_fields', $criteria );
 			?>
 
-			<p class="ndvr-field ndvr-field-consent">
+			<p class="rosette-reviews-field rosette-reviews-field-consent">
 				<label>
-					<input type="checkbox" name="ndvr_consent" value="1" required />
+					<input type="checkbox" name="rosette_reviews_consent" value="1" required />
 					<?php esc_html_e( 'I consent to my review and details being stored and published.', 'rosette-reviews' ); ?>
 				</label>
 			</p>
 
 			<?php // Honeypot — visually hidden, must stay empty. ?>
-			<p class="ndvr-hp" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;">
+			<p class="rosette-reviews-hp" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;">
 				<label for="<?php echo esc_attr( AntiSpam::HONEYPOT ); ?>"><?php esc_html_e( 'Leave this field empty', 'rosette-reviews' ); ?></label>
 				<input type="text" id="<?php echo esc_attr( AntiSpam::HONEYPOT ); ?>" name="<?php echo esc_attr( AntiSpam::HONEYPOT ); ?>" tabindex="-1" autocomplete="off" />
-				<?php echo \NdvReviews\Integrity\Scorer::rt_field(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in rt_field(). ?>
+				<?php echo wp_kses( \RosetteReviews\Integrity\Scorer::rt_field(), \RosetteReviews\Display\Html::allowed_html() ); ?>
 			</p>
 
 			<?php if ( 'none' !== $captcha ) : ?>
 				<?php if ( 'recaptcha' !== $captcha ) : ?>
-					<div class="ndvr-captcha" data-provider="<?php echo esc_attr( $captcha ); ?>" data-sitekey="<?php echo esc_attr( AntiSpam::site_key( $captcha ) ); ?>"></div>
+					<div class="rosette-reviews-captcha" data-provider="<?php echo esc_attr( $captcha ); ?>" data-sitekey="<?php echo esc_attr( AntiSpam::site_key( $captcha ) ); ?>"></div>
 				<?php endif; ?>
-				<input type="hidden" name="ndvr_captcha_token" value="" data-provider="<?php echo esc_attr( $captcha ); ?>" />
+				<input type="hidden" name="rosette_reviews_captcha_token" value="" data-provider="<?php echo esc_attr( $captcha ); ?>" />
 			<?php endif; ?>
-			<?php wp_nonce_field( self::NONCE_ACTION, 'ndvr_nonce' ); ?>
+			<?php wp_nonce_field( self::NONCE_ACTION, 'rosette_reviews_nonce' ); ?>
 
-			<div class="ndvr-form-message" role="status" aria-live="polite"></div>
+			<div class="rosette-reviews-form-message" role="status" aria-live="polite"></div>
 		</div>
 		<?php
 		return (string) ob_get_clean();
@@ -559,7 +592,7 @@ class ReviewForm implements Registerable {
 			Upload::send_too_large();
 		}
 
-		if ( ! check_ajax_referer( self::NONCE_ACTION, 'ndvr_nonce', false ) ) {
+		if ( ! check_ajax_referer( self::NONCE_ACTION, 'rosette_reviews_nonce', false ) ) {
 			wp_send_json_error( array( 'message' => __( 'Your session expired. Please reload the page.', 'rosette-reviews' ) ), 403 );
 		}
 
@@ -572,7 +605,10 @@ class ReviewForm implements Registerable {
 		}
 
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified above.
-		$input = wp_unslash( $_POST );
+		// Sanitized at intake (plain text, arrays throughout; the review text below), then per field.
+		$input = map_deep( wp_unslash( $_POST ), 'sanitize_textarea_field' );
+		// The review text keeps the markup WordPress allows in comments (links, emphasis), as core comments do.
+		$input['comment'] = isset( $_POST['comment'] ) && is_string( $_POST['comment'] ) ? wp_kses_data( wp_unslash( $_POST['comment'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		$spam = $this->antispam->check( $input );
@@ -599,7 +635,7 @@ class ReviewForm implements Registerable {
 			wp_send_json_error( array( 'message' => __( 'Only logged in customers who have purchased this product may leave a review.', 'rosette-reviews' ) ), 403 );
 		}
 
-		if ( empty( $input['ndvr_consent'] ) ) {
+		if ( empty( $input['rosette_reviews_consent'] ) ) {
 			wp_send_json_error( array( 'message' => __( 'Please confirm consent to submit your review.', 'rosette-reviews' ) ), 400 );
 		}
 
@@ -607,7 +643,7 @@ class ReviewForm implements Registerable {
 		// rating-less review would display but be left out of the product
 		// average. Checked BEFORE any file upload so a bad submission never
 		// stores attachments; create() repeats the same check.
-		$criteria = $this->reviews->valid_scores( isset( $input['ndvr_criteria'] ) && is_array( $input['ndvr_criteria'] ) ? $input['ndvr_criteria'] : array(), $product_id );
+		$criteria = $this->reviews->valid_scores( isset( $input['rosette_reviews_criteria'] ) && is_array( $input['rosette_reviews_criteria'] ) ? $input['rosette_reviews_criteria'] : array(), $product_id );
 		if ( empty( $criteria ) ) {
 			wp_send_json_error( array( 'message' => __( 'Please give a star rating before submitting your review.', 'rosette-reviews' ) ), 400 );
 		}
@@ -625,9 +661,9 @@ class ReviewForm implements Registerable {
 		}
 
 		// Required questions, also before any upload (create() repeats it).
-		$fields  = \NdvReviews\Plugin::instance()->container()->get( 'review_fields' );
-		$answers = $fields->sanitize( isset( $input['ndvr_answers'] ) && is_array( $input['ndvr_answers'] ) ? $input['ndvr_answers'] : array() );
-		$present = \NdvReviews\Reviews\ReviewFieldRepository::parse_present( isset( $input['ndvr_answers_present'] ) ? $input['ndvr_answers_present'] : '' );
+		$fields  = \RosetteReviews\Plugin::instance()->container()->get( 'review_fields' );
+		$answers = $fields->sanitize( isset( $input['rosette_reviews_answers'] ) && is_array( $input['rosette_reviews_answers'] ) ? $input['rosette_reviews_answers'] : array() );
+		$present = \RosetteReviews\Reviews\ReviewFieldRepository::parse_present( isset( $input['rosette_reviews_answers_present'] ) ? $input['rosette_reviews_answers_present'] : '' );
 		$checked = $fields->validate( $answers, 'onsite', $present );
 		if ( is_wp_error( $checked ) ) {
 			wp_send_json_error( array( 'message' => $checked->get_error_message() ), 400 );
@@ -636,7 +672,7 @@ class ReviewForm implements Registerable {
 		// Photos (uploaded via FormData) — only after the cheap validations above.
 		$media = array();
 		if ( $this->settings->get( 'photo_uploads' ) ) {
-			$uploaded = $this->upload->handle( 'ndvr_photos', $product_id );
+			$uploaded = $this->upload->handle( 'rosette_reviews_photos', $product_id );
 			if ( is_wp_error( $uploaded ) ) {
 				wp_send_json_error( array( 'message' => $uploaded->get_error_message() ), 400 );
 			}
@@ -649,19 +685,20 @@ class ReviewForm implements Registerable {
 			array(
 				'product_id'      => $product_id,
 				'author'          => isset( $input['author'] ) ? $input['author'] : '',
-				'email'           => isset( $input['email'] ) ? $input['email'] : '',
+				// Signed in: always the account email (as core's comment form), never a posted one.
+				'email'           => ( ! $user_id && isset( $input['email'] ) ) ? $input['email'] : '',
 				'content'         => isset( $input['comment'] ) ? $input['comment'] : '',
-				'title'           => isset( $input['ndvr_title'] ) ? $input['ndvr_title'] : '',
-				'recommend'       => isset( $input['ndvr_recommend'] ) ? $input['ndvr_recommend'] : 'neutral',
+				'title'           => isset( $input['rosette_reviews_title'] ) ? $input['rosette_reviews_title'] : '',
+				'recommend'       => isset( $input['rosette_reviews_recommend'] ) ? $input['rosette_reviews_recommend'] : 'neutral',
 				'criteria'        => $criteria,
 				'media'           => $media,
 				'user_id'         => $user_id,
 				'source'          => 'onsite',
 				'answers'         => $answers,
 				'answers_present' => $present,
-				'consent'         => ! empty( $input['ndvr_consent'] ),
+				'consent'         => ! empty( $input['rosette_reviews_consent'] ),
 				'approved'        => 0,
-				'render_ts'       => isset( $input['ndvr_rt'] ) && is_string( $input['ndvr_rt'] ) ? $input['ndvr_rt'] : '',
+				'render_ts'       => isset( $input['rosette_reviews_rt'] ) && is_string( $input['rosette_reviews_rt'] ) ? $input['rosette_reviews_rt'] : '',
 			)
 		);
 
@@ -685,7 +722,7 @@ class ReviewForm implements Registerable {
 		 * @param int                 $comment_id The new review.
 		 * @param array<string,mixed> $data       Context (source).
 		 */
-		$message = (string) apply_filters( 'ndv-reviews/submit_success_message', __( 'Thank you. Your review has been submitted and is awaiting moderation.', 'rosette-reviews' ), (int) $result, array( 'source' => 'onsite' ) );
+		$message = (string) apply_filters( 'rosette_reviews_submit_success_message', __( 'Thank you. Your review has been submitted and is awaiting moderation.', 'rosette-reviews' ), (int) $result, array( 'source' => 'onsite' ) );
 
 		wp_send_json_success(
 			array(

@@ -2,33 +2,34 @@
 /**
  * Moderation side effects: aggregate recalculation + native Comments column.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Moderation;
+namespace RosetteReviews\Moderation;
 
-use NdvReviews\Support\Registerable;
-use NdvReviews\Reviews\Pool;
-use NdvReviews\Reviews\RatingCache;
-use NdvReviews\Support\Db;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Reviews\Pool;
+use RosetteReviews\Reviews\RatingCache;
+use RosetteReviews\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Keeps product aggregates correct when a review's status changes (from our
- * screen or the native Comments screen) and adds a Rating column there.
+ * Keeps product aggregates correct when a review's status or rating changes
+ * (from our screen, the native Comments screen or the WooCommerce REST API) and
+ * adds a Rating column there.
  */
 class Actions implements Registerable {
 
 	/**
 	 * Action Scheduler hook that removes a held (spam or trashed) review's uploads.
 	 */
-	const MEDIA_CLEANUP_HOOK = 'ndvr_media_cleanup';
+	const MEDIA_CLEANUP_HOOK = 'rosette_reviews_media_cleanup';
 
 	/**
 	 * Option holding the held-media re-sweep position (last comment id seen).
 	 */
-	const RESWEEP_CURSOR_OPTION = 'ndv_reviews_media_resweep_cursor';
+	const RESWEEP_CURSOR_OPTION = 'rosette_reviews_media_resweep_cursor';
 
 	/**
 	 * Rating cache.
@@ -56,6 +57,9 @@ class Actions implements Registerable {
 		add_action( 'transition_comment_status', array( $this, 'schedule_media_cleanup' ), 20, 3 );
 		add_action( self::MEDIA_CLEANUP_HOOK, array( $this, 'cleanup_held_media' ), 10, 1 );
 		add_action( 'delete_comment', array( $this, 'on_delete' ), 10, 2 );
+		add_action( 'edit_comment', array( $this, 'on_edit' ), 10, 1 );
+		add_action( 'woocommerce_rest_insert_product_review', array( $this, 'on_rest_update' ), 10, 3 );
+		add_action( 'add_meta_boxes_comment', array( $this, 'replace_rating_box' ) );
 		add_filter( 'manage_edit-comments_columns', array( $this, 'add_rating_column' ) );
 		add_action( 'manage_comments_custom_column', array( $this, 'render_rating_column' ), 10, 2 );
 	}
@@ -82,6 +86,121 @@ class Actions implements Registerable {
 	}
 
 	/**
+	 * Re-sync a review's ratings after it is edited in the core comment editor,
+	 * where WooCommerce's Rating box writes only the native `rating` meta.
+	 *
+	 * @param int $comment_id Comment id.
+	 * @return void
+	 */
+	public function on_edit( $comment_id ) {
+		$this->sync_rating( (int) $comment_id );
+	}
+
+	/**
+	 * Re-sync a review's ratings after a WooCommerce REST write. Up to WC 11.1
+	 * the native `rating` meta is written after the comment is saved, so
+	 * `edit_comment` misses it (WC 11.2+ passes it to wp_update_comment()).
+	 * `$creating` is ignored: wc/v1 and wc/v2 pass true on updates too.
+	 *
+	 * @param \WP_Comment      $review   Review.
+	 * @param \WP_REST_Request $request  Request.
+	 * @param bool             $creating Whether the review is being created.
+	 * @return void
+	 */
+	public function on_rest_update( $review, $request, $creating ) {
+		unset( $request, $creating );
+		if ( ! $review instanceof \WP_Comment ) {
+			return;
+		}
+
+		$this->sync_rating( (int) $review->comment_ID );
+	}
+
+	/**
+	 * When the native `rating` meta no longer matches `_rosette_reviews_overall_rating`,
+	 * recompute the review and its product. A plain review takes the new
+	 * rating; a review with criteria scores keeps the criteria average (they
+	 * are edited on the plugin's Edit screen). Nothing runs while the two are
+	 * in sync, and a missing or 0 rating is left alone so a review is never
+	 * recomputed to unrated.
+	 *
+	 * @param int $comment_id Comment id.
+	 * @return void
+	 */
+	private function sync_rating( $comment_id ) {
+		$comment = get_comment( $comment_id );
+		if ( ! $this->is_review( $comment ) ) {
+			return;
+		}
+
+		$rating = (int) get_comment_meta( $comment_id, 'rating', true );
+		if ( $rating < 1 || $rating > 5 ) {
+			return;
+		}
+
+		$overall = (float) get_comment_meta( $comment_id, '_rosette_reviews_overall_rating', true );
+		if ( $overall >= 1 && (int) max( 1, min( 5, round( $overall ) ) ) === $rating ) {
+			return;
+		}
+
+		$this->ratings->recalc_review( $comment_id );
+		$this->ratings->recalc_product( Pool::resolve_id( (int) $comment->comment_post_ID ) );
+	}
+
+	/**
+	 * On a review with criteria scores, swap WooCommerce's Rating box in the
+	 * core comment editor for a read-only one: the rating is the criteria
+	 * average, so a value picked there would be recomputed away on save.
+	 *
+	 * @param \WP_Comment $comment Comment being edited.
+	 * @return void
+	 */
+	public function replace_rating_box( $comment ) {
+		global $wpdb;
+
+		if ( ! $this->is_review( $comment ) ) {
+			return;
+		}
+
+		$table = esc_sql( Db::table( 'review_criteria' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table from Db::table().
+		if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM `{$table}` WHERE comment_id = %d LIMIT 1", (int) $comment->comment_ID ) ) ) {
+			return;
+		}
+
+		remove_meta_box( 'woocommerce-rating', 'comment', 'normal' );
+		add_meta_box( 'rosette-reviews-rating', __( 'Rating', 'rosette-reviews' ), array( $this, 'render_rating_box' ), 'comment', 'normal', 'high' );
+	}
+
+	/**
+	 * Render the read-only Rating box for a review with criteria scores.
+	 *
+	 * @param \WP_Comment $comment Comment being edited.
+	 * @return void
+	 */
+	public function render_rating_box( $comment ) {
+		$rating = (float) get_comment_meta( $comment->comment_ID, '_rosette_reviews_overall_rating', true );
+		$url    = add_query_arg(
+			array(
+				'page'        => Page::PAGE_SLUG,
+				'rosette_reviews_action' => 'edit',
+				'review'      => (int) $comment->comment_ID,
+			),
+			admin_url( 'admin.php' )
+		);
+
+		printf(
+			'<p><strong>%1$s</strong></p><p>%2$s',
+			esc_html( number_format_i18n( $rating, 1 ) . ' / 5' ),
+			esc_html__( 'This rating is the average of the criteria scores.', 'rosette-reviews' )
+		);
+		if ( current_user_can( Page::CAPABILITY ) ) {
+			printf( ' <a href="%1$s">%2$s</a>', esc_url( $url ), esc_html__( 'Edit the scores', 'rosette-reviews' ) );
+		}
+		echo '</p>';
+	}
+
+	/**
 	 * When a review moves to spam or trash, schedule the removal of its
 	 * uploads after a retention period (RR-00b E3). Core purges trashed comments
 	 * after EMPTY_TRASH_DAYS, but never purges spam, so spam uploads would
@@ -101,7 +220,7 @@ class Actions implements Registerable {
 		}
 
 		// Nothing to clean up for a review without media.
-		$media = Db::table( 'review_media' );
+		$media = esc_sql( Db::table( 'review_media' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table from Db::table().
 		if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM `{$media}` WHERE comment_id = %d LIMIT 1", (int) $comment->comment_ID ) ) ) {
 			return;
@@ -122,11 +241,11 @@ class Actions implements Registerable {
 		}
 
 		$args = array( 'comment_id' => absint( $comment_id ) );
-		if ( as_has_scheduled_action( self::MEDIA_CLEANUP_HOOK, $args, 'ndv-reviews' ) ) {
+		if ( as_has_scheduled_action( self::MEDIA_CLEANUP_HOOK, $args, 'rosette-reviews' ) ) {
 			return;
 		}
 
-		as_schedule_single_action( time() + DAY_IN_SECONDS * self::held_media_days(), self::MEDIA_CLEANUP_HOOK, $args, 'ndv-reviews' );
+		as_schedule_single_action( time() + DAY_IN_SECONDS * self::held_media_days(), self::MEDIA_CLEANUP_HOOK, $args, 'rosette-reviews' );
 	}
 
 	/**
@@ -140,7 +259,7 @@ class Actions implements Registerable {
 		 *
 		 * @param int $days Default 7.
 		 */
-		return max( 0, (int) apply_filters( 'ndv-reviews/held_media_days', 7 ) );
+		return max( 0, (int) apply_filters( 'rosette_reviews_held_media_days', 7 ) );
 	}
 
 	/**
@@ -159,7 +278,7 @@ class Actions implements Registerable {
 			return;
 		}
 
-		$media = Db::table( 'review_media' );
+		$media = esc_sql( Db::table( 'review_media' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$attachment_ids = $wpdb->get_col( $wpdb->prepare( "SELECT attachment_id FROM `{$media}` WHERE comment_id = %d", $comment_id ) );
 		$wpdb->delete( $media, array( 'comment_id' => $comment_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -183,7 +302,7 @@ class Actions implements Registerable {
 			return 0;
 		}
 
-		$media  = Db::table( 'review_media' );
+		$media  = esc_sql( Db::table( 'review_media' ) );
 		$limit  = max( 1, (int) $limit );
 		$cursor = (int) get_option( self::RESWEEP_CURSOR_OPTION, 0 );
 
@@ -208,7 +327,7 @@ class Actions implements Registerable {
 		$scheduled = 0;
 		foreach ( (array) $ids as $id ) {
 			$args = array( 'comment_id' => (int) $id );
-			if ( ! as_has_scheduled_action( self::MEDIA_CLEANUP_HOOK, $args, 'ndv-reviews' ) ) {
+			if ( ! as_has_scheduled_action( self::MEDIA_CLEANUP_HOOK, $args, 'rosette-reviews' ) ) {
 				self::queue_media_cleanup( (int) $id );
 				++$scheduled;
 			}
@@ -231,7 +350,7 @@ class Actions implements Registerable {
 		global $wpdb;
 
 		$comment_id = absint( $comment_id );
-		$media      = Db::table( 'review_media' );
+		$media      = esc_sql( Db::table( 'review_media' ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$attachment_ids = $wpdb->get_col( $wpdb->prepare( "SELECT attachment_id FROM `{$media}` WHERE comment_id = %d", $comment_id ) );
@@ -249,7 +368,7 @@ class Actions implements Registerable {
 	 * Delete a review photo's attachment once no review references it.
 	 *
 	 * Call after removing the review_media row. Photos on reviews added through
-	 * Pro's Manual Reviews screen are existing media-library items picked by an
+	 * an add-on's manual reviews screen are existing media-library items picked by an
 	 * admin, so they are never deleted.
 	 *
 	 * @param int $attachment_id Attachment id.
@@ -263,11 +382,11 @@ class Actions implements Registerable {
 		if ( ! $attachment_id || 'attachment' !== get_post_type( $attachment_id ) ) {
 			return;
 		}
-		if ( get_comment_meta( $comment_id, '_ndvr_admin_created', true ) ) {
+		if ( get_comment_meta( $comment_id, '_rosette_reviews_admin_created', true ) ) {
 			return;
 		}
 
-		$media = Db::table( 'review_media' );
+		$media = esc_sql( Db::table( 'review_media' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$still_used = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$media}` WHERE attachment_id = %d", $attachment_id ) );
 		if ( $still_used > 0 ) {
@@ -284,7 +403,7 @@ class Actions implements Registerable {
 	 * @return array<string,string>
 	 */
 	public function add_rating_column( $columns ) {
-		$columns['ndvr_rating'] = __( 'Rating', 'rosette-reviews' );
+		$columns['rosette_reviews_rating'] = __( 'Rating', 'rosette-reviews' );
 
 		return $columns;
 	}
@@ -297,11 +416,11 @@ class Actions implements Registerable {
 	 * @return void
 	 */
 	public function render_rating_column( $column, $comment_id ) {
-		if ( 'ndvr_rating' !== $column ) {
+		if ( 'rosette_reviews_rating' !== $column ) {
 			return;
 		}
 
-		$rating = (float) get_comment_meta( $comment_id, '_ndvr_overall_rating', true );
+		$rating = (float) get_comment_meta( $comment_id, '_rosette_reviews_overall_rating', true );
 		if ( $rating <= 0 ) {
 			$rating = (float) get_comment_meta( $comment_id, 'rating', true );
 		}

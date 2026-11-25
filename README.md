@@ -33,7 +33,7 @@ See the [Free vs Pro breakdown](docs/content/free-vs-pro.md). The free plugin sh
 ```
 rosette-reviews/        FREE plugin (this repo) — WordPress.org-bound
   rosette-reviews.php       Bootstrap, constants, activation
-  includes/             PSR-4 (NdvReviews\) classes
+  includes/             PSR-4 (RosetteReviews\) classes
   assets/               Blocks + admin + frontend sources
   templates/            Theme-overridable templates
   docs/                 Documentation site (HTML/CSS/JS + Markdown)

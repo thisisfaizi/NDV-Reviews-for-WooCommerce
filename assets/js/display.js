@@ -2,49 +2,99 @@
  * Rosette Reviews — front-end display interactions (filter/sort/paginate, voting,
  * photo lightbox, "Write a review" disclosure). Vanilla JS, no jQuery.
  *
- * Every list is an independent instance (`.ndvr-reviews-instance`, or the
- * legacy `#ndvr-reviews`) whose state lives on the element, so several lists
+ * Every list is an independent instance (`.rosette-reviews-reviews-instance`, or the
+ * legacy `#rosette-reviews`) whose state lives on the element, so several lists
  * can share a page. Listeners are delegated from the document, so lists added
  * later (Elementor editor preview, AJAX-inserted markup) work without re-init.
  */
 ( function () {
 	'use strict';
 
-	var cfg = window.ndvrDisplay || {};
+	var cfg = window.rosetteReviewsDisplay || {};
 	if ( ! cfg.ajaxUrl ) {
 		return;
 	}
 
-	var INSTANCE = '.ndvr-reviews-instance, #ndvr-reviews';
+	var INSTANCE = '.rosette-reviews-reviews-instance, #rosette-reviews';
 
 	function closest( el, selector ) {
 		return el && el.closest ? el.closest( selector ) : null;
 	}
 
 	function getState( wrap ) {
-		if ( ! wrap.ndvrState ) {
-			wrap.ndvrState = {
+		if ( ! wrap.rosetteReviewsState ) {
+			wrap.rosetteReviewsState = {
 				star: 0,
 				verified: false,
 				with_media: false,
 				orderby: wrap.getAttribute( 'data-orderby' ) || 'recent',
 				tag: '',
-				answers: {},
 				// RR-16: starts from the box (a no-JS search may have filled it).
 				q: searchInput( wrap ) ? searchInput( wrap ).defaultValue.trim() : '',
 				page: 1,
 				perPage: parseInt( wrap.getAttribute( 'data-per-page' ), 10 ) || 0
 			};
+			wrap.rosetteReviewsGood = snapshot( wrap.rosetteReviewsState );
 		}
-		return wrap.ndvrState;
+		return wrap.rosetteReviewsState;
+	}
+
+	// The filters/sort/page of the list on screen (the search keeps its own
+	// error line, so `q` is not part of it).
+	function snapshot( state ) {
+		return {
+			star: state.star,
+			verified: state.verified,
+			with_media: state.with_media,
+			orderby: state.orderby,
+			tag: state.tag,
+			page: state.page
+		};
+	}
+
+	// A failed request: put the state and the pressed/checked controls back to
+	// the list still on screen, so they never describe a list that isn't there.
+	function restoreState( wrap ) {
+		var state = getState( wrap );
+		var good  = wrap.rosetteReviewsGood;
+		if ( ! good ) {
+			return;
+		}
+		Object.keys( good ).forEach( function ( key ) {
+			state[ key ] = good[ key ];
+		} );
+		syncStar( wrap, state.star );
+		Array.prototype.forEach.call( wrap.querySelectorAll( '.rosette-reviews-topic' ), function ( b ) {
+			var on = ( b.getAttribute( 'data-value' ) || '' ) === state.tag;
+			b.classList.toggle( 'is-current', on );
+			b.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
+		} );
+		Array.prototype.forEach.call( wrap.querySelectorAll( '[data-filter="verified"], [data-filter="with_media"]' ), function ( box ) {
+			box.checked = !! state[ box.getAttribute( 'data-filter' ) ];
+		} );
+		Array.prototype.forEach.call( wrap.querySelectorAll( '[data-filter="orderby"]' ), function ( select ) {
+			select.value = state.orderby;
+		} );
+	}
+
+	// A failed list load is always said (role=status line beside the list);
+	// during a search the search line says it instead.
+	function listFailed( wrap, message ) {
+		var text = message || ( cfg.i18n && cfg.i18n.listError ) || '';
+		restoreState( wrap );
+		if ( getState( wrap ).q && wrap.querySelector( '.rosette-reviews-search-status' ) ) {
+			searchStatus( wrap, text, true );
+			return;
+		}
+		announce( wrap.querySelector( '.rosette-reviews-list-status' ), text );
 	}
 
 	function searchInput( wrap ) {
-		return wrap.querySelector( '.ndvr-search input[type="search"]' );
+		return wrap.querySelector( '.rosette-reviews-search input[type="search"]' );
 	}
 
 	function listOf( wrap ) {
-		return wrap.querySelector( '.ndvr-review-list-wrap' ) || wrap.querySelector( '#ndvr-review-list' );
+		return wrap.querySelector( '.rosette-reviews-review-list-wrap' ) || wrap.querySelector( '#rosette-reviews-review-list' );
 	}
 
 	function fetchList( wrap, scroll ) {
@@ -68,49 +118,60 @@
 		body.append( 'q', state.q || '' );
 		body.append( 'page', state.page );
 		body.append( 'per_page', state.perPage );
-		Object.keys( state.answers || {} ).forEach( function ( field ) {
-			if ( state.answers[ field ] ) {
-				body.append( 'answers[' + field + ']', state.answers[ field ] );
-			}
-		} );
 
 		// Add-ons may add their own fields to the request.
 		if ( typeof window.CustomEvent === 'function' ) {
-			wrap.dispatchEvent( new window.CustomEvent( 'ndvr:list-request', { bubbles: true, detail: { body: body, state: state } } ) );
+			wrap.dispatchEvent( new window.CustomEvent( 'rosette-reviews:list-request', { bubbles: true, detail: { body: body, state: state } } ) );
 		}
 
 		// Only the newest request may update the list: a slow earlier reply is
 		// dropped (fast searches can come back out of order).
-		var seq = ( wrap.ndvrSeq || 0 ) + 1;
-		wrap.ndvrSeq = seq;
+		var seq = ( wrap.rosetteReviewsSeq || 0 ) + 1;
+		wrap.rosetteReviewsSeq = seq;
 
 		fetch( cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
 			.then( function ( r ) { return r.json(); } )
 			.then( function ( res ) {
-				if ( seq !== wrap.ndvrSeq ) {
+				if ( seq !== wrap.rosetteReviewsSeq ) {
 					return;
 				}
 				listWrap.classList.remove( 'is-loading' );
 				if ( res && res.success && res.data && typeof res.data.html === 'string' ) {
+					// The pager is part of the fragment: if focus is in the list (a pager
+					// button), it would fall to <body> when the list is replaced. Checked
+					// now, not at request time, so focus the user moved away stays put.
+					var active    = document.activeElement;
+					var hadFocus  = !! ( active && listWrap.contains && listWrap.contains( active ) );
+					var fromPager = hadFocus && !! closest( active, '.rosette-reviews-page' );
 					listWrap.innerHTML = res.data.html;
+					wrap.rosetteReviewsGood = snapshot( state );
+					var listStatus = wrap.querySelector( '.rosette-reviews-list-status' );
+					if ( listStatus && listStatus.textContent ) {
+						listStatus.textContent = '';
+					}
 					searchStatus( wrap, typeof res.data.status === 'string' ? res.data.status : '' );
+					if ( hadFocus ) {
+						var current = fromPager ? listWrap.querySelector( '.rosette-reviews-page[aria-current="page"]' ) : null;
+						if ( ! current ) {
+							listWrap.setAttribute( 'tabindex', '-1' );
+						}
+						( current || listWrap ).focus( { preventScroll: true } );
+					}
 					if ( scroll ) {
 						listWrap.scrollIntoView( { behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' } );
 					}
-				} else if ( state.q ) {
-					searchStatus( wrap, ( res && res.data && res.data.message ) || ( cfg.i18n && cfg.i18n.listError ) || '', true );
+				} else {
+					listFailed( wrap, res && res.data && res.data.message );
 				}
 				listWrap.setAttribute( 'aria-busy', 'false' );
 			} )
 			.catch( function () {
-				if ( seq !== wrap.ndvrSeq ) {
+				if ( seq !== wrap.rosetteReviewsSeq ) {
 					return;
 				}
 				listWrap.classList.remove( 'is-loading' );
 				listWrap.setAttribute( 'aria-busy', 'false' );
-				if ( state.q ) {
-					searchStatus( wrap, ( cfg.i18n && cfg.i18n.listError ) || '', true );
-				}
+				listFailed( wrap, '' );
 			} );
 	}
 
@@ -118,8 +179,8 @@
 	// when forced (a new search, an error): paging through a search stays
 	// quiet. A forced repeat is cleared first and written on the next tick.
 	function searchStatus( wrap, text, force ) {
-		var status = wrap.querySelector( '.ndvr-search-status' );
-		var clear  = wrap.querySelector( '.ndvr-search-clear' );
+		var status = wrap.querySelector( '.rosette-reviews-search-status' );
+		var clear  = wrap.querySelector( '.rosette-reviews-search-clear' );
 		var state  = getState( wrap );
 		if ( clear ) {
 			clear.hidden = ! state.q;
@@ -154,25 +215,25 @@
 	document.addEventListener( 'click', function ( e ) {
 		var target = e.target;
 
-		var write = closest( target, '[data-ndvr-write-review]' );
+		var write = closest( target, '[data-rosette-reviews-write-review]' );
 		if ( write ) {
 			openForm( write, e );
 			return;
 		}
 
-		var report = closest( target, '.ndvr-report' );
+		var report = closest( target, '.rosette-reviews-report' );
 		if ( report ) {
 			toggleReport( report );
 			return;
 		}
 
-		var cancelReport = closest( target, '.ndvr-report-cancel' );
+		var cancelReport = closest( target, '.rosette-reviews-report-cancel' );
 		if ( cancelReport ) {
-			closeReport( closest( cancelReport, '.ndvr-report-form' ) );
+			closeReport( closest( cancelReport, '.rosette-reviews-report-form' ) );
 			return;
 		}
 
-		var helpful = closest( target, '.ndvr-helpful' );
+		var helpful = closest( target, '.rosette-reviews-helpful' );
 		if ( helpful ) {
 			if ( ! helpful.disabled && ! helpful.classList.contains( 'is-voted' ) ) {
 				vote( helpful );
@@ -180,7 +241,7 @@
 			return;
 		}
 
-		var photo = closest( target, '.ndvr-review-photo' );
+		var photo = closest( target, '.rosette-reviews-review-photo' );
 		if ( photo ) {
 			e.preventDefault();
 			openLightbox( photo );
@@ -193,7 +254,7 @@
 		}
 		var state = getState( wrap );
 
-		var page = closest( target, '.ndvr-page' );
+		var page = closest( target, '.rosette-reviews-page' );
 		if ( page ) {
 			state.page = parseInt( page.getAttribute( 'data-page' ), 10 ) || 1;
 			fetchList( wrap, true );
@@ -204,41 +265,19 @@
 		if ( star ) {
 			var value = parseInt( star.getAttribute( 'data-value' ), 10 ) || 0;
 			// Clicking the active summary row again clears the filter.
-			if ( star.classList.contains( 'ndvr-bar-row' ) && state.star === value ) {
+			if ( star.classList.contains( 'rosette-reviews-bar-row' ) && state.star === value ) {
 				value = 0;
 			}
 			state.star = value;
 			state.page = 1;
 			syncStar( wrap, value );
-			fetchList( wrap, star.classList.contains( 'ndvr-bar-row' ) );
+			fetchList( wrap, star.classList.contains( 'rosette-reviews-bar-row' ) );
 			return;
 		}
 
-		// Answer chips (RR-11; markup from add-ons): data-ndvr-answer-field +
-		// data-value. Clicking the active chip again clears that question.
-		var chip = closest( target, '[data-ndvr-answer-field]' );
-		if ( chip ) {
-			var field  = chip.getAttribute( 'data-ndvr-answer-field' );
-			var answer = chip.getAttribute( 'data-value' ) || '';
-			if ( state.answers[ field ] === answer ) {
-				answer = '';
-			}
-			state.answers[ field ] = answer;
-			Array.prototype.forEach.call( wrap.querySelectorAll( '[data-ndvr-answer-field]' ), function ( c ) {
-				if ( c.getAttribute( 'data-ndvr-answer-field' ) === field ) {
-					var on = '' !== answer && c.getAttribute( 'data-value' ) === answer;
-					c.classList.toggle( 'is-current', on );
-					c.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
-				}
-			} );
-			state.page = 1;
-			fetchList( wrap, false );
-			return;
-		}
-
-		var topic = closest( target, '.ndvr-topic' );
+		var topic = closest( target, '.rosette-reviews-topic' );
 		if ( topic ) {
-			Array.prototype.forEach.call( wrap.querySelectorAll( '.ndvr-topic' ), function ( b ) {
+			Array.prototype.forEach.call( wrap.querySelectorAll( '.rosette-reviews-topic' ), function ( b ) {
 				b.classList.remove( 'is-current' );
 				b.setAttribute( 'aria-pressed', 'false' );
 			} );
@@ -283,7 +322,7 @@
 
 	function setExpanded( form, open ) {
 		form.classList.toggle( 'is-collapsed', ! open );
-		Array.prototype.forEach.call( document.querySelectorAll( '[data-ndvr-write-review]' ), function ( l ) {
+		Array.prototype.forEach.call( document.querySelectorAll( '[data-rosette-reviews-write-review]' ), function ( l ) {
 			if ( formTarget( l ) === form ) {
 				l.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
 			}
@@ -307,23 +346,23 @@
 
 	function initForms() {
 		Array.prototype.forEach.call( document.querySelectorAll( INSTANCE ), function ( wrap ) {
-			var form = wrap.querySelector( '#ndvr-review-form-wrap' );
-			var link = wrap.querySelector( '[data-ndvr-write-review]' );
-			if ( ! form || ! link || form.ndvrInit ) {
+			var form = wrap.querySelector( '#rosette-reviews-review-form-wrap' );
+			var link = wrap.querySelector( '[data-rosette-reviews-write-review]' );
+			if ( ! form || ! link || form.rosetteReviewsInit ) {
 				return;
 			}
-			form.ndvrInit = true;
+			form.rosetteReviewsInit = true;
 			link.setAttribute( 'aria-controls', form.id );
 
 			var count = parseInt( wrap.getAttribute( 'data-count' ), 10 ) || 0;
 			var hash = window.location.hash;
 			var params = window.location.search;
-			// ?ndvr_review=1 is the shareable/QR review link (Collection\ReviewLinkFocus
+			// ?rosette_reviews_review=1 is the shareable/QR review link (Collection\ReviewLinkFocus
 			// scrolls to the form for it, so it must be open).
-			var targeted = hash === '#ndvr-review-form-wrap' || hash === '#respond' || hash === '#review_form';
+			var targeted = hash === '#rosette-reviews-review-form-wrap' || hash === '#respond' || hash === '#review_form';
 			var wantsForm = targeted ||
-				/[?&]ndvr_review=1(&|$)/.test( params ) ||
-				!! form.querySelector( '.ndvr-form-message.is-error, .comment-form-error' );
+				/[?&]rosette_reviews_review=1(&|$)/.test( params ) ||
+				!! form.querySelector( '.rosette-reviews-form-message.is-error, .comment-form-error' );
 
 			setExpanded( form, count === 0 || wantsForm );
 
@@ -357,13 +396,13 @@
 		initForms();
 	}
 
-	// A link to one review (#ndvr-review-{id}, as in the store-reply email):
+	// A link to one review (#rosette-reviews-review-{id}, as in the store-reply email):
 	// WooCommerce opens the Reviews tab only for #reviews / #comment-*, so
 	// open it ourselves after its own tab init, then bring the review into
 	// view. A review on a later page isn't in the markup: the tab still opens.
 	function openReviewFromHash() {
 		var hash = window.location.hash;
-		if ( ! /^#ndvr-review-\d+$/.test( hash ) ) {
+		if ( ! /^#rosette-reviews-review-\d+$/.test( hash ) ) {
 			return;
 		}
 		var target = document.getElementById( hash.slice( 1 ) );
@@ -402,25 +441,25 @@
 			return lightbox;
 		}
 		lightbox = document.createElement( 'div' );
-		lightbox.className = 'ndvr-lightbox';
+		lightbox.className = 'rosette-reviews-lightbox';
 		lightbox.hidden = true;
 		var i18n = cfg.i18n || {};
 		lightbox.innerHTML =
-			'<div class="ndvr-lightbox-overlay" data-ndvr-close></div>' +
-			'<div class="ndvr-lightbox-dialog" role="dialog" aria-modal="true" aria-label="' + escAttr( i18n.photo || 'Customer photo' ) + '">' +
-			'<button type="button" class="ndvr-lightbox-close" data-ndvr-close aria-label="' + escAttr( i18n.close || 'Close' ) + '">&times;</button>' +
-			'<button type="button" class="ndvr-lightbox-prev" aria-label="' + escAttr( i18n.prev || 'Previous photo' ) + '">&lsaquo;</button>' +
-			'<img class="ndvr-lightbox-img" src="" alt="" />' +
-			'<button type="button" class="ndvr-lightbox-next" aria-label="' + escAttr( i18n.next || 'Next photo' ) + '">&rsaquo;</button>' +
+			'<div class="rosette-reviews-lightbox-overlay" data-rosette-reviews-close></div>' +
+			'<div class="rosette-reviews-lightbox-dialog" role="dialog" aria-modal="true" aria-label="' + escAttr( i18n.photo || 'Customer photo' ) + '">' +
+			'<button type="button" class="rosette-reviews-lightbox-close" data-rosette-reviews-close aria-label="' + escAttr( i18n.close || 'Close' ) + '">&times;</button>' +
+			'<button type="button" class="rosette-reviews-lightbox-prev" aria-label="' + escAttr( i18n.prev || 'Previous photo' ) + '">&lsaquo;</button>' +
+			'<img class="rosette-reviews-lightbox-img" src="" alt="" />' +
+			'<button type="button" class="rosette-reviews-lightbox-next" aria-label="' + escAttr( i18n.next || 'Next photo' ) + '">&rsaquo;</button>' +
 			'</div>';
 		document.body.appendChild( lightbox );
 
 		lightbox.addEventListener( 'click', function ( e ) {
-			if ( e.target.closest( '[data-ndvr-close]' ) ) {
+			if ( e.target.closest( '[data-rosette-reviews-close]' ) ) {
 				closeLightbox();
-			} else if ( e.target.closest( '.ndvr-lightbox-prev' ) ) {
+			} else if ( e.target.closest( '.rosette-reviews-lightbox-prev' ) ) {
 				stepLightbox( -1 );
-			} else if ( e.target.closest( '.ndvr-lightbox-next' ) ) {
+			} else if ( e.target.closest( '.rosette-reviews-lightbox-next' ) ) {
 				stepLightbox( 1 );
 			}
 		} );
@@ -452,12 +491,12 @@
 
 	function showLightboxImage() {
 		var link = lbGroup[ lbIndex ];
-		var img = lightbox.querySelector( '.ndvr-lightbox-img' );
+		var img = lightbox.querySelector( '.rosette-reviews-lightbox-img' );
 		img.src = link.getAttribute( 'href' );
 		img.alt = link.querySelector( 'img' ) ? link.querySelector( 'img' ).alt : '';
 		var multi = lbGroup.length > 1;
-		lightbox.querySelector( '.ndvr-lightbox-prev' ).hidden = ! multi;
-		lightbox.querySelector( '.ndvr-lightbox-next' ).hidden = ! multi;
+		lightbox.querySelector( '.rosette-reviews-lightbox-prev' ).hidden = ! multi;
+		lightbox.querySelector( '.rosette-reviews-lightbox-next' ).hidden = ! multi;
 	}
 
 	function stepLightbox( delta ) {
@@ -466,8 +505,8 @@
 	}
 
 	function openLightbox( trigger ) {
-		var media = trigger.closest( '.ndvr-review-media' );
-		lbGroup = media ? Array.prototype.slice.call( media.querySelectorAll( '.ndvr-review-photo' ) ) : [ trigger ];
+		var media = trigger.closest( '.rosette-reviews-review-media' );
+		lbGroup = media ? Array.prototype.slice.call( media.querySelectorAll( '.rosette-reviews-review-photo' ) ) : [ trigger ];
 		lbIndex = lbGroup.indexOf( trigger );
 		if ( lbIndex < 0 ) {
 			lbIndex = 0;
@@ -477,7 +516,7 @@
 		buildLightbox();
 		showLightboxImage();
 		lightbox.hidden = false;
-		lightbox.querySelector( '.ndvr-lightbox-close' ).focus();
+		lightbox.querySelector( '.rosette-reviews-lightbox-close' ).focus();
 		document.addEventListener( 'keydown', trapEscapeAtDocument, true );
 	}
 
@@ -504,12 +543,12 @@
 	// list AJAX can repeat ids from elsewhere on the page. Everything is
 	// delegated, so replaced cards keep working.
 	function reportParts( el ) {
-		var scope = closest( el, '.ndvr-review-foot' ) || ( el ? el.parentNode : null );
+		var scope = closest( el, '.rosette-reviews-review-foot' ) || ( el ? el.parentNode : null );
 		return {
 			scope: scope,
-			btn: scope ? scope.querySelector( '.ndvr-report' ) : null,
-			form: scope ? scope.querySelector( '.ndvr-report-form' ) : null,
-			status: scope ? scope.querySelector( '.ndvr-report-status' ) : null
+			btn: scope ? scope.querySelector( '.rosette-reviews-report' ) : null,
+			form: scope ? scope.querySelector( '.rosette-reviews-report-form' ) : null,
+			status: scope ? scope.querySelector( '.rosette-reviews-report-status' ) : null
 		};
 	}
 
@@ -564,23 +603,23 @@
 	}
 
 	function sendReport( form ) {
-		if ( form.ndvrBusy ) {
+		if ( form.rosetteReviewsBusy ) {
 			return;
 		}
 		var i18n = cfg.i18n || {};
-		var send = form.querySelector( '.ndvr-report-send' );
+		var send = form.querySelector( '.rosette-reviews-report-send' );
 		var body = new FormData( form );
 		body.append( 'action', cfg.reportAction );
 		body.append( 'nonce', cfg.reportNonce );
 		body.append( 'comment_id', form.getAttribute( 'data-comment-id' ) );
 
-		form.ndvrBusy = true;
+		form.rosetteReviewsBusy = true;
 		if ( send ) {
 			send.disabled = true;
 		}
 
 		function done( text, close ) {
-			form.ndvrBusy = false;
+			form.rosetteReviewsBusy = false;
 			if ( send ) {
 				send.disabled = false;
 			}
@@ -622,7 +661,7 @@
 	// Review search (RR-16): the GET form works without JS; with JS it
 	// filters the list in place, keeping the other filters and the sort.
 	document.addEventListener( 'submit', function ( e ) {
-		var search = closest( e.target, '.ndvr-search' );
+		var search = closest( e.target, '.rosette-reviews-search' );
 		var wrap   = search ? closest( search, INSTANCE ) : null;
 		if ( ! wrap ) {
 			return;
@@ -640,7 +679,7 @@
 	document.addEventListener( 'search', function ( e ) {
 		var input = e.target;
 		var wrap  = input && input.closest ? closest( input, INSTANCE ) : null;
-		if ( ! wrap || ! closest( input, '.ndvr-search' ) || '' !== input.value || ! getState( wrap ).q ) {
+		if ( ! wrap || ! closest( input, '.rosette-reviews-search' ) || '' !== input.value || ! getState( wrap ).q ) {
 			return;
 		}
 		var state      = getState( wrap );
@@ -651,7 +690,7 @@
 	}, true );
 
 	document.addEventListener( 'click', function ( e ) {
-		var clear = closest( e.target, '.ndvr-search-clear' );
+		var clear = closest( e.target, '.rosette-reviews-search-clear' );
 		var wrap  = clear ? closest( clear, INSTANCE ) : null;
 		if ( ! wrap ) {
 			return;
@@ -670,7 +709,7 @@
 	} );
 
 	document.addEventListener( 'submit', function ( e ) {
-		var form = closest( e.target, '.ndvr-report-form' );
+		var form = closest( e.target, '.rosette-reviews-report-form' );
 		if ( form ) {
 			e.preventDefault();
 			sendReport( form );
@@ -681,7 +720,7 @@
 		if ( 'Escape' !== e.key ) {
 			return;
 		}
-		var form = closest( e.target, '.ndvr-report-form' );
+		var form = closest( e.target, '.rosette-reviews-report-form' );
 		if ( form ) {
 			e.preventDefault();
 			closeReport( form );
@@ -696,20 +735,44 @@
 
 		btn.disabled = true;
 
+		// A failed vote is said on the card's status line (the Report one, when
+		// reporting is on), or in the button's tooltip.
+		function failed( message ) {
+			btn.disabled = false;
+			var text   = message || ( cfg.i18n && cfg.i18n.voteError ) || '';
+			var status = reportParts( btn ).status;
+			if ( status ) {
+				announce( status, text );
+			} else if ( text ) {
+				btn.setAttribute( 'title', text );
+			}
+		}
+
 		fetch( cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
-			.then( function ( r ) { return r.json(); } )
-			.then( function ( res ) {
-				if ( res && res.success && res.data && typeof res.data.count !== 'undefined' ) {
-					var c = btn.querySelector( '.ndvr-helpful-count' );
+			.then( function ( r ) {
+				return r.json().then( function ( res ) {
+					return { code: r.status, res: res || {} };
+				} );
+			} )
+			.then( function ( out ) {
+				var res = out.res;
+				if ( res.success && res.data && typeof res.data.count !== 'undefined' ) {
+					var c = btn.querySelector( '.rosette-reviews-helpful-count' );
 					if ( c ) {
 						c.textContent = '(' + res.data.count + ')';
 					}
 					btn.classList.add( 'is-voted' );
 					btn.setAttribute( 'aria-pressed', 'true' );
-				} else {
+					btn.removeAttribute( 'title' );
+				} else if ( 409 === out.code ) {
+					// Already voted (this browser or this IP): show it as voted.
+					btn.classList.add( 'is-voted' );
+					btn.setAttribute( 'aria-pressed', 'true' );
 					btn.disabled = false;
+				} else {
+					failed( res.data && res.data.message );
 				}
 			} )
-			.catch( function () { btn.disabled = false; } );
+			.catch( function () { failed( '' ); } );
 	}
 }() );

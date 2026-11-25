@@ -7,32 +7,32 @@
  *
  * Test site only. Fixtures (products, orders, reviews, attachments, theme
  * template overrides) are removed at the end. Page views that exit (the
- * landing page) run in a child process through NDVR_QA_BOOT.
+ * landing page) run in a child process through ROSETTE_REVIEWS_QA_BOOT.
  *
  * Not shipped: `.agents` is in .distignore.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DevelopmentFunctions, WordPress.Security.NonceVerification, WordPress.WP.AlternativeFunctions, WordPress.PHP.DiscouragedPHPFunctions -- QA script, never shipped.
 
-use NdvReviews\Reviews\Pool;
+use RosetteReviews\Reviews\Pool;
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! defined( 'NDVR_QA_BOOT' ) && file_exists( dirname( ABSPATH ) . '/boot.php' ) ) {
-	define( 'NDVR_QA_BOOT', dirname( ABSPATH ) . '/boot.php' );
+if ( ! defined( 'ROSETTE_REVIEWS_QA_BOOT' ) && file_exists( dirname( ABSPATH ) . '/boot.php' ) ) {
+	define( 'ROSETTE_REVIEWS_QA_BOOT', dirname( ABSPATH ) . '/boot.php' );
 }
 
 /**
  * Thrown by die handlers so handlers that exit return here.
  */
-final class NDVR_QA_00b_Die extends \Exception {}
+final class ROSETTE_REVIEWS_QA_00b_Die extends \Exception {}
 
 /**
  * The harness.
  */
-final class NDVR_QA_RR00b {
+final class ROSETTE_REVIEWS_QA_RR00b {
 
 	/**
 	 * Counts.
@@ -77,15 +77,15 @@ final class NDVR_QA_RR00b {
 	 * @return bool
 	 */
 	public function run() {
-		if ( ! defined( 'NDVR_API' ) || (int) NDVR_API < 4 ) {
-			$this->line( 'ABORT: Rosette Reviews with RR-00b (NDVR_API 4) must be active.' );
+		if ( ! defined( 'ROSETTE_REVIEWS_API' ) || (int) ROSETTE_REVIEWS_API < 4 ) {
+			$this->line( 'ABORT: Rosette Reviews with RR-00b (ROSETTE_REVIEWS_API 4) must be active.' );
 			return false;
 		}
-		$this->c = \NdvReviews\Plugin::instance()->container();
+		$this->c = \RosetteReviews\Plugin::instance()->container();
 		add_filter( 'pre_wp_mail', '__return_true', 1 );
 
 		try {
-			$this->ok( (int) NDVR_API >= 4, 'AC16: NDVR_API is at least 4 (RR-00b)' );
+			$this->ok( (int) ROSETTE_REVIEWS_API >= 4, 'AC16: ROSETTE_REVIEWS_API is at least 4 (RR-00b)' );
 			$this->ac1_ac2_media();
 			$this->ac3_held_media();
 			$this->ac4_ac5_pools();
@@ -134,9 +134,9 @@ final class NDVR_QA_RR00b {
 			$seen[] = $context;
 			return $status;
 		};
-		add_filter( 'ndv-reviews/review_media_status', $spy, 10, 3 );
+		add_filter( 'rosette_reviews_review_media_status', $spy, 10, 3 );
 		$n = $repo->attach_media( $review, array( $img1, $img2 ), 'image', array( 'origin' => 'import' ) );
-		remove_filter( 'ndv-reviews/review_media_status', $spy, 10 );
+		remove_filter( 'rosette_reviews_review_media_status', $spy, 10 );
 
 		$positions = $this->positions( $review );
 		$this->ok( 2 === $n && array( 0, 1, 2 ) === $positions, 'AC1: two images added at positions 1 and 2', wp_json_encode( $positions ) );
@@ -152,14 +152,14 @@ final class NDVR_QA_RR00b {
 		$this->ok( 1 === count( $q->media( $review2 ) ) && 1 === count( $q->media( $review2, 'video' ) ) && 2 === count( $q->media( $review2, 'any' ) ), 'AC2: media() reads by type (image 1, video 1, any 2)' );
 
 		wp_set_comment_status( $review2, 'approve' );
-		$html = do_shortcode( '[ndvr-reviews product_id="' . $product . '"]' );
+		$html = do_shortcode( '[rosette-reviews product_id="' . $product . '"]' );
 		$this->ok( ! preg_match( '/<img[^>]+src="[^"]+\.mp4"/', $html ), 'AC2: no <img> points at the video' );
 
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 		require_once ABSPATH . 'wp-admin/includes/screen.php';
 		require_once ABSPATH . 'wp-admin/includes/template.php';
-		set_current_screen( 'rosette_page_ndv-reviews-moderation' );
-		$table = new \NdvReviews\Moderation\ListTable( \NdvReviews\Moderation\Page::PAGE_SLUG );
+		set_current_screen( 'rosette_page_rosette-reviews-moderation' );
+		$table = new \RosetteReviews\Moderation\ListTable( \RosetteReviews\Moderation\Page::PAGE_SLUG );
 		$cell  = $table->column_media( get_comment( $review2 ) );
 		$this->ok( '1 photo, 1 video' === $cell, 'AC2: the Media column reads "1 photo, 1 video"', $cell );
 
@@ -177,7 +177,7 @@ final class NDVR_QA_RR00b {
 		global $wpdb;
 		$product = $this->product();
 		$repo    = $this->c->get( 'reviews' );
-		$hook    = \NdvReviews\Moderation\Actions::MEDIA_CLEANUP_HOOK;
+		$hook    = \RosetteReviews\Moderation\Actions::MEDIA_CLEANUP_HOOK;
 
 		$spam = $this->review( $product, 'spam@example.invalid' );
 		$a1   = $this->attachment( 'png', 'image/png' );
@@ -205,13 +205,13 @@ final class NDVR_QA_RR00b {
 		$zero = function () {
 			return 0;
 		};
-		add_filter( 'ndv-reviews/held_media_days', $zero );
+		add_filter( 'rosette_reviews_held_media_days', $zero );
 		$actions = $this->c->get( 'moderation_actions' );
 		$actions->cleanup_held_media( $spam );
 		$actions->cleanup_held_media( $keep );
-		remove_filter( 'ndv-reviews/held_media_days', $zero );
+		remove_filter( 'rosette_reviews_held_media_days', $zero );
 
-		$media = $wpdb->prefix . 'ndvr_review_media';
+		$media = $wpdb->prefix . 'rosette_reviews_review_media';
 		$left  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$media}` WHERE comment_id = %d", $spam ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$this->ok( 0 === $left && ! get_post( $a1 ) && ! get_post( $a2 ), 'AC3: the cleanup deletes the rows and the attachments' );
 		$kept = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$media}` WHERE comment_id = %d", $keep ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -222,9 +222,9 @@ final class NDVR_QA_RR00b {
 		$h1   = $this->attachment( 'png', 'image/png' );
 		$repo->attach_media( $held, array( $h1 ) );
 		wp_spam_comment( $held );
-		as_unschedule_all_actions( $hook, array( 'comment_id' => $held ), 'ndv-reviews' );
+		as_unschedule_all_actions( $hook, array( 'comment_id' => $held ), 'rosette-reviews' );
 		$this->c->get( 'scheduler' )->recover();
-		$this->ok( (bool) as_has_scheduled_action( $hook, array( 'comment_id' => $held ), 'ndv-reviews' ), 'AC3: the hourly recovery re-creates a missing cleanup' );
+		$this->ok( (bool) as_has_scheduled_action( $hook, array( 'comment_id' => $held ), 'rosette-reviews' ), 'AC3: the hourly recovery re-creates a missing cleanup' );
 	}
 
 	/**
@@ -239,7 +239,7 @@ final class NDVR_QA_RR00b {
 
 		$user = wp_insert_user(
 			array(
-				'user_login' => 'ndvr_qa7_' . wp_generate_password( 4, false, false ),
+				'user_login' => 'rosette_reviews_qa7_' . wp_generate_password( 4, false, false ),
 				'user_pass'  => wp_generate_password(),
 				'user_email' => 'new-' . wp_generate_password( 4, false, false ) . '@example.invalid',
 				'role'       => 'customer',
@@ -264,13 +264,13 @@ final class NDVR_QA_RR00b {
 		global $wpdb;
 		$wpdb->update( $wpdb->comments, array( 'user_id' => (int) $user ), array( 'comment_ID' => $id ) );
 		clean_comment_cache( $id );
-		\NdvReviews\Reviews\ReviewTags::set( $id, array( 'fit' ) );
+		\RosetteReviews\Reviews\ReviewTags::set( $id, array( 'fit' ) );
 
 		$comment = get_comment( $id );
-		$this->ok( (int) $comment->comment_post_ID === $a && $b === (int) get_comment_meta( $id, Pool::POOLED_FROM_META, true ), 'AC4: a review for B is stored on A with _ndvr_pooled_from = B' );
+		$this->ok( (int) $comment->comment_post_ID === $a && $b === (int) get_comment_meta( $id, Pool::POOLED_FROM_META, true ), 'AC4: a review for B is stored on A with _rosette_reviews_pooled_from = B' );
 		$page = $this->c->get( 'review_query' )->paginate( array( 'product_id' => $b ) );
 		$this->ok( 1 === (int) $page['total'], 'AC4: paginate( B ) returns it' );
-		$tags = \NdvReviews\Reviews\ReviewTags::for_post( $b );
+		$tags = \RosetteReviews\Reviews\ReviewTags::for_post( $b );
 		$this->ok( isset( $tags['fit'] ), 'AC4: ReviewTags::for_post( B ) counts its tag' );
 
 		$rv   = $this->c->get( 'reviewable' );
@@ -298,7 +298,7 @@ final class NDVR_QA_RR00b {
 		$this->fx['orders'][] = $order7->get_id();
 		$this->ok( array() === $rv->for_order( $order7 ), 'AC5: the user who already reviewed gets nothing to review' );
 
-		remove_filter( 'ndv-reviews/review_pool_id', $pool, 10 );
+		remove_filter( 'rosette_reviews_review_pool_id', $pool, 10 );
 	}
 
 	/**
@@ -328,7 +328,7 @@ final class NDVR_QA_RR00b {
 		$this->ok( $ok, 'AC6: the native post is accepted', is_wp_error( $comment ) ? $comment->get_error_message() : '' );
 		if ( $ok ) {
 			$this->fx['comments'][] = (int) $comment->comment_ID;
-			$this->ok( (int) $comment->comment_post_ID === $a && $b === (int) get_comment_meta( $comment->comment_ID, Pool::POOLED_FROM_META, true ), 'AC6: it is stored on A with _ndvr_pooled_from = B', 'post=' . $comment->comment_post_ID . ' a=' . $a . ' b=' . $b . ' meta=' . get_comment_meta( $comment->comment_ID, Pool::POOLED_FROM_META, true ) );
+			$this->ok( (int) $comment->comment_post_ID === $a && $b === (int) get_comment_meta( $comment->comment_ID, Pool::POOLED_FROM_META, true ), 'AC6: it is stored on A with _rosette_reviews_pooled_from = B', 'post=' . $comment->comment_post_ID . ' a=' . $a . ' b=' . $b . ' meta=' . get_comment_meta( $comment->comment_ID, Pool::POOLED_FROM_META, true ) );
 			wp_set_comment_status( $comment->comment_ID, 'approve' );
 			$this->ok( abs( (float) get_post_meta( $a, '_wc_average_rating', true ) - 4.0 ) < 0.01, "AC6: A's average includes the new rating" );
 			$to = apply_filters( 'comment_post_redirect', home_url( '/' ), get_comment( $comment->comment_ID ) );
@@ -336,7 +336,7 @@ final class NDVR_QA_RR00b {
 		}
 
 		wp_set_current_user( 1 );
-		remove_filter( 'ndv-reviews/review_pool_id', $pool, 10 );
+		remove_filter( 'rosette_reviews_review_pool_id', $pool, 10 );
 	}
 
 	/**
@@ -352,9 +352,9 @@ final class NDVR_QA_RR00b {
 		$spy  = function ( $post_id, $data ) use ( &$seen ) {
 			$seen[] = array( $post_id, $data, (float) get_post_meta( $post_id, '_wc_average_rating', true ) );
 		};
-		add_action( 'ndv-reviews/aggregate_saved', $spy, 10, 2 );
+		add_action( 'rosette_reviews_aggregate_saved', $spy, 10, 2 );
 		$this->c->get( 'rating_cache' )->recalc_product( $a );
-		remove_action( 'ndv-reviews/aggregate_saved', $spy, 10 );
+		remove_action( 'rosette_reviews_aggregate_saved', $spy, 10 );
 
 		$this->ok( 1 === count( $seen ) && $a === $seen[0][0], 'AC7: aggregate_saved fires once per recalc' );
 		$this->ok( $seen && abs( $seen[0][2] - (float) $seen[0][1]['average'] ) < 0.01, 'AC7: the listener sees the final stored average' );
@@ -401,30 +401,30 @@ final class NDVR_QA_RR00b {
 		);
 		$this->fx['comments'][] = (int) $reply;
 		$this->fx['comments'][] = (int) $reply2;
-		remove_filter( 'ndv-reviews/review_pool_id', $pool, 10 );
+		remove_filter( 'rosette_reviews_review_pool_id', $pool, 10 );
 
 		$this->ok( in_array( (int) $id, Pool::orphans( 1000 ), true ), 'AC8: orphans() finds the review once sharing stops' );
 
 		$tools = $this->c->get( 'admin_tools_page' );
 		$die   = function () {
 			return function () {
-				throw new NDVR_QA_00b_Die();
+				throw new ROSETTE_REVIEWS_QA_00b_Die();
 			};
 		};
 		add_filter( 'wp_die_handler', $die );
 		$_POST    = array(
-			'ndvr_tools_do' => 'restore_pooled',
+			'rosette_reviews_tools_do' => 'restore_pooled',
 			'_wpnonce'      => 'bad',
 		);
 		$_REQUEST = $_POST;
 		try {
 			$tools->handle_actions();
-		} catch ( NDVR_QA_00b_Die $e ) {
+		} catch ( ROSETTE_REVIEWS_QA_00b_Die $e ) {
 			unset( $e );
 		}
 		$this->ok( $a === (int) get_comment( $id )->comment_post_ID, 'AC8: a POST without a valid nonce changes nothing' );
 
-		$_POST['_wpnonce'] = wp_create_nonce( \NdvReviews\Admin\ToolsPage::NONCE );
+		$_POST['_wpnonce'] = wp_create_nonce( \RosetteReviews\Admin\ToolsPage::NONCE );
 		$_REQUEST          = $_POST;
 		$tools->handle_actions();
 		remove_filter( 'wp_die_handler', $die );
@@ -446,20 +446,20 @@ final class NDVR_QA_RR00b {
 		$product = $this->product( 'Landing P' );
 		$raw     = $this->c->get( 'token_repository' )->create_order_token( 0, 'landing@example.invalid', array( $product ) );
 
-		if ( defined( 'NDVR_QA_BOOT' ) ) {
+		if ( defined( 'ROSETTE_REVIEWS_QA_BOOT' ) ) {
 			// No double quotes in child code: escapeshellarg() on Windows replaces them.
-			$code = 'add_action( \'ndv-reviews/landing_form_fields\', function ( $pid ) { echo \'<input type=hidden name=qa_field id=qa-field-\' . (int) $pid . \' value=1>\'; } );'
+			$code = 'add_action( \'rosette_reviews_landing_form_fields\', function ( $pid ) { echo \'<input type=hidden name=qa_field id=qa-field-\' . (int) $pid . \' value=1>\'; } );'
 				. ' add_action( \'wp_loaded\', function () {}, 1 );'
 				. ' wp_register_script( \'qa-handle\', \'https://example.invalid/qa.js\', array(), \'1\', true );'
-				. ' add_filter( \'ndv-reviews/landing_script_handles\', function ( $h ) { $h[] = \'qa-handle\'; $h[] = \'qa-unregistered\'; return $h; } );'
-				. ' $_GET = array( \'ndvr_k\' => ' . var_export( $raw, true ) . ' );'
-				. ' \\NdvReviews\\Plugin::instance()->container()->get( \'landing\' )->maybe_render();';
+				. ' add_filter( \'rosette_reviews_landing_script_handles\', function ( $h ) { $h[] = \'qa-handle\'; $h[] = \'qa-unregistered\'; return $h; } );'
+				. ' $_GET = array( \'rosette_reviews_k\' => ' . var_export( $raw, true ) . ' );'
+				. ' \\RosetteReviews\\Plugin::instance()->container()->get( \'landing\' )->maybe_render();';
 			$html = $this->child( $code );
 			$this->ok( 1 === substr_count( $html, 'name=qa_field' ), 'AC9: the landing_form_fields field renders once per product form', 'count=' . substr_count( $html, 'name=qa_field' ) );
 			$this->ok( false !== strpos( $html, 'example.invalid/qa.js' ), 'AC9: a registered extra script handle prints' );
 			$this->ok( false === strpos( $html, 'qa-unregistered' ), 'AC9: an unregistered handle prints nothing' );
 		} else {
-			$this->line( 'SKIP: AC9 (needs NDVR_QA_BOOT).' );
+			$this->line( 'SKIP: AC9 (needs ROSETTE_REVIEWS_QA_BOOT).' );
 		}
 
 		// AC10: a list-token review with no typed name.
@@ -475,7 +475,7 @@ final class NDVR_QA_RR00b {
 		$scheduler->process( $req );
 		remove_filter( 'pre_wp_mail', $catch, 0 );
 		$token = '';
-		if ( $mails && preg_match( '/[?&](?:amp;)?ndvr_k=([A-Za-z0-9]+)/', (string) $mails[0]['message'], $m ) ) {
+		if ( $mails && preg_match( '/[?&](?:amp;)?rosette_reviews_k=([A-Za-z0-9]+)/', (string) $mails[0]['message'], $m ) ) {
 			$token = $m[1];
 		}
 		$res = $this->landing_submit( $token, $product );
@@ -494,7 +494,7 @@ final class NDVR_QA_RR00b {
 		$this->ok( $res && $new && 'Ana' === $new[0]->comment_author, 'AC10: a list review with no typed name uses the list first name' );
 
 		global $wpdb;
-		$wpdb->query( "DELETE FROM `{$wpdb->prefix}ndvr_requests` WHERE dedupe_key LIKE 'c:31:%'" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( "DELETE FROM `{$wpdb->prefix}rosette_reviews_requests` WHERE dedupe_key LIKE 'c:31:%'" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
 	/**
@@ -513,7 +513,7 @@ final class NDVR_QA_RR00b {
 		}
 		unset( $_SERVER['CONTENT_LENGTH'] );
 
-		$this->ok( false !== strpos( (string) file_get_contents( NDVR_DIR . 'assets/js/collect.min.js' ), 'action=' ) && false !== strpos( (string) file_get_contents( NDVR_DIR . 'assets/js/reviews.min.js' ), 'action=' ), 'AC11: the built scripts put action= in the URL' );
+		$this->ok( false !== strpos( (string) file_get_contents( ROSETTE_REVIEWS_DIR . 'assets/js/collect.min.js' ), 'action=' ) && false !== strpos( (string) file_get_contents( ROSETTE_REVIEWS_DIR . 'assets/js/reviews.min.js' ), 'action=' ), 'AC11: the built scripts put action= in the URL' );
 	}
 
 	/**
@@ -526,23 +526,23 @@ final class NDVR_QA_RR00b {
 		$offered = $this->review( $product, 'offered@example.invalid', true );
 		$receive = $this->review( $product, 'received@example.invalid', true );
 		$truthy  = $this->review( $product, 'truthy@example.invalid', true );
-		update_comment_meta( $offered, '_ndvr_incentive_offered', 'offered' );
-		update_comment_meta( $receive, '_ndvr_incentive_offered', 'received' );
-		update_comment_meta( $truthy, '_ndvr_incentive_offered', '1' );
-		update_comment_meta( $offered, '_ndvr_verified', 1 );
+		update_comment_meta( $offered, '_rosette_reviews_incentive_offered', 'offered' );
+		update_comment_meta( $receive, '_rosette_reviews_incentive_offered', 'received' );
+		update_comment_meta( $truthy, '_rosette_reviews_incentive_offered', '1' );
+		update_comment_meta( $offered, '_rosette_reviews_verified', 1 );
 
 		$bought = function () {
 			return 'Bought here';
 		};
-		add_filter( 'ndv-reviews/verified_badge_text', $bought );
-		$list    = do_shortcode( '[ndvr-reviews product_id="' . $product . '"]' );
-		$marquee = do_shortcode( '[ndvr-marquee product_id="' . $product . '"]' );
-		remove_filter( 'ndv-reviews/verified_badge_text', $bought );
+		add_filter( 'rosette_reviews_verified_badge_text', $bought );
+		$list    = do_shortcode( '[rosette-reviews product_id="' . $product . '"]' );
+		$marquee = do_shortcode( '[rosette-reviews-marquee product_id="' . $product . '"]' );
+		remove_filter( 'rosette_reviews_verified_badge_text', $bought );
 		$this->ok( false !== strpos( $list, 'Bought here' ) && false !== strpos( $marquee, 'Bought here' ), 'AC12: verified_badge_text changes the reviews list and the marquee' );
 
 		$this->ok( false !== strpos( $list, 'Offered an incentive for reviewing' ) && false !== strpos( $list, 'Received an incentive for reviewing' ), 'AC12: offered and received pills on the reviews list' );
 		$this->ok( 2 === substr_count( $list, 'Offered an incentive for reviewing' ), 'AC12: a value of 1 shows the offered text' );
-		$this->ok( false !== strpos( $marquee, 'ndvr-incentive-badge' ), 'AC12: the pill shows in the marquee' );
+		$this->ok( false !== strpos( $marquee, 'rosette-reviews-incentive-badge' ), 'AC12: the pill shows in the marquee' );
 
 		$view = $this->c->get( 'review_query' )->to_view( get_comment( $receive ) );
 		$this->ok( true === $view['incentivized'] && 'received' === $view['incentive'], 'AC12: the view-model has incentive keys' );
@@ -550,16 +550,16 @@ final class NDVR_QA_RR00b {
 		$empty = function () {
 			return '';
 		};
-		add_filter( 'ndv-reviews/incentive_label', $empty );
-		$list2 = do_shortcode( '[ndvr-reviews product_id="' . $product . '"]' );
-		remove_filter( 'ndv-reviews/incentive_label', $empty );
+		add_filter( 'rosette_reviews_incentive_label', $empty );
+		$list2 = do_shortcode( '[rosette-reviews product_id="' . $product . '"]' );
+		remove_filter( 'rosette_reviews_incentive_label', $empty );
 		$this->ok( false !== strpos( $list2, 'Offered an incentive for reviewing' ), 'AC12: an empty label falls back to the free text' );
 
 		global $wp_filter;
 		$priority = false;
-		foreach ( $wp_filter['ndv-reviews/review_author_badges']->callbacks as $prio => $cbs ) {
+		foreach ( $wp_filter['rosette_reviews_review_author_badges']->callbacks as $prio => $cbs ) {
 			foreach ( $cbs as $cb ) {
-				if ( is_array( $cb['function'] ) && $cb['function'][0] instanceof \NdvReviews\Display\ReviewBadges ) {
+				if ( is_array( $cb['function'] ) && $cb['function'][0] instanceof \RosetteReviews\Display\ReviewBadges ) {
 					$priority = $prio;
 				}
 			}
@@ -569,27 +569,27 @@ final class NDVR_QA_RR00b {
 		$later = function () {
 			echo '<span class="qa-later">later</span>';
 		};
-		add_action( 'ndv-reviews/review_author_badges', $later, 10 );
-		$list3 = do_shortcode( '[ndvr-reviews product_id="' . $product . '"]' );
-		remove_action( 'ndv-reviews/review_author_badges', $later, 10 );
-		$this->ok( strpos( $list3, 'ndvr-incentive-badge' ) < strpos( $list3, 'qa-later' ), 'AC12: the pill comes before a priority-10 listener' );
+		add_action( 'rosette_reviews_review_author_badges', $later, 10 );
+		$list3 = do_shortcode( '[rosette-reviews product_id="' . $product . '"]' );
+		remove_action( 'rosette_reviews_review_author_badges', $later, 10 );
+		$this->ok( strpos( $list3, 'rosette-reviews-incentive-badge' ) < strpos( $list3, 'qa-later' ), 'AC12: the pill comes before a priority-10 listener' );
 
 		// Theme overrides: 1.0.0 review-item.php keeps the pill; marquee without the action shows none.
 		$this->override( 'review-item.php', file_get_contents( 'D:/.devcache/patches/pre-RR-00/templates/review-item.php' ) );
-		$marquee_old = str_replace( "do_action( 'ndv-reviews/marquee_author_badges', \$ndvr_review );", '', (string) file_get_contents( NDVR_DIR . 'templates/marquee.php' ) );
+		$marquee_old = str_replace( "do_action( 'rosette_reviews_marquee_author_badges', \$rosette_reviews_review );", '', (string) file_get_contents( ROSETTE_REVIEWS_DIR . 'templates/marquee.php' ) );
 		$this->override( 'marquee.php', $marquee_old );
-		$list4    = do_shortcode( '[ndvr-reviews product_id="' . $product . '"]' );
-		$marquee4 = do_shortcode( '[ndvr-marquee product_id="' . $product . '"]' );
+		$list4    = do_shortcode( '[rosette-reviews product_id="' . $product . '"]' );
+		$marquee4 = do_shortcode( '[rosette-reviews-marquee product_id="' . $product . '"]' );
 		$this->remove_overrides();
-		$this->ok( false !== strpos( $list4, 'ndvr-incentive-badge' ), 'AC12: a 1.0.0 review-item.php override still shows the pill' );
-		$this->ok( false === strpos( $marquee4, 'ndvr-incentive-badge' ), 'AC12: a marquee override without the action shows none' );
+		$this->ok( false !== strpos( $list4, 'rosette-reviews-incentive-badge' ), 'AC12: a 1.0.0 review-item.php override still shows the pill' );
+		$this->ok( false === strpos( $marquee4, 'rosette-reviews-incentive-badge' ), 'AC12: a marquee override without the action shows none' );
 
 		// Second page through admin-ajax (is_admin() true there).
 		for ( $i = 0; $i < 12; $i++ ) {
 			$this->review( $product, 'filler' . $i . '@example.invalid', true );
 		}
 		$_POST    = array(
-			'nonce'      => wp_create_nonce( \NdvReviews\Display\Renderer::NONCE ),
+			'nonce'      => wp_create_nonce( \RosetteReviews\Display\Renderer::NONCE ),
 			'product_id' => (string) $product,
 			'page'       => '2',
 			'per_page'   => '10',
@@ -598,68 +598,44 @@ final class NDVR_QA_RR00b {
 		$out      = $this->capture_json( array( $this->c->get( 'renderer' ), 'ajax_list' ) );
 		$_POST    = array();
 		$_REQUEST = array();
-		$this->ok( false !== strpos( $out, 'ndvr-incentive-badge' ), 'AC12: the pill shows on an AJAX-loaded page' );
+		$this->ok( false !== strpos( $out, 'rosette-reviews-incentive-badge' ), 'AC12: the pill shows on an AJAX-loaded page' );
 	}
 
 	/**
-	 * AC13: questions columns, export and erasure.
+	 * AC13 (since 1.0.1): Q&A is the add-on's. Free neither creates the Q&A
+	 * tables nor reads them (WordPress.org Guideline 5: no code kept for an
+	 * add-on); its privacy export leaves Q&A rows to the add-on's exporter.
 	 *
 	 * @return void
 	 */
 	private function ac13_questions() {
 		global $wpdb;
-		$q    = $wpdb->prefix . 'ndvr_questions';
-		$a    = $wpdb->prefix . 'ndvr_answers';
-		$cols = $wpdb->get_col( "SHOW COLUMNS FROM `{$q}`" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$this->ok( in_array( 'author_email', $cols, true ) && in_array( 'notified_at', $cols, true ) && \NdvReviews\Installer::is_current( \NdvReviews\Installer::V_QA_EMAIL ), 'AC13: questions has author_email and notified_at; V_QA_EMAIL is current' );
+		$q      = $wpdb->prefix . 'rosette_reviews_questions';
+		$tables = \RosetteReviews\Installer::table_names();
+		$this->ok( ! in_array( $q, $tables, true ) && ! in_array( $wpdb->prefix . 'rosette_reviews_ai_meta', $tables, true ), 'AC13: free owns no Q&A or AI table' );
 
 		$email = 'q-' . wp_generate_password( 4, false, false ) . '@example.invalid';
-		$user  = wp_insert_user(
-			array(
-				'user_login' => 'ndvr_qaq_' . wp_generate_password( 4, false, false ),
-				'user_pass'  => wp_generate_password(),
-				'user_email' => $email,
-				'role'       => 'customer',
-			)
-		);
-		$this->fx['users'][] = (int) $user;
-		$wpdb->insert(
-			$q,
-			array(
-				'product_id'   => 1,
-				'author_name'  => 'Asker',
-				'question'     => 'Does it fit?',
-				'status'       => 'approved',
-				'created_at'   => current_time( 'mysql', true ),
-				'author_email' => $email,
-			)
-		);
-		$qid = (int) $wpdb->insert_id;
-		$wpdb->insert(
-			$a,
-			array(
-				'question_id' => $qid,
-				'user_id'     => (int) $user,
-				'author_name' => 'Answerer',
-				'answer'      => 'Yes.',
-				'status'      => 'approved',
-				'created_at'  => current_time( 'mysql', true ),
-			)
-		);
-		$aid = (int) $wpdb->insert_id;
-
-		$privacy = $this->c->get( 'privacy' );
-		$export  = $privacy->export( $email, 1 );
-		$groups  = wp_list_pluck( $export['data'], 'group_id' );
-		$this->ok( in_array( 'ndvr_questions', $groups, true ) && in_array( 'ndvr_answers', $groups, true ), 'AC13: the export has the question and the answer' );
-
-		$privacy->erase( $email, 1 );
-		$qr = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `{$q}` WHERE id = %d", $qid ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$ar = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `{$a}` WHERE id = %d", $aid ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$this->ok( null === $qr->author_email && 'Anonymous' === $qr->author_name && empty( $ar->user_id ) && 'Anonymous' === $ar->author_name, 'AC13: erasure removes the email, the account and the names' );
-
-		$wpdb->delete( $q, array( 'id' => $qid ) );
-		$wpdb->delete( $a, array( 'id' => $aid ) );
+		$qid   = 0;
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $q ) ) ) ) {
+			$wpdb->insert(
+				$q,
+				array(
+					'product_id'   => 1,
+					'author_name'  => 'Asker',
+					'question'     => 'Does it fit?',
+					'status'       => 'approved',
+					'created_at'   => current_time( 'mysql', true ),
+					'author_email' => $email,
+				)
+			);
+			$qid = (int) $wpdb->insert_id;
+		}
+		$export = $this->c->get( 'privacy' )->export( $email, 1 );
+		$groups = wp_list_pluck( $export['data'], 'group_id' );
+		$this->ok( ! in_array( 'rosette_reviews_questions', $groups, true ), "AC13: free's export doesn't read Q&A rows" );
+		if ( $qid ) {
+			$wpdb->delete( $q, array( 'id' => $qid ) );
+		}
 	}
 
 	/**
@@ -668,8 +644,8 @@ final class NDVR_QA_RR00b {
 	 * @return void
 	 */
 	private function ac14_csv() {
-		$guarded = \NdvReviews\Importers\Exporter::csv_cell( '=1+1' );
-		$this->ok( "'=1+1" === $guarded && '=1+1' === \NdvReviews\Importers\Csv::unguard_cell( $guarded ), 'AC14: csv_cell() guards a formula and unguard_cell() reverses it' );
+		$guarded = \RosetteReviews\Importers\Exporter::csv_cell( '=1+1' );
+		$this->ok( "'=1+1" === $guarded && '=1+1' === \RosetteReviews\Importers\Csv::unguard_cell( $guarded ), 'AC14: csv_cell() guards a formula and unguard_cell() reverses it' );
 	}
 
 	/**
@@ -696,7 +672,7 @@ final class NDVR_QA_RR00b {
 		$this->review( $b, 'after@example.invalid', true ); // Stored on A.
 		$page = $this->c->get( 'review_query' )->paginate( array( 'product_id' => $b ) );
 		$this->ok( 2 === (int) $page['total'], 'M3: paginate( B ) shows the pool review and the one still on B', 'total=' . $page['total'] );
-		remove_filter( 'ndv-reviews/review_pool_id', $pool, 10 );
+		remove_filter( 'rosette_reviews_review_pool_id', $pool, 10 );
 
 		// M2: reviews of a still-active pool ahead of an orphan don't hide it.
 		$c      = $this->product( 'Active pool C' );
@@ -707,17 +683,17 @@ final class NDVR_QA_RR00b {
 		$f      = $this->product( 'Old member F' );
 		$old    = $this->pool_filter( $e, $f );
 		$orphan = $this->review( $f, 'orphan@example.invalid', true ); // On E, origin F.
-		remove_filter( 'ndv-reviews/review_pool_id', $old, 10 ); // F no longer pooled.
+		remove_filter( 'rosette_reviews_review_pool_id', $old, 10 ); // F no longer pooled.
 		$all = Pool::orphans( 1000 );
 		$this->ok( in_array( $orphan, $all, true ) && array( $orphan ) === Pool::orphans( 1, $f ), 'M2: orphans() finds the orphan (limit applied after the pool check)' );
 		$this->ok( ! in_array( $this->last_review_on( $c ), $all, true ), 'M2: a still-pooled review is not an orphan' );
-		remove_filter( 'ndv-reviews/review_pool_id', $active, 10 );
+		remove_filter( 'rosette_reviews_review_pool_id', $active, 10 );
 
 		// M1: the Recent Reviews widget shows the incentive pill.
 		$g = $this->product( 'Widget G' );
 		$r = $this->review( $g, 'widget@example.invalid', true );
-		update_comment_meta( $r, '_ndvr_incentive_offered', 'received' );
-		$widget = new \NdvReviews\Integrations\Widgets\RecentReviewsWidget();
+		update_comment_meta( $r, '_rosette_reviews_incentive_offered', 'received' );
+		$widget = new \RosetteReviews\Integrations\Widgets\RecentReviewsWidget();
 		ob_start();
 		$widget->widget(
 			array(
@@ -729,7 +705,7 @@ final class NDVR_QA_RR00b {
 			array( 'limit' => 20 )
 		);
 		$html = (string) ob_get_clean();
-		$this->ok( false !== strpos( $html, 'ndvr-incentive-badge' ), 'M1: the Recent Reviews widget shows the incentive pill' );
+		$this->ok( false !== strpos( $html, 'rosette-reviews-incentive-badge' ), 'M1: the Recent Reviews widget shows the incentive pill' );
 	}
 
 	/**
@@ -767,7 +743,7 @@ final class NDVR_QA_RR00b {
 		};
 		$die  = function () {
 			return function () {
-				throw new NDVR_QA_00b_Die();
+				throw new ROSETTE_REVIEWS_QA_00b_Die();
 			};
 		};
 		add_filter( 'wp_doing_ajax', $ajax );
@@ -775,7 +751,7 @@ final class NDVR_QA_RR00b {
 		ob_start();
 		try {
 			call_user_func( $handler );
-		} catch ( NDVR_QA_00b_Die $e ) {
+		} catch ( ROSETTE_REVIEWS_QA_00b_Die $e ) {
 			unset( $e );
 		}
 		$out = (string) ob_get_clean();
@@ -798,11 +774,11 @@ final class NDVR_QA_RR00b {
 			$scores[ (int) $criterion->id ] = '5';
 		}
 		$_POST    = array(
-			'nonce'         => wp_create_nonce( \NdvReviews\Collection\Landing::NONCE ),
+			'nonce'         => wp_create_nonce( \RosetteReviews\Collection\Landing::NONCE ),
 			'token'         => $raw,
 			'product_id'    => (string) $product_id,
-			'ndvr_consent'  => '1',
-			'ndvr_criteria' => $scores,
+			'rosette_reviews_consent'  => '1',
+			'rosette_reviews_criteria' => $scores,
 			'comment'       => 'List review.',
 		);
 		$_REQUEST = $_POST;
@@ -825,7 +801,7 @@ final class NDVR_QA_RR00b {
 		$f = function ( $pool, $id ) use ( $a, $b ) {
 			return (int) $id === $b ? $a : $pool;
 		};
-		add_filter( 'ndv-reviews/review_pool_id', $f, 10, 2 );
+		add_filter( 'rosette_reviews_review_pool_id', $f, 10, 2 );
 		return $f;
 	}
 
@@ -837,7 +813,7 @@ final class NDVR_QA_RR00b {
 	 */
 	private function positions( $review ) {
 		global $wpdb;
-		$t = $wpdb->prefix . 'ndvr_review_media';
+		$t = $wpdb->prefix . 'rosette_reviews_review_media';
 		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT position FROM `{$t}` WHERE comment_id = %d ORDER BY position ASC", $review ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
@@ -850,7 +826,7 @@ final class NDVR_QA_RR00b {
 	 */
 	private function attachment( $ext, $mime ) {
 		$dir  = wp_upload_dir();
-		$file = trailingslashit( $dir['path'] ) . 'ndvr-qa-' . wp_generate_password( 6, false, false ) . '.' . $ext;
+		$file = trailingslashit( $dir['path'] ) . 'rosette-reviews-qa-' . wp_generate_password( 6, false, false ) . '.' . $ext;
 		if ( 'png' === $ext && function_exists( 'imagecreatetruecolor' ) ) {
 			$im = imagecreatetruecolor( 4, 4 );
 			imagepng( $im, $file );
@@ -861,7 +837,7 @@ final class NDVR_QA_RR00b {
 		$id = wp_insert_attachment(
 			array(
 				'post_mime_type' => $mime,
-				'post_title'     => 'NDVR QA ' . $ext,
+				'post_title'     => 'Rosette QA ' . $ext,
 				'post_status'    => 'inherit',
 			),
 			$file
@@ -919,7 +895,7 @@ final class NDVR_QA_RR00b {
 	 * @return void
 	 */
 	private function override( $name, $content ) {
-		$dir = get_stylesheet_directory() . '/ndv-reviews';
+		$dir = get_stylesheet_directory() . '/rosette-reviews';
 		wp_mkdir_p( $dir );
 		file_put_contents( $dir . '/' . $name, $content );
 		$this->overrides[] = $dir . '/' . $name;
@@ -937,7 +913,7 @@ final class NDVR_QA_RR00b {
 			}
 		}
 		$this->overrides = array();
-		$dir             = get_stylesheet_directory() . '/ndv-reviews';
+		$dir             = get_stylesheet_directory() . '/rosette-reviews';
 		if ( is_dir( $dir ) && 2 === count( (array) scandir( $dir ) ) ) {
 			rmdir( $dir );
 		}
@@ -950,7 +926,7 @@ final class NDVR_QA_RR00b {
 	 * @return string
 	 */
 	private function child( $code ) {
-		$cmd = escapeshellarg( PHP_BINARY ) . ' -d memory_limit=512M ' . escapeshellarg( NDVR_QA_BOOT ) . ' eval ' . escapeshellarg( $code ) . ' 2>&1';
+		$cmd = escapeshellarg( PHP_BINARY ) . ' -d memory_limit=512M ' . escapeshellarg( ROSETTE_REVIEWS_QA_BOOT ) . ' eval ' . escapeshellarg( $code ) . ' 2>&1';
 		return (string) shell_exec( $cmd );
 	}
 
@@ -993,8 +969,8 @@ final class NDVR_QA_RR00b {
 				wp_delete_user( $id );
 			}
 		}
-		$wpdb->query( "DELETE FROM `{$wpdb->prefix}ndvr_review_tokens` WHERE type = 'list' OR ( type = 'order' AND order_id IS NULL )" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		as_unschedule_all_actions( \NdvReviews\Moderation\Actions::MEDIA_CLEANUP_HOOK );
+		$wpdb->query( "DELETE FROM `{$wpdb->prefix}rosette_reviews_review_tokens` WHERE type = 'list' OR ( type = 'order' AND order_id IS NULL )" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		as_unschedule_all_actions( \RosetteReviews\Moderation\Actions::MEDIA_CLEANUP_HOOK );
 		$this->line( 'cleanup: fixtures removed' );
 	}
 
@@ -1026,7 +1002,7 @@ final class NDVR_QA_RR00b {
 	}
 }
 
-$ndvr_qa_ok = ( new NDVR_QA_RR00b() )->run();
-if ( defined( 'WP_CLI' ) && WP_CLI && ! $ndvr_qa_ok ) {
+$rosette_reviews_qa_ok = ( new ROSETTE_REVIEWS_QA_RR00b() )->run();
+if ( defined( 'WP_CLI' ) && WP_CLI && ! $rosette_reviews_qa_ok ) {
 	\WP_CLI::halt( 1 );
 }

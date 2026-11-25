@@ -2,12 +2,12 @@
 /**
  * Elementor widget: reviews marquee.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Integrations\Elementor\Widgets;
+namespace RosetteReviews\Integrations\Elementor\Widgets;
 
-use NdvReviews\Plugin;
+use RosetteReviews\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,7 +24,7 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 	 * @return string
 	 */
 	public function get_name() {
-		return 'ndvr-marquee';
+		return 'rosette-reviews-marquee';
 	}
 
 	/**
@@ -51,7 +51,7 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 	 * @return string[]
 	 */
 	public function get_categories() {
-		return array( 'ndv-reviews' );
+		return array( 'rosette-reviews' );
 	}
 
 	/**
@@ -61,7 +61,7 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 	 * @return string[]
 	 */
 	public function get_style_depends() {
-		return array( 'ndvr-display', 'ndvr-marquee' );
+		return array( 'rosette-reviews-display', 'rosette-reviews-marquee' );
 	}
 
 	/**
@@ -70,7 +70,7 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 	 * @return string[]
 	 */
 	public function get_script_depends() {
-		return array( 'ndvr-marquee' );
+		return array( 'rosette-reviews-marquee' );
 	}
 
 	/**
@@ -210,14 +210,14 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 			array(
 				'name'     => 'card_background',
 				'types'    => array( 'classic', 'gradient' ),
-				'selector' => '{{WRAPPER}} .ndvr-marquee-card',
+				'selector' => '{{WRAPPER}} .rosette-reviews-marquee-card',
 			)
 		);
 		$this->add_group_control(
 			\Elementor\Group_Control_Border::get_type(),
 			array(
 				'name'     => 'card_border',
-				'selector' => '{{WRAPPER}} .ndvr-marquee-card',
+				'selector' => '{{WRAPPER}} .rosette-reviews-marquee-card',
 			)
 		);
 		$this->add_control(
@@ -227,7 +227,7 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 				'type'       => \Elementor\Controls_Manager::SLIDER,
 				'size_units' => array( 'px' ),
 				'range'      => array( 'px' => array( 'min' => 0, 'max' => 40 ) ),
-				'selectors'  => array( '{{WRAPPER}} .ndvr-marquee-card' => 'border-radius: {{SIZE}}{{UNIT}};' ),
+				'selectors'  => array( '{{WRAPPER}} .rosette-reviews-marquee-card' => 'border-radius: {{SIZE}}{{UNIT}};' ),
 			)
 		);
 		$this->add_control(
@@ -236,14 +236,14 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 				'label'      => __( 'Card padding', 'rosette-reviews' ),
 				'type'       => \Elementor\Controls_Manager::DIMENSIONS,
 				'size_units' => array( 'px', 'em', '%' ),
-				'selectors'  => array( '{{WRAPPER}} .ndvr-marquee-card' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ),
+				'selectors'  => array( '{{WRAPPER}} .rosette-reviews-marquee-card' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ),
 			)
 		);
 		$this->add_group_control(
 			\Elementor\Group_Control_Box_Shadow::get_type(),
 			array(
 				'name'     => 'card_shadow',
-				'selector' => '{{WRAPPER}} .ndvr-marquee-card',
+				'selector' => '{{WRAPPER}} .rosette-reviews-marquee-card',
 			)
 		);
 		$this->add_control(
@@ -253,15 +253,15 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 				'type'       => \Elementor\Controls_Manager::SLIDER,
 				'size_units' => array( 'px' ),
 				'range'      => array( 'px' => array( 'min' => 180, 'max' => 480 ) ),
-				'selectors'  => array( '{{WRAPPER}} .ndvr-marquee-card' => 'width: {{SIZE}}{{UNIT}};' ),
+				'selectors'  => array( '{{WRAPPER}} .rosette-reviews-marquee-card' => 'width: {{SIZE}}{{UNIT}};' ),
 			)
 		);
-		$this->add_color_control( 'name_color', __( 'Reviewer name color', 'rosette-reviews' ), '.ndvr-marquee-name' );
-		$this->add_typography_control( 'name_typography', '.ndvr-marquee-name' );
-		$this->add_color_control( 'verified_color', __( 'Verified badge color', 'rosette-reviews' ), '.ndvr-marquee-verified' );
-		$this->add_color_control( 'stars_color', __( 'Stars color', 'rosette-reviews' ), array( '.ndvr-marquee-stars .ndvr-star-full', '.ndvr-marquee-stars .ndvr-star-half::after' ) );
-		$this->add_color_control( 'body_color', __( 'Review text color', 'rosette-reviews' ), '.ndvr-marquee-body' );
-		$this->add_typography_control( 'body_typography', '.ndvr-marquee-body' );
+		$this->add_color_control( 'name_color', __( 'Reviewer name color', 'rosette-reviews' ), '.rosette-reviews-marquee-name' );
+		$this->add_typography_control( 'name_typography', '.rosette-reviews-marquee-name' );
+		$this->add_color_control( 'verified_color', __( 'Verified badge color', 'rosette-reviews' ), '.rosette-reviews-marquee-verified' );
+		$this->add_color_control( 'stars_color', __( 'Stars color', 'rosette-reviews' ), array( '.rosette-reviews-marquee-stars .rosette-reviews-star-full', '.rosette-reviews-marquee-stars .rosette-reviews-star-half::after' ) );
+		$this->add_color_control( 'body_color', __( 'Review text color', 'rosette-reviews' ), '.rosette-reviews-marquee-body' );
+		$this->add_typography_control( 'body_typography', '.rosette-reviews-marquee-body' );
 		$this->end_controls_section();
 	}
 
@@ -293,6 +293,6 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 				'rows'       => isset( $settings['rows'] ) ? (int) $settings['rows'] : 1,
 			)
 		);
-		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- widget output is escaped at source.
+		echo wp_kses( $html, \RosetteReviews\Display\Html::allowed_html() );
 	}
 }

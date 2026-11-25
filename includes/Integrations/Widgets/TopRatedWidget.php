@@ -2,12 +2,12 @@
 /**
  * Classic widget: top-rated products.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Integrations\Widgets;
+namespace RosetteReviews\Integrations\Widgets;
 
-use NdvReviews\Display\Html;
+use RosetteReviews\Display\Html;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ class TopRatedWidget extends \WP_Widget {
 	 */
 	public function __construct() {
 		parent::__construct(
-			'ndvr_top_rated',
+			'rosette_reviews_top_rated',
 			__( 'Rosette Reviews: Top-Rated Products', 'rosette-reviews' ),
 			array( 'description' => __( 'Your highest-rated products.', 'rosette-reviews' ) )
 		);
@@ -59,25 +59,25 @@ class TopRatedWidget extends \WP_Widget {
 			return;
 		}
 
-		wp_enqueue_style( 'ndvr-display', NDVR_URL . 'assets/css/display.css', array( 'ndvr-tokens' ), NDVR_VERSION );
+		wp_enqueue_style( 'rosette-reviews-display', ROSETTE_REVIEWS_URL . 'assets/css/display.css', array( 'rosette-reviews-tokens' ), ROSETTE_REVIEWS_VERSION );
 
-		echo $args['before_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo wp_kses_post( $args['before_widget'] );
 		$title = ! empty( $instance['title'] ) ? $instance['title'] : __( 'Top-rated products', 'rosette-reviews' );
-		echo $args['before_title'] . esc_html( $title ) . $args['after_title']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo wp_kses_post( $args['before_title'] ) . esc_html( $title ) . wp_kses_post( $args['after_title'] );
 
-		echo '<ul class="ndvr-top-rated" style="list-style:none;margin:0;padding:0;">';
+		echo '<ul class="rosette-reviews-top-rated" style="list-style:none;margin:0;padding:0;">';
 		foreach ( $products as $product ) {
 			$avg = (float) get_post_meta( $product->ID, '_wc_average_rating', true );
 			echo '<li style="padding:8px 0;display:flex;align-items:center;gap:10px;">';
 			$thumb = get_the_post_thumbnail( $product->ID, array( 40, 40 ) );
-			echo $thumb; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo wp_kses( $thumb, \RosetteReviews\Display\Html::allowed_html() );
 			echo '<span><a href="' . esc_url( get_permalink( $product->ID ) ) . '" style="text-decoration:none;">' . esc_html( get_the_title( $product->ID ) ) . '</a><br>';
-			echo Html::stars( $avg ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo wp_kses( Html::stars( $avg ), \RosetteReviews\Display\Html::allowed_html() );
 			echo '</span></li>';
 		}
 		echo '</ul>';
 
-		echo $args['after_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo wp_kses_post( $args['after_widget'] );
 	}
 
 	/**

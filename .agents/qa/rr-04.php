@@ -10,23 +10,23 @@
  *
  * Not shipped: `.agents` is in .distignore.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DevelopmentFunctions, WordPress.Security.NonceVerification -- QA script, never shipped.
 
-use NdvReviews\Requests\OrderActions;
+use RosetteReviews\Requests\OrderActions;
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! defined( 'NDVR_QA_BOOT' ) && file_exists( dirname( ABSPATH ) . '/boot.php' ) ) {
-	define( 'NDVR_QA_BOOT', dirname( ABSPATH ) . '/boot.php' );
+if ( ! defined( 'ROSETTE_REVIEWS_QA_BOOT' ) && file_exists( dirname( ABSPATH ) . '/boot.php' ) ) {
+	define( 'ROSETTE_REVIEWS_QA_BOOT', dirname( ABSPATH ) . '/boot.php' );
 }
 
 /**
  * The harness.
  */
-final class NDVR_QA_RR04 {
+final class ROSETTE_REVIEWS_QA_RR04 {
 
 	/**
 	 * Counts.
@@ -76,7 +76,7 @@ final class NDVR_QA_RR04 {
 	 * @return bool
 	 */
 	public function run() {
-		if ( defined( 'NDVR_QA_LEGACY_CHILD' ) ) {
+		if ( defined( 'ROSETTE_REVIEWS_QA_LEGACY_CHILD' ) ) {
 			return $this->legacy_child();
 		}
 		if ( ! class_exists( OrderActions::class ) || ! function_exists( 'wc_create_order' ) ) {
@@ -114,7 +114,7 @@ final class NDVR_QA_RR04 {
 	 * @return object
 	 */
 	private function c() {
-		return \NdvReviews\Plugin::instance()->container();
+		return \RosetteReviews\Plugin::instance()->container();
 	}
 
 	/**
@@ -132,8 +132,8 @@ final class NDVR_QA_RR04 {
 	 * @return void
 	 */
 	private function setup() {
-		$this->saved['settings'] = get_option( NDVR_OPTION_SETTINGS, null );
-		$this->saved['suppress'] = get_option( \NdvReviews\Requests\Mailer::SUPPRESS_OPTION, null );
+		$this->saved['settings'] = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, null );
+		$this->saved['suppress'] = get_option( \RosetteReviews\Requests\Mailer::SUPPRESS_OPTION, null );
 		$this->settings(
 			array(
 				'reminder_enabled'    => false,
@@ -198,7 +198,7 @@ final class NDVR_QA_RR04 {
 	 */
 	private function rows( $order_id ) {
 		global $wpdb;
-		$t = \NdvReviews\Support\Db::table( 'requests' );
+		$t = \RosetteReviews\Support\Db::table( 'requests' );
 		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$t}` WHERE order_id = %d ORDER BY id ASC", $order_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
@@ -211,8 +211,8 @@ final class NDVR_QA_RR04 {
 	 */
 	private function backdate( $id, $seconds ) {
 		global $wpdb;
-		$wpdb->update( \NdvReviews\Support\Db::table( 'requests' ), array( 'sent_at' => gmdate( 'Y-m-d H:i:s', time() - $seconds ) ), array( 'id' => $id ) );
-		delete_transient( 'ndvr_request_stats_90' );
+		$wpdb->update( \RosetteReviews\Support\Db::table( 'requests' ), array( 'sent_at' => gmdate( 'Y-m-d H:i:s', time() - $seconds ) ), array( 'id' => $id ) );
+		delete_transient( 'rosette_reviews_request_stats_90' );
 	}
 
 	/**
@@ -265,9 +265,9 @@ final class NDVR_QA_RR04 {
 		$flag  = static function () {
 			return true;
 		};
-		add_filter( 'ndv-reviews/order_already_requested', $flag );
+		add_filter( 'rosette_reviews_order_already_requested', $flag );
 		do_action( 'woocommerce_order_action_' . OrderActions::ACTION, $other );
-		remove_filter( 'ndv-reviews/order_already_requested', $flag );
+		remove_filter( 'rosette_reviews_order_already_requested', $flag );
 		$this->ok( false !== strpos( $this->take_notice(), 'This order already had a review request from another sender.' ), 'Single: the notice mentions another sender' );
 	}
 
@@ -298,16 +298,16 @@ final class NDVR_QA_RR04 {
 	 */
 	private function ac8_capability() {
 		$deny = static function ( $cap, $context ) {
-			return 'reminders' === $context ? 'ndvr_qa_missing_cap' : $cap;
+			return 'reminders' === $context ? 'rosette_reviews_qa_missing_cap' : $cap;
 		};
-		add_filter( 'ndv-reviews/manage_capability', $deny, 10, 2 );
+		add_filter( 'rosette_reviews_manage_capability', $deny, 10, 2 );
 		$order   = $this->order();
 		do_action( 'woocommerce_order_action_' . OrderActions::ACTION, $order );
 		$url     = 'https://qa.local/wp-admin/admin.php?page=wc-orders';
 		$back    = apply_filters( 'handle_bulk_actions-woocommerce_page_wc-orders', $url, OrderActions::ACTION, array( $order->get_id() ) );
 		$actions = apply_filters( 'woocommerce_order_actions', array(), $order );
 		$bulk    = apply_filters( 'bulk_actions-woocommerce_page_wc-orders', array() );
-		remove_filter( 'ndv-reviews/manage_capability', $deny, 10 );
+		remove_filter( 'rosette_reviews_manage_capability', $deny, 10 );
 
 		$this->ok( ! $this->rows( $order->get_id() ), 'AC8: the order action adds no row' );
 		$this->ok( $url === $back && ! $this->rows( $order->get_id() ), 'AC8: the bulk handler returns the redirect unchanged, no rows' );
@@ -397,9 +397,9 @@ final class NDVR_QA_RR04 {
 		$small = static function () {
 			return 3;
 		};
-		add_filter( 'ndv-reviews/manual_bulk_limit', $small );
+		add_filter( 'rosette_reviews_manual_bulk_limit', $small );
 		apply_filters( 'handle_bulk_actions-woocommerce_page_wc-orders', 'x', OrderActions::ACTION, $ids );
-		remove_filter( 'ndv-reviews/manual_bulk_limit', $small );
+		remove_filter( 'rosette_reviews_manual_bulk_limit', $small );
 		$notice = $this->take_notice();
 		$this->ok( false !== strpos( $notice, 'Skipped 3:' ) && false !== strpos( $notice, 'Only the first 3 orders were processed. Select up to 3 at a time.' ), 'AC10: only the limit is processed and the notice says so: "' . $notice . '"' );
 
@@ -424,9 +424,9 @@ final class NDVR_QA_RR04 {
 		$flag = static function () {
 			return true;
 		};
-		add_filter( 'ndv-reviews/order_already_requested', $flag );
+		add_filter( 'rosette_reviews_order_already_requested', $flag );
 		apply_filters( 'handle_bulk_actions-woocommerce_page_wc-orders', 'x', OrderActions::ACTION, array( $pro->get_id() ) );
-		remove_filter( 'ndv-reviews/order_already_requested', $flag );
+		remove_filter( 'rosette_reviews_order_already_requested', $flag );
 		$this->ok( false !== strpos( $this->take_notice(), 'already asked' ) && ! $this->rows( $pro->get_id() ), 'AC11: order_already_requested true is skipped the same way' );
 	}
 
@@ -534,7 +534,7 @@ final class NDVR_QA_RR04 {
 	 */
 	private function row( $id ) {
 		global $wpdb;
-		$t = \NdvReviews\Support\Db::table( 'requests' );
+		$t = \RosetteReviews\Support\Db::table( 'requests' );
 		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `{$t}` WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
@@ -597,10 +597,10 @@ final class NDVR_QA_RR04 {
 		$stop = static function () {
 			return new \WP_Error( 'qa_custom_stop', 'Custom stop.' );
 		};
-		add_filter( 'ndv-reviews/request_eligible', $stop );
+		add_filter( 'rosette_reviews_request_eligible', $stop );
 		$other = $this->order();
 		do_action( 'woocommerce_order_action_' . OrderActions::ACTION, $other );
-		remove_filter( 'ndv-reviews/request_eligible', $stop );
+		remove_filter( 'rosette_reviews_request_eligible', $stop );
 		$notice = $this->take_notice();
 		$this->ok( false !== strpos( $notice, ': Custom stop.' ) && false === strpos( $notice, '..' ), 'R4-2: "' . $notice . '" ends with one full stop' );
 	}
@@ -612,16 +612,16 @@ final class NDVR_QA_RR04 {
 	 * @return void
 	 */
 	private function ac2_legacy() {
-		if ( ! defined( 'NDVR_QA_BOOT' ) || ! function_exists( 'shell_exec' ) ) {
-			$this->line( 'SKIP: AC1/AC2 storage children (needs NDVR_QA_BOOT).' );
+		if ( ! defined( 'ROSETTE_REVIEWS_QA_BOOT' ) || ! function_exists( 'shell_exec' ) ) {
+			$this->line( 'SKIP: AC1/AC2 storage children (needs ROSETTE_REVIEWS_QA_BOOT).' );
 			return;
 		}
 		$was = get_option( 'woocommerce_custom_orders_table_enabled', 'no' );
 		foreach ( array( 'hpos' => 'yes', 'legacy' => 'no' ) as $mode => $option ) {
 			$this->raw_option( 'woocommerce_custom_orders_table_enabled', $option );
-			$prepend = dirname( NDVR_QA_BOOT ) . '/rr04-prepend.php';
-			file_put_contents( $prepend, "<?php\ndefine( 'NDVR_QA_LEGACY_CHILD', 1 );\ndefine( 'NDVR_QA_ORDER_MODE', '{$mode}' );\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-			$cmd = escapeshellarg( PHP_BINARY ) . ' -d memory_limit=512M -d ' . escapeshellarg( 'auto_prepend_file=' . $prepend ) . ' ' . escapeshellarg( NDVR_QA_BOOT ) . ' run ' . escapeshellarg( __FILE__ ) . ' 1 2>&1';
+			$prepend = dirname( ROSETTE_REVIEWS_QA_BOOT ) . '/rr04-prepend.php';
+			file_put_contents( $prepend, "<?php\ndefine( 'ROSETTE_REVIEWS_QA_LEGACY_CHILD', 1 );\ndefine( 'ROSETTE_REVIEWS_QA_ORDER_MODE', '{$mode}' );\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			$cmd = escapeshellarg( PHP_BINARY ) . ' -d memory_limit=512M -d ' . escapeshellarg( 'auto_prepend_file=' . $prepend ) . ' ' . escapeshellarg( ROSETTE_REVIEWS_QA_BOOT ) . ' run ' . escapeshellarg( __FILE__ ) . ' 1 2>&1';
 			$out = (string) shell_exec( $cmd );
 			wp_delete_file( $prepend );
 			$label = 'hpos' === $mode ? 'AC1 (HPOS)' : 'AC2 (legacy)';
@@ -669,7 +669,7 @@ final class NDVR_QA_RR04 {
 		$this->setup();
 		try {
 			$hpos = \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
-			$want = defined( 'NDVR_QA_ORDER_MODE' ) && 'hpos' === NDVR_QA_ORDER_MODE;
+			$want = defined( 'ROSETTE_REVIEWS_QA_ORDER_MODE' ) && 'hpos' === ROSETTE_REVIEWS_QA_ORDER_MODE;
 			$say( $want === $hpos, 'order storage is ' . ( $hpos ? 'HPOS' : 'legacy posts' ) );
 			$order = $this->order();
 			global $wpdb;
@@ -700,11 +700,11 @@ final class NDVR_QA_RR04 {
 	 */
 	private function teardown() {
 		global $wpdb;
-		$t = \NdvReviews\Support\Db::table( 'requests' );
+		$t = \RosetteReviews\Support\Db::table( 'requests' );
 		foreach ( $this->fx['orders'] as $id ) {
 			foreach ( $this->rows( $id ) as $row ) {
-				as_unschedule_all_actions( \NdvReviews\Requests\Scheduler::SEND_HOOK, array( (int) $row->id ) );
-				as_unschedule_all_actions( \NdvReviews\Requests\Scheduler::SEND_HOOK, array( 'request_id' => (int) $row->id ) );
+				as_unschedule_all_actions( \RosetteReviews\Requests\Scheduler::SEND_HOOK, array( (int) $row->id ) );
+				as_unschedule_all_actions( \RosetteReviews\Requests\Scheduler::SEND_HOOK, array( 'request_id' => (int) $row->id ) );
 			}
 			$wpdb->delete( $t, array( 'order_id' => $id ) );
 			$order = wc_get_order( $id );
@@ -719,14 +719,14 @@ final class NDVR_QA_RR04 {
 			wp_delete_post( $id, true );
 		}
 		if ( null === $this->saved['settings'] ) {
-			delete_option( NDVR_OPTION_SETTINGS );
+			delete_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
 		} else {
-			update_option( NDVR_OPTION_SETTINGS, $this->saved['settings'] );
+			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $this->saved['settings'] );
 		}
 		if ( null === $this->saved['suppress'] ) {
-			delete_option( \NdvReviews\Requests\Mailer::SUPPRESS_OPTION );
+			delete_option( \RosetteReviews\Requests\Mailer::SUPPRESS_OPTION );
 		} else {
-			update_option( \NdvReviews\Requests\Mailer::SUPPRESS_OPTION, $this->saved['suppress'], false );
+			update_option( \RosetteReviews\Requests\Mailer::SUPPRESS_OPTION, $this->saved['suppress'], false );
 		}
 		delete_transient( OrderActions::NOTICE_PREFIX . get_current_user_id() );
 	}
@@ -754,4 +754,4 @@ final class NDVR_QA_RR04 {
 	}
 }
 
-( new NDVR_QA_RR04() )->run();
+( new ROSETTE_REVIEWS_QA_RR04() )->run();

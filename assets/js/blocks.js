@@ -71,12 +71,12 @@
 		} );
 	}
 
-	simpleBlock( 'ndv-reviews/summary', __( 'Rosette Reviews: Summary', 'rosette-reviews' ), __( 'Source', 'rosette-reviews' ) );
-	simpleBlock( 'ndv-reviews/stars', __( 'Rosette Reviews: Stars', 'rosette-reviews' ), __( 'Source', 'rosette-reviews' ) );
-	simpleBlock( 'ndv-reviews/transparency', __( 'Rosette Reviews: How reviews work', 'rosette-reviews' ), __( 'Source', 'rosette-reviews' ), storeControl );
-	simpleBlock( 'ndv-reviews/form', __( 'Rosette Reviews: Form', 'rosette-reviews' ), __( 'Form', 'rosette-reviews' ) );
+	simpleBlock( 'rosette-reviews/summary', __( 'Rosette Reviews: Summary', 'rosette-reviews' ), __( 'Source', 'rosette-reviews' ) );
+	simpleBlock( 'rosette-reviews/stars', __( 'Rosette Reviews: Stars', 'rosette-reviews' ), __( 'Source', 'rosette-reviews' ) );
+	simpleBlock( 'rosette-reviews/transparency', __( 'Rosette Reviews: How reviews work', 'rosette-reviews' ), __( 'Source', 'rosette-reviews' ), storeControl );
+	simpleBlock( 'rosette-reviews/form', __( 'Rosette Reviews: Form', 'rosette-reviews' ), __( 'Form', 'rosette-reviews' ) );
 
-	blocks.registerBlockType( 'ndv-reviews/reviews', {
+	blocks.registerBlockType( 'rosette-reviews/reviews', {
 		apiVersion: 2,
 		title: __( 'Rosette Reviews: Reviews', 'rosette-reviews' ),
 		icon: icon,
@@ -86,7 +86,7 @@
 			per_page: { type: 'number', default: 10 },
 			orderby: { type: 'string', default: 'recent' }
 		},
-		edit: editor( 'ndv-reviews/reviews', __( 'Reviews', 'rosette-reviews' ), function ( props ) {
+		edit: editor( 'rosette-reviews/reviews', __( 'Reviews', 'rosette-reviews' ), function ( props ) {
 			return [
 				productControl( props ),
 				el( RangeControl, {
@@ -126,7 +126,7 @@
 		return v || 'left';
 	}
 
-	blocks.registerBlockType( 'ndv-reviews/marquee', {
+	blocks.registerBlockType( 'rosette-reviews/marquee', {
 		apiVersion: 2,
 		title: __( 'Rosette Reviews: Reviews Marquee', 'rosette-reviews' ),
 		icon: icon,
@@ -145,7 +145,7 @@
 			pause: { type: 'boolean', default: true },
 			rows: { type: 'number', default: 1 }
 		},
-		edit: editor( 'ndv-reviews/marquee', __( 'Marquee', 'rosette-reviews' ), function ( props ) {
+		edit: editor( 'rosette-reviews/marquee', __( 'Marquee', 'rosette-reviews' ), function ( props ) {
 			var a = props.attributes;
 			var set = props.setAttributes;
 			return [

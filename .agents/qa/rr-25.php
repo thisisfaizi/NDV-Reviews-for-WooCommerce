@@ -8,19 +8,19 @@
  * builds its Product node with its own generate_product_data() and prints
  * it with output_structured_data(), as on a product page.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
 // phpcs:disable WordPress.PHP.DevelopmentFunctions, WordPress.Security.NonceVerification, WordPress.WP.GlobalVariablesOverride.Prohibited -- QA script, never shipped.
 
-use NdvReviews\Schema\JsonLd;
+use RosetteReviews\Schema\JsonLd;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * The harness.
  */
-final class NDVR_QA_RR25 {
+final class ROSETTE_REVIEWS_QA_RR25 {
 
 	/**
 	 * Counts.
@@ -63,12 +63,12 @@ final class NDVR_QA_RR25 {
 	 * @return bool
 	 */
 	public function run() {
-		if ( ! method_exists( JsonLd::class, 'identifiers_for' ) || ! defined( 'NDVR_API' ) || NDVR_API < 16 ) {
-			$this->line( 'ABORT: free with RR-25 (NDVR_API 16) must be active.' );
+		if ( ! method_exists( JsonLd::class, 'identifiers_for' ) || ! defined( 'ROSETTE_REVIEWS_API' ) || ROSETTE_REVIEWS_API < 16 ) {
+			$this->line( 'ABORT: free with RR-25 (ROSETTE_REVIEWS_API 16) must be active.' );
 			return false;
 		}
 		ob_start();
-		$this->saved = get_option( NDVR_OPTION_SETTINGS, null );
+		$this->saved = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, null );
 		$this->set(
 			array(
 				'schema_mode'         => 'auto',
@@ -107,7 +107,7 @@ final class NDVR_QA_RR25 {
 	 * @return JsonLd
 	 */
 	private function j() {
-		return \NdvReviews\Plugin::instance()->container()->get( 'json_ld' );
+		return \RosetteReviews\Plugin::instance()->container()->get( 'json_ld' );
 	}
 
 	/**
@@ -129,9 +129,9 @@ final class NDVR_QA_RR25 {
 			wc_delete_attribute( $this->attribute );
 		}
 		if ( null === $this->saved ) {
-			delete_option( NDVR_OPTION_SETTINGS );
+			delete_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
 		} else {
-			update_option( NDVR_OPTION_SETTINGS, $this->saved );
+			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $this->saved );
 		}
 		wp_reset_query();
 	}
@@ -168,9 +168,9 @@ final class NDVR_QA_RR25 {
 			$adds[] = $add;
 			return $add;
 		};
-		add_filter( 'ndv-reviews/schema_identifiers', $spy );
+		add_filter( 'rosette_reviews_schema_identifiers', $spy );
 		$node = $this->woo_node( $id );
-		remove_filter( 'ndv-reviews/schema_identifiers', $spy );
+		remove_filter( 'rosette_reviews_schema_identifiers', $spy );
 		$json = (string) wp_json_encode( $node );
 		$this->ok( '4006381333931' === ( $node['gtin'] ?? '' ) && 1 === substr_count( $json, '"gtin"' ) && array( array() ) === $adds, 'AC1: WooCommerce\'s native GTIN appears once and our callback adds nothing (empty $add)' );
 	}
@@ -276,7 +276,7 @@ final class NDVR_QA_RR25 {
 		delete_transient( 'wc_attribute_taxonomies' );
 		\WC_Cache_Helper::invalidate_cache_group( 'woocommerce-attributes' );
 		$this->set( array( 'schema_brand_source' => 'pa_rr25brand' ) );
-		$stored = \NdvReviews\Plugin::instance()->container()->get( 'settings' )->get( 'schema_brand_source' );
+		$stored = \RosetteReviews\Plugin::instance()->container()->get( 'settings' )->get( 'schema_brand_source' );
 		$id     = $this->product( 'RR25 Brand', array( 'terms' => array( 'pa_rr25brand' => 'Fernhill' ) ) );
 		$node   = $this->woo_node( $id );
 		$this->ok( 'pa_rr25brand' === JsonLd::sanitize_brand_source( $stored ) && array( '@type' => 'Brand', 'name' => 'Fernhill' ) === ( $node['brand'] ?? null ), 'AC5: with the brand source pa_rr25brand, the node gets {"@type":"Brand","name":"Fernhill"}' );
@@ -412,12 +412,12 @@ final class NDVR_QA_RR25 {
 	 * @return void
 	 */
 	private function settings_card() {
-		$marker = \NdvReviews\Admin\SettingsFields::MARKER;
+		$marker = \RosetteReviews\Admin\SettingsFields::MARKER;
 		ob_start();
-		\NdvReviews\Admin\SettingsFields::render_card_fields( 'settings', 'seo', (array) get_option( NDVR_OPTION_SETTINGS, array() ) );
+		\RosetteReviews\Admin\SettingsFields::render_card_fields( 'settings', 'seo', (array) get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array() ) );
 		$html = (string) ob_get_clean();
 		preg_match_all( '#name="' . preg_quote( $marker, '#' ) . '\[\]" value="([a-z0-9_]+)"#', $html, $mk );
-		$saved = \NdvReviews\Admin\SettingsFields::sanitize_page(
+		$saved = \RosetteReviews\Admin\SettingsFields::sanitize_page(
 			'settings',
 			array(
 				$marker               => $mk[1],
@@ -426,7 +426,7 @@ final class NDVR_QA_RR25 {
 				'schema_brand_source' => 'not_a_taxonomy',
 			)
 		);
-		$this->ok( 3 === count( array_intersect( array( 'schema_gtin_meta', 'schema_mpn_meta', 'schema_brand_source' ), $mk[1] ) ) && '_gtinscript' === $saved['schema_gtin_meta'] && 'mympnkey' === $saved['schema_mpn_meta'] && 'auto' === $saved['schema_brand_source'] && false !== strpos( $html, 'list="ndvr-gtin-keys"' ), 'Settings: the three fields are on the SEO card with markers; meta keys keep only safe characters; an unknown brand source falls back to automatic' );
+		$this->ok( 3 === count( array_intersect( array( 'schema_gtin_meta', 'schema_mpn_meta', 'schema_brand_source' ), $mk[1] ) ) && '_gtinscript' === $saved['schema_gtin_meta'] && 'mympnkey' === $saved['schema_mpn_meta'] && 'auto' === $saved['schema_brand_source'] && false !== strpos( $html, 'list="rosette-reviews-gtin-keys"' ), 'Settings: the three fields are on the SEO card with markers; meta keys keep only safe characters; an unknown brand source falls back to automatic' );
 	}
 
 	/**
@@ -465,14 +465,14 @@ final class NDVR_QA_RR25 {
 			)
 		);
 		$this->rate( $master );
-		$groups = get_option( 'ndv_reviews_pro_groups', null );
-		update_option( 'ndv_reviews_pro_groups', array( $child => $master ) );
-		$pooled = \NdvReviews\Reviews\Pool::resolve_id( $child ) === $master;
+		$groups = get_option( 'rosette_reviews_pro_groups', null );
+		update_option( 'rosette_reviews_pro_groups', array( $child => $master ) );
+		$pooled = \RosetteReviews\Reviews\Pool::resolve_id( $child ) === $master;
 		$node   = $pooled ? $this->standalone( $child ) : null;
 		if ( null === $groups ) {
-			delete_option( 'ndv_reviews_pro_groups' );
+			delete_option( 'rosette_reviews_pro_groups' );
 		} else {
-			update_option( 'ndv_reviews_pro_groups', $groups );
+			update_option( 'rosette_reviews_pro_groups', $groups );
 		}
 		if ( $pooled ) {
 			$this->ok( is_array( $node ) && 'RR25 Pool child' === ( $node['name'] ?? '' ) && '4006381333931' === ( $node['gtin'] ?? '' ) && 'CHILD-1' === ( $node['mpn'] ?? '' ) && isset( $node['aggregateRating'] ), 'M1: on a pooled product\'s page the standalone node names that product and carries its identifiers, with the pool\'s rating' );
@@ -488,9 +488,9 @@ final class NDVR_QA_RR25 {
 			$a['gtin'] = '96385074';
 			return $a;
 		};
-		add_filter( 'ndv-reviews/schema_identifiers', $wide );
+		add_filter( 'rosette_reviews_schema_identifiers', $wide );
 		$filtered = $j->identifiers_for( $p, array( 'gtin12' => '036000291452' ), 'woo' );
-		remove_filter( 'ndv-reviews/schema_identifiers', $wide );
+		remove_filter( 'rosette_reviews_schema_identifiers', $wide );
 		$this->ok( ! isset( $add['gtin'] ) && ! isset( $filtered['name'] ) && ! isset( $filtered['gtin'] ) && 'CHILD-1' === ( $filtered['mpn'] ?? '' ), 'm2/m7: a node with gtin13 or gtin12 gets no second GTIN, even through the filter, which can\'t add other keys' );
 
 		// m3 + m4: an array in the meta, and an all-zero GTIN, add nothing (and warn nothing).
@@ -551,7 +551,7 @@ final class NDVR_QA_RR25 {
 	 * @return void
 	 */
 	private function set( array $values ) {
-		\NdvReviews\Plugin::instance()->container()->get( 'settings' )->update( $values );
+		\RosetteReviews\Plugin::instance()->container()->get( 'settings' )->update( $values );
 	}
 
 	/**
@@ -601,9 +601,9 @@ final class NDVR_QA_RR25 {
 			)
 		);
 		update_comment_meta( $c, 'rating', 5 );
-		update_comment_meta( $c, '_ndvr_overall_rating', 5 );
+		update_comment_meta( $c, '_rosette_reviews_overall_rating', 5 );
 		$this->fx['comments'][] = $c;
-		\NdvReviews\Plugin::instance()->container()->get( 'rating_cache' )->recalc_product( $id );
+		\RosetteReviews\Plugin::instance()->container()->get( 'rating_cache' )->recalc_product( $id );
 	}
 
 	/**
@@ -677,9 +677,9 @@ final class NDVR_QA_RR25 {
 			unset( $data['aggregateRating'], $data['review'] );
 			return $data;
 		};
-		add_filter( 'ndv-reviews/json_ld', $strip );
+		add_filter( 'rosette_reviews_json_ld', $strip );
 		$after = $this->standalone( $id );
-		remove_filter( 'ndv-reviews/json_ld', $strip );
+		remove_filter( 'rosette_reviews_json_ld', $strip );
 		$this->ok( is_array( $before ) && ! empty( $before['aggregateRating'] ) && null === $after, 'RR-19 m7: when a json_ld filter removes the rating and the reviews, no Product node is printed' );
 	}
 	/**
@@ -716,4 +716,4 @@ final class NDVR_QA_RR25 {
 	}
 }
 
-( new NDVR_QA_RR25() )->run();
+( new ROSETTE_REVIEWS_QA_RR25() )->run();

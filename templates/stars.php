@@ -2,21 +2,21 @@
 /**
  * Aggregate star rating + count.
  *
- * Override: copy to yourtheme/ndv-reviews/stars.php
+ * Override: copy to yourtheme/rosette-reviews/stars.php
  *
  * @var float $average Average rating.
  * @var int   $count   Review count.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-use NdvReviews\Display\Html;
+use RosetteReviews\Display\Html;
 
 defined( 'ABSPATH' ) || exit;
 ?>
-<span class="ndvr-stars-inline">
-	<?php echo Html::stars( $average ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-	<span class="ndvr-stars-count">
+<span class="rosette-reviews-stars-inline">
+	<?php echo wp_kses( Html::stars( $average ), \RosetteReviews\Display\Html::allowed_html() ); ?>
+	<span class="rosette-reviews-stars-count">
 		<?php
 		if ( $count > 0 ) {
 			/* translators: %s: number of reviews. */

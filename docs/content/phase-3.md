@@ -1,13 +1,13 @@
 # Phase 3 — Requests + Reliability + Collection Link {badge:wip:CODE-COMPLETE}
 
-> **Goal (build-plan §15, §21):** Action-Scheduler request queue, `ndvr_requests`, customizable template, test-send, log + retry, unsubscribe, health check — plus the tokenized multi-product review-collection link with its no-login landing page.
+> **Goal (build-plan §15, §21):** Action-Scheduler request queue, `rosette_reviews_requests`, customizable template, test-send, log + retry, unsubscribe, health check — plus the tokenized multi-product review-collection link with its no-login landing page.
 > **Done when:** the reminder reliably sends on order status, is visible in the log, is retryable, and unsubscribe works; the token link opens a prefilled multi-product review page.
 
 ## What was built
 
 ### Request engine (`includes/Requests/`)
-- **RequestRepository.php** — durable `ndvr_requests` records (intent persists so a missed cron is recoverable), with an **idempotency guard** (one email request per order).
-- **Scheduler.php** — on the configured order status, inserts a request row and schedules an **Action Scheduler** job (`ndvr_send_request`) after the configured delay. The callback sends and records `sent`/`failed`; `retry()` re-runs a failed one. Falls back to immediate send if Action Scheduler is unavailable.
+- **RequestRepository.php** — durable `rosette_reviews_requests` records (intent persists so a missed cron is recoverable), with an **idempotency guard** (one email request per order).
+- **Scheduler.php** — on the configured order status, inserts a request row and schedules an **Action Scheduler** job (`rosette_reviews_send_request`) after the configured delay. The callback sends and records `sent`/`failed`; `retry()` re-runs a failed one. Falls back to immediate send if Action Scheduler is unavailable.
 - **Mailer.php** — composes the HTML reminder (subject/body placeholders, product list, tokenized CTA, unsubscribe link), honors the unsubscribe suppression list, and `send_test()` for the admin.
 - **Unsubscribe.php** — one-click, HMAC-verified unsubscribe endpoint with a standalone confirmation page.
 - **HealthCheck.php** — admin warning when reminders are enabled but delivery looks unreliable (Action Scheduler missing, `DISABLE_WP_CRON`, or overdue jobs) — **surfacing the usual root cause instead of failing silently.**
@@ -15,7 +15,7 @@
 ### Tokenized collection link (`includes/Collection/`, build-plan §21)
 - **TokenRepository.php** — issues opaque per-order / per-customer tokens. The URL carries a random token; the database stores only its **HMAC-SHA-256 hash** (and a hash of the email). Tokens expire and are revocable; products are tracked per-token.
 - **Reviewable.php** — resolves which products a customer can still review (order line items minus already-reviewed), preventing duplicate reviews.
-- **Landing.php** — renders the **no-login multi-product review page** at `?ndvr_k=<token>` (`noindex`), and processes each submission over AJAX: anti-spam + consent + photo upload, creates the review **verified, `source=magic_link`**, into the normal moderation queue, and marks the product reviewed on the token.
+- **Landing.php** — renders the **no-login multi-product review page** at `?rosette_reviews_k=<token>` (`noindex`), and processes each submission over AJAX: anti-spam + consent + photo upload, creates the review **verified, `source=magic_link`**, into the normal moderation queue, and marks the product reviewed on the token.
 
 ### Admin (`includes/Admin/RequestsPage.php`)
 - **Review Reminders** screen: enable, trigger status, delay, subject, from name/email, link expiry; **test-send**; and the **request log** with status and per-row **Retry**.

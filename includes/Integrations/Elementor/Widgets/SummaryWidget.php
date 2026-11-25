@@ -2,13 +2,13 @@
 /**
  * Elementor widget: review summary.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Integrations\Elementor\Widgets;
+namespace RosetteReviews\Integrations\Elementor\Widgets;
 
-use NdvReviews\Plugin;
-use NdvReviews\Integrations\Elementor\Module;
+use RosetteReviews\Plugin;
+use RosetteReviews\Integrations\Elementor\Module;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,7 +25,7 @@ class SummaryWidget extends \Elementor\Widget_Base {
 	 * @return string
 	 */
 	public function get_name() {
-		return 'ndvr-summary';
+		return 'rosette-reviews-summary';
 	}
 
 	/**
@@ -52,7 +52,7 @@ class SummaryWidget extends \Elementor\Widget_Base {
 	 * @return string[]
 	 */
 	public function get_categories() {
-		return array( 'ndv-reviews' );
+		return array( 'rosette-reviews' );
 	}
 
 	/**
@@ -62,7 +62,7 @@ class SummaryWidget extends \Elementor\Widget_Base {
 	 * @return string[]
 	 */
 	public function get_style_depends() {
-		return array( 'ndvr-display' );
+		return array( 'rosette-reviews-display' );
 	}
 
 	/**
@@ -108,24 +108,24 @@ class SummaryWidget extends \Elementor\Widget_Base {
 				'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
 			)
 		);
-		$this->add_color_control( 'average_color', __( 'Overall number color', 'rosette-reviews' ), '.ndvr-summary-average' );
-		$this->add_typography_control( 'average_typography', '.ndvr-summary-average' );
-		$this->add_color_control( 'bar_fill_color', __( 'Bar fill color', 'rosette-reviews' ), '.ndvr-bar-fill' );
-		$this->add_color_control( 'bar_track_color', __( 'Bar track color', 'rosette-reviews' ), '.ndvr-bar-track', 'background' );
-		$this->add_color_control( 'criterion_label_color', __( 'Criteria label color', 'rosette-reviews' ), '.ndvr-criterion-name' );
+		$this->add_color_control( 'average_color', __( 'Overall number color', 'rosette-reviews' ), '.rosette-reviews-summary-average' );
+		$this->add_typography_control( 'average_typography', '.rosette-reviews-summary-average' );
+		$this->add_color_control( 'bar_fill_color', __( 'Bar fill color', 'rosette-reviews' ), '.rosette-reviews-bar-fill' );
+		$this->add_color_control( 'bar_track_color', __( 'Bar track color', 'rosette-reviews' ), '.rosette-reviews-bar-track', 'background' );
+		$this->add_color_control( 'criterion_label_color', __( 'Criteria label color', 'rosette-reviews' ), '.rosette-reviews-criterion-name' );
 		$this->add_group_control(
 			\Elementor\Group_Control_Background::get_type(),
 			array(
 				'name'     => 'box_background',
 				'types'    => array( 'classic', 'gradient' ),
-				'selector' => '{{WRAPPER}} .ndvr-summary',
+				'selector' => '{{WRAPPER}} .rosette-reviews-summary',
 			)
 		);
 		$this->add_group_control(
 			\Elementor\Group_Control_Border::get_type(),
 			array(
 				'name'     => 'box_border',
-				'selector' => '{{WRAPPER}} .ndvr-summary',
+				'selector' => '{{WRAPPER}} .rosette-reviews-summary',
 			)
 		);
 		$this->add_control(
@@ -135,7 +135,7 @@ class SummaryWidget extends \Elementor\Widget_Base {
 				'type'       => \Elementor\Controls_Manager::SLIDER,
 				'size_units' => array( 'px' ),
 				'range'      => array( 'px' => array( 'min' => 0, 'max' => 40 ) ),
-				'selectors'  => array( '{{WRAPPER}} .ndvr-summary' => 'border-radius: {{SIZE}}{{UNIT}}; overflow: hidden;' ),
+				'selectors'  => array( '{{WRAPPER}} .rosette-reviews-summary' => 'border-radius: {{SIZE}}{{UNIT}}; overflow: hidden;' ),
 			)
 		);
 		$this->add_responsive_control(
@@ -144,14 +144,14 @@ class SummaryWidget extends \Elementor\Widget_Base {
 				'label'      => __( 'Padding', 'rosette-reviews' ),
 				'type'       => \Elementor\Controls_Manager::DIMENSIONS,
 				'size_units' => array( 'px', 'em', '%' ),
-				'selectors'  => array( '{{WRAPPER}} .ndvr-summary' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ),
+				'selectors'  => array( '{{WRAPPER}} .rosette-reviews-summary' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ),
 			)
 		);
 		$this->add_group_control(
 			\Elementor\Group_Control_Box_Shadow::get_type(),
 			array(
 				'name'     => 'box_shadow',
-				'selector' => '{{WRAPPER}} .ndvr-summary',
+				'selector' => '{{WRAPPER}} .rosette-reviews-summary',
 			)
 		);
 		$this->end_controls_section();
@@ -165,6 +165,6 @@ class SummaryWidget extends \Elementor\Widget_Base {
 	protected function render() {
 		$settings = $this->get_settings_for_display();
 		$product  = ! empty( $settings['product_id'] ) ? (int) $settings['product_id'] : Module::current_product_id();
-		echo Plugin::instance()->container()->get( 'widgets' )->summary( $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo wp_kses( Plugin::instance()->container()->get( 'widgets' )->summary( $product ), \RosetteReviews\Display\Html::allowed_html() );
 	}
 }

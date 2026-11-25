@@ -2,18 +2,18 @@
 /**
  * Review-request queue + log persistence.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Requests;
+namespace RosetteReviews\Requests;
 
-use NdvReviews\Installer;
-use NdvReviews\Support\Db;
+use RosetteReviews\Installer;
+use RosetteReviews\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * CRUD for the ndvr_requests table: the durable record of intent behind every
+ * CRUD for the rosette_reviews_requests table: the durable record of intent behind every
  * scheduled reminder, so a missed cron can be recovered.
  *
  * Times are stored and compared in UTC ('Y-m-d H:i:s'), always passed as
@@ -26,7 +26,7 @@ class RequestRepository {
 	/**
 	 * Transient prefix for cached stats (cleared on every tracking write).
 	 */
-	const STATS_TRANSIENT = 'ndvr_request_stats_';
+	const STATS_TRANSIENT = 'rosette_reviews_request_stats_';
 
 	/**
 	 * Insert a scheduled request in the original (pre-RR-09) shape. Kept for
@@ -78,7 +78,7 @@ class RequestRepository {
 	public function insert_unique( array $data ) {
 		global $wpdb;
 
-		$table   = Db::table( 'requests' );
+		$table   = esc_sql( Db::table( 'requests' ) );
 		$columns = array(
 			'order_id'     => array( '%d', absint( $data['order_id'] ?? 0 ) ),
 			'customer_id'  => array( '%d', empty( $data['customer_id'] ) ? null : absint( $data['customer_id'] ) ),
@@ -106,7 +106,7 @@ class RequestRepository {
 
 		$sql = "INSERT IGNORE INTO `{$table}` (" . implode( ', ', array_keys( $columns ) ) . ') VALUES (' . implode( ', ', $placeholders ) . ')';
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table from Db::table(); one placeholder per non-null value.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table escaped with esc_sql(); column names and %d/%s/NULL placeholders are literals from $columns; one placeholder per non-null value.
 		$affected = $wpdb->query( $wpdb->prepare( $sql, $values ) );
 
 		if ( 1 === (int) $affected ) {
@@ -142,7 +142,7 @@ class RequestRepository {
 	public function find( $id ) {
 		global $wpdb;
 
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `{$table}` WHERE id = %d", absint( $id ) ) );
 	}
@@ -156,7 +156,7 @@ class RequestRepository {
 	public function find_by_dedupe_key( $key ) {
 		global $wpdb;
 
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `{$table}` WHERE dedupe_key = %s", (string) $key ) );
 	}
@@ -175,14 +175,14 @@ class RequestRepository {
 			return null;
 		}
 
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `{$table}` WHERE token_id = %d ORDER BY id DESC LIMIT 1", $token_id ) );
 	}
 
 	/**
 	 * Whether an (email) request already exists for an order. Kept for older
-	 * callers (Pro BulkCampaign): any email row counts, whatever its source.
+	 * callers (add-on campaigns): any email row counts, whatever its source.
 	 *
 	 * @param int $order_id Order id.
 	 * @return bool
@@ -190,7 +190,7 @@ class RequestRepository {
 	public function exists_for_order( $order_id ) {
 		global $wpdb;
 
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$table}` WHERE order_id = %d AND channel = 'email'", absint( $order_id ) ) ) > 0;
 	}
@@ -210,7 +210,7 @@ class RequestRepository {
 			return 0;
 		}
 
-		$table        = Db::table( 'requests' );
+		$table        = esc_sql( Db::table( 'requests' ) );
 		$placeholders = implode( ', ', array_fill( 0, count( $sources ), '%s' ) );
 		$args         = array_merge( array( absint( $order_id ) ), $sources );
 
@@ -228,7 +228,7 @@ class RequestRepository {
 	public function claim( $id ) {
 		global $wpdb;
 
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$changed = $wpdb->query( $wpdb->prepare( "UPDATE `{$table}` SET status = 'sending', claimed_at = %s WHERE id = %d AND status IN ('scheduled','failed')", gmdate( 'Y-m-d H:i:s' ), absint( $id ) ) );
 
@@ -266,8 +266,9 @@ class RequestRepository {
 		// legitimate request (a follow-up after re-enabling, RR-06) can be
 		// queued. NULL is set with a separate query (wpdb formats can't write NULL).
 		if ( 'cancelled' === $status ) {
+			$table = esc_sql( Db::table( 'requests' ) );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$wpdb->query( $wpdb->prepare( 'UPDATE `' . Db::table( 'requests' ) . '` SET dedupe_key = NULL WHERE id = %d', absint( $id ) ) );
+			$wpdb->query( $wpdb->prepare( "UPDATE `{$table}` SET dedupe_key = NULL WHERE id = %d", absint( $id ) ) );
 		}
 		$this->flush_stats();
 	}
@@ -282,7 +283,7 @@ class RequestRepository {
 	 */
 	public function has_sent( $order_id, $source, $origin = 'free' ) {
 		global $wpdb;
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM `{$table}` WHERE order_id = %d AND source = %s AND origin = %s AND status IN ( 'sent', 'converted' ) LIMIT 1", absint( $order_id ), sanitize_key( $source ), 'pro' === $origin ? 'pro' : 'free' ) );
@@ -323,7 +324,7 @@ class RequestRepository {
 	public function mark_opened( $id ) {
 		global $wpdb;
 
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$changed = (int) $wpdb->query( $wpdb->prepare( "UPDATE `{$table}` SET opened_at = %s WHERE id = %d AND opened_at IS NULL", gmdate( 'Y-m-d H:i:s' ), absint( $id ) ) );
 		if ( $changed ) {
@@ -343,7 +344,7 @@ class RequestRepository {
 		global $wpdb;
 
 		$now   = gmdate( 'Y-m-d H:i:s' );
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		// A review proves the link was opened, even when the open wasn't recorded.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$changed = (int) $wpdb->query( $wpdb->prepare( "UPDATE `{$table}` SET reviewed_at = %s, opened_at = COALESCE(opened_at, %s), status = 'converted' WHERE id = %d AND reviewed_at IS NULL", $now, $now, absint( $id ) ) );
@@ -363,7 +364,7 @@ class RequestRepository {
 	public function last_sent_at_for_order( $order_id ) {
 		global $wpdb;
 
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$value = $wpdb->get_var( $wpdb->prepare( "SELECT MAX(sent_at) FROM `{$table}` WHERE order_id = %d AND sent_at IS NOT NULL", absint( $order_id ) ) );
 
@@ -379,7 +380,7 @@ class RequestRepository {
 	public function last_sent_at_for_email( $email ) {
 		global $wpdb;
 
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$value = $wpdb->get_var( $wpdb->prepare( "SELECT MAX(sent_at) FROM `{$table}` WHERE email = %s AND sent_at IS NOT NULL", strtolower( trim( (string) $email ) ) ) );
 
@@ -404,11 +405,11 @@ class RequestRepository {
 			return 0;
 		}
 
-		$table        = Db::table( 'requests' );
+		$table        = esc_sql( Db::table( 'requests' ) );
 		$placeholders = implode( ', ', array_fill( 0, count( $sources ), '%s' ) );
 		$args         = array_merge( array( sanitize_text_field( (string) $reason ), absint( $order_id ) ), $sources );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one %s per source.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- one %s per source, passed in $args.
 		$changed = (int) $wpdb->query( $wpdb->prepare( "UPDATE `{$table}` SET status = 'cancelled', error = %s, dedupe_key = NULL WHERE order_id = %d AND origin = 'free' AND status = 'scheduled' AND source IN ( {$placeholders} )", $args ) );
 		if ( $changed ) {
 			$this->flush_stats();
@@ -434,7 +435,7 @@ class RequestRepository {
 		if ( ! $campaign_id || ! Installer::is_current( Installer::V_PIPELINE ) ) {
 			return 0;
 		}
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$changed = (int) $wpdb->query( $wpdb->prepare( "UPDATE `{$table}` SET status = 'cancelled', error = %s WHERE dedupe_key LIKE %s AND order_id = 0 AND status IN ('scheduled','failed')", sanitize_text_field( (string) $message ), $wpdb->esc_like( 'c:' . $campaign_id . ':' ) . '%' ) );
 		if ( $changed ) {
@@ -462,7 +463,7 @@ class RequestRepository {
 		if ( ! $campaign_id || ! Installer::is_current( Installer::V_PIPELINE ) ) {
 			return $out;
 		}
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT SUM( CASE WHEN status IN ('scheduled','sending','failed') THEN 1 ELSE 0 END ) AS pending, SUM( CASE WHEN sent_at IS NOT NULL THEN 1 ELSE 0 END ) AS sent, SUM( CASE WHEN reviewed_at IS NOT NULL THEN 1 ELSE 0 END ) AS reviewed FROM `{$table}` WHERE dedupe_key LIKE %s AND order_id = 0", $wpdb->esc_like( 'c:' . $campaign_id . ':' ) . '%' ) );
 		if ( $row ) {
@@ -488,7 +489,7 @@ class RequestRepository {
 	public function cancel_pending_for_email( $email, $message ) {
 		global $wpdb;
 
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$changed = (int) $wpdb->query( $wpdb->prepare( "UPDATE `{$table}` SET status = 'cancelled', error = %s WHERE LOWER(email) = %s AND status IN ('scheduled','failed')", sanitize_text_field( (string) $message ), strtolower( trim( (string) $email ) ) ) );
 		if ( $changed ) {
@@ -509,7 +510,7 @@ class RequestRepository {
 	public function recover_stuck( $claimed_before, $message ) {
 		global $wpdb;
 
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return (int) $wpdb->query( $wpdb->prepare( "UPDATE `{$table}` SET status = 'failed', error = %s WHERE status = 'sending' AND claimed_at < %s", sanitize_text_field( (string) $message ), (string) $claimed_before ) );
 	}
@@ -525,7 +526,7 @@ class RequestRepository {
 	public function overdue_scheduled( $due_before, $limit = 200 ) {
 		global $wpdb;
 
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, scheduled_at FROM `{$table}` WHERE status = 'scheduled' AND scheduled_at < %s ORDER BY scheduled_at ASC LIMIT %d", (string) $due_before, max( 1, (int) $limit ) ) );
 	}
@@ -557,7 +558,7 @@ class RequestRepository {
 		);
 
 		if ( Installer::is_current( Installer::V_PIPELINE ) ) {
-			$table = Db::table( 'requests' );
+			$table = esc_sql( Db::table( 'requests' ) );
 			$since = gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS );
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table from Db::table(); the date is a placeholder.
 			$row = $wpdb->get_row(
@@ -596,7 +597,7 @@ class RequestRepository {
 	public function for_email( $email ) {
 		global $wpdb;
 
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$table}` WHERE LOWER(email) = %s ORDER BY id ASC", strtolower( trim( $email ) ) ) );
 	}
@@ -612,12 +613,12 @@ class RequestRepository {
 	public function anonymize_email( $email ) {
 		global $wpdb;
 
-		$table = Db::table( 'requests' );
+		$table = esc_sql( Db::table( 'requests' ) );
 		$set   = Installer::is_current( Installer::V_PIPELINE )
 			? 'email = NULL, meta = NULL, opened_at = NULL, reviewed_at = NULL'
 			: 'email = NULL';
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $set is one of two literals.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table escaped with esc_sql(); $set is one of two literals.
 		$changed = (int) $wpdb->query( $wpdb->prepare( "UPDATE `{$table}` SET {$set} WHERE LOWER(email) = %s", strtolower( trim( $email ) ) ) );
 		if ( $changed ) {
 			$this->flush_stats();
@@ -636,7 +637,7 @@ class RequestRepository {
 	public function paginate( $page = 1, $per_page = 30 ) {
 		global $wpdb;
 
-		$table  = Db::table( 'requests' );
+		$table  = esc_sql( Db::table( 'requests' ) );
 		$page   = max( 1, (int) $page );
 		$offset = ( $page - 1 ) * $per_page;
 

@@ -11,31 +11,31 @@
  * Translation), `polylang` (a Polylang stub), `missing` (fr removed). Real
  * WPML and Polylang (AC9) aren't installed here.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DevelopmentFunctions, WordPress.Security.NonceVerification, WordPress.WP.AlternativeFunctions -- QA script, never shipped.
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! defined( 'NDVR_QA_BOOT' ) && file_exists( dirname( ABSPATH ) . '/boot.php' ) ) {
-	define( 'NDVR_QA_BOOT', dirname( ABSPATH ) . '/boot.php' );
+if ( ! defined( 'ROSETTE_REVIEWS_QA_BOOT' ) && file_exists( dirname( ABSPATH ) . '/boot.php' ) ) {
+	define( 'ROSETTE_REVIEWS_QA_BOOT', dirname( ABSPATH ) . '/boot.php' );
 }
 
 /**
  * Thrown to stop the landing page before it exits.
  */
-final class NDVR_QA_08_Stop extends \Exception {}
+final class ROSETTE_REVIEWS_QA_08_Stop extends \Exception {}
 
 /**
  * Thrown by the AJAX die handler.
  */
-final class NDVR_QA_08_Die extends \Exception {}
+final class ROSETTE_REVIEWS_QA_08_Die extends \Exception {}
 
 /**
  * The harness.
  */
-final class NDVR_QA_RR08 {
+final class ROSETTE_REVIEWS_QA_RR08 {
 
 	const FR_SUBJECT = 'Comment s\'est passée votre commande chez %s ?';
 	const DE_SUBJECT = 'Wie war Ihre Bestellung bei %s?';
@@ -107,11 +107,11 @@ final class NDVR_QA_RR08 {
 	 * @return bool
 	 */
 	public function run() {
-		$this->mode = defined( 'NDVR_QA_RR08_MODE' ) ? (string) NDVR_QA_RR08_MODE : '';
+		$this->mode = defined( 'ROSETTE_REVIEWS_QA_RR08_MODE' ) ? (string) ROSETTE_REVIEWS_QA_RR08_MODE : '';
 		if ( '' !== $this->mode ) {
 			return $this->child();
 		}
-		if ( ! class_exists( '\NdvReviews\Integrations\Multilingual' ) ) {
+		if ( ! class_exists( '\RosetteReviews\Integrations\Multilingual' ) ) {
 			$this->line( 'ABORT: Rosette Reviews with RR-08 must be active.' );
 			return false;
 		}
@@ -195,12 +195,12 @@ final class NDVR_QA_RR08 {
 	 * @return void
 	 */
 	private function spawn( $mode ) {
-		if ( ! defined( 'NDVR_QA_BOOT' ) || ! function_exists( 'shell_exec' ) ) {
-			$this->line( "SKIP: {$mode} (needs NDVR_QA_BOOT)." );
+		if ( ! defined( 'ROSETTE_REVIEWS_QA_BOOT' ) || ! function_exists( 'shell_exec' ) ) {
+			$this->line( "SKIP: {$mode} (needs ROSETTE_REVIEWS_QA_BOOT)." );
 			return;
 		}
-		$prepend = dirname( NDVR_QA_BOOT ) . '/rr08-prepend.php';
-		$code    = "<?php\ndefine( 'NDVR_QA_RR08_MODE', '{$mode}' );\n";
+		$prepend = dirname( ROSETTE_REVIEWS_QA_BOOT ) . '/rr08-prepend.php';
+		$code    = "<?php\ndefine( 'ROSETTE_REVIEWS_QA_RR08_MODE', '{$mode}' );\n";
 		if ( 'wpml' === $mode || 'wpmlnost' === $mode ) {
 			$code .= "define( 'ICL_SITEPRESS_VERSION', '4.7-qa-stub' );\n";
 		}
@@ -211,7 +211,7 @@ final class NDVR_QA_RR08 {
 			$code .= file_get_contents( __DIR__ . '/fixtures/rr-08/polylang-stub.php' );
 		}
 		file_put_contents( $prepend, $code );
-		$cmd = escapeshellarg( PHP_BINARY ) . ' -d memory_limit=512M -d ' . escapeshellarg( 'auto_prepend_file=' . $prepend ) . ' ' . escapeshellarg( NDVR_QA_BOOT ) . ' run ' . escapeshellarg( __FILE__ ) . ' 1 2>&1';
+		$cmd = escapeshellarg( PHP_BINARY ) . ' -d memory_limit=512M -d ' . escapeshellarg( 'auto_prepend_file=' . $prepend ) . ' ' . escapeshellarg( ROSETTE_REVIEWS_QA_BOOT ) . ' run ' . escapeshellarg( __FILE__ ) . ' 1 2>&1';
 		$out = (string) shell_exec( $cmd );
 		wp_delete_file( $prepend );
 		foreach ( preg_split( '/\R/', $out ) as $row ) {
@@ -237,7 +237,7 @@ final class NDVR_QA_RR08 {
 	 */
 	private function child() {
 		ob_start(); // Keeps headers unsent for the landing page's header() call.
-		$this->saved = get_option( NDVR_OPTION_SETTINGS, null );
+		$this->saved = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, null );
 		$this->c()->get( 'settings' )->update(
 			array(
 				'reminder_enabled'    => true,
@@ -294,7 +294,7 @@ final class NDVR_QA_RR08 {
 	 * @return object
 	 */
 	private function c() {
-		return \NdvReviews\Plugin::instance()->container();
+		return \RosetteReviews\Plugin::instance()->container();
 	}
 
 	/**
@@ -353,11 +353,11 @@ final class NDVR_QA_RR08 {
 		// Two orders for one address (the 20 h cooldown is per order).
 		$email = 'rr08-same-' . wp_generate_password( 6, false, false ) . '@example.invalid';
 		list( , $a ) = $this->send( $this->order( $email ) );
-		remove_filter( 'ndv-reviews/translate_setting', array( $ml, 'translate_filter' ), 10 );
+		remove_filter( 'rosette_reviews_translate_setting', array( $ml, 'translate_filter' ), 10 );
 		list( , $b ) = $this->send( $this->order( $email ) );
-		add_filter( 'ndv-reviews/translate_setting', array( $ml, 'translate_filter' ), 10, 3 );
+		add_filter( 'rosette_reviews_translate_setting', array( $ml, 'translate_filter' ), 10, 3 );
 		$norm = static function ( $html ) {
-			return preg_replace( '/ndvr_k=[^"&]+/', 'ndvr_k=X', (string) $html );
+			return preg_replace( '/rosette_reviews_k=[^"&]+/', 'rosette_reviews_k=X', (string) $html );
 		};
 		$this->say( $a && $b && $norm( $a['message'] ) === $norm( $b['message'] ) && $a['subject'] === $b['subject'], 'AC1: the email is identical with and without the multilingual hooks' );
 		$this->say( $a && sprintf( self::EN_SUBJECT, $this->store() ) === $a['subject'], 'AC1: the default subject is in the site language' );
@@ -369,38 +369,38 @@ final class NDVR_QA_RR08 {
 				'locale' => 'fr_FR',
 			);
 		};
-		add_filter( 'ndv-reviews/order_language', $force );
+		add_filter( 'rosette_reviews_order_language', $force );
 		$before = get_locale();
 		list( , $fr ) = $this->send( $this->order() );
 		$this->say( $fr && sprintf( self::FR_SUBJECT, $this->store() ) === $fr['subject'], 'AC7: order_language {fr, fr_FR} gives the French subject with no multilingual plugin (' . ( $fr ? $fr['subject'] : 'no mail' ) . ')' );
 		$this->say( get_locale() === $before, 'AC4: the locale is restored after the send' );
 
 		// AC10: the landing page renders in the order's locale.
-		$link = $fr && preg_match( '/ndvr_k=([^"&]+)/', $fr['message'], $m ) ? rawurldecode( $m[1] ) : '';
+		$link = $fr && preg_match( '/rosette_reviews_k=([^"&]+)/', $fr['message'], $m ) ? rawurldecode( $m[1] ) : '';
 		$seen = '';
 		$spy  = static function ( $path, $name ) use ( &$seen ) {
 			if ( 'magic-landing.php' === $name ) {
 				$seen = get_locale();
-				throw new NDVR_QA_08_Stop( 'stop' );
+				throw new ROSETTE_REVIEWS_QA_08_Stop( 'stop' );
 			}
 			return $path;
 		};
-		add_filter( 'ndv-reviews/template_path', $spy, 10, 2 );
-		$_GET = array( 'ndvr_k' => $link );
+		add_filter( 'rosette_reviews_template_path', $spy, 10, 2 );
+		$_GET = array( 'rosette_reviews_k' => $link );
 		try {
 			$this->c()->get( 'landing' )->maybe_render();
-		} catch ( NDVR_QA_08_Stop $e ) {
+		} catch ( ROSETTE_REVIEWS_QA_08_Stop $e ) {
 			unset( $e );
 		}
 		$_GET = array();
-		remove_filter( 'ndv-reviews/template_path', $spy, 10 );
-		remove_filter( 'ndv-reviews/order_language', $force );
+		remove_filter( 'rosette_reviews_template_path', $spy, 10 );
+		remove_filter( 'rosette_reviews_order_language', $force );
 		$this->say( '' !== $link && 'fr_FR' === $seen, 'AC10: the review page for a French order renders in fr_FR (' . $seen . ')' );
 		$this->say( get_locale() === $before, 'AC10: and the locale is restored after an exception' );
 
-		add_filter( 'ndv-reviews/order_language', $force );
+		add_filter( 'rosette_reviews_order_language', $force );
 		$this->review_submit( $link, $before );
-		remove_filter( 'ndv-reviews/order_language', $force );
+		remove_filter( 'rosette_reviews_order_language', $force );
 
 		// M2: WordPress 6.0 unloads the domain on a switch and won't reload it.
 		$this->say( false === has_action( 'change_locale', array( $ml, 'reload_textdomain' ) ), 'M2: on WordPress 6.2+ no reload hook is added' );
@@ -445,11 +445,11 @@ final class NDVR_QA_RR08 {
 			$scores[ (int) $criterion->id ] = '5';
 		}
 		$post = array(
-			'nonce'         => wp_create_nonce( \NdvReviews\Collection\Landing::NONCE ),
+			'nonce'         => wp_create_nonce( \RosetteReviews\Collection\Landing::NONCE ),
 			'token'         => $link,
 			'product_id'    => (string) $pid,
-			'ndvr_consent'  => '1',
-			'ndvr_criteria' => $scores,
+			'rosette_reviews_consent'  => '1',
+			'rosette_reviews_criteria' => $scores,
 			'comment'       => '',
 		);
 		$bad  = json_decode( $this->ajax( $post ), true );
@@ -459,10 +459,10 @@ final class NDVR_QA_RR08 {
 		$spy = static function () use ( &$at ) {
 			$at = get_locale();
 		};
-		add_action( 'ndv-reviews/review_created', $spy, 10 );
+		add_action( 'rosette_reviews_review_created', $spy, 10 );
 		$post['comment'] = 'Très bien.';
 		$good            = json_decode( $this->ajax( $post ), true );
-		remove_action( 'ndv-reviews/review_created', $spy, 10 );
+		remove_action( 'rosette_reviews_review_created', $spy, 10 );
 		$this->say( $row && is_array( $good ) && ! empty( $good['success'] ) && 0 === strpos( (string) $good['data']['message'], 'Merci.' ), 'M1: the thank-you message is in the order\'s language (' . ( is_array( $good ) ? wp_json_encode( $good['data'] ) : 'no JSON' ) . ')' );
 		$this->say( $before === $at, 'M1: review_created listeners (the store\'s new-review email) run in the site language (' . $at . ')' );
 		$this->say( $this->die_locale === $before, 'M1: the locale is back to the site\'s when the success response is sent (' . $this->die_locale . ')' );
@@ -471,19 +471,19 @@ final class NDVR_QA_RR08 {
 		$seen = '';
 		$stop = static function ( $handles ) use ( &$seen ) {
 			$seen = get_locale();
-			throw new NDVR_QA_08_Stop( 'stop' );
+			throw new ROSETTE_REVIEWS_QA_08_Stop( 'stop' );
 		};
-		add_filter( 'ndv-reviews/landing_style_handles', $stop );
-		$_GET = array( 'ndvr_k' => $link );
+		add_filter( 'rosette_reviews_landing_style_handles', $stop );
+		$_GET = array( 'rosette_reviews_k' => $link );
 		ob_start();
 		try {
 			$this->c()->get( 'landing' )->maybe_render();
-		} catch ( NDVR_QA_08_Stop $e ) {
+		} catch ( ROSETTE_REVIEWS_QA_08_Stop $e ) {
 			unset( $e );
 		}
 		$head = (string) ob_get_clean();
 		$_GET = array();
-		remove_filter( 'ndv-reviews/landing_style_handles', $stop );
+		remove_filter( 'rosette_reviews_landing_style_handles', $stop );
 		$this->say( 'fr_FR' === $seen && false !== strpos( $head, 'Écrire un avis' ) && false !== strpos( $head, 'lang="fr-FR"' ), 'm3: a used link\'s page, <html lang> and <title> included, are in French (' . $seen . ')' );
 		$this->say( get_locale() === $before, 'm3: and the locale is restored' );
 		foreach ( get_comments(
@@ -508,7 +508,7 @@ final class NDVR_QA_RR08 {
 		};
 		$die  = static function () {
 			return static function () {
-				throw new NDVR_QA_08_Die();
+				throw new ROSETTE_REVIEWS_QA_08_Die();
 			};
 		};
 		add_filter( 'wp_doing_ajax', $ajax );
@@ -518,7 +518,7 @@ final class NDVR_QA_RR08 {
 		ob_start();
 		try {
 			$this->c()->get( 'landing' )->handle_submit();
-		} catch ( NDVR_QA_08_Die $e ) {
+		} catch ( ROSETTE_REVIEWS_QA_08_Die $e ) {
 			unset( $e );
 		}
 		// The response ends a real request; unwind what it left for the next one.
@@ -544,17 +544,17 @@ final class NDVR_QA_RR08 {
 		$ml = $this->c()->get( 'multilingual' );
 		$this->say( 'wpml' === $ml->active(), 'WPML is detected (stub)' );
 		// WPML's current language: the admin picked German in the admin bar.
-		$GLOBALS['ndvr_qa_wpml'] = 'de';
+		$GLOBALS['rosette_reviews_qa_wpml'] = 'de';
 		add_filter(
 			'wpml_current_language',
 			static function () {
-				return $GLOBALS['ndvr_qa_wpml'];
+				return $GLOBALS['rosette_reviews_qa_wpml'];
 			}
 		);
 		add_action(
 			'wpml_switch_language',
 			static function ( $code ) {
-				$GLOBALS['ndvr_qa_wpml'] = null === $code ? 'en' : $code;
+				$GLOBALS['rosette_reviews_qa_wpml'] = null === $code ? 'en' : $code;
 			}
 		);
 		add_filter(
@@ -599,12 +599,12 @@ final class NDVR_QA_RR08 {
 		$before = get_locale();
 		list( , $m ) = $this->send( $o );
 		$this->say( $m && sprintf( self::FR_SUBJECT, $this->store() ) === $m['subject'], 'AC2: the default subject is French (' . ( $m ? $m['subject'] : 'no mail' ) . ')' );
-		$this->say( $m && false !== strpos( $m['message'], home_url( '/' ) . '?ndvr_k=' ) && false === strpos( $m['message'], home_url( '/fr/' ) ), 'M4: by default the review link uses the plain home URL' );
-		$this->say( 'de' === $GLOBALS['ndvr_qa_wpml'], 'WPML\'s language is switched back after the send' );
-		add_filter( 'ndv-reviews/language_review_links', '__return_true' );
+		$this->say( $m && false !== strpos( $m['message'], home_url( '/' ) . '?rosette_reviews_k=' ) && false === strpos( $m['message'], home_url( '/fr/' ) ), 'M4: by default the review link uses the plain home URL' );
+		$this->say( 'de' === $GLOBALS['rosette_reviews_qa_wpml'], 'WPML\'s language is switched back after the send' );
+		add_filter( 'rosette_reviews_language_review_links', '__return_true' );
 		$fr_link = $this->c()->get( 'mailer' )->build_link( 'abc', 'fr' );
-		remove_filter( 'ndv-reviews/language_review_links', '__return_true' );
-		$this->say( home_url( '/fr/' ) . '?ndvr_k=abc' === $fr_link, 'M4: with ndv-reviews/language_review_links on, the link uses wpml_permalink (' . $fr_link . ')' );
+		remove_filter( 'rosette_reviews_language_review_links', '__return_true' );
+		$this->say( home_url( '/fr/' ) . '?rosette_reviews_k=abc' === $fr_link, 'M4: with rosette_reviews_language_review_links on, the link uses wpml_permalink (' . $fr_link . ')' );
 
 		// AC3: custom texts through WPML string translation, sanitised after.
 		$args = array();
@@ -630,7 +630,7 @@ final class NDVR_QA_RR08 {
 		$o3->save();
 		list( , $m3 ) = $this->send( $o3 );
 		remove_filter( 'wpml_translate_single_string', $tr, 10 );
-		$this->say( in_array( array( 'ndv-reviews', 'reminder_subject', 'fr' ), $args, true ), 'AC3: wpml_translate_single_string receives (ndv-reviews, reminder_subject, fr)' );
+		$this->say( in_array( array( 'rosette-reviews', 'reminder_subject', 'fr' ), $args, true ), 'AC3: wpml_translate_single_string receives (rosette-reviews, reminder_subject, fr)' );
 		$this->say( $m3 && 'Sujet FR ' . $this->store() === $m3['subject'], 'AC3: its return value is the sent subject (' . ( $m3 ? $m3['subject'] : 'no mail' ) . ')' );
 		$this->say( $m3 && false !== strpos( $m3['message'], 'Bonjour Claire' ) && false === stripos( $m3['message'], '<script' ), 'AC3: a translated body with <script> is sent without it' );
 		$this->c()->get( 'settings' )->update(
@@ -647,19 +647,19 @@ final class NDVR_QA_RR08 {
 		$o4->save();
 		$inside = '';
 		$boom   = static function () use ( &$inside ) {
-			$inside = get_locale() . '/' . $GLOBALS['ndvr_qa_wpml'];
+			$inside = get_locale() . '/' . $GLOBALS['rosette_reviews_qa_wpml'];
 			throw new \RuntimeException( 'build failed' );
 		};
-		add_filter( 'ndv-reviews/request_email_texts', $boom );
+		add_filter( 'rosette_reviews_request_email_texts', $boom );
 		$caught = false;
 		try {
 			$this->c()->get( 'mailer' )->send_for_order( $o4->get_id(), array( 'request_id' => 0 ) );
 		} catch ( \RuntimeException $e ) {
 			$caught = 'build failed' === $e->getMessage();
 		}
-		remove_filter( 'ndv-reviews/request_email_texts', $boom );
+		remove_filter( 'rosette_reviews_request_email_texts', $boom );
 		$this->say( $caught && 'fr_FR/fr' === $inside, 'AC4: the exception was thrown inside the French build (' . $inside . ')' );
-		$this->say( get_locale() === $before && 'de' === $GLOBALS['ndvr_qa_wpml'], 'AC4: after it, the WordPress locale and WPML\'s language are both restored' );
+		$this->say( get_locale() === $before && 'de' === $GLOBALS['rosette_reviews_qa_wpml'], 'AC4: after it, the WordPress locale and WPML\'s language are both restored' );
 
 		// AC11.
 		$cur = static function () {
@@ -670,7 +670,7 @@ final class NDVR_QA_RR08 {
 		};
 		add_filter( 'wpml_current_language', $cur );
 		add_filter( 'wpml_translate_single_string', $t11, 10, 4 );
-		$got = apply_filters( 'ndv-reviews/translate_setting', 'X', 'transparency_extra', '' );
+		$got = apply_filters( 'rosette_reviews_translate_setting', 'X', 'transparency_extra', '' );
 		remove_filter( 'wpml_translate_single_string', $t11, 10 );
 		remove_filter( 'wpml_current_language', $cur );
 		$this->say( 'Texte FR' === $got, 'AC11: translate_setting with lang \'\' uses the current WPML language' );
@@ -681,7 +681,7 @@ final class NDVR_QA_RR08 {
 			$reg[] = $context . ':' . $name;
 		};
 		add_action( 'wpml_register_single_string', $count, 10, 2 );
-		delete_option( \NdvReviews\Integrations\Multilingual::HASH_OPTION );
+		delete_option( \RosetteReviews\Integrations\Multilingual::HASH_OPTION );
 		$this->c()->get( 'settings' )->update(
 			array(
 				'reminder_subject' => 'Reg subject',
@@ -689,7 +689,7 @@ final class NDVR_QA_RR08 {
 			)
 		);
 		$reg = array();
-		delete_option( \NdvReviews\Integrations\Multilingual::HASH_OPTION );
+		delete_option( \RosetteReviews\Integrations\Multilingual::HASH_OPTION );
 		$ml->register_strings();
 		$first = $reg;
 		$reg   = array();
@@ -700,9 +700,9 @@ final class NDVR_QA_RR08 {
 		$third = $reg;
 		remove_action( 'wpml_register_single_string', $count, 10 );
 		sort( $first );
-		$this->say( array( 'ndv-reviews:followup_body', 'ndv-reviews:reminder_subject' ) === $first, 'AC8: the first admin_init registers each non-empty text once (' . implode( ',', $first ) . ')' );
+		$this->say( array( 'rosette-reviews:followup_body', 'rosette-reviews:reminder_subject' ) === $first, 'AC8: the first admin_init registers each non-empty text once (' . implode( ',', $first ) . ')' );
 		$this->say( array() === $second, 'AC8: a second admin_init registers nothing' );
-		$this->say( array( 'ndv-reviews:reminder_subject' ) === $third, 'AC8: saving a changed reminder_subject registers that one name' );
+		$this->say( array( 'rosette-reviews:reminder_subject' ) === $third, 'AC8: saving a changed reminder_subject registers that one name' );
 		$this->c()->get( 'settings' )->update(
 			array(
 				'reminder_subject' => '',
@@ -743,7 +743,7 @@ final class NDVR_QA_RR08 {
 
 		// m6: a list recipient gets the default language too.
 		global $wpdb;
-		$t      = \NdvReviews\Support\Db::table( 'review_tokens' );
+		$t      = \RosetteReviews\Support\Db::table( 'review_tokens' );
 		$max    = (int) $wpdb->get_var( "SELECT MAX(id) FROM {$t}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$langs  = array();
 		$this->mail = array();
@@ -752,7 +752,7 @@ final class NDVR_QA_RR08 {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$t} WHERE type = 'list' AND id > %d", $max ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		remove_filter( 'wpml_translate_single_string', $tr3, 10 );
 		$this->c()->get( 'settings' )->update( array( 'reminder_subject' => '' ) );
-		$this->say( true === $r && $list && 'Custom EN subject' === $list['subject'] && in_array( 'reminder_subject:en', $langs, true ) && 'de' === $GLOBALS['ndvr_qa_wpml'], 'm6: a list recipient\'s email uses the default language and switches WPML back' );
+		$this->say( true === $r && $list && 'Custom EN subject' === $list['subject'] && in_array( 'reminder_subject:en', $langs, true ) && 'de' === $GLOBALS['rosette_reviews_qa_wpml'], 'm6: a list recipient\'s email uses the default language and switches WPML back' );
 
 		// m5: a translated subject is cleaned like the stored one.
 		$tr5 = static function ( $value, $context, $name ) {
@@ -794,10 +794,10 @@ final class NDVR_QA_RR08 {
 		};
 		add_action( 'wpml_register_single_string', $cnt );
 		$this->c()->get( 'settings' )->update( array( 'reminder_subject' => 'No ST subject' ) );
-		delete_option( \NdvReviews\Integrations\Multilingual::HASH_OPTION );
+		delete_option( \RosetteReviews\Integrations\Multilingual::HASH_OPTION );
 		$ml->register_strings();
 		remove_action( 'wpml_register_single_string', $cnt );
-		$this->say( 'wpml' === $ml->active() && 0 === $reg && false === get_option( \NdvReviews\Integrations\Multilingual::HASH_OPTION ), 'm2: without WPML String Translation nothing is registered and no hash is saved' );
+		$this->say( 'wpml' === $ml->active() && 0 === $reg && false === get_option( \RosetteReviews\Integrations\Multilingual::HASH_OPTION ), 'm2: without WPML String Translation nothing is registered and no hash is saved' );
 	}
 
 	/**
@@ -808,7 +808,7 @@ final class NDVR_QA_RR08 {
 	private function polylang() {
 		$ml = $this->c()->get( 'multilingual' );
 		$this->say( 'polylang' === $ml->active(), 'Polylang is detected (stub)' );
-		$pll = &$GLOBALS['ndvr_qa_pll'];
+		$pll = &$GLOBALS['rosette_reviews_qa_pll'];
 
 		$o = $this->order();
 		$pll['post'][ $o->get_id() ] = 'fr';
@@ -816,7 +816,7 @@ final class NDVR_QA_RR08 {
 		$before = get_locale();
 		list( , $m ) = $this->send( $o );
 		$this->say( $m && sprintf( self::FR_SUBJECT, $this->store() ) === $m['subject'], 'AC9 (stub): the default subject is French' );
-		$this->say( $m && false !== strpos( $m['message'], home_url( '/' ) . '?ndvr_k=' ), 'M4: the link uses the plain home URL by default' );
+		$this->say( $m && false !== strpos( $m['message'], home_url( '/' ) . '?rosette_reviews_k=' ), 'M4: the link uses the plain home URL by default' );
 		$this->say( get_locale() === $before, 'The locale is restored' );
 
 		$this->c()->get( 'settings' )->update( array( 'reminder_subject' => 'Custom EN subject' ) );
@@ -840,10 +840,10 @@ final class NDVR_QA_RR08 {
 		$this->say( in_array( array( 'reminder_subject', 'Custom EN subject', 'Rosette Reviews', false ), $pll['registered'], true ), 'Polylang registration: name, text, group, single line' );
 		$this->c()->get( 'settings' )->update( array( 'reminder_subject' => '' ) );
 
-		add_filter( 'ndv-reviews/language_review_links', '__return_true' );
+		add_filter( 'rosette_reviews_language_review_links', '__return_true' );
 		$link = $this->c()->get( 'mailer' )->build_link( 'abc', 'fr' );
-		remove_filter( 'ndv-reviews/language_review_links', '__return_true' );
-		$this->say( home_url( '/fr/' ) . '?ndvr_k=abc' === $link, 'M4: with the filter on, the link uses pll_home_url' );
+		remove_filter( 'rosette_reviews_language_review_links', '__return_true' );
+		$this->say( home_url( '/fr/' ) . '?rosette_reviews_k=abc' === $link, 'M4: with the filter on, the link uses pll_home_url' );
 	}
 
 	/**
@@ -858,9 +858,9 @@ final class NDVR_QA_RR08 {
 				'locale' => 'fr_FR',
 			);
 		};
-		add_filter( 'ndv-reviews/order_language', $force );
+		add_filter( 'rosette_reviews_order_language', $force );
 		list( $id, $m ) = $this->send( $this->order() );
-		remove_filter( 'ndv-reviews/order_language', $force );
+		remove_filter( 'rosette_reviews_order_language', $force );
 		$row = $id ? $this->c()->get( 'request_repository' )->find( $id ) : null;
 		$this->say( $m && sprintf( self::EN_SUBJECT, $this->store() ) === $m['subject'] && $row && 'sent' === $row->status, 'AC6: with fr_FR not installed, a French order still sends, in the site language' );
 	}
@@ -872,10 +872,10 @@ final class NDVR_QA_RR08 {
 	 */
 	private function teardown() {
 		global $wpdb;
-		$t = \NdvReviews\Support\Db::table( 'requests' );
+		$t = \RosetteReviews\Support\Db::table( 'requests' );
 		foreach ( $this->fx['orders'] as $id ) {
 			$wpdb->delete( $t, array( 'order_id' => $id ) );
-			$wpdb->delete( \NdvReviews\Support\Db::table( 'review_tokens' ), array( 'order_id' => $id ) );
+			$wpdb->delete( \RosetteReviews\Support\Db::table( 'review_tokens' ), array( 'order_id' => $id ) );
 			$o = wc_get_order( $id );
 			if ( $o ) {
 				$o->delete( true );
@@ -884,11 +884,11 @@ final class NDVR_QA_RR08 {
 		foreach ( $this->fx['products'] as $id ) {
 			wp_delete_post( $id, true );
 		}
-		delete_option( \NdvReviews\Integrations\Multilingual::HASH_OPTION );
+		delete_option( \RosetteReviews\Integrations\Multilingual::HASH_OPTION );
 		if ( null === $this->saved ) {
-			delete_option( NDVR_OPTION_SETTINGS );
+			delete_option( ROSETTE_REVIEWS_OPTION_SETTINGS );
 		} else {
-			update_option( NDVR_OPTION_SETTINGS, $this->saved );
+			update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $this->saved );
 		}
 	}
 
@@ -926,4 +926,4 @@ final class NDVR_QA_RR08 {
 	}
 }
 
-( new NDVR_QA_RR08() )->run();
+( new ROSETTE_REVIEWS_QA_RR08() )->run();

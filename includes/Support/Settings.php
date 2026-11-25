@@ -2,15 +2,15 @@
 /**
  * Settings accessor — reads/writes the single autoloaded options array.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Support;
+namespace RosetteReviews\Support;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Thin, cached wrapper over the `ndv_reviews_settings` option (build-plan §6.3).
+ * Thin, cached wrapper over the `rosette_reviews_settings` option (build-plan §6.3).
  *
  * Avoids option sprawl: one versioned array holds all free settings.
  */
@@ -77,7 +77,7 @@ class Settings {
 	 */
 	public function all() {
 		if ( null === $this->cache ) {
-			$stored      = get_option( NDVR_OPTION_SETTINGS, array() );
+			$stored      = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array() );
 			$this->cache = wp_parse_args( is_array( $stored ) ? $stored : array(), self::defaults() );
 		}
 
@@ -101,7 +101,7 @@ class Settings {
 		}
 
 		// A key a feature registered (RR-00 F6) but nobody has saved yet.
-		$registered = \NdvReviews\Admin\SettingsFields::defaults();
+		$registered = \RosetteReviews\Admin\SettingsFields::defaults();
 
 		return array_key_exists( $key, $registered ) ? $registered[ $key ] : null;
 	}
@@ -116,9 +116,9 @@ class Settings {
 		// Merge over the stored option, not $this->cache: an upgrade step (or
 		// another writer) may have changed the option after the cache was
 		// filled, and a stale merge would silently undo it.
-		$stored = get_option( NDVR_OPTION_SETTINGS, array() );
+		$stored = get_option( ROSETTE_REVIEWS_OPTION_SETTINGS, array() );
 		$merged = array_merge( wp_parse_args( is_array( $stored ) ? $stored : array(), self::defaults() ), $values );
-		update_option( NDVR_OPTION_SETTINGS, $merged );
+		update_option( ROSETTE_REVIEWS_OPTION_SETTINGS, $merged );
 		$this->cache = $merged;
 	}
 }

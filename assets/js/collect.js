@@ -1,20 +1,20 @@
 /**
- * Rosette Reviews — collection forms (tokenized landing page + [ndvr-testimonial]).
+ * Rosette Reviews — collection forms (tokenized landing page + [rosette-reviews-testimonial]).
  * Submits each product review independently. Vanilla JS, no jQuery.
  *
  * Captcha (RR-13): when the form container carries data-captcha-provider
  * (recaptcha|turnstile|hcaptcha) and data-captcha-key, the provider script was
  * enqueued before this one. Turnstile and hCaptcha widgets render into each
- * form's .ndvr-captcha from the provider's onload callback (ndvrCaptchaReady,
+ * form's .rosette-reviews-captcha from the provider's onload callback (rosetteReviewsCaptchaReady,
  * AntiSpam::READY_JS). The request is sent only with a token, as
- * ndvr_captcha_token, and the widget resets after every response (tokens are
+ * rosette_reviews_captcha_token, and the widget resets after every response (tokens are
  * single-use). The tokenized landing page never sets a provider: the review
  * link authenticates the customer.
  */
 ( function () {
 	'use strict';
 
-	var roots = document.querySelectorAll( '.ndvr-collect' );
+	var roots = document.querySelectorAll( '.rosette-reviews-collect' );
 	if ( ! roots.length ) {
 		return;
 	}
@@ -55,21 +55,21 @@
 	}
 
 	function setFormToken( form, token ) {
-		form.ndvrToken = token || '';
-		if ( form.ndvrToken && form.ndvrWaiters ) {
-			var list         = form.ndvrWaiters;
-			form.ndvrWaiters = [];
-			list.forEach( function ( fn ) { fn( form.ndvrToken ); } );
+		form.rosetteReviewsToken = token || '';
+		if ( form.rosetteReviewsToken && form.rosetteReviewsWaiters ) {
+			var list         = form.rosetteReviewsWaiters;
+			form.rosetteReviewsWaiters = [];
+			list.forEach( function ( fn ) { fn( form.rosetteReviewsToken ); } );
 		}
 	}
 
 	function rendered( form ) {
-		return null !== form.ndvrWidget && undefined !== form.ndvrWidget;
+		return null !== form.rosetteReviewsWidget && undefined !== form.rosetteReviewsWidget;
 	}
 
 	// Render a form's Turnstile / hCaptcha widget once.
 	function renderCaptcha( root, form ) {
-		var el       = form.querySelector( '.ndvr-captcha' );
+		var el       = form.querySelector( '.rosette-reviews-captcha' );
 		var provider = captchaProvider( root );
 		var id       = null;
 		if ( ! el || rendered( form ) ) {
@@ -93,7 +93,7 @@
 			id = null;
 		}
 		// A failed render can return undefined: never treat that as a widget.
-		form.ndvrWidget = ( 'string' === typeof id || 'number' === typeof id ) ? id : null;
+		form.rosetteReviewsWidget = ( 'string' === typeof id || 'number' === typeof id ) ? id : null;
 	}
 
 	function resetCaptcha( root, form ) {
@@ -104,9 +104,9 @@
 		}
 		try {
 			if ( 'turnstile' === provider && window.turnstile ) {
-			window.turnstile.reset( form.ndvrWidget );
+			window.turnstile.reset( form.rosetteReviewsWidget );
 			} else if ( 'hcaptcha' === provider && window.hcaptcha ) {
-			window.hcaptcha.reset( form.ndvrWidget );
+			window.hcaptcha.reset( form.rosetteReviewsWidget );
 			}
 		} catch ( e ) {}
 	}
@@ -151,26 +151,26 @@
 		renderCaptcha( root, form );
 		if ( 'hcaptcha' === provider && window.hcaptcha && rendered( form ) ) {
 			// No timeout: the visitor may be solving a challenge.
-			return window.hcaptcha.execute( form.ndvrWidget, { async: true } ).then( function ( res ) {
+			return window.hcaptcha.execute( form.rosetteReviewsWidget, { async: true } ).then( function ( res ) {
 			return ( res && res.response ) || '';
 			}, function () { return ''; } );
 		}
 		if ( 'turnstile' === provider && window.turnstile && rendered( form ) ) {
-			if ( form.ndvrToken ) {
-			return Promise.resolve( form.ndvrToken );
+			if ( form.rosetteReviewsToken ) {
+			return Promise.resolve( form.rosetteReviewsToken );
 			}
 			// The challenge may still be running: wait for its callback.
 			return withTimeout( function ( done ) {
 			var current = '';
 			try {
-				current = window.turnstile.getResponse( form.ndvrWidget ) || '';
+				current = window.turnstile.getResponse( form.rosetteReviewsWidget ) || '';
 			} catch ( e ) {}
 			if ( current ) {
 				done( current );
 				return;
 			}
-			form.ndvrWaiters = form.ndvrWaiters || [];
-			form.ndvrWaiters.push( done );
+			form.rosetteReviewsWaiters = form.rosetteReviewsWaiters || [];
+			form.rosetteReviewsWaiters.push( done );
 			}, WAIT );
 		}
 		return Promise.resolve( '' );
@@ -179,27 +179,27 @@
 	function submitForm( root, form ) {
 		var ajaxUrl = root.getAttribute( 'data-ajax-url' );
 		var action = root.getAttribute( 'data-action' );
-		var msg = form.querySelector( '.ndvr-form-message' );
-		var btn = form.querySelector( '.ndvr-collect-submit' );
+		var msg = form.querySelector( '.rosette-reviews-form-message' );
+		var btn = form.querySelector( '.rosette-reviews-collect-submit' );
 
 		// One request at a time: a second click would reuse a single-use token.
-		if ( form.ndvrBusy ) {
+		if ( form.rosetteReviewsBusy ) {
 			return Promise.resolve( false );
 		}
-		form.ndvrBusy = true;
+		form.rosetteReviewsBusy = true;
 		if ( btn ) {
 			btn.disabled = true;
 		}
 		if ( msg ) {
 			msg.textContent = '';
-			msg.className = 'ndvr-form-message';
+			msg.className = 'rosette-reviews-form-message';
 		}
 
 		function fail( text ) {
-			form.ndvrBusy = false;
+			form.rosetteReviewsBusy = false;
 			if ( msg ) {
 			msg.textContent = text;
-			msg.className = 'ndvr-form-message is-error';
+			msg.className = 'rosette-reviews-form-message is-error';
 			}
 			if ( btn ) {
 			btn.disabled = false;
@@ -217,7 +217,7 @@
 			var body = new FormData( form );
 			body.append( 'action', action );
 			if ( token ) {
-			body.append( 'ndvr_captcha_token', token );
+			body.append( 'rosette_reviews_captcha_token', token );
 			}
 
 			// `action` also travels in the URL: when the upload is larger than
@@ -230,13 +230,13 @@
 			.then( function ( res ) {
 				resetCaptcha( root, form );
 				if ( res && res.success ) {
-					form.ndvrBusy = false;
+					form.rosetteReviewsBusy = false;
 					if ( msg ) {
-						msg.textContent = ( res.data && res.data.message ) || 'Thank you.';
-						msg.className = 'ndvr-form-message is-success';
+						msg.textContent = ( res.data && res.data.message ) || root.getAttribute( 'data-msg-thanks' ) || 'Thank you.';
+						msg.className = 'rosette-reviews-form-message is-success';
 					}
 					form.classList.add( 'is-done' );
-					var fields = form.querySelector( '.ndvr-fields' );
+					var fields = form.querySelector( '.rosette-reviews-fields' );
 					if ( fields ) {
 						// Keep the status message visible: move it out before hiding the fields.
 						if ( msg && fields.contains( msg ) ) {
@@ -246,12 +246,13 @@
 					}
 					return true;
 				}
-				fail( ( res && res.data && res.data.message ) || 'Something went wrong.' );
+				fail( ( res && res.data && res.data.message ) || root.getAttribute( 'data-msg-error' ) || 'Something went wrong.' );
 				return false;
 			} )
 			.catch( function () {
 				resetCaptcha( root, form );
-				fail( 'Network error. Please try again.' );
+				// Translated messages, when the form root carries them.
+				fail( root.getAttribute( 'data-msg-network' ) || 'Network error. Please try again.' );
 				return false;
 			} );
 		} );
@@ -264,16 +265,16 @@
 		if ( ! area ) {
 			return;
 		}
-		var min    = parseInt( area.getAttribute( 'data-ndvr-min-length' ) || '0', 10 );
+		var min    = parseInt( area.getAttribute( 'data-rosette-reviews-min-length' ) || '0', 10 );
 		var hintId = area.getAttribute( 'aria-describedby' ) || '';
 		var count  = hintId ? document.getElementById( hintId + '-count' ) : null;
 		var status = hintId ? document.getElementById( hintId + '-status' ) : null;
 		if ( ! min || ! count || ! status ) {
 			return;
 		}
-		var countFormat = area.getAttribute( 'data-ndvr-count-format' ) || '%1$d / %2$d';
-		var reachedText = area.getAttribute( 'data-ndvr-status-reached' ) || '';
-		var belowFormat = area.getAttribute( 'data-ndvr-status-format' ) || '';
+		var countFormat = area.getAttribute( 'data-rosette-reviews-count-format' ) || '%1$d / %2$d';
+		var reachedText = area.getAttribute( 'data-rosette-reviews-status-reached' ) || '';
+		var belowFormat = area.getAttribute( 'data-rosette-reviews-status-format' ) || '';
 		var reached     = false;
 		var last        = '';
 		var timer       = null;
@@ -352,14 +353,14 @@
 		} );
 	}
 	Array.prototype.forEach.call( roots, function ( root ) {
-		Array.prototype.forEach.call( root.querySelectorAll( '.ndvr-collect-form' ), function ( form ) {
-			lengthCounter( form.querySelector( 'textarea[data-ndvr-min-length]' ) );
-			if ( form.querySelector( '.ndvr-captcha' ) ) {
+		Array.prototype.forEach.call( root.querySelectorAll( '.rosette-reviews-collect-form' ), function ( form ) {
+			lengthCounter( form.querySelector( 'textarea[data-rosette-reviews-min-length]' ) );
+			if ( form.querySelector( '.rosette-reviews-captcha' ) ) {
 				var render = function () { renderCaptcha( root, form ); };
-				if ( window.ndvrCaptchaLoaded ) {
+				if ( window.rosetteReviewsCaptchaLoaded ) {
 					render();
 				} else {
-					( window.ndvrCaptchaQueue = window.ndvrCaptchaQueue || [] ).push( render );
+					( window.rosetteReviewsCaptchaQueue = window.rosetteReviewsCaptchaQueue || [] ).push( render );
 					// Without the callback (an optimiser that strips it), the API is
 					// initialised by the time the page has loaded.
 					window.addEventListener( 'load', function () { setTimeout( render, 0 ); } );

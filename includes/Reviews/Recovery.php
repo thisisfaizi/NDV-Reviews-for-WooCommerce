@@ -8,15 +8,15 @@
  * only the alert and the support message; cases and invitations never read
  * it (FTC 16 CFR 465, UK DMCC Act 2024).
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Reviews;
+namespace RosetteReviews\Reviews;
 
-use NdvReviews\Moderation\Page as ModerationPage;
-use NdvReviews\Plugin;
-use NdvReviews\Support\Registerable;
-use NdvReviews\Support\Settings;
+use RosetteReviews\Moderation\Page as ModerationPage;
+use RosetteReviews\Plugin;
+use RosetteReviews\Support\Registerable;
+use RosetteReviews\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,15 +25,15 @@ defined( 'ABSPATH' ) || exit;
  */
 class Recovery implements Registerable {
 
-	const STATUS_META   = '_ndvr_recovery_status';
-	const NOTE_META     = '_ndvr_recovery_note';
-	const RESOLVED_META = '_ndvr_recovery_resolved_at';
-	const INVITED_META  = '_ndvr_recovery_invited_at';
+	const STATUS_META   = '_rosette_reviews_recovery_status';
+	const NOTE_META     = '_rosette_reviews_recovery_note';
+	const RESOLVED_META = '_rosette_reviews_recovery_resolved_at';
+	const INVITED_META  = '_rosette_reviews_recovery_invited_at';
 	const VIEW          = 'open_cases';
-	const LOCK_PREFIX   = 'ndv_reviews_invite_lock_';
-	const SAVED_PREFIX  = 'ndvr_edit_saved_';
+	const LOCK_PREFIX   = 'rosette_reviews_invite_lock_';
+	const SAVED_PREFIX  = 'rosette_reviews_edit_saved_';
 	const SUPPORT_MAX   = 200;
-	const NOTICE_PREFIX = 'ndvr_recovery_notice_';
+	const NOTICE_PREFIX = 'rosette_reviews_recovery_notice_';
 	const INVITE_TTL    = 14 * DAY_IN_SECONDS;
 	const NOTE_MAX      = 2000;
 	const MESSAGE_MAX   = 300;
@@ -73,18 +73,18 @@ class Recovery implements Registerable {
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'ndv-reviews/settings_fields', array( $this, 'register_fields' ) );
-		add_action( 'ndv-reviews/review_created', array( $this, 'alert' ), 45, 2 );
-		add_filter( 'ndv-reviews/submit_success_message', array( $this, 'success_message' ), 10, 3 );
+		add_filter( 'rosette_reviews_settings_fields', array( $this, 'register_fields' ) );
+		add_action( 'rosette_reviews_review_created', array( $this, 'alert' ), 45, 2 );
+		add_filter( 'rosette_reviews_submit_success_message', array( $this, 'success_message' ), 10, 3 );
 
-		add_filter( 'ndv-reviews/moderation_views', array( $this, 'moderation_view' ) );
-		add_filter( 'ndv-reviews/moderation_row_actions', array( $this, 'row_actions' ), 10, 2 );
-		add_action( 'ndv-reviews/moderation_handle_action', array( $this, 'handle_action' ), 10, 2 );
-		add_action( 'ndv-reviews/moderation_edit_fields', array( $this, 'edit_box' ) );
-		add_action( 'ndv-reviews/moderation_edit_save', array( $this, 'edit_save' ) );
+		add_filter( 'rosette_reviews_moderation_views', array( $this, 'moderation_view' ) );
+		add_filter( 'rosette_reviews_moderation_row_actions', array( $this, 'row_actions' ), 10, 2 );
+		add_action( 'rosette_reviews_moderation_handle_action', array( $this, 'handle_action' ), 10, 2 );
+		add_action( 'rosette_reviews_moderation_edit_fields', array( $this, 'edit_box' ) );
+		add_action( 'rosette_reviews_moderation_edit_save', array( $this, 'edit_save' ) );
 
-		add_filter( 'ndv-reviews/transparency_facts', array( $this, 'transparency_facts' ) );
-		add_filter( 'ndv-reviews/transparency_sentences', array( $this, 'transparency' ) );
+		add_filter( 'rosette_reviews_transparency_facts', array( $this, 'transparency_facts' ) );
+		add_filter( 'rosette_reviews_transparency_sentences', array( $this, 'transparency' ) );
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporter' ) );
 		add_action( 'admin_notices', array( $this, 'show_notice' ) );
 	}
@@ -183,14 +183,14 @@ class Recovery implements Registerable {
 		// The other fields have no render callback of their own (they are
 		// printed here), so their "rendered on this form" markers are too.
 		foreach ( array( 'recovery_alert_email', 'recovery_support', 'recovery_message' ) as $key ) {
-			\NdvReviews\Admin\SettingsFields::marker( $key );
+			\RosetteReviews\Admin\SettingsFields::marker( $key );
 		}
 		?>
-		<fieldset class="ndvr-settings-group" aria-describedby="ndvr-recovery-help">
+		<fieldset class="rosette-reviews-settings-group" aria-describedby="rosette-reviews-recovery-help">
 			<legend><strong><?php esc_html_e( 'Low ratings', 'rosette-reviews' ); ?></strong></legend>
 			<p>
-				<label for="ndvr-recovery-threshold"><?php esc_html_e( 'Alert me about reviews rated this many stars or lower', 'rosette-reviews' ); ?></label>
-				<select id="ndvr-recovery-threshold" name="recovery_threshold">
+				<label for="rosette-reviews-recovery-threshold"><?php esc_html_e( 'Alert me about reviews rated this many stars or lower', 'rosette-reviews' ); ?></label>
+				<select id="rosette-reviews-recovery-threshold" name="recovery_threshold">
 					<option value="0" <?php selected( 0, $threshold ); ?>><?php esc_html_e( 'Off', 'rosette-reviews' ); ?></option>
 					<?php for ( $i = 1; $i <= 3; $i++ ) : ?>
 						<option value="<?php echo esc_attr( (string) $i ); ?>" <?php selected( $i, $threshold ); ?>><?php echo esc_html( number_format_i18n( $i ) ); ?></option>
@@ -198,23 +198,23 @@ class Recovery implements Registerable {
 				</select>
 			</p>
 			<p>
-				<label for="ndvr-recovery-alert-email"><?php esc_html_e( 'Send alerts to', 'rosette-reviews' ); ?></label>
-				<input type="email" class="regular-text" id="ndvr-recovery-alert-email" name="recovery_alert_email" value="<?php echo esc_attr( (string) ( $values['recovery_alert_email'] ?? '' ) ); ?>" placeholder="<?php echo esc_attr( $this->alert_to() ); ?>" />
+				<label for="rosette-reviews-recovery-alert-email"><?php esc_html_e( 'Send alerts to', 'rosette-reviews' ); ?></label>
+				<input type="email" class="regular-text" id="rosette-reviews-recovery-alert-email" name="recovery_alert_email" value="<?php echo esc_attr( (string) ( $values['recovery_alert_email'] ?? '' ) ); ?>" placeholder="<?php echo esc_attr( $this->alert_to() ); ?>" />
 			</p>
 			<p>
-				<label for="ndvr-recovery-support"><?php esc_html_e( 'Support contact shown after a low rating', 'rosette-reviews' ); ?></label>
-				<input type="text" class="regular-text" id="ndvr-recovery-support" name="recovery_support" value="<?php echo esc_attr( (string) ( $values['recovery_support'] ?? '' ) ); ?>" placeholder="<?php echo esc_attr( $this->support() ); ?>" />
+				<label for="rosette-reviews-recovery-support"><?php esc_html_e( 'Support contact shown after a low rating', 'rosette-reviews' ); ?></label>
+				<input type="text" class="regular-text" id="rosette-reviews-recovery-support" name="recovery_support" value="<?php echo esc_attr( (string) ( $values['recovery_support'] ?? '' ) ); ?>" placeholder="<?php echo esc_attr( $this->support() ); ?>" />
 			</p>
 			<p>
-				<label for="ndvr-recovery-message"><?php esc_html_e( 'Message shown after a low rating', 'rosette-reviews' ); ?></label><br />
-				<textarea class="large-text" rows="2" maxlength="<?php echo esc_attr( (string) self::MESSAGE_MAX ); ?>" id="ndvr-recovery-message" name="recovery_message" placeholder="<?php echo esc_attr( self::default_message() ); ?>"><?php echo esc_textarea( (string) ( $values['recovery_message'] ?? '' ) ); ?></textarea>
+				<label for="rosette-reviews-recovery-message"><?php esc_html_e( 'Message shown after a low rating', 'rosette-reviews' ); ?></label><br />
+				<textarea class="large-text" rows="2" maxlength="<?php echo esc_attr( (string) self::MESSAGE_MAX ); ?>" id="rosette-reviews-recovery-message" name="recovery_message" placeholder="<?php echo esc_attr( self::default_message() ); ?>"><?php echo esc_textarea( (string) ( $values['recovery_message'] ?? '' ) ); ?></textarea>
 			</p>
 			<?php if ( self::invites_available() ) : ?>
-				<?php \NdvReviews\Admin\SettingsFields::marker( 'recovery_invites' ); ?>
+				<?php \RosetteReviews\Admin\SettingsFields::marker( 'recovery_invites' ); ?>
 				<p><label><input type="checkbox" name="recovery_invites" value="1" <?php checked( ! empty( $values['recovery_invites'] ) ); ?> /> <?php esc_html_e( 'Allow invitations to update a review', 'rosette-reviews' ); ?></label></p>
 				<p class="description"><?php esc_html_e( 'You can send an invitation only after you mark a case resolved. It goes out once, says that updating is optional, and offers nothing in return. An update appears only after you check it, and the review is then marked "Edited". Rules on contacting reviewers differ between countries. Get legal advice before you use invitations.', 'rosette-reviews' ); ?></p>
 			<?php endif; ?>
-			<p class="description" id="ndvr-recovery-help"><?php esc_html_e( 'Alerts and the support message go out for every review at or below the rating you choose. They don\'t change whether or when a review is published. You can open a case on any review, whatever its rating.', 'rosette-reviews' ); ?></p>
+			<p class="description" id="rosette-reviews-recovery-help"><?php esc_html_e( 'Alerts and the support message go out for every review at or below the rating you choose. They don\'t change whether or when a review is published. You can open a case on any review, whatever its rating.', 'rosette-reviews' ); ?></p>
 		</fieldset>
 		<?php
 	}
@@ -289,7 +289,7 @@ class Recovery implements Registerable {
 	 * @return float
 	 */
 	public static function rating( $comment_id ) {
-		$rating = (float) get_comment_meta( (int) $comment_id, '_ndvr_overall_rating', true );
+		$rating = (float) get_comment_meta( (int) $comment_id, '_rosette_reviews_overall_rating', true );
 
 		/**
 		 * Filter the rating the low-rating alert and support message read.
@@ -297,7 +297,7 @@ class Recovery implements Registerable {
 		 * @param float $rating     Overall rating.
 		 * @param int   $comment_id Review.
 		 */
-		return (float) apply_filters( 'ndv-reviews/recovery_rating', $rating, (int) $comment_id );
+		return (float) apply_filters( 'rosette_reviews_recovery_rating', $rating, (int) $comment_id );
 	}
 
 	/**
@@ -308,7 +308,7 @@ class Recovery implements Registerable {
 	 */
 	private function is_low( $comment_id ) {
 		$threshold = $this->threshold();
-		if ( $threshold <= 0 || ! Sources::is_interactive( (string) get_comment_meta( (int) $comment_id, '_ndvr_source', true ) ) ) {
+		if ( $threshold <= 0 || ! Sources::is_interactive( (string) get_comment_meta( (int) $comment_id, '_rosette_reviews_source', true ) ) ) {
 			return false;
 		}
 		$rating = self::rating( $comment_id );
@@ -338,17 +338,17 @@ class Recovery implements Registerable {
 		 * @param int   $comment_id Review.
 		 * @param float $rating     Its rating.
 		 */
-		do_action( 'ndv-reviews/low_rating_received', $comment_id, $rating );
+		do_action( 'rosette_reviews_low_rating_received', $comment_id, $rating );
 
 		/**
-		 * Return true when another alert covers this review (Pro's own
+		 * Return true when another alert covers this review (an add-on's own
 		 * low-rating alert), so exactly one goes out.
 		 *
 		 * @param bool  $handled    Default false.
 		 * @param int   $comment_id Review.
 		 * @param float $rating     Its rating.
 		 */
-		if ( apply_filters( 'ndv-reviews/recovery_alert_handled', false, $comment_id, $rating ) ) {
+		if ( apply_filters( 'rosette_reviews_recovery_alert_handled', false, $comment_id, $rating ) ) {
 			return;
 		}
 		$to = $this->alert_to();
@@ -367,14 +367,14 @@ class Recovery implements Registerable {
 				wp_specialchars_decode( $product, ENT_QUOTES )
 			)
 		) . '</strong></p>';
-		$title = (string) get_comment_meta( $comment_id, '_ndvr_title', true );
+		$title = (string) get_comment_meta( $comment_id, '_rosette_reviews_title', true );
 		if ( '' !== $title ) {
 			$html .= '<p><strong>' . esc_html( $title ) . '</strong></p>';
 		}
 		$html .= '<blockquote style="margin:0 0 12px;padding:8px 14px;border-left:3px solid #d63638;">' . nl2br( esc_html( wp_strip_all_tags( (string) $comment->comment_content ) ) ) . '</blockquote>';
 		/* translators: %s: reviewer's name. */
 		$html    .= '<p>' . esc_html( sprintf( __( 'From %s', 'rosette-reviews' ), (string) $comment->comment_author ) ) . '</p>';
-		$order_id = (int) get_comment_meta( $comment_id, '_ndvr_order_id', true );
+		$order_id = (int) get_comment_meta( $comment_id, '_rosette_reviews_order_id', true );
 		if ( $order_id && function_exists( 'wc_get_order' ) ) {
 			$order = wc_get_order( $order_id );
 			if ( $order ) {
@@ -456,7 +456,7 @@ class Recovery implements Registerable {
 			 * @param int  $comment_id Review.
 			 * @param bool $resolved   Whether it is now resolved.
 			 */
-			do_action( 'ndv-reviews/recovery_resolved', $comment_id, 'resolved' === $status );
+			do_action( 'rosette_reviews_recovery_resolved', $comment_id, 'resolved' === $status );
 		}
 	}
 
@@ -472,7 +472,7 @@ class Recovery implements Registerable {
 		 *
 		 * @param bool $available Default Recovery::INVITES_SIGNED_OFF.
 		 */
-		return (bool) apply_filters( 'ndv-reviews/recovery_invites_available', self::INVITES_SIGNED_OFF );
+		return (bool) apply_filters( 'rosette_reviews_recovery_invites_available', self::INVITES_SIGNED_OFF );
 	}
 
 	/**
@@ -606,7 +606,7 @@ class Recovery implements Registerable {
 		 *
 		 * @param int $comment_id Review.
 		 */
-		do_action( 'ndv-reviews/recovery_invited', $comment_id );
+		do_action( 'rosette_reviews_recovery_invited', $comment_id );
 
 		return true;
 	}
@@ -755,10 +755,10 @@ class Recovery implements Registerable {
 		$invited  = (string) get_comment_meta( $id, self::INVITED_META, true );
 		$format   = (string) get_option( 'date_format' );
 		?>
-		<tr id="ndvr-recovery">
-			<th scope="row"><label for="ndvr-recovery-status"><?php esc_html_e( 'Service recovery', 'rosette-reviews' ); ?></label></th>
+		<tr id="rosette-reviews-recovery">
+			<th scope="row"><label for="rosette-reviews-recovery-status"><?php esc_html_e( 'Service recovery', 'rosette-reviews' ); ?></label></th>
 			<td>
-				<select id="ndvr-recovery-status" name="ndvr_recovery_status">
+				<select id="rosette-reviews-recovery-status" name="rosette_reviews_recovery_status">
 					<option value="" <?php selected( '', $status ); ?>><?php esc_html_e( 'No case', 'rosette-reviews' ); ?></option>
 					<option value="open" <?php selected( 'open', $status ); ?>><?php esc_html_e( 'Open', 'rosette-reviews' ); ?></option>
 					<option value="resolved" <?php selected( 'resolved', $status ); ?>><?php esc_html_e( 'Resolved', 'rosette-reviews' ); ?></option>
@@ -783,8 +783,8 @@ class Recovery implements Registerable {
 					</span>
 				<?php endif; ?>
 				<p>
-					<label for="ndvr-recovery-note"><?php esc_html_e( 'Internal note (never shown to the customer)', 'rosette-reviews' ); ?></label><br />
-					<textarea class="large-text" rows="3" maxlength="<?php echo esc_attr( (string) self::NOTE_MAX ); ?>" id="ndvr-recovery-note" name="ndvr_recovery_note"><?php echo esc_textarea( $note ); ?></textarea>
+					<label for="rosette-reviews-recovery-note"><?php esc_html_e( 'Internal note (never shown to the customer)', 'rosette-reviews' ); ?></label><br />
+					<textarea class="large-text" rows="3" maxlength="<?php echo esc_attr( (string) self::NOTE_MAX ); ?>" id="rosette-reviews-recovery-note" name="rosette_reviews_recovery_note"><?php echo esc_textarea( $note ); ?></textarea>
 				</p>
 			</td>
 		</tr>
@@ -800,11 +800,11 @@ class Recovery implements Registerable {
 	public function edit_save( $comment_id ) {
 		$comment_id = (int) $comment_id;
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- checked by the edit screen before this action.
-		if ( ! current_user_can( 'moderate_comments' ) || ! isset( $_POST['ndvr_recovery_status'] ) || ! Sources::is_customer_editable( $comment_id ) ) {
+		if ( ! current_user_can( 'moderate_comments' ) || ! isset( $_POST['rosette_reviews_recovery_status'] ) || ! Sources::is_customer_editable( $comment_id ) ) {
 			return;
 		}
-		$status = sanitize_key( wp_unslash( $_POST['ndvr_recovery_status'] ) );
-		$note   = isset( $_POST['ndvr_recovery_note'] ) ? mb_substr( sanitize_textarea_field( wp_unslash( $_POST['ndvr_recovery_note'] ) ), 0, self::NOTE_MAX ) : '';
+		$status = sanitize_key( wp_unslash( $_POST['rosette_reviews_recovery_status'] ) );
+		$note   = isset( $_POST['rosette_reviews_recovery_note'] ) ? mb_substr( sanitize_textarea_field( wp_unslash( $_POST['rosette_reviews_recovery_note'] ) ), 0, self::NOTE_MAX ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		$this->set_status( $comment_id, in_array( $status, array( 'open', 'resolved' ), true ) ? $status : '' );
 		if ( '' === $note ) {
@@ -824,7 +824,7 @@ class Recovery implements Registerable {
 		return add_query_arg(
 			array(
 				'page'        => ModerationPage::PAGE_SLUG,
-				'ndvr_action' => 'edit',
+				'rosette_reviews_action' => 'edit',
 				'review'      => absint( $id ),
 			),
 			admin_url( 'admin.php' )
@@ -852,7 +852,7 @@ class Recovery implements Registerable {
 
 		if ( 'used' === $row->status ) {
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag after our own redirect.
-			$saved_flag = isset( $_GET['ndvr_edit_saved'] ) && '1' === sanitize_key( wp_unslash( $_GET['ndvr_edit_saved'] ) );
+			$saved_flag = isset( $_GET['rosette_reviews_edit_saved'] ) && '1' === sanitize_key( wp_unslash( $_GET['rosette_reviews_edit_saved'] ) );
 			if ( $saved_flag && get_transient( self::SAVED_PREFIX . (int) $row->id ) ) {
 				delete_transient( self::SAVED_PREFIX . (int) $row->id );
 				return self::card( __( 'Thanks', 'rosette-reviews' ), __( 'Thanks. Your changes will show after the store checks them.', 'rosette-reviews' ) );
@@ -879,7 +879,7 @@ class Recovery implements Registerable {
 		$error = '';
 		$draft = array();
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified below, first.
-		if ( isset( $_POST[ \NdvReviews\Account\MyAccountReviews::SAVE_FIELD ], $_POST['review_id'] ) ) {
+		if ( isset( $_POST[ \RosetteReviews\Account\MyAccountReviews::SAVE_FIELD ], $_POST['review_id'] ) ) {
 			$saved = $this->save( $row, $raw, $id );
 			if ( ! empty( $saved['used'] ) ) {
 				return self::card( __( 'Link already used', 'rosette-reviews' ), __( 'This link has already been used.', 'rosette-reviews' ) );
@@ -891,11 +891,11 @@ class Recovery implements Registerable {
 
 		$action = $c->get( 'mailer' )->build_link( $raw );
 		// What the customer typed comes back after an error (as My Account does).
-		$form = \NdvReviews\Account\MyAccountReviews::edit_form( $id, $action, home_url( '/' ), $draft );
+		$form = \RosetteReviews\Account\MyAccountReviews::edit_form( $id, $action, home_url( '/' ), $draft );
 
-		return '<div class="ndvr-collect-card ndvr-edit-invite">'
+		return '<div class="rosette-reviews-collect-card rosette-reviews-edit-invite">'
 			. '<h1>' . esc_html__( 'Update your review', 'rosette-reviews' ) . '</h1>'
-			. ( '' !== $error ? '<p class="ndvr-form-message is-error" role="alert">' . esc_html( $error ) . '</p>' : '' )
+			. ( '' !== $error ? '<p class="rosette-reviews-form-message is-error" role="alert">' . esc_html( $error ) . '</p>' : '' )
 			. $form
 			. '<p class="description">' . esc_html__( 'Your current review stays as it is unless you save a change.', 'rosette-reviews' ) . '</p>'
 			. '</div>';
@@ -951,7 +951,10 @@ class Recovery implements Registerable {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- this is the check.
 		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
 		$post  = absint( wp_unslash( $_POST['review_id'] ?? 0 ) );
-		$input = wp_unslash( $_POST );
+		// Sanitized at intake (plain text, arrays throughout; the review text below), then per field.
+		$input = map_deep( wp_unslash( $_POST ), 'sanitize_textarea_field' );
+		// The review text keeps the markup WordPress allows in comments (links, emphasis), as core comments do.
+		$input['rosette_reviews_content'] = isset( $_POST['rosette_reviews_content'] ) && is_string( $_POST['rosette_reviews_content'] ) ? wp_kses_data( wp_unslash( $_POST['rosette_reviews_content'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		$input = is_array( $input ) ? $input : array();
 		$fail  = static function ( $message, array $draft = array(), $used = false ) {
@@ -961,7 +964,7 @@ class Recovery implements Registerable {
 				'used'  => (bool) $used,
 			);
 		};
-		if ( $post !== $id || ! wp_verify_nonce( $nonce, 'ndvr_edit_review_' . $id ) ) {
+		if ( $post !== $id || ! wp_verify_nonce( $nonce, 'rosette_reviews_edit_review_' . $id ) ) {
 			return $fail( __( 'Your session expired. Reload the page and try again.', 'rosette-reviews' ) );
 		}
 		if ( ! $c->get( 'antispam' )->honeypot_ok( $input ) ) {
@@ -972,7 +975,7 @@ class Recovery implements Registerable {
 			return $fail( '', array(), true );
 		}
 		// The link holder can't retry failing saves without limit (as My Account).
-		$limit = $c->get( 'antispam' )->rate_limit( 'edit_t' . (int) $fresh->id, \NdvReviews\Account\MyAccountReviews::RATE_MAX );
+		$limit = $c->get( 'antispam' )->rate_limit( 'edit_t' . (int) $fresh->id, \RosetteReviews\Account\MyAccountReviews::RATE_MAX );
 		if ( is_wp_error( $limit ) ) {
 			return $fail( $limit->get_error_message() );
 		}
@@ -980,17 +983,17 @@ class Recovery implements Registerable {
 			return $fail( '', array(), true );
 		}
 		$data = array(
-			'content'         => isset( $input['ndvr_content'] ) && is_string( $input['ndvr_content'] ) ? $input['ndvr_content'] : '',
-			'title'           => isset( $input['ndvr_title'] ) && is_string( $input['ndvr_title'] ) ? $input['ndvr_title'] : '',
-			'criteria'        => isset( $input['ndvr_criteria'] ) && is_array( $input['ndvr_criteria'] ) ? $input['ndvr_criteria'] : array(),
-			'answers'         => isset( $input['ndvr_answers'] ) && is_array( $input['ndvr_answers'] ) ? $input['ndvr_answers'] : array(),
-			'answers_present' => ReviewFieldRepository::parse_present( $input['ndvr_answers_present'] ?? '' ),
-			'remove_media'    => isset( $input['ndvr_remove_media'] ) ? array_map( 'absint', (array) $input['ndvr_remove_media'] ) : array(),
+			'content'         => isset( $input['rosette_reviews_content'] ) && is_string( $input['rosette_reviews_content'] ) ? $input['rosette_reviews_content'] : '',
+			'title'           => isset( $input['rosette_reviews_title'] ) && is_string( $input['rosette_reviews_title'] ) ? $input['rosette_reviews_title'] : '',
+			'criteria'        => isset( $input['rosette_reviews_criteria'] ) && is_array( $input['rosette_reviews_criteria'] ) ? $input['rosette_reviews_criteria'] : array(),
+			'answers'         => isset( $input['rosette_reviews_answers'] ) && is_array( $input['rosette_reviews_answers'] ) ? $input['rosette_reviews_answers'] : array(),
+			'answers_present' => ReviewFieldRepository::parse_present( $input['rosette_reviews_answers_present'] ?? '' ),
+			'remove_media'    => isset( $input['rosette_reviews_remove_media'] ) ? array_map( 'absint', (array) $input['rosette_reviews_remove_media'] ) : array(),
 			// Set here, never read from the request: the edit window is waived.
 			'via'             => 'invite',
 		);
-		if ( isset( $input['ndvr_rating'] ) && is_scalar( $input['ndvr_rating'] ) ) {
-			$data['rating'] = (string) $input['ndvr_rating'];
+		if ( isset( $input['rosette_reviews_rating'] ) && is_scalar( $input['rosette_reviews_rating'] ) ) {
+			$data['rating'] = (string) $input['rosette_reviews_rating'];
 		}
 		$result = $c->get( 'reviews' )->update( $id, $data, $this->auth( $fresh, $id ) );
 		if ( is_wp_error( $result ) ) {
@@ -1010,7 +1013,7 @@ class Recovery implements Registerable {
 			);
 		}
 		set_transient( self::SAVED_PREFIX . (int) $fresh->id, 1, MINUTE_IN_SECONDS );
-		wp_safe_redirect( add_query_arg( 'ndvr_edit_saved', '1', $c->get( 'mailer' )->build_link( $raw ) ) );
+		wp_safe_redirect( add_query_arg( 'rosette_reviews_edit_saved', '1', $c->get( 'mailer' )->build_link( $raw ) ) );
 		exit;
 	}
 
@@ -1022,7 +1025,7 @@ class Recovery implements Registerable {
 	 * @return string
 	 */
 	private static function card( $title, $text ) {
-		return '<div class="ndvr-collect-card ndvr-collect-invalid"><h1>' . esc_html( $title ) . '</h1><p>' . esc_html( $text ) . '</p></div>';
+		return '<div class="rosette-reviews-collect-card rosette-reviews-collect-invalid"><h1>' . esc_html( $title ) . '</h1><p>' . esc_html( $text ) . '</p></div>';
 	}
 
 	// ── Transparency ─────────────────────────────────────────────────────
@@ -1065,7 +1068,7 @@ class Recovery implements Registerable {
 	 */
 	public function register_exporter( $exporters ) {
 		$exporters                         = (array) $exporters;
-		$exporters['ndv-reviews-recovery'] = array(
+		$exporters['rosette-reviews-recovery'] = array(
 			'exporter_friendly_name' => __( 'Rosette Reviews: service recovery', 'rosette-reviews' ),
 			'callback'               => array( $this, 'export' ),
 		);
@@ -1140,9 +1143,9 @@ class Recovery implements Registerable {
 				}
 			}
 			$items[] = array(
-				'group_id'    => 'ndvr_recovery',
+				'group_id'    => 'rosette_reviews_recovery',
 				'group_label' => __( 'Service recovery', 'rosette-reviews' ),
-				'item_id'     => 'ndvr-recovery-' . $id,
+				'item_id'     => 'rosette-reviews-recovery-' . $id,
 				'data'        => $data,
 			);
 		}

@@ -2,13 +2,13 @@
 /**
  * Importer: backfill native WooCommerce reviews into Rosette Reviews.
  *
- * @package NdvReviews
+ * @package RosetteReviews
  */
 
-namespace NdvReviews\Importers;
+namespace RosetteReviews\Importers;
 
-use NdvReviews\Reviews\RatingCache;
-use NdvReviews\Reviews\VerifiedBuyer;
+use RosetteReviews\Reviews\RatingCache;
+use RosetteReviews\Reviews\VerifiedBuyer;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -59,7 +59,7 @@ class WooNative {
 				'number'    => max( 1, (int) $limit ),
 				'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 					array(
-						'key'     => '_ndvr_source',
+						'key'     => '_rosette_reviews_source',
 						'compare' => 'NOT EXISTS',
 					),
 				),
@@ -71,14 +71,14 @@ class WooNative {
 		foreach ( (array) $comments as $comment ) {
 			$id = (int) $comment->comment_ID;
 
-			update_comment_meta( $id, '_ndvr_source', 'import' );
+			update_comment_meta( $id, '_rosette_reviews_source', 'import' );
 
-			if ( '' === (string) get_comment_meta( $id, '_ndvr_helpful_up', true ) ) {
-				update_comment_meta( $id, '_ndvr_helpful_up', 0 );
+			if ( '' === (string) get_comment_meta( $id, '_rosette_reviews_helpful_up', true ) ) {
+				update_comment_meta( $id, '_rosette_reviews_helpful_up', 0 );
 			}
 
 			$is_verified = $this->verified->is_verified( $comment->comment_author_email, (int) $comment->user_id, (int) $comment->comment_post_ID );
-			update_comment_meta( $id, '_ndvr_verified', $is_verified ? 1 : 0 );
+			update_comment_meta( $id, '_rosette_reviews_verified', $is_verified ? 1 : 0 );
 
 			$this->ratings->recalc_review( $id );
 			$products[ (int) $comment->comment_post_ID ] = true;

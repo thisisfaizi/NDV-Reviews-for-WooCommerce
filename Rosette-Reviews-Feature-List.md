@@ -19,7 +19,7 @@ product Q&A and no AI review summary.
   address, preheader); one-click `List-Unsubscribe`; unsubscribe requires confirmation.
 - Signed multi-product review link (no login); guest-friendly name field; reviews marked verified.
 - QR code + share link per product (local SVG, download), opens the review form.
-- Testimonial form shortcode (`[ndvr-form]`/`[ndvr-testimonial]`).
+- Testimonial form shortcode (`[rosette-reviews-form]`/`[rosette-reviews-testimonial]`).
 - New-review email to the admin (off / all / awaiting approval).
 
 ### Display
@@ -65,7 +65,7 @@ product Q&A and no AI review summary.
 - Share buttons, generated share cards, auto-post to a Facebook page / webhook.
 - Analytics: monthly volume/average, rating distribution, keywords, CSV export.
 - REST API (read-only, public products only), signed webhooks with retries and delivery log, WP-CLI.
-- Review Manager role (`ndvr_manage_reviews`) without WooCommerce settings access.
+- Review Manager role (`rosette_reviews_manage_reviews`) without WooCommerce settings access.
 - Variation review pooling; verified-purchase gating; banned words (whole-word); auto-approve rules;
   low-rating alerts.
 
@@ -102,7 +102,7 @@ Free:
   review in 12 months), replies to low reviews, recent vs all-time rating; computed in the background.
 - GTIN (check-digit validated), MPN and brand in product structured data from fields you choose, only when
   WooCommerce or an SEO plugin left them out.
-- [ndvr-reviews show_summary="1"] shows the summary above the list.
+- [rosette-reviews show_summary="1"] shows the summary above the list.
 
 Pro (next release):
 - Product groups: identical listings (colours, pack sizes) share reviews, with a same-category check, an attestation, a
