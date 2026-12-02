@@ -261,9 +261,8 @@ class Health implements Registerable {
 		$total    = count( $catalog );
 		$reviewed = 0;
 		foreach ( array_chunk( $catalog, self::CHUNK ) as $chunk ) {
-			$in = implode( ',', array_map( 'intval', $chunk ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is integers.
-			$reviewed += (int) $wpdb->get_var( "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key = '_wc_review_count' AND CAST(meta_value AS UNSIGNED) > 0 AND post_id IN ({$in})" );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read-only Health aggregate; no core API covers it.
+			$reviewed += (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key = '_wc_review_count' AND CAST(meta_value AS UNSIGNED) > 0 AND post_id IN (" . implode( ',', array_fill( 0, count( $chunk ), '%d' ) ) . ')', array_map( 'intval', $chunk ) ) );
 		}
 		$row = array(
 			'key'   => 'coverage',
@@ -348,9 +347,8 @@ class Health implements Registerable {
 		$cutoff = gmdate( 'Y-m-d H:i:s', time() - self::stale_days() * DAY_IN_SECONDS );
 		$stale  = array();
 		foreach ( array_chunk( array_keys( $by_pool ), self::CHUNK ) as $chunk ) {
-			$in = implode( ',', array_map( 'intval', $chunk ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is integers.
-			$rows = (array) $wpdb->get_col( $wpdb->prepare( "SELECT comment_post_ID FROM {$wpdb->comments} WHERE comment_approved = '1' AND comment_parent = 0 AND comment_type IN ('review','comment') AND comment_post_ID IN ({$in}) GROUP BY comment_post_ID HAVING MAX(comment_date_gmt) < %s", $cutoff ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read-only Health aggregate; no core API covers it.
+			$rows = (array) $wpdb->get_col( $wpdb->prepare( "SELECT comment_post_ID FROM {$wpdb->comments} WHERE comment_approved = '1' AND comment_parent = 0 AND comment_type IN ('review','comment') AND comment_post_ID IN (" . implode( ',', array_fill( 0, count( $chunk ), '%d' ) ) . ') GROUP BY comment_post_ID HAVING MAX(comment_date_gmt) < %s', array_merge( array_map( 'intval', $chunk ), array( $cutoff ) ) ) );
 			foreach ( $rows as $pool ) {
 				$stale = array_merge( $stale, $by_pool[ (int) $pool ] ?? array() );
 			}
@@ -423,9 +421,8 @@ class Health implements Registerable {
 		$since = gmdate( 'Y-m-d H:i:s', time() - self::recent_days() * DAY_IN_SECONDS );
 		$low   = array();
 		foreach ( array_chunk( $catalog, self::CHUNK ) as $chunk ) {
-			$in = implode( ',', array_map( 'intval', $chunk ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is integers.
-			$low = array_merge( $low, array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT c.comment_ID FROM {$wpdb->comments} c INNER JOIN {$wpdb->commentmeta} m ON m.comment_id = c.comment_ID AND m.meta_key = 'rating' WHERE c.comment_approved = '1' AND c.comment_parent = 0 AND c.comment_type IN ('review','comment') AND c.comment_post_ID IN ({$in}) AND c.comment_date_gmt >= %s AND CAST(m.meta_value AS UNSIGNED) BETWEEN 1 AND 3", $since ) ) ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read-only Health aggregate; no core API covers it.
+			$low = array_merge( $low, array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT c.comment_ID FROM {$wpdb->comments} c INNER JOIN {$wpdb->commentmeta} m ON m.comment_id = c.comment_ID AND m.meta_key = 'rating' WHERE c.comment_approved = '1' AND c.comment_parent = 0 AND c.comment_type IN ('review','comment') AND c.comment_post_ID IN (" . implode( ',', array_fill( 0, count( $chunk ), '%d' ) ) . ') AND c.comment_date_gmt >= %s AND CAST(m.meta_value AS UNSIGNED) BETWEEN 1 AND 3', array_merge( array_map( 'intval', $chunk ), array( $since ) ) ) ) ) );
 		}
 		if ( ! $low ) {
 			return null;
@@ -441,9 +438,9 @@ class Health implements Registerable {
 		$replied = array();
 		$staff   = array();
 		foreach ( array_chunk( $low, self::CHUNK ) as $chunk ) {
-			$in = implode( ',', array_map( 'intval', $chunk ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is integers.
-			$children = (array) $wpdb->get_results( "SELECT comment_parent, user_id FROM {$wpdb->comments} WHERE comment_approved = '1' AND user_id > 0 AND comment_parent IN ({$in})" );
+			$ids = array_map( 'intval', $chunk );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read-only Health aggregate; no core API covers it.
+			$children = (array) $wpdb->get_results( $wpdb->prepare( "SELECT comment_parent, user_id FROM {$wpdb->comments} WHERE comment_approved = '1' AND user_id > 0 AND comment_parent IN (" . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')', $ids ) );
 			foreach ( $children as $child ) {
 				$uid = (int) $child->user_id;
 				if ( ! isset( $staff[ $uid ] ) ) {
@@ -454,8 +451,8 @@ class Health implements Registerable {
 				}
 			}
 			if ( '' !== $meta ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is integers.
-				foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT comment_id FROM {$wpdb->commentmeta} WHERE meta_key = %s AND meta_value <> '' AND comment_id IN ({$in})", $meta ) ) as $cid ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read-only Health aggregate; no core API covers it.
+				foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT comment_id FROM {$wpdb->commentmeta} WHERE meta_key = %s AND meta_value <> '' AND comment_id IN (" . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')', array_merge( array( $meta ), $ids ) ) ) as $cid ) {
 					$replied[ (int) $cid ] = true;
 				}
 			}
@@ -491,9 +488,8 @@ class Health implements Registerable {
 		$r_sum = 0;
 		$r_n   = 0;
 		foreach ( array_chunk( $catalog, self::CHUNK ) as $chunk ) {
-			$in = implode( ',', array_map( 'intval', $chunk ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is integers.
-			$part   = $wpdb->get_row( $wpdb->prepare( "SELECT SUM(CAST(m.meta_value AS UNSIGNED)) AS total, COUNT(*) AS n FROM {$wpdb->comments} c INNER JOIN {$wpdb->commentmeta} m ON m.comment_id = c.comment_ID AND m.meta_key = 'rating' WHERE c.comment_approved = '1' AND c.comment_parent = 0 AND c.comment_type IN ('review','comment') AND c.comment_post_ID IN ({$in}) AND c.comment_date_gmt >= %s AND CAST(m.meta_value AS UNSIGNED) BETWEEN 1 AND 5", $since ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read-only Health aggregate; no core API covers it.
+			$part   = $wpdb->get_row( $wpdb->prepare( "SELECT SUM(CAST(m.meta_value AS UNSIGNED)) AS total, COUNT(*) AS n FROM {$wpdb->comments} c INNER JOIN {$wpdb->commentmeta} m ON m.comment_id = c.comment_ID AND m.meta_key = 'rating' WHERE c.comment_approved = '1' AND c.comment_parent = 0 AND c.comment_type IN ('review','comment') AND c.comment_post_ID IN (" . implode( ',', array_fill( 0, count( $chunk ), '%d' ) ) . ') AND c.comment_date_gmt >= %s AND CAST(m.meta_value AS UNSIGNED) BETWEEN 1 AND 5', array_merge( array_map( 'intval', $chunk ), array( $since ) ) ) );
 			$r_sum += $part ? (int) $part->total : 0;
 			$r_n   += $part ? (int) $part->n : 0;
 		}
@@ -507,9 +503,8 @@ class Health implements Registerable {
 		$count = 0;
 		$seen  = array();
 		foreach ( array_chunk( $catalog, self::CHUNK ) as $chunk ) {
-			$in = implode( ',', array_map( 'intval', $chunk ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is integers.
-			$rows = (array) $wpdb->get_results( "SELECT a.post_id, CAST(a.meta_value AS DECIMAL(10,4)) AS avg_rating, CAST(n.meta_value AS UNSIGNED) AS n FROM {$wpdb->postmeta} a INNER JOIN {$wpdb->postmeta} n ON n.post_id = a.post_id AND n.meta_key = '_wc_review_count' WHERE a.meta_key = '_wc_average_rating' AND CAST(n.meta_value AS UNSIGNED) > 0 AND a.post_id IN ({$in})" );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read-only Health aggregate; no core API covers it.
+			$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT a.post_id, CAST(a.meta_value AS DECIMAL(10,4)) AS avg_rating, CAST(n.meta_value AS UNSIGNED) AS n FROM {$wpdb->postmeta} a INNER JOIN {$wpdb->postmeta} n ON n.post_id = a.post_id AND n.meta_key = '_wc_review_count' WHERE a.meta_key = '_wc_average_rating' AND CAST(n.meta_value AS UNSIGNED) > 0 AND a.post_id IN (" . implode( ',', array_fill( 0, count( $chunk ), '%d' ) ) . ')', array_map( 'intval', $chunk ) ) );
 			_prime_post_caches( array_map( 'intval', wp_list_pluck( $rows, 'post_id' ) ), false, false );
 			foreach ( $rows as $r ) {
 				$pool = Pool::resolve_id( (int) $r->post_id );
@@ -628,9 +623,8 @@ class Health implements Registerable {
 		) : array();
 		$ids     = array_map( 'intval', (array) $ids );
 		if ( $ids ) {
-			$in = implode( ',', array_map( 'intval', $ids ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- WooCommerce tables (not ours); $in is integers.
-			$found   = (array) $wpdb->get_col( "SELECT DISTINCT im.meta_value FROM {$wpdb->prefix}woocommerce_order_items i INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta im ON im.order_item_id = i.order_item_id AND im.meta_key = '_product_id' WHERE i.order_item_type = 'line_item' AND i.order_id IN ({$in})" );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- WooCommerce order item tables (not ours), read-only.
+			$found   = (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT im.meta_value FROM {$wpdb->prefix}woocommerce_order_items i INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta im ON im.order_item_id = i.order_item_id AND im.meta_key = '_product_id' WHERE i.order_item_type = 'line_item' AND i.order_id IN (" . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')', $ids ) );
 			$partial = array_values( array_unique( array_merge( $partial, array_map( 'intval', $found ) ) ) );
 		}
 		if ( self::SALES_PAGE === count( $ids ) && function_exists( 'as_enqueue_async_action' ) ) {

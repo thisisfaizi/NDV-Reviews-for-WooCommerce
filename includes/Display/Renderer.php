@@ -459,7 +459,7 @@ class Renderer implements Registerable {
 		$page       = isset( $_POST['page'] ) ? max( 1, absint( $_POST['page'] ) ) : 1;
 		$per_page   = self::per_page( isset( $_POST['per_page'] ) ? (int) $_POST['per_page'] : 0 );
 		// Text search (RR-16).
-		$raw = isset( $_POST['q'] ) && is_scalar( $_POST['q'] ) ? ReviewSearch::clean( (string) filter_var( wp_unslash( (string) $_POST['q'] ), FILTER_DEFAULT, FILTER_FLAG_STRIP_LOW ) ) : '';
+		$raw = isset( $_POST['q'] ) && is_scalar( $_POST['q'] ) ? ReviewSearch::clean( sanitize_text_field( wp_unslash( $_POST['q'] ) ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		if ( '' !== $raw ) {
 			// Search is per product, never store-wide.

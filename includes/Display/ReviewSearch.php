@@ -96,14 +96,15 @@ class ReviewSearch implements Registerable {
 	 */
 	public static function get_query() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a public, read-only search.
-		return isset( $_GET[ self::GET_PARAM ] ) && is_scalar( $_GET[ self::GET_PARAM ] ) ? self::clean( (string) filter_var( wp_unslash( (string) $_GET[ self::GET_PARAM ] ), FILTER_DEFAULT, FILTER_FLAG_STRIP_LOW ) ) : '';
+		return isset( $_GET[ self::GET_PARAM ] ) && is_scalar( $_GET[ self::GET_PARAM ] ) ? self::clean( sanitize_text_field( wp_unslash( $_GET[ self::GET_PARAM ] ) ) ) : '';
 	}
 
 	/**
-	 * Sanitize a search term: valid UTF-8, no control characters, single
-	 * spaces, at most 200 characters (only 2–80 are searched). Characters such
-	 * as < and % are kept on purpose: the term is matched as literal text
-	 * (esc_like() in a prepared query) and only ever printed escaped.
+	 * Normalize a search term that request handlers have already passed
+	 * through sanitize_text_field(): valid UTF-8, no control characters,
+	 * single spaces, at most 200 characters (only 2–80 are searched). The term
+	 * is matched as literal text (esc_like() in a prepared query) and only
+	 * ever printed escaped.
 	 *
 	 * @param mixed $raw Unslashed input.
 	 * @return string

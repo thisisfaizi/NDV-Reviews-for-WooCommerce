@@ -4,7 +4,7 @@ Tags: woocommerce reviews, product reviews, photo reviews, review reminder, rich
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -149,6 +149,10 @@ Only if you turn on "Delete all NDV Reviews data when the plugin is uninstalled"
 
 == Changelog ==
 
+= 1.0.3 =
+* Review search terms are sanitized with sanitize_text_field().
+* Every database query with a list of IDs passes each ID to wpdb::prepare() as a placeholder.
+
 = 1.0.2 =
 * Renamed to NDV Reviews for WooCommerce (slug, text domain, options, tables and hooks use the ndv-reviews / ndv_reviews names).
 
@@ -201,6 +205,9 @@ Only if you turn on "Delete all NDV Reviews data when the plugin is uninstalled"
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Security hardening of review search input and database queries.
 
 = 1.0.2 =
 The plugin is now called NDV Reviews for WooCommerce.
