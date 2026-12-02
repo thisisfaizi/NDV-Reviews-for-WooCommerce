@@ -1136,3 +1136,18 @@ Checkpoint commit of the submitted 1.0.1 tree first; every `rosette_reviews` / `
 deleted (only test sites ever ran older builds). Free bumped to 1.0.2. QA on test-env.local: free 21/22 suites pass (rr-00b's
 one failure reads a missing D:/ fixture), Pro 9/12 (rr-01 AC16, rr-18 AC7, rr-20s AC7 fail identically on the old build).
 Plugin Check: no errors. Minified assets got the same literal rename (esbuild not installed to rebuild).
+## 2026-10-29 — D-1: GitHub README SEO + LICENSE (docs only, PR #1)
+CHANGED: `README.md` only, plus a new `LICENSE` (full GPL-2.0 text from gnu.org; the README already said
+GPLv2 or later). README prose and headings now use the brand **Rosette Reviews** (rosettereviews.com) with a
+"formerly NDV Reviews" note. File, folder and code names (`ndv-reviews.php`, `ndv-reviews/`, `ndvr_`) are
+unchanged. Added a keyword H1/intro, a feature list taken from `readme.txt`, and a neutral "How it compares"
+table (Judge.me, CusRev) with a trademark line. External-calls wording matches `readme.txt`: none by
+default, optional reCAPTCHA v3.
+NOT CHANGED: `readme.txt`, code, versions, hooks, options.
+OBSERVED: docs-only diff (`git diff --stat`: README.md, LICENSE, .agents/). Lint workflow was already failing
+on `main` before this change (run 37832866189, 2026-10-08), so a red Lint check on this PR is pre-existing.
+
+## 2026-12-02 — WordPress.org review round 3 (1.0.3)
+- Health.php: 8 interpolated ID lists → `IN (` implode(array_fill(%d)) `)` inside prepare(), ids passed as args; InterpolatedNotPrepared ignores removed. Evidence: old vs new Health outputs identical on test-env (coverage/stale/replies/replies+meta/trend/sales_job), no PHP or wpdb errors; PHPCS clean on the 3 files.
+- Search GET/AJAX `q`: sanitize_text_field( wp_unslash() ) replaces filter_var(FILTER_DEFAULT). AJAX search verified (matches + <mark>, script stripped).
+- Plugin URI → public GitHub repo (owner choice; nowdigiverse.com/products/ndv-reviews/ 404s). Merged origin/main (README SEO pass) and rebranded README.
