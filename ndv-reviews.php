@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       NDV Reviews for WooCommerce
- * Plugin URI:        https://nowdigiverse.com/products/ndv-reviews/
+ * Plugin URI:        https://github.com/thisisfaizi/NDV-Reviews-for-WooCommerce
  * Description:        Reliable, self-hosted reviews for WooCommerce — multi-criteria ratings, photo reviews, working reminders, and rich schema. No account or external service required.
  * Version:           1.0.3
  * Requires at least: 6.0
