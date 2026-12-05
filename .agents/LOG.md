@@ -1151,3 +1151,6 @@ on `main` before this change (run 37832866189, 2026-10-08), so a red Lint check 
 - Health.php: 8 interpolated ID lists → `IN (` implode(array_fill(%d)) `)` inside prepare(), ids passed as args; InterpolatedNotPrepared ignores removed. Evidence: old vs new Health outputs identical on test-env (coverage/stale/replies/replies+meta/trend/sales_job), no PHP or wpdb errors; PHPCS clean on the 3 files.
 - Search GET/AJAX `q`: sanitize_text_field( wp_unslash() ) replaces filter_var(FILTER_DEFAULT). AJAX search verified (matches + <mark>, script stripped).
 - Plugin URI → public GitHub repo (owner choice; nowdigiverse.com/products/ndv-reviews/ 404s). Merged origin/main (README SEO pass) and rebranded README.
+
+## 2026-12-05 — 1.0.4: criteria limit text
+- Admin/CriteriaPage.php printed `max_active()` with %d, so with the default (no limit, PHP_INT_MAX) it read "Active: 3 of 9223372036854775807" (reported on a client staging site). Now matches QuestionsPage: just the count when PHP_INT_MAX, "%1$s of %2$s" via number_format_i18n() when a site filters `ndv_reviews_max_criteria`. Version 1.0.4 (header, constant, Stable tag, changelog, upgrade notice).

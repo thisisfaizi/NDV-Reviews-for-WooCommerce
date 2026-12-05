@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: NDV Reviews for WooCommerce 1.0.3\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ndv-reviews\n"
+"Project-Id-Version: NDV Reviews for WooCommerce 1.0.4\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rosette-reviews\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-25T22:29:23+00:00\n"
+"POT-Creation-Date: 2026-12-05T18:44:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: ndv-reviews\n"
@@ -21,7 +21,7 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #: ndv-reviews.php
-msgid "https://nowdigiverse.com/products/ndv-reviews/"
+msgid "https://www.nowdigiverse.com/products/ndv-reviews/"
 msgstr ""
 
 #. Description of the plugin
@@ -120,75 +120,81 @@ msgstr ""
 msgid "Active criteria"
 msgstr ""
 
-#. translators: 1: active count, 2: max allowed.
-#: includes/Admin/CriteriaPage.php:180
+#. translators: %s: number of active criteria.
+#: includes/Admin/CriteriaPage.php:183
 #, php-format
-msgid "Customers rate each active criterion when leaving a review. Active: %1$d of %2$d."
+msgid "Customers rate each active criterion when leaving a review. Active: %s."
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:190
+#. translators: 1: active count, 2: maximum set for this site.
+#: includes/Admin/CriteriaPage.php:188
+#, php-format
+msgid "Customers rate each active criterion when leaving a review. Active: %1$s of %2$s."
+msgstr ""
+
+#: includes/Admin/CriteriaPage.php:199
 msgid "Name"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:191
+#: includes/Admin/CriteriaPage.php:200
 #: includes/Admin/RequestsPage.php:478
 #: includes/Privacy/Privacy.php:279
 msgid "Status"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:192
+#: includes/Admin/CriteriaPage.php:201
 #: includes/Admin/QuestionsPage.php:224
 #: includes/Admin/RequestsPage.php:484
 msgid "Actions"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:197
+#: includes/Admin/CriteriaPage.php:206
 msgid "No criteria yet."
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:204
+#: includes/Admin/CriteriaPage.php:213
 #: includes/Admin/QuestionsPage.php:222
 msgid "Active"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:204
+#: includes/Admin/CriteriaPage.php:213
 msgid "Inactive"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:211
+#: includes/Admin/CriteriaPage.php:220
 #: includes/Admin/QuestionsPage.php:273
 msgid "Deactivate"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:211
+#: includes/Admin/CriteriaPage.php:220
 #: includes/Admin/QuestionsPage.php:273
 msgid "Activate"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:214
+#: includes/Admin/CriteriaPage.php:223
 msgid "Delete this criterion and its scores?"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:218
+#: includes/Admin/CriteriaPage.php:227
 #: includes/Admin/QuestionsPage.php:278
 msgid "Delete"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:237
+#: includes/Admin/CriteriaPage.php:246
 msgid "Add a criterion"
 msgstr ""
 
 #. translators: %d: max criteria.
-#: includes/Admin/CriteriaPage.php:245
+#: includes/Admin/CriteriaPage.php:254
 #, php-format
 msgid "This site allows up to %d active criteria. Deactivate one to add another."
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:254
+#: includes/Admin/CriteriaPage.php:263
 msgid "e.g. Comfort"
 msgstr ""
 
-#: includes/Admin/CriteriaPage.php:256
+#: includes/Admin/CriteriaPage.php:265
 msgid "Add criterion"
 msgstr ""
 
@@ -723,125 +729,125 @@ msgstr ""
 msgid "Preview of the review summary and two sample reviews"
 msgstr ""
 
-#: includes/Admin/Health.php:270
+#: includes/Admin/Health.php:269
 msgid "Coverage"
 msgstr ""
 
-#: includes/Admin/Health.php:273
+#: includes/Admin/Health.php:272
 msgid "No products in the catalog yet."
 msgstr ""
 
 #. translators: 1: percentage of products with reviews, 2: number of products without reviews.
-#: includes/Admin/Health.php:279
+#: includes/Admin/Health.php:278
 #, php-format
 msgid "%1$s%% of products have reviews · %2$s without"
 msgstr ""
 
-#: includes/Admin/Health.php:285
+#: includes/Admin/Health.php:284
 msgid "Show products without reviews"
 msgstr ""
 
-#: includes/Admin/Health.php:375
+#: includes/Admin/Health.php:373
 msgid "Going stale"
 msgstr ""
 
-#: includes/Admin/Health.php:378
+#: includes/Admin/Health.php:376
 msgid "Checking recent sales. This usually updates within an hour."
 msgstr ""
 
-#: includes/Admin/Health.php:383
+#: includes/Admin/Health.php:381
 msgid "in the last 12 months"
 msgstr ""
 
 #. translators: %s: number of days.
-#: includes/Admin/Health.php:385
+#: includes/Admin/Health.php:383
 #, php-format
 msgid "in the last %s day"
 msgid_plural "in the last %s days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Health.php:387
+#: includes/Admin/Health.php:385
 msgid "No sales in the recent window, so nothing to check."
 msgstr ""
 
 #. translators: %s: "in the last 12 months" or "in the last N days".
-#: includes/Admin/Health.php:392
+#: includes/Admin/Health.php:390
 #, php-format
 msgid "No product that sold recently has gone without a review %s."
 msgstr ""
 
 #. translators: 1: number of products, 2: "in the last 12 months" or "in the last N days".
-#: includes/Admin/Health.php:402
+#: includes/Admin/Health.php:400
 #, php-format
 msgid "%1$s product sold recently but has no review %2$s"
 msgid_plural "%1$s products sold recently but have no review %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Health.php:409
+#: includes/Admin/Health.php:407
 msgid "Show them"
 msgstr ""
 
-#: includes/Admin/Health.php:468
+#: includes/Admin/Health.php:465
 msgid "Replies to low reviews"
 msgstr ""
 
 #. translators: 1: replied reviews, 2: low reviews.
-#: includes/Admin/Health.php:470
+#: includes/Admin/Health.php:467
 #, php-format
 msgid "You replied to %1$s of %2$s low review"
 msgid_plural "You replied to %1$s of %2$s low reviews"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Health.php:478
+#: includes/Admin/Health.php:475
 msgid "Go to low reviews"
 msgstr ""
 
-#: includes/Admin/Health.php:530
+#: includes/Admin/Health.php:525
 msgid "Recent rating"
 msgstr ""
 
 #. translators: 1: recent average rating, 2: all-time average rating.
-#: includes/Admin/Health.php:532
+#: includes/Admin/Health.php:527
 #, php-format
 msgid "%1$s recently · %2$s overall"
 msgstr ""
 
-#: includes/Admin/Health.php:534
+#: includes/Admin/Health.php:529
 msgid "lower"
 msgstr ""
 
-#: includes/Admin/Health.php:680
+#: includes/Admin/Health.php:674
 msgid "Review health"
 msgstr ""
 
-#: includes/Admin/Health.php:682
+#: includes/Admin/Health.php:676
 msgid "Working out your review health. Check back in a few minutes."
 msgstr ""
 
 #. translators: %s: time since the figures were worked out, such as "5 mins".
-#: includes/Admin/Health.php:687
+#: includes/Admin/Health.php:681
 #, php-format
 msgid "Updated %s ago."
 msgstr ""
 
 #. translators: %s: number of other products.
-#: includes/Admin/Health.php:713
+#: includes/Admin/Health.php:707
 #, php-format
 msgid "and %s more"
 msgstr ""
 
-#: includes/Admin/Health.php:809
+#: includes/Admin/Health.php:803
 msgid "Showing catalog products without reviews."
 msgstr ""
 
-#: includes/Admin/Health.php:811
+#: includes/Admin/Health.php:805
 msgid "Showing products that sold recently but have no recent review."
 msgstr ""
 
-#: includes/Admin/Health.php:821
+#: includes/Admin/Health.php:815
 msgid "Show all products"
 msgstr ""
 
@@ -1858,7 +1864,7 @@ msgid "Offered an incentive for reviewing"
 msgstr ""
 
 #. translators: %d: shortest search, in characters.
-#: includes/Display/ReviewSearch.php:156
+#: includes/Display/ReviewSearch.php:157
 #, php-format
 msgid "Type at least %d character to search."
 msgid_plural "Type at least %d characters to search."
@@ -1866,36 +1872,36 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of reviews shown, 2: the search words.
-#: includes/Display/ReviewSearch.php:163
+#: includes/Display/ReviewSearch.php:164
 #, php-format
 msgid "More than %1$s reviews mention “%2$s”. The newest are shown."
 msgstr ""
 
 #. translators: %s: the search words.
-#: includes/Display/ReviewSearch.php:170
+#: includes/Display/ReviewSearch.php:171
 #, php-format
 msgid "No reviews mention “%s”"
 msgstr ""
 
 #. translators: 1: number of reviews, 2: the search words.
-#: includes/Display/ReviewSearch.php:175
+#: includes/Display/ReviewSearch.php:176
 #, php-format
 msgid "%1$s review mentions “%2$s”"
 msgid_plural "%1$s reviews mention “%2$s”"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Display/ReviewSearch.php:210
-#: includes/Display/ReviewSearch.php:216
+#: includes/Display/ReviewSearch.php:211
+#: includes/Display/ReviewSearch.php:217
 #: includes/Moderation/Page.php:530
 msgid "Search reviews"
 msgstr ""
 
-#: includes/Display/ReviewSearch.php:218
+#: includes/Display/ReviewSearch.php:219
 msgid "Search"
 msgstr ""
 
-#: includes/Display/ReviewSearch.php:220
+#: includes/Display/ReviewSearch.php:221
 msgid "Clear search"
 msgstr ""
 

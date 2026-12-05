@@ -4,7 +4,7 @@ Tags: woocommerce reviews, product reviews, photo reviews, review reminder, rich
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -149,6 +149,9 @@ Only if you turn on "Delete all NDV Reviews data when the plugin is uninstalled"
 
 == Changelog ==
 
+= 1.0.4 =
+* Fix: the Rating Criteria page showed "Active: 3 of 9223372036854775807". With no limit set it now shows just the active count.
+
 = 1.0.3 =
 * Review search terms are sanitized with sanitize_text_field().
 * Every database query with a list of IDs passes each ID to wpdb::prepare() as a placeholder.
@@ -205,6 +208,9 @@ Only if you turn on "Delete all NDV Reviews data when the plugin is uninstalled"
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 1.0.4 =
+Fixes the huge number shown as the criteria limit on the Rating Criteria page.
 
 = 1.0.3 =
 Security hardening of review search input and database queries.

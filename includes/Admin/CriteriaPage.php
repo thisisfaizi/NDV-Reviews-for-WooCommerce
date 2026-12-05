@@ -175,11 +175,20 @@ class CriteriaPage implements Registerable {
 				<div class="ndv-reviews-card-header"><h2><?php esc_html_e( 'Active criteria', 'ndv-reviews' ); ?></h2></div>
 				<p class="description">
 					<?php
-					printf(
-						/* translators: 1: active count, 2: max allowed. */
-						esc_html__( 'Customers rate each active criterion when leaving a review. Active: %1$d of %2$d.', 'ndv-reviews' ),
-						(int) $active,
-						(int) $max
+					// No limit by default (PHP_INT_MAX); show "of N" only when a site sets one.
+					echo esc_html(
+						PHP_INT_MAX === $max
+							? sprintf(
+								/* translators: %s: number of active criteria. */
+								__( 'Customers rate each active criterion when leaving a review. Active: %s.', 'ndv-reviews' ),
+								number_format_i18n( $active )
+							)
+							: sprintf(
+								/* translators: 1: active count, 2: maximum set for this site. */
+								__( 'Customers rate each active criterion when leaving a review. Active: %1$s of %2$s.', 'ndv-reviews' ),
+								number_format_i18n( $active ),
+								number_format_i18n( $max )
+							)
 					);
 					?>
 				</p>
