@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-05T19:07:23+00:00\n"
+"POT-Creation-Date: 2026-12-05T19:26:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: ndv-reviews\n"
@@ -154,6 +154,7 @@ msgstr ""
 
 #: includes/Admin/CriteriaPage.php:213
 #: includes/Admin/QuestionsPage.php:222
+#: includes/Integrations/Elementor/Widgets/WidgetStyleTrait.php:100
 msgid "Active"
 msgstr ""
 
@@ -2030,11 +2031,11 @@ msgstr ""
 msgid "Open Settings"
 msgstr ""
 
-#: includes/Display/Widgets.php:335
+#: includes/Display/Widgets.php:344
 msgid "Pause animation"
 msgstr ""
 
-#: includes/Display/Widgets.php:336
+#: includes/Display/Widgets.php:345
 msgid "Play animation"
 msgstr ""
 
@@ -2310,122 +2311,166 @@ msgstr ""
 msgid "Category"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:109
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:103
+msgid "Current product"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:104
+#: assets/js/blocks.js:158
+msgid "Specific product"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:111
+#: includes/Moderation/ListTable.php:278
+#: assets/js/blocks.js:163
+msgid "Product ID"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:120
 #: assets/js/blocks.js:166
 msgid "Category (slug or ID)"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:117
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:128
 #: assets/js/blocks.js:198
 msgid "Rows"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:121
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:132
 #: assets/js/blocks.js:201
 msgid "Single row"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:122
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:133
 msgid "Two rows (crisscross)"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:129
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:140
 #: assets/js/blocks.js:179
 msgid "Minimum rating"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:139
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:150
 #: assets/js/blocks.js:172
 msgid "Number of reviews"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:147
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:158
 msgid "Speed (seconds)"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:155
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:166
 #: assets/js/blocks.js:186
 msgid "Direction"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:159
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:170
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:210
 #: includes/Integrations/Widgets/MarqueeWidget.php:71
 #: assets/js/blocks.js:189
 msgid "Left"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:160
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:171
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:212
 #: includes/Integrations/Widgets/MarqueeWidget.php:72
 #: assets/js/blocks.js:190
 msgid "Right"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:161
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:172
 #: includes/Integrations/Widgets/MarqueeWidget.php:73
 msgid "Up (vertical)"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:162
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:173
 #: includes/Integrations/Widgets/MarqueeWidget.php:74
 msgid "Down (vertical)"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:169
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:180
 msgid "Gap (px)"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:179
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:190
 #: assets/js/blocks.js:222
 msgid "Pause on hover"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:187
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:198
+msgid "Show pause button"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:201
+msgid "Lets visitors stop the motion (accessibility guideline WCAG 2.2.2). Hover and keyboard focus still pause it when hidden."
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:207
+msgid "Pause button alignment"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:211
+msgid "Center"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:221
 #: assets/js/blocks.js:228
 msgid "Verified buyers only"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:195
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:229
 msgid "With photos only"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:205
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:239
 #: includes/Integrations/Elementor/Widgets/Stars.php:107
-#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:107
+#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:164
 msgid "Style"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:227
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:261
 msgid "Card border radius"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:237
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:271
 msgid "Card padding"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:253
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:287
 msgid "Card width"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:260
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:294
 msgid "Reviewer name color"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:262
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:296
 #: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:194
 msgid "Verified badge color"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:263
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:297
 #: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:195
+#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:142
 msgid "Stars color"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:264
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:298
+#: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:205
+#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:143
+msgid "Empty stars color"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:299
 #: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:200
 msgid "Review text color"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:298
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:303
+msgid "Pause button"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:346
 msgid "No reviews match these marquee settings yet. Try a lower minimum rating, or turn off \"Verified buyers only\" and \"With photos only\". Visitors see nothing until reviews match."
 msgstr ""
 
@@ -2458,12 +2503,13 @@ msgid "Card"
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:160
-#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:134
+#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:191
+#: includes/Integrations/Elementor/Widgets/WidgetStyleTrait.php:124
 msgid "Border radius"
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:170
-#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:144
+#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:201
 msgid "Padding"
 msgstr ""
 
@@ -2495,6 +2541,18 @@ msgstr ""
 msgid "Does-not-recommend color"
 msgstr ""
 
+#: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:208
+msgid "Star filter buttons"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:209
+msgid "Topic buttons"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:210
+msgid "Pagination"
+msgstr ""
+
 #: includes/Integrations/Elementor/Widgets/Stars.php:37
 msgid "Star Rating"
 msgstr ""
@@ -2519,20 +2577,68 @@ msgstr ""
 msgid "Review Summary"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:111
-msgid "Overall number color"
-msgstr ""
-
-#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:113
-msgid "Bar fill color"
-msgstr ""
-
-#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:114
-msgid "Bar track color"
+#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:105
+msgid "Hide \"Customer reviews\" heading"
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/SummaryWidget.php:115
+msgid "Hide star bars"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:127
+msgid "Heading"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:131
+msgid "Heading color"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:138
+msgid "Stars & count"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:147
+msgid "Stars size"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:157
+msgid "\"Based on N reviews\" color"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:168
+msgid "Overall number color"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:170
+msgid "Bar fill color"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:171
+msgid "Bar track color"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/SummaryWidget.php:172
 msgid "Criteria label color"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/WidgetStyleTrait.php:96
+msgid "Normal"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/WidgetStyleTrait.php:97
+msgid "Hover"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/WidgetStyleTrait.php:115
+msgid "Text color"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/WidgetStyleTrait.php:116
+msgid "Background color"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/WidgetStyleTrait.php:117
+msgid "Border color"
 msgstr ""
 
 #: includes/Integrations/Multilingual.php:447
@@ -2871,11 +2977,6 @@ msgstr ""
 
 #: includes/Moderation/ListTable.php:226
 msgid "Move to trash"
-msgstr ""
-
-#: includes/Moderation/ListTable.php:278
-#: assets/js/blocks.js:163
-msgid "Product ID"
 msgstr ""
 
 #: includes/Moderation/ListTable.php:280
@@ -4760,10 +4861,6 @@ msgstr ""
 
 #: assets/js/blocks.js:148
 msgid "Marquee"
-msgstr ""
-
-#: assets/js/blocks.js:158
-msgid "Specific product"
 msgstr ""
 
 #: assets/js/blocks.js:191

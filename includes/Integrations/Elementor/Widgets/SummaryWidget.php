@@ -99,6 +99,63 @@ class SummaryWidget extends \Elementor\Widget_Base {
 				'default' => 0,
 			)
 		);
+		$this->add_control(
+			'hide_heading',
+			array(
+				'label'        => __( 'Hide "Customer reviews" heading', 'ndv-reviews' ),
+				'type'         => \Elementor\Controls_Manager::SWITCHER,
+				'return_value' => 'yes',
+				'default'      => '',
+				'selectors'    => array( '{{WRAPPER}} .ndv-reviews-summary-eyebrow' => 'display: none;' ),
+			)
+		);
+		$this->add_control(
+			'hide_bars',
+			array(
+				'label'        => __( 'Hide star bars', 'ndv-reviews' ),
+				'type'         => \Elementor\Controls_Manager::SWITCHER,
+				'return_value' => 'yes',
+				'default'      => '',
+				'selectors'    => array( '{{WRAPPER}} .ndv-reviews-summary-bars' => 'display: none;' ),
+			)
+		);
+		$this->end_controls_section();
+
+		$this->start_controls_section(
+			'style_heading',
+			array(
+				'label' => __( 'Heading', 'ndv-reviews' ),
+				'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
+			)
+		);
+		$this->add_color_control( 'heading_color', __( 'Heading color', 'ndv-reviews' ), '.ndv-reviews-summary-eyebrow' );
+		$this->add_typography_control( 'heading_typography', '.ndv-reviews-summary-eyebrow' );
+		$this->end_controls_section();
+
+		$this->start_controls_section(
+			'style_stars',
+			array(
+				'label' => __( 'Stars & count', 'ndv-reviews' ),
+				'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
+			)
+		);
+		$this->add_color_control( 'summary_stars_color', __( 'Stars color', 'ndv-reviews' ), array( '.ndv-reviews-summary-overall .ndv-reviews-star-full', '.ndv-reviews-summary-overall .ndv-reviews-star-half::after' ) );
+		$this->add_color_control( 'summary_stars_empty_color', __( 'Empty stars color', 'ndv-reviews' ), array( '.ndv-reviews-summary-overall .ndv-reviews-star-empty', '.ndv-reviews-summary-overall .ndv-reviews-star-half' ) );
+		$this->add_responsive_control(
+			'summary_stars_size',
+			array(
+				'label'      => __( 'Stars size', 'ndv-reviews' ),
+				'type'       => \Elementor\Controls_Manager::SLIDER,
+				'size_units' => array( 'px', 'em' ),
+				'range'      => array(
+					'px' => array( 'min' => 10, 'max' => 48 ),
+					'em' => array( 'min' => 0.6, 'max' => 3, 'step' => 0.1 ),
+				),
+				'selectors'  => array( '{{WRAPPER}} .ndv-reviews-summary-overall .ndv-reviews-stars-display' => 'font-size: {{SIZE}}{{UNIT}};' ),
+			)
+		);
+		$this->add_color_control( 'count_color', __( '"Based on N reviews" color', 'ndv-reviews' ), '.ndv-reviews-summary-count' );
+		$this->add_typography_control( 'count_typography', '.ndv-reviews-summary-count' );
 		$this->end_controls_section();
 
 		$this->start_controls_section(

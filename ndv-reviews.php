@@ -4,7 +4,7 @@
  * Plugin URI:        https://www.nowdigiverse.com/products/ndv-reviews/
  * Description:        Reliable, self-hosted reviews for WooCommerce — multi-criteria ratings, photo reviews, working reminders, and rich schema. No account or external service required.
  * Version:           1.0.4
- * Requires at least: 6.0
+ * Requires at least: 6.1
  * Requires PHP:      7.4
  * Author:            Nowdigiverse
  * Author URI:        https://nowdigiverse.com

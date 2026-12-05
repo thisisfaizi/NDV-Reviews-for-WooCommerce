@@ -269,8 +269,9 @@ class Widgets {
 				'gap'        => 16,
 				'direction'  => 'horizontal',
 				'reverse'    => false,
-				'pause'      => true,
-				'rows'       => 1,
+				'pause'        => true,
+				'pause_button' => true,
+				'rows'         => 1,
 			)
 		);
 
@@ -293,7 +294,7 @@ class Widgets {
 
 		$rows = max( 1, min( 2, (int) $args['rows'] ) );
 		if ( 1 === $rows ) {
-			return $this->marquee_wrap( $this->render_marquee_row( $items, $args ) );
+			return $this->marquee_wrap( $this->render_marquee_row( $items, $args ), ! empty( $args['pause_button'] ) );
 		}
 
 		// Double row: split the set across two independent tracks. Too few items
@@ -316,7 +317,8 @@ class Widgets {
 			'<div class="ndv-reviews-marquee-rows' . ( 'vertical' === $args['direction'] ? ' ndv-reviews-marquee-rows-vertical' : '' ) . '">'
 			. $this->render_marquee_row( $row1_items, $args )
 			. $this->render_marquee_row( $row2_items, $row2_args )
-			. '</div>'
+			. '</div>',
+			! empty( $args['pause_button'] )
 		);
 	}
 
@@ -325,10 +327,17 @@ class Widgets {
 	 * moving content that lasts > 5s needs a way to stop it). The button sits
 	 * outside the masked, animated element so it is never clipped or moving.
 	 *
-	 * @param string $inner Pre-escaped track markup.
+	 * The button can be turned off (`pause_button` false) for sites that pause
+	 * another way; hover and keyboard focus still pause the scroll.
+	 *
+	 * @param string $inner       Pre-escaped track markup.
+	 * @param bool   $with_button Whether to print the pause/play button.
 	 * @return string
 	 */
-	private function marquee_wrap( $inner ) {
+	private function marquee_wrap( $inner, $with_button = true ) {
+		if ( ! $with_button ) {
+			return '<div class="ndv-reviews-marquee-wrap">' . wp_kses( $inner, \NdvReviews\Display\Html::allowed_html() ) . '</div>';
+		}
 		return sprintf(
 			'<div class="ndv-reviews-marquee-wrap">%1$s<button type="button" class="ndv-reviews-marquee-toggle" data-label-pause="%2$s" data-label-play="%3$s"><span class="ndv-reviews-marquee-toggle-icon" aria-hidden="true"></span><span class="ndv-reviews-marquee-toggle-text">%2$s</span></button></div>',
 			wp_kses( $inner, \NdvReviews\Display\Html::allowed_html() ),
@@ -386,8 +395,12 @@ class Widgets {
 			'min_rating' => (float) $args['min_rating'],
 		);
 
-		if ( 'product' === $args['source'] && $args['product_id'] ) {
+		if ( 'product' === $args['source'] ) {
+			// product_id 0 = the current product (resolve_id falls back to it).
 			$query_args['product_id'] = $this->resolve_id( $args['product_id'] );
+			if ( ! $query_args['product_id'] ) {
+				return array(); // No product here: show nothing rather than every review in the store.
+			}
 		} elseif ( 'category' === $args['source'] && ! empty( $args['category'] ) ) {
 			$query_args['category'] = $args['category'];
 		}

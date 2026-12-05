@@ -100,7 +100,18 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 				'options' => array(
 					'all'      => __( 'All products', 'ndv-reviews' ),
 					'category' => __( 'Category', 'ndv-reviews' ),
+					'current'  => __( 'Current product', 'ndv-reviews' ),
+					'product'  => __( 'Specific product', 'ndv-reviews' ),
 				),
+			)
+		);
+		$this->add_control(
+			'product_id',
+			array(
+				'label'     => __( 'Product ID', 'ndv-reviews' ),
+				'type'      => \Elementor\Controls_Manager::NUMBER,
+				'min'       => 1,
+				'condition' => array( 'source' => 'product' ),
 			)
 		);
 		$this->add_control(
@@ -179,6 +190,29 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 				'label'   => __( 'Pause on hover', 'ndv-reviews' ),
 				'type'    => \Elementor\Controls_Manager::SWITCHER,
 				'default' => 'yes',
+			)
+		);
+		$this->add_control(
+			'pause_button',
+			array(
+				'label'       => __( 'Show pause button', 'ndv-reviews' ),
+				'type'        => \Elementor\Controls_Manager::SWITCHER,
+				'default'     => 'yes',
+				'description' => __( 'Lets visitors stop the motion (accessibility guideline WCAG 2.2.2). Hover and keyboard focus still pause it when hidden.', 'ndv-reviews' ),
+			)
+		);
+		$this->add_responsive_control(
+			'pause_btn_align',
+			array(
+				'label'     => __( 'Pause button alignment', 'ndv-reviews' ),
+				'type'      => \Elementor\Controls_Manager::CHOOSE,
+				'options'   => array(
+					'left'   => array( 'title' => __( 'Left', 'ndv-reviews' ), 'icon' => 'eicon-text-align-left' ),
+					'center' => array( 'title' => __( 'Center', 'ndv-reviews' ), 'icon' => 'eicon-text-align-center' ),
+					'right'  => array( 'title' => __( 'Right', 'ndv-reviews' ), 'icon' => 'eicon-text-align-right' ),
+				),
+				'condition' => array( 'pause_button' => 'yes' ),
+				'selectors' => array( '{{WRAPPER}} .ndv-reviews-marquee-wrap' => 'text-align: {{VALUE}};' ),
 			)
 		);
 		$this->add_control(
@@ -261,9 +295,12 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 		$this->add_typography_control( 'name_typography', '.ndv-reviews-marquee-name' );
 		$this->add_color_control( 'verified_color', __( 'Verified badge color', 'ndv-reviews' ), '.ndv-reviews-marquee-verified' );
 		$this->add_color_control( 'stars_color', __( 'Stars color', 'ndv-reviews' ), array( '.ndv-reviews-marquee-stars .ndv-reviews-star-full', '.ndv-reviews-marquee-stars .ndv-reviews-star-half::after' ) );
+		$this->add_color_control( 'stars_empty_color', __( 'Empty stars color', 'ndv-reviews' ), array( '.ndv-reviews-marquee-stars .ndv-reviews-star-empty', '.ndv-reviews-marquee-stars .ndv-reviews-star-half' ) );
 		$this->add_color_control( 'body_color', __( 'Review text color', 'ndv-reviews' ), '.ndv-reviews-marquee-body' );
 		$this->add_typography_control( 'body_typography', '.ndv-reviews-marquee-body' );
 		$this->end_controls_section();
+
+		$this->add_button_style_section( 'pause_btn', __( 'Pause button', 'ndv-reviews' ), 'ndv-reviews-marquee-toggle', null, array( 'pause_button' => 'yes' ) );
 	}
 
 	/**
@@ -275,13 +312,21 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 		$settings = $this->get_settings_for_display();
 		$allowed_dir = array( 'left', 'right', 'up', 'down' );
 		$direction   = in_array( $settings['direction'] ?? 'left', $allowed_dir, true ) ? $settings['direction'] : 'left';
-		$source      = 'category' === ( $settings['source'] ?? 'all' ) ? 'category' : 'all';
+		$source      = in_array( $settings['source'] ?? 'all', array( 'all', 'category', 'current', 'product' ), true ) ? $settings['source'] : 'all';
+		$product_id  = 0;
+		if ( 'current' === $source ) {
+			$product_id = Module::current_product_id();
+		} elseif ( 'product' === $source ) {
+			$product_id = (int) self::number( $settings, 'product_id', 0 );
+		}
 		$category    = isset( $settings['category'] ) ? (string) $settings['category'] : '';
 		$category    = is_numeric( $category ) ? (int) $category : sanitize_title( $category );
 
 		$html = Plugin::instance()->container()->get( 'widgets' )->marquee(
 			array(
-				'source'     => $source,
+				'source'       => in_array( $source, array( 'current', 'product' ), true ) ? 'product' : $source,
+				'product_id'   => $product_id,
+				'pause_button' => 'yes' === ( $settings['pause_button'] ?? 'yes' ),
 				'category'   => $category,
 				'min_rating' => self::number( $settings, 'min_rating', 0 ),
 				'limit'      => (int) self::number( $settings, 'limit', 20 ),
@@ -294,6 +339,9 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 				'rows'       => isset( $settings['rows'] ) ? (int) $settings['rows'] : 1,
 			)
 		);
+		if ( 'current' === $source && '' !== $html ) {
+			$html = Module::sample_note() . $html;
+		}
 		if ( '' === $html && Module::is_edit_mode() ) {
 			$html = '<p class="ndv-reviews-editor-note">' . esc_html__( 'No reviews match these marquee settings yet. Try a lower minimum rating, or turn off "Verified buyers only" and "With photos only". Visitors see nothing until reviews match.', 'ndv-reviews' ) . '</p>';
 		}

@@ -127,7 +127,9 @@ class Shortcodes implements Registerable {
 	/**
 	 * [ndv-reviews-marquee source="all" category="" min_rating="0" speed="40" rows="1" ...]
 	 * `source="category"` + `category="<slug-or-id>"` restricts to products in that
-	 * product_cat term. `rows="2"` renders two independent tracks (crisscross).
+	 * product_cat term. `source="product"` shows one product's reviews: `product_id`, or
+	 * the current product when it is 0. `rows="2"` renders two independent tracks
+	 * (crisscross). `pause_button="0"` hides the pause/play button.
 	 *
 	 * @param array<string,mixed>|string $atts Attributes.
 	 * @return string
@@ -146,8 +148,9 @@ class Shortcodes implements Registerable {
 				'gap'        => 16,
 				'direction'  => 'horizontal',
 				'reverse'    => 0,
-				'pause'      => 1,
-				'rows'       => 1,
+				'pause'        => 1,
+				'pause_button' => 1,
+				'rows'         => 1,
 			),
 			$atts,
 			'ndv-reviews-marquee'
@@ -171,8 +174,9 @@ class Shortcodes implements Registerable {
 					// Accepts left|right|up|down (preferred) or legacy horizontal|vertical.
 					'direction'  => sanitize_key( $atts['direction'] ),
 					'reverse'    => (bool) (int) $atts['reverse'],
-					'pause'      => (bool) (int) $atts['pause'],
-					'rows'       => (int) $atts['rows'],
+					'pause'        => (bool) (int) $atts['pause'],
+					'pause_button' => (bool) (int) $atts['pause_button'],
+					'rows'         => (int) $atts['rows'],
 				)
 			),
 			Html::allowed_html()

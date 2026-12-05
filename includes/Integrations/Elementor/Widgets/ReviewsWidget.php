@@ -202,7 +202,12 @@ class ReviewsWidget extends \Elementor\Widget_Base {
 		$this->add_color_control( 'helpful_color', __( 'Helpful button color', 'ndv-reviews' ), '.ndv-reviews-helpful:not(#ndv-reviews-x)' ); // Same weight as the plugin's button rules (display.css theme shield).
 		$this->add_color_control( 'recommend_yes_color', __( 'Recommends color', 'ndv-reviews' ), '.ndv-reviews-recommend-yes' );
 		$this->add_color_control( 'recommend_no_color', __( 'Does-not-recommend color', 'ndv-reviews' ), '.ndv-reviews-recommend-no' );
+		$this->add_color_control( 'stars_empty_color', __( 'Empty stars color', 'ndv-reviews' ), array( '.ndv-reviews-review-meta .ndv-reviews-star-empty', '.ndv-reviews-review-meta .ndv-reviews-star-half' ) );
 		$this->end_controls_section();
+
+		$this->add_button_style_section( 'filter_buttons', __( 'Star filter buttons', 'ndv-reviews' ), 'ndv-reviews-filter' );
+		$this->add_button_style_section( 'topic_buttons', __( 'Topic buttons', 'ndv-reviews' ), 'ndv-reviews-topic' );
+		$this->add_button_style_section( 'page_buttons', __( 'Pagination', 'ndv-reviews' ), 'ndv-reviews-page' );
 	}
 
 	/**

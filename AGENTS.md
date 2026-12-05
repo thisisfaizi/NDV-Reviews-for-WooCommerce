@@ -56,7 +56,7 @@ of done.
 >   `wc_get_orders()`; never query `wp_posts` for orders unconditionally. The `before_woocommerce_init`
 >   compatibility declaration stays at file scope.
 > - **WordPress.org guideline compliance** (§3.8) — this plugin is destined for the directory.
-> - **Floor versions**: PHP 7.4, WordPress 6.0, WooCommerce per header. `Requires at least` / `Requires
+> - **Floor versions**: PHP 7.4, WordPress 6.1 (6.0 strips CSS custom properties from style attributes, which the marquee uses), WooCommerce per header. `Requires at least` / `Requires
 >   PHP` / `WC requires at least` / `WC tested up to` stay truthful and in sync with `readme.txt`.
 > - **Version is one value in two places**: the plugin-header `Version:` and `NDV_REVIEWS_VERSION` must match. A
 >   mismatch ships broken cache-busting (this bit Pro — header 1.7.4 vs constant 1.9.0, C5).
