@@ -9,6 +9,25 @@
 
 /* Design tokens: see tokens.css (:root, shared front-end source). */
 
+/* Theme shield. Themes and page builders style every <button> (Elementor's global
+   button style is `.elementor-kit-N button`, specificity 0,2,1): background, padding,
+   uppercase, letter-spacing. Every rule whose subject is one of our buttons ends in
+   :not(#ndv-reviews-x), which adds ID weight without !important, and this reset
+   clears the properties our own rules don't set. New button rules need the same
+   suffix (see CLAUDE.md). */
+:is(.ndv-reviews-marquee-toggle):not(#ndv-reviews-x) {
+	margin: 0;
+	min-width: 0;
+	height: auto;
+	font-family: inherit;
+	font-style: normal;
+	text-transform: none;
+	letter-spacing: normal;
+	text-shadow: none;
+	box-shadow: none;
+	background-image: none;
+}
+
 /* rows=2 variant: two independent .ndv-reviews-marquee tracks stacked with a gap
    between them (each row is otherwise a complete, unmodified .ndv-reviews-marquee). */
 .ndv-reviews-marquee-rows { display: flex; flex-direction: column; gap: 14px; }
@@ -16,7 +35,7 @@
 /* Wrapper: holds the track(s) plus the pause/play button (outside the masked,
    animated element so it never moves or fades). */
 .ndv-reviews-marquee-wrap { position: relative; font-family: var(--ndv-reviews-font); font-size: var(--ndv-reviews-text); }
-.ndv-reviews-marquee-toggle {
+.ndv-reviews-marquee-toggle:not(#ndv-reviews-x) {
 	display: inline-flex;
 	align-items: center;
 	gap: 7px;
@@ -33,8 +52,8 @@
 	line-height: 1;
 	cursor: pointer;
 }
-.ndv-reviews-marquee-toggle:hover { border-color: var(--ndv-reviews-ink); color: var(--ndv-reviews-ink); }
-.ndv-reviews-marquee-toggle:focus-visible { outline: 2px solid var(--ndv-reviews-accent); outline-offset: 2px; }
+.ndv-reviews-marquee-toggle:hover:not(#ndv-reviews-x) { border-color: var(--ndv-reviews-ink); color: var(--ndv-reviews-ink); }
+.ndv-reviews-marquee-toggle:focus-visible:not(#ndv-reviews-x) { outline: 2px solid var(--ndv-reviews-accent); outline-offset: 2px; }
 /* Pause glyph (two bars) / play glyph (triangle), drawn with CSS. */
 .ndv-reviews-marquee-toggle-icon { width: 10px; height: 10px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; box-sizing: border-box; }
 .ndv-reviews-marquee-wrap.is-paused .ndv-reviews-marquee-toggle-icon { border-style: solid; border-width: 5px 0 5px 9px; border-color: transparent transparent transparent currentColor; width: 0; height: 0; }
@@ -126,5 +145,5 @@
 	}
 	.ndv-reviews-marquee-group { animation: none !important; }
 	.ndv-reviews-marquee-vertical { max-height: none; }
-	.ndv-reviews-marquee-toggle { display: none; } /* nothing moves, nothing to pause */
+	.ndv-reviews-marquee-toggle:not(#ndv-reviews-x) { display: none; } /* nothing moves, nothing to pause */
 }

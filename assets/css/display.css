@@ -12,6 +12,25 @@
 /* Design tokens: see tokens.css (:root, shared across every front-end
    stylesheet in both plugins — enqueue dependency ensures it loads first). */
 
+/* Theme shield. Themes and page builders style every <button> (Elementor's global
+   button style is `.elementor-kit-N button`, specificity 0,2,1): background, padding,
+   uppercase, letter-spacing. Every rule whose subject is one of our buttons ends in
+   :not(#ndv-reviews-x), which adds ID weight without !important, and this reset
+   clears the properties our own rules don't set. New button rules need the same
+   suffix (see CLAUDE.md). */
+:is(.ndv-reviews-helpful, .ndv-reviews-report, .ndv-reviews-report-send, .ndv-reviews-report-cancel, .ndv-reviews-page, .ndv-reviews-filter, .ndv-reviews-topic, .ndv-reviews-bar-row, .ndv-reviews-search-submit, .ndv-reviews-lightbox-close, .ndv-reviews-lightbox-prev, .ndv-reviews-lightbox-next, .ndv-reviews-write-review):not(#ndv-reviews-x) {
+	margin: 0;
+	min-width: 0;
+	height: auto;
+	font-family: inherit;
+	font-style: normal;
+	text-transform: none;
+	letter-spacing: normal;
+	text-shadow: none;
+	box-shadow: none;
+	background-image: none;
+}
+
 .ndv-reviews-reviews-wrap {
 	font-family: var(--ndv-reviews-font);
 	font-size: var(--ndv-reviews-text);
@@ -51,15 +70,15 @@
 }
 
 /* Shared keyboard focus ring */
-.ndv-reviews-filter:focus-visible,
-.ndv-reviews-topic:focus-visible,
-.ndv-reviews-page:focus-visible,
-.ndv-reviews-helpful:focus-visible,
-.ndv-reviews-report:focus-visible,
-.ndv-reviews-report-send:focus-visible,
-.ndv-reviews-report-cancel:focus-visible,
-.ndv-reviews-bar-row:focus-visible,
-.ndv-reviews-write-review:focus-visible,
+.ndv-reviews-filter:focus-visible:not(#ndv-reviews-x),
+.ndv-reviews-topic:focus-visible:not(#ndv-reviews-x),
+.ndv-reviews-page:focus-visible:not(#ndv-reviews-x),
+.ndv-reviews-helpful:focus-visible:not(#ndv-reviews-x),
+.ndv-reviews-report:focus-visible:not(#ndv-reviews-x),
+.ndv-reviews-report-send:focus-visible:not(#ndv-reviews-x),
+.ndv-reviews-report-cancel:focus-visible:not(#ndv-reviews-x),
+.ndv-reviews-bar-row:focus-visible:not(#ndv-reviews-x),
+.ndv-reviews-write-review:focus-visible:not(#ndv-reviews-x),
 .ndv-reviews-review-photo:focus-visible,
 .ndv-reviews-sort select:focus-visible,
 .ndv-reviews-filter-toggle input:focus-visible {
@@ -133,7 +152,7 @@
 }
 
 /* "Write a review" CTA (targets the form on the reviews tab) */
-.ndv-reviews-write-review {
+.ndv-reviews-write-review:not(#ndv-reviews-x) {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -149,17 +168,17 @@
 	text-decoration: none;
 	transition: opacity 0.15s;
 }
-.ndv-reviews-summary-overall .ndv-reviews-write-review { display: flex; width: 100%; max-width: 240px; }
-.ndv-reviews-write-review:hover,
-.ndv-reviews-write-review:focus { color: var(--ndv-reviews-accent-ink); opacity: 0.88; text-decoration: none; }
+.ndv-reviews-summary-overall .ndv-reviews-write-review:not(#ndv-reviews-x) { display: flex; width: 100%; max-width: 240px; }
+.ndv-reviews-write-review:hover:not(#ndv-reviews-x),
+.ndv-reviews-write-review:focus:not(#ndv-reviews-x) { color: var(--ndv-reviews-accent-ink); opacity: 0.88; text-decoration: none; }
 
 /* Empty state (no reviews yet) */
 .ndv-reviews-summary-empty { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; padding: 22px 26px; }
 .ndv-reviews-summary-empty-text { margin: 0; color: var(--ndv-reviews-slate); font-size: 1em; }
-.ndv-reviews-summary-empty .ndv-reviews-write-review { margin-top: 0; }
+.ndv-reviews-summary-empty .ndv-reviews-write-review:not(#ndv-reviews-x) { margin-top: 0; }
 
 .ndv-reviews-summary-bars { align-self: center; min-width: 0; }
-.ndv-reviews-bar-row {
+.ndv-reviews-bar-row:not(#ndv-reviews-x) {
 	display: grid;
 	grid-template-columns: 4em 1fr 3em;
 	align-items: center;
@@ -179,9 +198,9 @@
 	letter-spacing: normal;
 	box-shadow: none;
 }
-button.ndv-reviews-bar-row { cursor: pointer; transition: background 0.15s; }
-button.ndv-reviews-bar-row:hover { background: var(--ndv-reviews-haze); color: var(--ndv-reviews-ink); }
-button.ndv-reviews-bar-row.is-current { background: var(--ndv-reviews-haze); color: var(--ndv-reviews-ink); font-weight: 700; }
+button.ndv-reviews-bar-row:not(#ndv-reviews-x) { cursor: pointer; transition: background 0.15s; }
+button.ndv-reviews-bar-row:hover:not(#ndv-reviews-x) { background: var(--ndv-reviews-haze); color: var(--ndv-reviews-ink); }
+button.ndv-reviews-bar-row.is-current:not(#ndv-reviews-x) { background: var(--ndv-reviews-haze); color: var(--ndv-reviews-ink); font-weight: 700; }
 .ndv-reviews-bar-label { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ndv-reviews-bar-track { display: block; background: var(--ndv-reviews-haze); border-radius: 999px; height: 9px; overflow: hidden; }
 button.ndv-reviews-bar-row:hover .ndv-reviews-bar-track,
@@ -228,7 +247,7 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
    Topic filter pills
    ========================================================= */
 .ndv-reviews-topic-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
-.ndv-reviews-topic {
+.ndv-reviews-topic:not(#ndv-reviews-x) {
 	border: 1px solid var(--ndv-reviews-line);
 	background: var(--ndv-reviews-paper);
 	color: var(--ndv-reviews-ink);
@@ -241,8 +260,8 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
 	font-family: var(--ndv-reviews-font);
 	transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
-.ndv-reviews-topic:hover { border-color: var(--ndv-reviews-ink); }
-.ndv-reviews-topic.is-current { background: var(--ndv-reviews-accent); color: var(--ndv-reviews-accent-ink); border-color: var(--ndv-reviews-accent); }
+.ndv-reviews-topic:hover:not(#ndv-reviews-x) { border-color: var(--ndv-reviews-ink); }
+.ndv-reviews-topic.is-current:not(#ndv-reviews-x) { background: var(--ndv-reviews-accent); color: var(--ndv-reviews-accent-ink); border-color: var(--ndv-reviews-accent); }
 .ndv-reviews-topic-count { color: var(--ndv-reviews-faint); font-weight: 400; }
 .ndv-reviews-topic.is-current .ndv-reviews-topic-count { color: inherit; opacity: 0.8; }
 
@@ -260,7 +279,7 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
 	border-bottom: 1px solid var(--ndv-reviews-line);
 }
 .ndv-reviews-filter-stars { display: inline-flex; gap: 6px; flex-wrap: wrap; }
-.ndv-reviews-filter {
+.ndv-reviews-filter:not(#ndv-reviews-x) {
 	display: inline-flex;
 	align-items: center;
 	gap: 3px;
@@ -278,8 +297,8 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
 	transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 .ndv-reviews-filter-star { color: var(--ndv-reviews-gold); }
-.ndv-reviews-filter:hover { border-color: var(--ndv-reviews-ink); }
-.ndv-reviews-filter.is-current { background: var(--ndv-reviews-accent); color: var(--ndv-reviews-accent-ink); border-color: var(--ndv-reviews-accent); }
+.ndv-reviews-filter:hover:not(#ndv-reviews-x) { border-color: var(--ndv-reviews-ink); }
+.ndv-reviews-filter.is-current:not(#ndv-reviews-x) { background: var(--ndv-reviews-accent); color: var(--ndv-reviews-accent-ink); border-color: var(--ndv-reviews-accent); }
 .ndv-reviews-filter.is-current .ndv-reviews-filter-star { color: inherit; }
 .ndv-reviews-filter-toggle { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; font-size: 0.867em; color: var(--ndv-reviews-slate); cursor: pointer; }
 .ndv-reviews-filter-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--ndv-reviews-accent); }
@@ -460,7 +479,7 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
 .ndv-reviews-recommend-no { color: var(--ndv-reviews-rose); }
 .ndv-reviews-recommend-no::before { background: var(--ndv-reviews-rose); }
 
-.ndv-reviews-helpful {
+.ndv-reviews-helpful:not(#ndv-reviews-x) {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
@@ -478,21 +497,21 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
 	transition: border-color 0.15s, color 0.15s;
 }
 .ndv-reviews-helpful-icon { width: 15px; height: 15px; flex-shrink: 0; }
-.ndv-reviews-helpful:hover { border-color: var(--ndv-reviews-ink); color: var(--ndv-reviews-ink); }
-.ndv-reviews-helpful.is-voted { border-color: var(--ndv-reviews-verdant); color: var(--ndv-reviews-verdant); background: var(--ndv-reviews-verdant-soft); cursor: default; }
+.ndv-reviews-helpful:hover:not(#ndv-reviews-x) { border-color: var(--ndv-reviews-ink); color: var(--ndv-reviews-ink); }
+.ndv-reviews-helpful.is-voted:not(#ndv-reviews-x) { border-color: var(--ndv-reviews-verdant); color: var(--ndv-reviews-verdant); background: var(--ndv-reviews-verdant-soft); cursor: default; }
 
 /* Review search (RR-16). */
 .ndv-reviews-search { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; flex: 1 1 260px; margin: 0; }
 .ndv-reviews-search label { font-size: 0.8em; font-weight: 600; color: var(--ndv-reviews-slate); }
 .ndv-reviews-search input[type="search"] { flex: 1 1 160px; min-width: 0; min-height: 36px; padding: 0 12px; border: 1px solid var(--ndv-reviews-line); border-radius: 999px; background: var(--ndv-reviews-paper); color: var(--ndv-reviews-ink); font: inherit; font-size: 0.875em; }
-.ndv-reviews-search-submit,
+.ndv-reviews-search-submit:not(#ndv-reviews-x),
 .ndv-reviews-search-clear { display: inline-flex; align-items: center; text-decoration: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ndv-reviews-line); background: var(--ndv-reviews-paper); color: var(--ndv-reviews-ink); font: inherit; font-size: 0.8em; font-weight: 600; cursor: pointer; }
-.ndv-reviews-search-submit { background: var(--ndv-reviews-accent); border-color: var(--ndv-reviews-accent); color: var(--ndv-reviews-accent-ink); }
+.ndv-reviews-search-submit:not(#ndv-reviews-x) { background: var(--ndv-reviews-accent); border-color: var(--ndv-reviews-accent); color: var(--ndv-reviews-accent-ink); }
 .ndv-reviews-search-clear[hidden] { display: none; }
 .ndv-reviews-search-status { flex-basis: 100%; margin: 0; font-size: 0.8em; color: var(--ndv-reviews-slate); }
 .ndv-reviews-search-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ndv-reviews-search input[type="search"]:focus-visible,
-.ndv-reviews-search-submit:focus-visible,
+.ndv-reviews-search-submit:focus-visible:not(#ndv-reviews-x),
 .ndv-reviews-search-clear:focus-visible { outline: 2px solid var(--ndv-reviews-accent); outline-offset: 2px; }
 /* A match: the accent at low strength (never the error colour); text keeps its
    colour. --ndv-reviews-mark overrides it (themes, the Design screen). */
@@ -501,12 +520,12 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
 @media (forced-colors: active) { .ndv-reviews-mark { forced-color-adjust: none; background: Mark; color: MarkText; } }
 @media (max-width: 600px) {
 	.ndv-reviews-search input[type="search"] { font-size: 16px; min-height: 44px; }
-	.ndv-reviews-search-submit,
+	.ndv-reviews-search-submit:not(#ndv-reviews-x),
 	.ndv-reviews-search-clear { min-height: 44px; }
 }
 
 /* Report a review (RR-14): a quiet text button, its inline form and status. */
-.ndv-reviews-report {
+.ndv-reviews-report:not(#ndv-reviews-x) {
 	min-height: 36px;
 	background: none;
 	border: 0;
@@ -518,7 +537,7 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
 	text-underline-offset: 2px;
 	cursor: pointer;
 }
-.ndv-reviews-report:hover { color: var(--ndv-reviews-ink); }
+.ndv-reviews-report:hover:not(#ndv-reviews-x) { color: var(--ndv-reviews-ink); }
 .ndv-reviews-report-form {
 	flex-basis: 100%;
 	margin: 10px 0 0;
@@ -534,8 +553,8 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
 .ndv-reviews-report-field select,
 .ndv-reviews-report-field textarea { width: 100%; max-width: 100%; box-sizing: border-box; font: inherit; }
 .ndv-reviews-report-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; }
-.ndv-reviews-report-send,
-.ndv-reviews-report-cancel {
+.ndv-reviews-report-send:not(#ndv-reviews-x),
+.ndv-reviews-report-cancel:not(#ndv-reviews-x) {
 	min-height: 36px;
 	padding: 0 14px;
 	border-radius: 999px;
@@ -546,8 +565,8 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
 	font-weight: 600;
 	cursor: pointer;
 }
-.ndv-reviews-report-send { background: var(--ndv-reviews-accent); border-color: var(--ndv-reviews-accent); color: var(--ndv-reviews-accent-ink); }
-.ndv-reviews-report-send[disabled] { opacity: 0.6; cursor: default; }
+.ndv-reviews-report-send:not(#ndv-reviews-x) { background: var(--ndv-reviews-accent); border-color: var(--ndv-reviews-accent); color: var(--ndv-reviews-accent-ink); }
+.ndv-reviews-report-send[disabled]:not(#ndv-reviews-x) { opacity: 0.6; cursor: default; }
 .ndv-reviews-report-status { font-size: 0.8em; color: var(--ndv-reviews-slate); }
 /* Empty: collapsed but still in the accessibility tree (a live region must
    exist before its text changes). */
@@ -578,9 +597,9 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
 	border-radius: var(--ndv-reviews-r-sm);
 	box-shadow: 0 20px 60px -20px rgba(0,0,0,.6);
 }
-.ndv-reviews-lightbox-close,
-.ndv-reviews-lightbox-prev,
-.ndv-reviews-lightbox-next {
+.ndv-reviews-lightbox-close:not(#ndv-reviews-x),
+.ndv-reviews-lightbox-prev:not(#ndv-reviews-x),
+.ndv-reviews-lightbox-next:not(#ndv-reviews-x) {
 	position: absolute;
 	background: rgba(255,255,255,.12);
 	color: #fff;
@@ -590,31 +609,31 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
 	line-height: 1;
 	transition: background 0.15s;
 }
-.ndv-reviews-lightbox-close:hover,
-.ndv-reviews-lightbox-prev:hover,
-.ndv-reviews-lightbox-next:hover { background: rgba(255,255,255,.22); }
-.ndv-reviews-lightbox-close:focus-visible,
-.ndv-reviews-lightbox-prev:focus-visible,
-.ndv-reviews-lightbox-next:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.ndv-reviews-lightbox-close { top: 18px; right: 18px; width: 44px; height: 44px; font-size: 24px; }
-.ndv-reviews-lightbox-prev,
-.ndv-reviews-lightbox-next {
+.ndv-reviews-lightbox-close:hover:not(#ndv-reviews-x),
+.ndv-reviews-lightbox-prev:hover:not(#ndv-reviews-x),
+.ndv-reviews-lightbox-next:hover:not(#ndv-reviews-x) { background: rgba(255,255,255,.22); }
+.ndv-reviews-lightbox-close:focus-visible:not(#ndv-reviews-x),
+.ndv-reviews-lightbox-prev:focus-visible:not(#ndv-reviews-x),
+.ndv-reviews-lightbox-next:focus-visible:not(#ndv-reviews-x) { outline: 2px solid #fff; outline-offset: 2px; }
+.ndv-reviews-lightbox-close:not(#ndv-reviews-x) { top: 18px; right: 18px; width: 44px; height: 44px; font-size: 24px; }
+.ndv-reviews-lightbox-prev:not(#ndv-reviews-x),
+.ndv-reviews-lightbox-next:not(#ndv-reviews-x) {
 	top: 50%;
 	transform: translateY(-50%);
 	width: 48px;
 	height: 48px;
 	font-size: 30px;
 }
-.ndv-reviews-lightbox-prev { left: 18px; }
-.ndv-reviews-lightbox-next { right: 18px; }
-.ndv-reviews-lightbox-prev[hidden],
-.ndv-reviews-lightbox-next[hidden] { display: none; }
+.ndv-reviews-lightbox-prev:not(#ndv-reviews-x) { left: 18px; }
+.ndv-reviews-lightbox-next:not(#ndv-reviews-x) { right: 18px; }
+.ndv-reviews-lightbox-prev[hidden]:not(#ndv-reviews-x),
+.ndv-reviews-lightbox-next[hidden]:not(#ndv-reviews-x) { display: none; }
 
 /* =========================================================
    Pagination
    ========================================================= */
 .ndv-reviews-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 22px; }
-.ndv-reviews-page {
+.ndv-reviews-page:not(#ndv-reviews-x) {
 	min-width: 40px;
 	min-height: 40px;
 	border: 1px solid var(--ndv-reviews-line);
@@ -628,8 +647,8 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
 	font-family: var(--ndv-reviews-font);
 	transition: border-color 0.15s;
 }
-.ndv-reviews-page:hover { border-color: var(--ndv-reviews-ink); }
-.ndv-reviews-page.is-current { background: var(--ndv-reviews-accent); color: var(--ndv-reviews-accent-ink); border-color: var(--ndv-reviews-accent); }
+.ndv-reviews-page:hover:not(#ndv-reviews-x) { border-color: var(--ndv-reviews-ink); }
+.ndv-reviews-page.is-current:not(#ndv-reviews-x) { background: var(--ndv-reviews-accent); color: var(--ndv-reviews-accent-ink); border-color: var(--ndv-reviews-accent); }
 .ndv-reviews-page-ellipsis { color: var(--ndv-reviews-slate); padding: 0 4px; }
 
 /* =========================================================
@@ -663,7 +682,7 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
 .ndv-reviews-summary-compact .ndv-reviews-summary-overall { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; }
 .ndv-reviews-summary-compact .ndv-reviews-summary-average { font-size: 2.267em; }
 .ndv-reviews-summary-compact .ndv-reviews-summary-overall .ndv-reviews-stars-display { margin: 0; }
-.ndv-reviews-summary-compact .ndv-reviews-summary-overall .ndv-reviews-write-review { width: auto; margin: 0 0 0 auto; }
+.ndv-reviews-summary-compact .ndv-reviews-summary-overall .ndv-reviews-write-review:not(#ndv-reviews-x) { width: auto; margin: 0 0 0 auto; }
 .ndv-reviews-summary-compact .ndv-reviews-summary-eyebrow { margin-bottom: 10px; }
 
 /* Card style: applies to the summary panel and grid review cards */
@@ -721,7 +740,7 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
    ========================================================= */
 @media (max-width: 640px) {
 	.ndv-reviews-summary { grid-template-columns: 1fr; padding: 22px 18px; gap: 18px; }
-	.ndv-reviews-summary-overall .ndv-reviews-write-review { max-width: none; }
+	.ndv-reviews-summary-overall .ndv-reviews-write-review:not(#ndv-reviews-x) { max-width: none; }
 	.ndv-reviews-criterion-row { grid-template-columns: 100px 1fr 30px; }
 	.ndv-reviews-template-grid .ndv-reviews-review-list { grid-template-columns: 1fr; }
 
@@ -737,17 +756,17 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
 		scrollbar-width: thin;
 		-webkit-overflow-scrolling: touch;
 	}
-	.ndv-reviews-filter,
-	.ndv-reviews-topic { flex: 0 0 auto; min-height: 40px; }
+	.ndv-reviews-filter:not(#ndv-reviews-x),
+	.ndv-reviews-topic:not(#ndv-reviews-x) { flex: 0 0 auto; min-height: 40px; }
 	.ndv-reviews-filter-toggle { min-height: 40px; }
 	.ndv-reviews-sort { margin-left: 0; width: 100%; }
 	.ndv-reviews-sort select { width: 100%; min-height: 44px; }
-	.ndv-reviews-helpful,
-	.ndv-reviews-bar-row { min-height: 40px; }
+	.ndv-reviews-helpful:not(#ndv-reviews-x),
+	.ndv-reviews-bar-row:not(#ndv-reviews-x) { min-height: 40px; }
 
 	.ndv-reviews-lightbox-dialog { padding: 16px; }
-	.ndv-reviews-lightbox-prev { left: 6px; }
-	.ndv-reviews-lightbox-next { right: 6px; }
+	.ndv-reviews-lightbox-prev:not(#ndv-reviews-x) { left: 6px; }
+	.ndv-reviews-lightbox-next:not(#ndv-reviews-x) { right: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

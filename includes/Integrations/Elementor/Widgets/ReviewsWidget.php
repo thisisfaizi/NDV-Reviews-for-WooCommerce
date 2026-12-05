@@ -199,7 +199,7 @@ class ReviewsWidget extends \Elementor\Widget_Base {
 		$this->add_typography_control( 'title_typography', '.ndv-reviews-review-title' );
 		$this->add_color_control( 'body_color', __( 'Review text color', 'ndv-reviews' ), '.ndv-reviews-review-body' );
 		$this->add_typography_control( 'body_typography', '.ndv-reviews-review-body' );
-		$this->add_color_control( 'helpful_color', __( 'Helpful button color', 'ndv-reviews' ), '.ndv-reviews-helpful' );
+		$this->add_color_control( 'helpful_color', __( 'Helpful button color', 'ndv-reviews' ), '.ndv-reviews-helpful:not(#ndv-reviews-x)' ); // Same weight as the plugin's button rules (display.css theme shield).
 		$this->add_color_control( 'recommend_yes_color', __( 'Recommends color', 'ndv-reviews' ), '.ndv-reviews-recommend-yes' );
 		$this->add_color_control( 'recommend_no_color', __( 'Does-not-recommend color', 'ndv-reviews' ), '.ndv-reviews-recommend-no' );
 		$this->end_controls_section();

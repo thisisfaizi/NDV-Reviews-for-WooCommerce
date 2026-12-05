@@ -79,7 +79,26 @@
 .ndv-reviews-collect .ndv-reviews-field-consent label { display: inline-flex; gap: 9px; align-items: flex-start; font-weight: 400; color: var(--ndv-reviews-slate); font-size: 14px; }
 
 .ndv-reviews-collect-actions { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
-.ndv-reviews-collect-submit {
+/* Theme shield. Themes and page builders style every <button> (Elementor's global
+   button style is `.elementor-kit-N button`, specificity 0,2,1): background, padding,
+   uppercase, letter-spacing. Every rule whose subject is one of our buttons ends in
+   :not(#ndv-reviews-x), which adds ID weight without !important, and this reset
+   clears the properties our own rules don't set. New button rules need the same
+   suffix (see CLAUDE.md). */
+:is(.ndv-reviews-collect-submit):not(#ndv-reviews-x) {
+	margin: 0;
+	min-width: 0;
+	height: auto;
+	font-family: inherit;
+	font-style: normal;
+	text-transform: none;
+	letter-spacing: normal;
+	text-shadow: none;
+	box-shadow: none;
+	background-image: none;
+}
+
+.ndv-reviews-collect-submit:not(#ndv-reviews-x) {
 	background: var(--ndv-reviews-ink);
 	color: #fff;
 	border: 0;
@@ -91,8 +110,8 @@
 	cursor: pointer;
 	transition: transform 0.1s ease, opacity 0.15s;
 }
-.ndv-reviews-collect-submit:hover { transform: translateY(-1px); }
-.ndv-reviews-collect-submit:disabled { opacity: 0.55; cursor: default; transform: none; }
+.ndv-reviews-collect-submit:hover:not(#ndv-reviews-x) { transform: translateY(-1px); }
+.ndv-reviews-collect-submit:disabled:not(#ndv-reviews-x) { opacity: 0.55; cursor: default; transform: none; }
 
 .ndv-reviews-form-message.is-success { color: var(--ndv-reviews-verdant); font-weight: 600; }
 .ndv-reviews-form-message.is-error { color: var(--ndv-reviews-rose); }
@@ -101,7 +120,7 @@
 .ndv-reviews-collect-home:hover { text-decoration: underline; }
 
 @media (prefers-reduced-motion: reduce) {
-	.ndv-reviews-collect-submit { transition: none; }
+	.ndv-reviews-collect-submit:not(#ndv-reviews-x) { transition: none; }
 }
 
 /* Review questions (RR-11). */

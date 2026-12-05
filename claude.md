@@ -97,6 +97,12 @@ in `/.agents/CONTRACTS.md` — **that file is canonical.**
   sanitized as it arrives (`map_deep( wp_unslash( $_POST ), 'sanitize_textarea_field' )`), never handed on raw.
 - **CSS/JS only through the enqueue API**, also on standalone pages (`wp_print_styles()` of a registered handle,
   `wp_add_inline_style()`, `wp_print_inline_script_tag()`); never a literal `<style>`/`<script>`.
+- **Front-end buttons carry the theme shield.** Themes and page builders style every `<button>` (Elementor's global
+  button style is `.elementor-kit-N button`, 0,2,1; it made Helpful/Report/the summary bars/Pause peach and uppercase on
+  a client site, Dec 2026). Every CSS rule whose subject is one of our buttons ends in `:not(#ndv-reviews-x)`, each CSS
+  file starts its buttons with an `:is(...)` reset of the properties we don't set, and Elementor style controls that
+  target a button use the same suffix (`'.ndv-reviews-helpful:not(#ndv-reviews-x)'`) or they lose. A new button class
+  goes into the reset list and gets the suffix on all its rules. Pro follows the same rule.
 - **Assets load conditionally (page-speed).** Register handles on load if needed, but only `wp_enqueue_*`
   inside a render path (shortcode/block/classic-widget/Elementor callback) or behind a feature-context
   guard (`is_product()`, an empty-data early return). **Never `wp_enqueue_*` on `wp_enqueue_scripts`
