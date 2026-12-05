@@ -220,11 +220,14 @@ class ReviewsWidget extends \Elementor\Widget_Base {
 		$html = $widgets->reviews(
 			array(
 				'product_id'   => $product,
-				'per_page'     => isset( $settings['per_page'] ) ? (int) $settings['per_page'] : 10,
+				'per_page'     => isset( $settings['per_page'] ) && is_numeric( $settings['per_page'] ) && (int) $settings['per_page'] > 0 ? (int) $settings['per_page'] : 10,
 				'orderby'      => isset( $settings['orderby'] ) ? (string) $settings['orderby'] : 'recent',
 				'show_summary' => 'yes' === ( $settings['show_summary'] ?? 'yes' ),
 			)
 		);
+		if ( empty( $settings['product_id'] ) ) {
+			$html = Module::sample_note() . $html;
+		}
 		echo wp_kses( $html, \NdvReviews\Display\Html::allowed_html() );
 	}
 }

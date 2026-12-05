@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-05T18:44:51+00:00\n"
+"POT-Creation-Date: 2026-12-05T19:07:23+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: ndv-reviews\n"
@@ -200,8 +200,8 @@ msgstr ""
 
 #: includes/Admin/DashboardPage.php:73
 #: includes/Admin/DashboardPage.php:74
-#: includes/Integrations/Elementor/Module.php:42
-#: includes/Integrations/Elementor/Module.php:69
+#: includes/Integrations/Elementor/Module.php:48
+#: includes/Integrations/Elementor/Module.php:75
 #: includes/Privacy/Privacy.php:86
 #: includes/Privacy/Privacy.php:101
 msgid "NDV Reviews"
@@ -1281,7 +1281,7 @@ msgid "Email"
 msgstr ""
 
 #: includes/Admin/RequestsPage.php:477
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:96
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:97
 #: includes/Privacy/Privacy.php:291
 #: assets/js/blocks.js:74
 #: assets/js/blocks.js:75
@@ -2275,6 +2275,12 @@ msgstr ""
 msgid "Update step %d did not finish."
 msgstr ""
 
+#. translators: %s: product name.
+#: includes/Integrations/Elementor/Module.php:139
+#, php-format
+msgid "Editor preview: showing \"%s\" because this page is not a product. On the live page this widget shows the current product, so on a normal page set a Product ID."
+msgstr ""
+
 #: includes/Integrations/Elementor/Tags/RatingValue.php:35
 msgid "Product Rating Value"
 msgstr ""
@@ -2283,136 +2289,144 @@ msgstr ""
 msgid "Product Review Count"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:36
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:37
 msgid "Reviews Marquee"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:92
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:93
 #: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:94
 #: includes/Integrations/Elementor/Widgets/Stars.php:93
 #: includes/Integrations/Elementor/Widgets/SummaryWidget.php:93
 msgid "Content"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:100
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:101
 #: assets/js/blocks.js:157
 msgid "All products"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:101
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:102
 #: assets/js/blocks.js:159
 msgid "Category"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:108
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:109
 #: assets/js/blocks.js:166
 msgid "Category (slug or ID)"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:116
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:117
 #: assets/js/blocks.js:198
 msgid "Rows"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:120
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:121
 #: assets/js/blocks.js:201
 msgid "Single row"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:121
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:122
 msgid "Two rows (crisscross)"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:128
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:129
 #: assets/js/blocks.js:179
 msgid "Minimum rating"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:138
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:139
 #: assets/js/blocks.js:172
 msgid "Number of reviews"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:146
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:147
 msgid "Speed (seconds)"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:154
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:155
 #: assets/js/blocks.js:186
 msgid "Direction"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:158
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:159
+#: includes/Integrations/Widgets/MarqueeWidget.php:71
 #: assets/js/blocks.js:189
 msgid "Left"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:159
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:160
+#: includes/Integrations/Widgets/MarqueeWidget.php:72
 #: assets/js/blocks.js:190
 msgid "Right"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:160
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:161
+#: includes/Integrations/Widgets/MarqueeWidget.php:73
 msgid "Up (vertical)"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:161
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:162
+#: includes/Integrations/Widgets/MarqueeWidget.php:74
 msgid "Down (vertical)"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:168
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:169
 msgid "Gap (px)"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:178
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:179
 #: assets/js/blocks.js:222
 msgid "Pause on hover"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:186
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:187
 #: assets/js/blocks.js:228
 msgid "Verified buyers only"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:194
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:195
 msgid "With photos only"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:204
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:205
 #: includes/Integrations/Elementor/Widgets/Stars.php:107
 #: includes/Integrations/Elementor/Widgets/SummaryWidget.php:107
 msgid "Style"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:226
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:227
 msgid "Card border radius"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:236
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:237
 msgid "Card padding"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:252
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:253
 msgid "Card width"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:259
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:260
 msgid "Reviewer name color"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:261
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:262
 #: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:194
 msgid "Verified badge color"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:262
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:263
 #: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:195
 msgid "Stars color"
 msgstr ""
 
-#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:263
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:264
 #: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:200
 msgid "Review text color"
+msgstr ""
+
+#: includes/Integrations/Elementor/Widgets/MarqueeWidget.php:298
+msgid "No reviews match these marquee settings yet. Try a lower minimum rating, or turn off \"Verified buyers only\" and \"With photos only\". Visitors see nothing until reviews match."
 msgstr ""
 
 #: includes/Integrations/Elementor/Widgets/ReviewsWidget.php:38
@@ -2541,7 +2555,7 @@ msgstr ""
 msgid "What customers say"
 msgstr ""
 
-#: includes/Integrations/Widgets/MarqueeWidget.php:71
+#: includes/Integrations/Widgets/MarqueeWidget.php:78
 #: includes/Integrations/Widgets/RatingBadgeWidget.php:62
 #: includes/Integrations/Widgets/RecentReviewsWidget.php:78
 #: includes/Integrations/Widgets/SummaryWidget.php:63
@@ -2549,13 +2563,17 @@ msgstr ""
 msgid "Title:"
 msgstr ""
 
-#: includes/Integrations/Widgets/MarqueeWidget.php:75
+#: includes/Integrations/Widgets/MarqueeWidget.php:82
 #: includes/Integrations/Widgets/RecentReviewsWidget.php:82
 msgid "Number of reviews:"
 msgstr ""
 
-#: includes/Integrations/Widgets/MarqueeWidget.php:79
+#: includes/Integrations/Widgets/MarqueeWidget.php:86
 msgid "Minimum rating:"
+msgstr ""
+
+#: includes/Integrations/Widgets/MarqueeWidget.php:90
+msgid "Direction:"
 msgstr ""
 
 #: includes/Integrations/Widgets/RatingBadgeWidget.php:25

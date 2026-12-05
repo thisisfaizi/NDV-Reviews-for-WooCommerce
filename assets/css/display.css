@@ -809,3 +809,6 @@ button.ndv-reviews-bar-row.is-current .ndv-reviews-bar-track { background: var(-
 .ndv-reviews-answers dt { margin: 0; font-weight: 600; color: var(--ndv-reviews-ink); }
 .ndv-reviews-answers dt::after { content: ":"; }
 .ndv-reviews-answers dd { margin: 0; color: var(--ndv-reviews-slate); }
+
+/* Elementor editor only: why a widget shows nothing or sample content. */
+.ndv-reviews-editor-note { margin: 0 0 12px; padding: 10px 14px; border: 1px dashed var(--ndv-reviews-line); border-radius: 8px; background: var(--ndv-reviews-haze); color: var(--ndv-reviews-slate); font-family: var(--ndv-reviews-font); font-size: 13px; line-height: 1.5; }

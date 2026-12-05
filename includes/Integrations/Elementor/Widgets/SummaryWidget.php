@@ -110,7 +110,7 @@ class SummaryWidget extends \Elementor\Widget_Base {
 		);
 		$this->add_color_control( 'average_color', __( 'Overall number color', 'ndv-reviews' ), '.ndv-reviews-summary-average' );
 		$this->add_typography_control( 'average_typography', '.ndv-reviews-summary-average' );
-		$this->add_color_control( 'bar_fill_color', __( 'Bar fill color', 'ndv-reviews' ), '.ndv-reviews-bar-fill' );
+		$this->add_color_control( 'bar_fill_color', __( 'Bar fill color', 'ndv-reviews' ), '.ndv-reviews-bar-fill', 'background' );
 		$this->add_color_control( 'bar_track_color', __( 'Bar track color', 'ndv-reviews' ), '.ndv-reviews-bar-track', 'background' );
 		$this->add_color_control( 'criterion_label_color', __( 'Criteria label color', 'ndv-reviews' ), '.ndv-reviews-criterion-name' );
 		$this->add_group_control(
@@ -165,6 +165,6 @@ class SummaryWidget extends \Elementor\Widget_Base {
 	protected function render() {
 		$settings = $this->get_settings_for_display();
 		$product  = ! empty( $settings['product_id'] ) ? (int) $settings['product_id'] : Module::current_product_id();
-		echo wp_kses( Plugin::instance()->container()->get( 'widgets' )->summary( $product ), \NdvReviews\Display\Html::allowed_html() );
+		echo wp_kses( ( empty( $settings['product_id'] ) ? Module::sample_note() : '' ) . Plugin::instance()->container()->get( 'widgets' )->summary( $product ), \NdvReviews\Display\Html::allowed_html() );
 	}
 }

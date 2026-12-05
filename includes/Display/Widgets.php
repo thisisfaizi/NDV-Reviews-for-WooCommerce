@@ -313,7 +313,7 @@ class Widgets {
 		$row2_args['reverse'] = ! $args['reverse'];
 
 		return $this->marquee_wrap(
-			'<div class="ndv-reviews-marquee-rows">'
+			'<div class="ndv-reviews-marquee-rows' . ( 'vertical' === $args['direction'] ? ' ndv-reviews-marquee-rows-vertical' : '' ) . '">'
 			. $this->render_marquee_row( $row1_items, $args )
 			. $this->render_marquee_row( $row2_items, $row2_args )
 			. '</div>'

@@ -7,6 +7,7 @@
 
 namespace NdvReviews\Integrations\Elementor\Widgets;
 
+use NdvReviews\Integrations\Elementor\Module;
 use NdvReviews\Plugin;
 
 defined( 'ABSPATH' ) || exit;
@@ -230,7 +231,7 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 				'selectors'  => array( '{{WRAPPER}} .ndv-reviews-marquee-card' => 'border-radius: {{SIZE}}{{UNIT}};' ),
 			)
 		);
-		$this->add_control(
+		$this->add_responsive_control(
 			'card_padding',
 			array(
 				'label'      => __( 'Card padding', 'ndv-reviews' ),
@@ -246,14 +247,14 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 				'selector' => '{{WRAPPER}} .ndv-reviews-marquee-card',
 			)
 		);
-		$this->add_control(
+		$this->add_responsive_control(
 			'card_width',
 			array(
 				'label'      => __( 'Card width', 'ndv-reviews' ),
 				'type'       => \Elementor\Controls_Manager::SLIDER,
 				'size_units' => array( 'px' ),
 				'range'      => array( 'px' => array( 'min' => 180, 'max' => 480 ) ),
-				'selectors'  => array( '{{WRAPPER}} .ndv-reviews-marquee-card' => 'width: {{SIZE}}{{UNIT}};' ),
+				'selectors'  => array( '{{WRAPPER}} .ndv-reviews-marquee-card' => 'width: min({{SIZE}}{{UNIT}}, 85vw);' ),
 			)
 		);
 		$this->add_color_control( 'name_color', __( 'Reviewer name color', 'ndv-reviews' ), '.ndv-reviews-marquee-name' );
@@ -282,10 +283,10 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 			array(
 				'source'     => $source,
 				'category'   => $category,
-				'min_rating' => isset( $settings['min_rating'] ) ? (float) $settings['min_rating'] : 0,
-				'limit'      => isset( $settings['limit'] ) ? (int) $settings['limit'] : 20,
-				'speed'      => isset( $settings['speed'] ) ? (int) $settings['speed'] : 40,
-				'gap'        => isset( $settings['gap'] ) ? (int) $settings['gap'] : 16,
+				'min_rating' => self::number( $settings, 'min_rating', 0 ),
+				'limit'      => (int) self::number( $settings, 'limit', 20 ),
+				'speed'      => (int) self::number( $settings, 'speed', 40 ),
+				'gap'        => (int) self::number( $settings, 'gap', 16 ),
 				'direction'  => $direction,
 				'pause'      => 'yes' === ( $settings['pause'] ?? 'yes' ),
 				'verified'   => ! empty( $settings['verified'] ),
@@ -293,6 +294,24 @@ class MarqueeWidget extends \Elementor\Widget_Base {
 				'rows'       => isset( $settings['rows'] ) ? (int) $settings['rows'] : 1,
 			)
 		);
+		if ( '' === $html && Module::is_edit_mode() ) {
+			$html = '<p class="ndv-reviews-editor-note">' . esc_html__( 'No reviews match these marquee settings yet. Try a lower minimum rating, or turn off "Verified buyers only" and "With photos only". Visitors see nothing until reviews match.', 'ndv-reviews' ) . '</p>';
+		}
 		echo wp_kses( $html, \NdvReviews\Display\Html::allowed_html() );
+	}
+
+	/**
+	 * A NUMBER control's value, or the default when the field was cleared.
+	 *
+	 * @param array<string,mixed> $settings Widget settings.
+	 * @param string              $key      Control key.
+	 * @param float               $fallback Default value.
+	 * @return float
+	 */
+	private static function number( array $settings, $key, $fallback ) {
+		if ( ! isset( $settings[ $key ] ) || '' === $settings[ $key ] || ! is_numeric( $settings[ $key ] ) ) {
+			return (float) $fallback;
+		}
+		return (float) $settings[ $key ];
 	}
 }

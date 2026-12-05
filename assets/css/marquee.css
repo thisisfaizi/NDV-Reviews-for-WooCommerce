@@ -31,6 +31,10 @@
 /* rows=2 variant: two independent .ndv-reviews-marquee tracks stacked with a gap
    between them (each row is otherwise a complete, unmodified .ndv-reviews-marquee). */
 .ndv-reviews-marquee-rows { display: flex; flex-direction: column; gap: 14px; }
+/* Vertical marquees with two rows sit side by side as two columns. */
+.ndv-reviews-marquee-rows-vertical { flex-direction: row; }
+.ndv-reviews-marquee-rows-vertical > .ndv-reviews-marquee { flex: 1 1 0; min-width: 0; }
+.ndv-reviews-marquee-rows-vertical .ndv-reviews-marquee-card { width: 100%; }
 
 /* Wrapper: holds the track(s) plus the pause/play button (outside the masked,
    animated element so it never moves or fades). */
@@ -90,8 +94,10 @@
 .ndv-reviews-marquee-vertical .ndv-reviews-marquee-group { flex-direction: column; animation: ndv-reviews-scroll-y var(--ndv-reviews-duration) linear infinite; }
 .ndv-reviews-marquee-vertical.ndv-reviews-marquee-reverse .ndv-reviews-marquee-group { animation-direction: reverse; }
 
-/* Pause on hover / keyboard focus (JS toggles focus). */
-.ndv-reviews-marquee-pause:hover .ndv-reviews-marquee-group { animation-play-state: paused; }
+/* Pause on hover and while anything inside has keyboard focus. */
+.ndv-reviews-marquee-pause:hover .ndv-reviews-marquee-group,
+.ndv-reviews-marquee-pause:focus-within .ndv-reviews-marquee-group { animation-play-state: paused; }
+
 
 .ndv-reviews-marquee-card {
 	box-sizing: border-box;

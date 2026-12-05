@@ -39,7 +39,7 @@ class MarqueeWidget extends \WP_Widget {
 		$html    = $widgets->marquee(
 			array(
 				'source'     => 'all',
-				'direction'  => 'vertical',
+				'direction'  => self::direction( $instance ),
 				'limit'      => isset( $instance['limit'] ) ? (int) $instance['limit'] : 12,
 				'min_rating' => isset( $instance['min_rating'] ) ? (float) $instance['min_rating'] : 0,
 			)
@@ -66,6 +66,13 @@ class MarqueeWidget extends \WP_Widget {
 		$title = isset( $instance['title'] ) ? $instance['title'] : __( 'What customers say', 'ndv-reviews' );
 		$limit = isset( $instance['limit'] ) ? (int) $instance['limit'] : 12;
 		$min   = isset( $instance['min_rating'] ) ? (float) $instance['min_rating'] : 0;
+		$dir   = self::direction( $instance );
+		$dirs  = array(
+			'left'  => __( 'Left', 'ndv-reviews' ),
+			'right' => __( 'Right', 'ndv-reviews' ),
+			'up'    => __( 'Up (vertical)', 'ndv-reviews' ),
+			'down'  => __( 'Down (vertical)', 'ndv-reviews' ),
+		);
 		?>
 		<p>
 			<label for="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>"><?php esc_html_e( 'Title:', 'ndv-reviews' ); ?></label>
@@ -79,8 +86,28 @@ class MarqueeWidget extends \WP_Widget {
 			<label for="<?php echo esc_attr( $this->get_field_id( 'min_rating' ) ); ?>"><?php esc_html_e( 'Minimum rating:', 'ndv-reviews' ); ?></label>
 			<input class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'min_rating' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'min_rating' ) ); ?>" type="number" step="0.5" min="0" max="5" value="<?php echo esc_attr( $min ); ?>" />
 		</p>
+		<p>
+			<label for="<?php echo esc_attr( $this->get_field_id( 'direction' ) ); ?>"><?php esc_html_e( 'Direction:', 'ndv-reviews' ); ?></label>
+			<select class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'direction' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'direction' ) ); ?>">
+				<?php foreach ( $dirs as $value => $label ) : ?>
+					<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $dir, $value ); ?>><?php echo esc_html( $label ); ?></option>
+				<?php endforeach; ?>
+			</select>
+		</p>
 		<?php
 		return '';
+	}
+
+	/**
+	 * Saved scroll direction. Widgets saved before 1.0.4 had no setting and always
+	 * scrolled up (sidebar default), so a missing value stays "up".
+	 *
+	 * @param array<string,mixed> $instance Saved instance.
+	 * @return string left|right|up|down
+	 */
+	private static function direction( $instance ) {
+		$dir = isset( $instance['direction'] ) ? (string) $instance['direction'] : 'up';
+		return in_array( $dir, array( 'left', 'right', 'up', 'down' ), true ) ? $dir : 'up';
 	}
 
 	/**
@@ -95,6 +122,7 @@ class MarqueeWidget extends \WP_Widget {
 			'title'      => sanitize_text_field( $new_instance['title'] ?? '' ),
 			'limit'      => absint( $new_instance['limit'] ?? 12 ),
 			'min_rating' => (float) ( $new_instance['min_rating'] ?? 0 ),
+			'direction'  => self::direction( $new_instance ),
 		);
 	}
 }

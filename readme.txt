@@ -151,6 +151,14 @@ Only if you turn on "Delete all NDV Reviews data when the plugin is uninstalled"
 
 = 1.0.4 =
 * Fix: the Rating Criteria page showed "Active: 3 of 9223372036854775807". With no limit set it now shows just the active count.
+* Fix: themes and page builders with a global button style (such as Elementor's Site Settings > Buttons) no longer restyle the review buttons: Helpful, Report, the star filter rows, pagination and the marquee's pause button keep their own look.
+* Fix: Elementor Review Summary "Bar fill color" now changes the bars.
+* Fix: the marquee keeps its set speed in the Elementor editor, in tabs and popups, and after Elementor re-renders it.
+* Fix: a two-row vertical marquee shows its rows side by side instead of stacked.
+* Fix: the marquee "Card width" setting is per device and never wider than a phone screen.
+* Fix: clearing a number field in the Elementor marquee or review section uses the default instead of 1 review.
+* New: the "NDV Reviews: Marquee" WordPress widget has a Direction setting (it always scrolled up before).
+* New: in the Elementor editor, a note explains when a widget shows a sample product (the page is not a product) or when no reviews match the marquee settings.
 
 = 1.0.3 =
 * Review search terms are sanitized with sanitize_text_field().
@@ -210,7 +218,7 @@ Only if you turn on "Delete all NDV Reviews data when the plugin is uninstalled"
 == Upgrade Notice ==
 
 = 1.0.4 =
-Fixes the huge number shown as the criteria limit on the Rating Criteria page.
+Review buttons keep their look under theme button styles, plus Elementor widget and criteria page fixes.
 
 = 1.0.3 =
 Security hardening of review search input and database queries.

@@ -133,6 +133,6 @@ class Stars extends \Elementor\Widget_Base {
 	protected function render() {
 		$settings = $this->get_settings_for_display();
 		$product  = ! empty( $settings['product_id'] ) ? (int) $settings['product_id'] : Module::current_product_id();
-		echo wp_kses( Plugin::instance()->container()->get( 'widgets' )->stars( $product ), \NdvReviews\Display\Html::allowed_html() );
+		echo wp_kses( ( empty( $settings['product_id'] ) ? Module::sample_note() : '' ) . Plugin::instance()->container()->get( 'widgets' )->stars( $product ), \NdvReviews\Display\Html::allowed_html() );
 	}
 }

@@ -17,6 +17,12 @@ defined( 'ABSPATH' ) || exit;
  * present; degrades gracefully otherwise (shortcodes/blocks still cover users).
  */
 class Module implements Registerable {
+	/**
+	 * Sample product id used by the last current_product_id() call (editor only), or 0.
+	 *
+	 * @var int
+	 */
+	private static $sample_id = 0;
 
 	/**
 	 * Register hooks (only meaningful when Elementor is active).
@@ -79,7 +85,8 @@ class Module implements Registerable {
 	 * @return int
 	 */
 	public static function current_product_id() {
-		$id = get_the_ID();
+		self::$sample_id = 0;
+		$id              = get_the_ID();
 
 		if ( ! $id && function_exists( 'wc_get_product' ) ) {
 			global $product;
@@ -101,16 +108,38 @@ class Module implements Registerable {
 				array(
 					'post_type'      => 'product',
 					'posts_per_page' => 1,
+					'orderby'        => 'comment_count',
+					'order'          => 'DESC',
 					'fields'         => 'ids',
 					'no_found_rows'  => true,
 				)
 			);
 			if ( ! empty( $sample ) ) {
-				$id = (int) $sample[0];
+				$id              = (int) $sample[0];
+				self::$sample_id = $id;
 			}
 		}
 
 		return (int) $id;
+	}
+
+	/**
+	 * Editor-only note shown when the last current_product_id() call fell back to a
+	 * sample product, so the editor doesn't silently show reviews the live page won't.
+	 *
+	 * @return string Escaped HTML, or '' outside that case.
+	 */
+	public static function sample_note() {
+		if ( ! self::$sample_id || ! self::is_edit_mode() ) {
+			return '';
+		}
+		return '<p class="ndv-reviews-editor-note">' . esc_html(
+			sprintf(
+				/* translators: %s: product name. */
+				__( 'Editor preview: showing "%s" because this page is not a product. On the live page this widget shows the current product, so on a normal page set a Product ID.', 'ndv-reviews' ),
+				get_the_title( self::$sample_id )
+			)
+		) . '</p>';
 	}
 
 	/**
