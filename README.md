@@ -4,6 +4,12 @@
 
 A [Nowdigiverse](https://nowdigiverse.com) product · Plugin slug `ndv-reviews` · License: [GPLv2 or later](LICENSE)
 
+## Video tutorials
+
+| Free plugin setup (1:55) | Pro tour (1:41) |
+|---|---|
+| [![Watch the NDV Reviews free setup tutorial on YouTube](https://img.youtube.com/vi/UPJ6kRGRdQo/maxresdefault.jpg)](https://www.youtube.com/watch?v=UPJ6kRGRdQo) | [![Watch the NDV Reviews Pro tour on YouTube](https://img.youtube.com/vi/mAcPMi1zVTs/maxresdefault.jpg)](https://www.youtube.com/watch?v=mAcPMi1zVTs) |
+
 <p align="center">
   <a href="#features">Features</a> ·
   <a href="#how-it-compares">How it compares</a> ·

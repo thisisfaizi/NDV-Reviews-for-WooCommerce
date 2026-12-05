@@ -14,6 +14,10 @@ Self-hosted WooCommerce product reviews with multi-criteria ratings, photo revie
 
 NDV Reviews replaces the default WooCommerce reviews tab with a review section built for collecting and showing more reviews. It runs entirely on your own server: there is no account to create, no sending quota, and no review data leaves your site.
 
+= Watch the setup tutorial =
+
+https://www.youtube.com/watch?v=UPJ6kRGRdQo
+
 = Collect reviews =
 
 * **Review reminder emails.** Sent automatically a set number of days after an order reaches the status you choose. Sends run on Action Scheduler (the queue WooCommerce itself uses), with a delivery log, retry for failed sends, a test send and a preview.
@@ -70,6 +74,10 @@ NDV Reviews replaces the default WooCommerce reviews tab with a review section b
 = NDV Reviews Pro =
 
 An optional paid add-on adds video reviews, admin replies, review-for-coupon rewards, product Q&A, AI review summaries (with your own API key), Google and Facebook review import, more display widgets and analytics. The free plugin is complete on its own and does not require it.
+
+See what Pro adds in this short tour:
+
+https://www.youtube.com/watch?v=mAcPMi1zVTs
 
 == External services ==
 
