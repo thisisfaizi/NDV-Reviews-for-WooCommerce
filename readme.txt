@@ -4,7 +4,7 @@ Tags: woocommerce reviews, product reviews, photo reviews, review reminder, rich
 Requires at least: 6.1
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -157,6 +157,10 @@ Only if you turn on "Delete all NDV Reviews data when the plugin is uninstalled"
 
 == Changelog ==
 
+= 1.0.5 =
+* Fix: no "deprecated" notice from WooCommerce 11.4 when a review is added, approved or held. Product ratings update exactly as before.
+* Tested with WordPress 7.2 and WooCommerce 11.4.
+
 = 1.0.4 =
 * Fix: the Rating Criteria page showed "Active: 3 of 9223372036854775807". With no limit set it now shows just the active count.
 * Fix: themes and page builders with a global button style (such as Elementor's Site Settings > Buttons) no longer restyle the review buttons: Helpful, Report, the star filter rows, pagination and the marquee's pause button keep their own look.
@@ -228,6 +232,9 @@ Only if you turn on "Delete all NDV Reviews data when the plugin is uninstalled"
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 1.0.5 =
+Compatibility with WooCommerce 11.4.
 
 = 1.0.4 =
 Review buttons keep their look under theme button styles, new Elementor style options, and widget fixes. Requires WordPress 6.1.
