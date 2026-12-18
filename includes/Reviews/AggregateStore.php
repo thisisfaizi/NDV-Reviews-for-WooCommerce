@@ -80,9 +80,7 @@ class AggregateStore {
 			update_post_meta( $post_id, '_wc_average_rating', $average );
 			update_post_meta( $post_id, '_wc_review_count', $count );
 
-			if ( class_exists( '\WC_Comments' ) ) {
-				\WC_Comments::clear_transients( $post_id );
-			}
+			self::refresh_wc_product( $post_id );
 		} else {
 			update_post_meta( $post_id, '_ndv_reviews_rating_count', $counts );
 			update_post_meta( $post_id, '_ndv_reviews_average_rating', $average );
@@ -110,6 +108,30 @@ class AggregateStore {
 				'counts'  => $counts,
 			)
 		);
+	}
+
+	/**
+	 * Let WooCommerce recompute and save its own rating caches for a product.
+	 *
+	 * This is what WC_Comments::clear_transients() did; WooCommerce 11.4
+	 * deprecated it with no replacement, so the same three public helpers are
+	 * called here. Works on every WooCommerce version this plugin supports.
+	 *
+	 * @param int $post_id Product id.
+	 * @return void
+	 */
+	private static function refresh_wc_product( $post_id ) {
+		if ( ! class_exists( '\WC_Comments' ) || ! function_exists( 'wc_get_product' ) ) {
+			return;
+		}
+		$product = wc_get_product( $post_id );
+		if ( ! $product instanceof \WC_Product ) {
+			return;
+		}
+		$product->set_rating_counts( \WC_Comments::get_rating_counts_for_product( $product ) );
+		$product->set_average_rating( \WC_Comments::get_average_rating_for_product( $product ) );
+		$product->set_review_count( \WC_Comments::get_review_count_for_product( $product ) );
+		$product->save();
 	}
 
 	/**
