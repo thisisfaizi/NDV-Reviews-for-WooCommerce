@@ -267,6 +267,8 @@ class OrderActions implements Registerable {
 		switch ( $code ) {
 			case 'ndv_reviews_unsubscribed':
 				return __( 'unsubscribed', 'ndv-reviews' );
+			case 'ndv_reviews_erased':
+				return __( 'customer data erased', 'ndv-reviews' );
 			case 'ndv_reviews_nothing_to_review':
 				return __( 'already reviewed everything', 'ndv-reviews' );
 			case 'ndv_reviews_order_ineligible':

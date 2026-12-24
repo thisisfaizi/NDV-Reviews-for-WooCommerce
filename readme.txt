@@ -4,7 +4,7 @@ Tags: woocommerce reviews, product reviews, photo reviews, review reminder, rich
 Requires at least: 6.1
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -157,6 +157,11 @@ Only if you turn on "Delete all NDV Reviews data when the plugin is uninstalled"
 
 == Changelog ==
 
+= 1.0.6 =
+* Privacy: once a customer's data is erased (Tools > Erase Personal Data), no review request is ever sent for an order they placed before the erasure, including manual "Send review request" actions and requests queued while the erasure ran. Orders they place later are asked as normal.
+* Fix: the hourly limits on review submissions, reports, edits and review search can no longer be passed by many requests arriving at the same moment, and the hourly cap on report emails to the store holds the same way.
+* Fix: no product rating data (structured data for search engines) is printed on password-protected products.
+
 = 1.0.5 =
 * Fix: no "deprecated" notice from WooCommerce 11.4 when a review is added, approved or held. Product ratings update exactly as before.
 * Tested with WordPress 7.2 and WooCommerce 11.4.
@@ -232,6 +237,9 @@ Only if you turn on "Delete all NDV Reviews data when the plugin is uninstalled"
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 1.0.6 =
+Privacy and spam-protection fixes: erased customers are never asked for reviews of earlier orders, and rate limits hold under simultaneous requests.
 
 = 1.0.5 =
 Compatibility with WooCommerce 11.4.

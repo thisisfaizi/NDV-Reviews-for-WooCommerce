@@ -24,6 +24,11 @@ class Mailer {
 	const SUPPRESS_OPTION = 'ndv_reviews_unsubscribed';
 
 	/**
+	 * Erasure records: `ndv_reviews_erased_{hmac}` holding the erasure time.
+	 */
+	const ERASED_PREFIX = 'ndv_reviews_erased_';
+
+	/**
 	 * Settings.
 	 *
 	 * @var Settings
@@ -161,6 +166,13 @@ class Mailer {
 
 		if ( $this->is_suppressed( $email ) ) {
 			return new \WP_Error( 'ndv_reviews_unsubscribed', __( 'Recipient has unsubscribed.', 'ndv-reviews' ) );
+		}
+
+		// An order placed before the customer's data was erased can never be
+		// used to ask them again (manual sends, campaigns, a request queued
+		// while the erasure ran). Orders placed after it are asked as normal.
+		if ( ! $is_list && $this->erased_before( $email, $order ) ) {
+			return new \WP_Error( 'ndv_reviews_erased', __( 'The customer\'s data was erased for privacy.', 'ndv-reviews' ) );
 		}
 
 		// RR-07: checkout consent (a recorded refusal blocks in every mode).
@@ -967,6 +979,60 @@ class Mailer {
 		update_option( self::SUPPRESS_OPTION, array_values( array_unique( $list ) ), false );
 
 		return true;
+	}
+
+	/**
+	 * Record that an address was erased for privacy: a salted hash of it and
+	 * the time, never the address itself. Not autoloaded.
+	 *
+	 * @param string $email Email.
+	 * @return void
+	 */
+	public function record_erasure( $email ) {
+		if ( is_email( $email ) ) {
+			update_option( $this->erased_name( $email ), time(), false );
+		}
+	}
+
+	/**
+	 * When an address was last erased (0 if never). Read from the database, so a
+	 * persistent object cache can't hide a record another request just wrote.
+	 *
+	 * @param string $email Email.
+	 * @return int Unix time.
+	 */
+	public function erased_at( $email ) {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- must not be served from a stale cache.
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $this->erased_name( $email ) ) );
+	}
+
+	/**
+	 * Whether the address was erased after this order was placed.
+	 *
+	 * @param string         $email Email.
+	 * @param \WC_Order|null $order Order.
+	 * @return bool
+	 */
+	private function erased_before( $email, $order ) {
+		$erased = $this->erased_at( $email );
+		if ( ! $erased ) {
+			return false;
+		}
+		$created = $order ? $order->get_date_created() : null;
+
+		return ! $created || $created->getTimestamp() <= $erased;
+	}
+
+	/**
+	 * Option name of an address's erasure record.
+	 *
+	 * @param string $email Email.
+	 * @return string
+	 */
+	private function erased_name( $email ) {
+		return self::ERASED_PREFIX . substr( $this->unsub_key( $email ), 0, 40 );
 	}
 
 	/**

@@ -370,7 +370,13 @@ class Privacy implements Registerable {
 	public function erase( $email, $page = 1 ) {
 		global $wpdb;
 
-		$removed  = false;
+		$removed = false;
+
+		// First, so a request queued while this runs is refused when it sends.
+		if ( $this->mailer ) {
+			$this->mailer->record_erasure( $email );
+		}
+
 		$comments = $this->reviews_for( $email, 1 );
 
 		foreach ( $comments as $comment ) {

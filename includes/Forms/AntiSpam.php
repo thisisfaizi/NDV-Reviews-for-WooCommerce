@@ -171,8 +171,8 @@ class AntiSpam {
 	 *
 	 * Every attempt counts, pass or fail, so a stream of invalid requests can't
 	 * bypass the limit. Buckets are independent: `report` never touches
-	 * `submit`. Keys are `ndv_reviews_rl_{bucket}_{hash}`; the `submit` bucket keeps
-	 * its original `ndv_reviews_rl_{iphash}` key so existing counters carry over.
+	 * `submit`. Counting is atomic (Support\Throttle, one-hour windows), so
+	 * parallel requests can't pass a full bucket.
 	 *
 	 * @param string $bucket       Bucket slug (submit, report, edit, list, ...).
 	 * @param int    $max_per_hour Attempts allowed per hour; 0 or less disables.
@@ -187,24 +187,21 @@ class AntiSpam {
 			return true;
 		}
 
-		$key   = $this->rate_key( $bucket, (string) $subject );
-		$count = (int) get_transient( $key );
-		if ( $count >= $max_per_hour ) {
+		// Count this attempt now, before the caller's own validation can fail,
+		// so failures are throttled the same as successes. The count is one
+		// atomic SQL update, so a burst of parallel requests can't slip past.
+		if ( ! \NdvReviews\Support\Throttle::hit( $this->rate_key( $bucket, (string) $subject ), $max_per_hour, HOUR_IN_SECONDS ) ) {
 			$message = 'submit' === $bucket
 				? __( 'You are submitting reviews too quickly. Please try again later.', 'ndv-reviews' )
 				: __( 'You are doing that too often. Please try again later.', 'ndv-reviews' );
 			return new \WP_Error( 'ndv_reviews_spam_rate', $message );
 		}
 
-		// Count this attempt now, before the caller's own validation can fail,
-		// so failures are throttled the same as successes.
-		set_transient( $key, $count + 1, HOUR_IN_SECONDS );
-
 		return true;
 	}
 
 	/**
-	 * Transient key for a bucket and the current visitor.
+	 * Counter key for a bucket and the current visitor (Throttle hashes it again).
 	 *
 	 * @param string $bucket  Sanitized bucket slug.
 	 * @param string $subject Optional extra key part.

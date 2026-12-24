@@ -538,12 +538,10 @@ class Reports implements Registerable {
 		 *
 		 * @param int $max Default 20; 0 or less: no cap.
 		 */
-		$cap  = (int) apply_filters( 'ndv_reviews_report_emails_per_hour', 20 );
-		$sent = (int) get_transient( self::MAIL_COUNTER );
-		if ( $cap > 0 && $sent >= $cap ) {
+		$cap = (int) apply_filters( 'ndv_reviews_report_emails_per_hour', 20 );
+		if ( $cap > 0 && ! \NdvReviews\Support\Throttle::hit( self::MAIL_COUNTER, $cap, HOUR_IN_SECONDS ) ) {
 			return;
 		}
-		set_transient( self::MAIL_COUNTER, $sent + 1, HOUR_IN_SECONDS );
 
 		$reasons = self::reasons();
 		$store   = wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES );

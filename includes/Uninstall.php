@@ -61,6 +61,8 @@ final class Uninstall {
 			),
 			'option_prefixes'       => array(
 				'ndv_reviews_invite_lock_', // RR-22.
+				'ndv_reviews_hits_', // Support\Throttle counters (1.0.6).
+				'ndv_reviews_erased_', // Mailer erasure records (1.0.6).
 			),
 			'transients'            => array(
 				'ndv_reviews_activated',

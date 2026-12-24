@@ -110,7 +110,7 @@ class JsonLd implements Registerable {
 	 * @return array<string,mixed>
 	 */
 	public function enrich_woo_product( $markup, $product ) {
-		if ( 'off' === $this->mode() || ! $this->is_single_product_context() || ! is_object( $product ) || ! is_array( $markup ) ) {
+		if ( 'off' === $this->mode() || ! $this->is_single_product_context() || ! is_object( $product ) || ! is_array( $markup ) || post_password_required( get_queried_object_id() ) ) {
 			return $markup;
 		}
 
@@ -200,7 +200,9 @@ class JsonLd implements Registerable {
 	 * @return void
 	 */
 	public function maybe_output() {
-		if ( ! $this->is_single_product_context() ) {
+		// A password-protected product shows only its password form, so search
+		// engines get no rating data for it either.
+		if ( ! $this->is_single_product_context() || post_password_required( get_queried_object_id() ) ) {
 			return;
 		}
 
